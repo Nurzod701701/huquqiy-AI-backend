@@ -14043,6 +14043,26 @@ function adminSecurityPage(lang,user,db){
 function ownerSetupPage(lang,msg=""){
   return accountPublicPage(lang,"Admin sozlash",`<section class="accountAuth"><h1>VERIUS — Admin kirish</h1><p class="accountMuted">Alohida setup kerak emas. Render Environment ichida OWNER_EMAIL va OWNER_PASSWORD o‘rnatilgach, to‘g‘ridan-to‘g‘ri admin login orqali kirasiz.</p>${msg?accountMessage(msg,"error"):""}<a class="accountButton gold" href="/admin/login?lang=${lang}">ADMIN LOGIN →</a></section>`);
 }
+// Admin second factor (email code). On by default; OWNER_2FA=off is the
+// emergency switch if email delivery is broken.
+const OWNER_2FA_ENABLED = String(process.env.OWNER_2FA||"").trim().toLowerCase()!=="off";
+const ADMIN_CODE_TTL_MS = 1000*60*10;
+async function ownerUpsert(db){
+  let user=db.users.find(u=>u.email===OWNER_EMAIL);
+  if(!user){
+    user={id:accountId("OWN"),firstName:"Nurzod",lastName:"Ziyodullayev",email:OWNER_EMAIL,passwordHash:await accountHashPassword(OWNER_PASSWORD),role:"owner",status:"active",emailVerified:true,createdAt:accountNow(),updatedAt:accountNow(),ownerCreated:true};
+    db.users.push(user);
+  } else {
+    user.role="owner"; user.status="active"; user.emailVerified=true; user.passwordHash=await accountHashPassword(OWNER_PASSWORD); user.updatedAt=accountNow();
+  }
+  return user;
+}
+async function ownerFinishLogin(res,db,user,lang){
+  user.lastLoginAt=accountNow(); accountAudit(db,user.id,"admin_login",{twoFactor:OWNER_2FA_ENABLED}); await accountSaveDb(db); await accountSetSession(res,user.id); accountRedirect(res,`/admin?lang=${lang}`);
+}
+function ownerCodePage(lang,pending,msg=""){
+  return accountPublicPage(lang,"Admin kirish",`<section class="accountAuth"><h1>Tasdiqlash kodi</h1><p class="accountMuted">Owner emailingizga 6 xonali kod yuborildi. Kod 10 daqiqa amal qiladi.</p>${msg?accountMessage(msg,"error"):""}<form class="accountForm" method="post" action="/admin/login/verify?lang=${lang}"><input type="hidden" name="pending" value="${esc(pending)}"><label>Kod<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus></label><button class="accountButton gold" type="submit">Kirish</button></form><p class="accountMuted"><a href="/admin/login?lang=${lang}">Qaytadan kirish</a></p></section>`);
+}
 function ownerLoginPage(lang,msg=""){
   return accountPublicPage(lang,"Admin kirish",`<section class="accountAuth"><h1>Owner / Admin kirish</h1><p class="accountMuted">Owner email va OWNER_PASSWORD bilan kiring.</p><p class="accountMuted">Admin parolini unutdingizmi? Xavfsizlik uchun u oddiy email kodi bilan tiklanmaydi. Hosting Environment sozlamalarida OWNER_PASSWORD qiymatini yangilang va deploy yakunlangach yangi parol bilan kiring.</p>${msg?accountMessage(msg,"error"):""}<form class="accountForm" method="post" action="/admin/login?lang=${lang}"><label>Owner email<input name="email" type="email" required autocomplete="username"></label><label>Parol<input name="password" type="password" required autocomplete="current-password"></label><button class="accountButton gold">ADMIN PANELGA KIRISH</button></form></section>`);
 }
@@ -14059,20 +14079,38 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     sendHtml(res,ownerLoginPage(lang)); return true;
   }
   if(req.method==="POST" && pathname==="/admin/login"){
-    const f=await readForm(req), email=accountEmail(f.email), db=await accountLoadDb();
+    const f=await readForm(req), email=accountEmail(f.email);
     if(!OWNER_EMAIL || !OWNER_PASSWORD){ sendHtml(res,ownerLoginPage(lang,"Render Environment’da OWNER_EMAIL va OWNER_PASSWORD o‘rnatilmagan."),500); return true; }
     const adminRetry=await getEffectiveLoginBlockSeconds("admin",email);
     if(adminRetry){res.setHeader("Retry-After",String(adminRetry));sendHtml(res,ownerLoginPage(lang,"Ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."),429);return true;}
     if(email!==OWNER_EMAIL || !crypto.timingSafeEqual(crypto.createHash("sha256").update(String(f.password||"")).digest(),crypto.createHash("sha256").update(OWNER_PASSWORD).digest())){ await recordEffectiveLoginFailure("admin",email); alertEvent("FAILED_ADMIN_LOGIN",req.socket.remoteAddress,"/admin/login"); sendHtml(res,ownerLoginPage(lang,"Admin email yoki parol noto‘g‘ri."),401); return true; }
     await clearEffectiveLoginFailures("admin",email);
-    let user=db.users.find(u=>u.email===OWNER_EMAIL);
-    if(!user){
-      user={id:accountId("OWN"),firstName:"Nurzod",lastName:"Ziyodullayev",email:OWNER_EMAIL,passwordHash:await accountHashPassword(OWNER_PASSWORD),role:"owner",status:"active",emailVerified:true,createdAt:accountNow(),updatedAt:accountNow(),ownerCreated:true};
-      db.users.push(user);
-    } else {
-      user.role="owner"; user.status="active"; user.emailVerified=true; user.passwordHash=await accountHashPassword(OWNER_PASSWORD); user.updatedAt=accountNow();
+    const db=await accountLoadDb(), user=await ownerUpsert(db);
+    if(!OWNER_2FA_ENABLED){ await ownerFinishLogin(res,db,user,lang); return true; }
+    // Second factor: a one-time code to the owner email. Fails closed: if the
+    // email cannot be sent there is no login (emergency switch: OWNER_2FA=off).
+    const code=accountSixDigitCode(), pending=crypto.randomBytes(24).toString("hex");
+    user.adminCodeHash=accountSessionHash(code+":"+pending); user.adminCodeExpiresAt=new Date(Date.now()+ADMIN_CODE_TTL_MS).toISOString(); user.adminCodeAttempts=0;
+    accountAudit(db,user.id,"admin_code_sent",{}); await accountSaveDb(db);
+    let sent=false; try{ sent=await accountSendEmail(OWNER_EMAIL,"VERIUS — admin kirish kodi",`Admin panelga kirish kodingiz: ${code}. Kod 10 daqiqa amal qiladi. Agar siz kirmayotgan bo‘lsangiz, OWNER_PASSWORD ni darhol almashtiring.`); }catch(e){ console.error("ADMIN 2FA EMAIL ERROR",e&&e.message); }
+    if(!sent){ sendHtml(res,ownerLoginPage(lang,"Tasdiqlash kodi emailga yuborilmadi. Email sozlamalarini tekshiring (favqulodda holatda Render’da OWNER_2FA=off)."),503); return true; }
+    sendHtml(res,ownerCodePage(lang,pending)); return true;
+  }
+  if(req.method==="POST" && pathname==="/admin/login/verify"){
+    const f=await readForm(req), pending=String(f.pending||""), code=String(f.code||"").replace(/\s+/g,"");
+    const db=await accountLoadDb(), user=db.users.find(u=>u.email===OWNER_EMAIL && u.role==="owner");
+    const valid=user && user.adminCodeHash && Date.parse(user.adminCodeExpiresAt)>Date.now() && /^[a-f0-9]{48}$/.test(pending);
+    if(!valid){ sendHtml(res,ownerLoginPage(lang,"Kod muddati tugagan. Qaytadan kiring."),401); return true; }
+    const expected=Buffer.from(user.adminCodeHash,"hex"), got=Buffer.from(accountSessionHash(code+":"+pending),"hex");
+    if(!/^\d{6}$/.test(code) || expected.length!==got.length || !crypto.timingSafeEqual(expected,got)){
+      user.adminCodeAttempts=(user.adminCodeAttempts||0)+1;
+      const locked=user.adminCodeAttempts>=CODE_MAX_ATTEMPTS;
+      if(locked){ delete user.adminCodeHash; delete user.adminCodeExpiresAt; accountAudit(db,user.id,"admin_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",req.socket.remoteAddress,"/admin/login/verify"); }
+      await accountSaveDb(db);
+      sendHtml(res,locked?ownerLoginPage(lang,"Kod ko‘p marta noto‘g‘ri kiritildi. Qaytadan kiring."):ownerCodePage(lang,pending,"Kod noto‘g‘ri."),401); return true;
     }
-    user.lastLoginAt=accountNow(); accountAudit(db,user.id,"admin_login",{}); await accountSaveDb(db); await accountSetSession(res,user.id); accountRedirect(res,`/admin?lang=${lang}`); return true;
+    delete user.adminCodeHash; delete user.adminCodeExpiresAt; user.adminCodeAttempts=0;
+    await ownerFinishLogin(res,db,user,lang); return true;
   }
   if(req.method==="GET" && pathname==="/login"){ sendHtml(res,accountLoginPage(lang)); return true; }
   if(req.method==="POST" && pathname==="/login"){

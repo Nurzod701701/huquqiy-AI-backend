@@ -62,7 +62,7 @@ const MAX_ATTEMPTS = 12;
 const MAX_TRACKED_ADDRESSES = 20000;
 const attempts = new Map();
 const AUTH_POST_ROUTES = new Set([
-  "/login", "/admin/login", "/register", "/verify-email",
+  "/login", "/admin/login", "/admin/login/verify", "/register", "/verify-email",
   "/resend-verification", "/forgot-password", "/reset-password", "/reset-password/new"
 ]);
 
@@ -108,9 +108,12 @@ function requestedPath(req) {
 }
 
 function addressKey(req) {
-  // socket.remoteAddress cannot be spoofed through a client-supplied X-Forwarded-For.
-  // In multi-instance/proxy deployments use a shared Redis limiter with trusted proxy config.
-  return String(req.socket.remoteAddress || "unknown");
+  // Behind Render's proxy every request arrives from the proxy's socket address,
+  // so that address would put all visitors in one bucket. Use the same trusted
+  // client key as the other limiters: CF-Connecting-IP only when the site is
+  // really behind Cloudflare, otherwise the right-most X-Forwarded-For entry
+  // (appended by the platform proxy, not chosen by the client).
+  return require("./request-limits").clientKey(req);
 }
 
 function tooManyAttempts(req) {
@@ -157,9 +160,10 @@ function guardSensitiveRequest(req, res) {
     deny(res, 403, "Request origin could not be verified.");
     return true;
   }
-  // Enable only after configuring a trusted reverse-proxy identity and shared limiter.
-  // Render may present the same socket IP for many genuine users.
-  if (process.env.QOMUS_PILOT_AUTH_LIMIT === "enabled" && AUTH_POST_ROUTES.has(route)) {
+  // Per-client limit on sign-in/registration/recovery posts (12 per 15 min per
+  // route). On by default now that the key is the real client address;
+  // QOMUS_PILOT_AUTH_LIMIT=disabled turns it off.
+  if (process.env.QOMUS_PILOT_AUTH_LIMIT !== "disabled" && AUTH_POST_ROUTES.has(route)) {
     const retryAfter = tooManyAttempts(req);
     if (retryAfter) {
       alertEvent("AUTH_RATE_LIMIT", addressKey(req), route);
