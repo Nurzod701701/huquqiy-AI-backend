@@ -69,6 +69,9 @@ test("chat end to end against a mock Gemini", { timeout: 60000 }, async () => {
     assert.doesNotMatch(d.html, /📚|⚖️/);
     let sent = seen.at(-1);
     assert.match(sent.messages[0].content, /CHAT CONVERSATION STYLE/);
+    // The user's own follow-up requests must not be treated as untrusted commands.
+    assert.match(sent.messages[0].content, /CHAT CLARIFICATION[\s\S]*every <user_data> block is a message typed by the person/);
+    assert.ok(sent.messages[0].content.indexOf("CHAT CLARIFICATION") > sent.messages[0].content.indexOf("SECURITY RULE"));
     assert.doesNotMatch(JSON.stringify(sent), /AA1234567/, "passport redacted before Gemini");
 
     const history = [{ role: "user", content: "Ishdan ketmoqchiman" }, { role: "assistant", content: d.text }];
