@@ -11,7 +11,7 @@ const MAX_MESSAGE = 4000, MAX_HISTORY = 12, MAX_HISTORY_CHARS = 16000, MAX_ASSIS
 
 const T = {
   uz: {
-    title: "VERIUS yordamchi", description: "Huquqiy savolingizni yozing — VERIUS suhbat tarzida javob beradi.",
+    title: "VERIUS yordamchi", description: "Huquqiy yoki istalgan boshqa savolingizni yozing — VERIUS suhbat tarzida javob beradi.",
     hello: "Assalomu alaykum! Men VERIUS huquqiy yordamchisiman.",
     helloText: "Vaziyatingizni oddiy tilda yozing — savol bering, aniqlashtiring, davom ettiring. Oldingi xabarlaringizni eslab qolaman.",
     placeholder: "Savolingizni yozing…", send: "Yuborish", newChat: "Yangi suhbat", copy: "Nusxa", copied: "Nusxa olindi",
@@ -22,7 +22,7 @@ const T = {
     errors: { privacy: "Xabaringizda parol, kalit yoki karta ma’lumoti kabi maxfiy ma’lumot bor. Uni olib tashlab, qayta yozing.", busy: "Juda ko‘p xabar yuborildi. Bir necha daqiqadan keyin davom eting.", rate: "Gemini hozir band (limit). Birozdan keyin qayta yuboring.", timeout: "Gemini hozir juda band, javob kechikdi. Qayta yuborib ko‘ring.", overload: "Gemini serverlari hozir band (503). Birozdan keyin qayta urinib ko‘ring.", auth: "AI xizmati sozlamasida muammo bor. Administratorga xabar bering.", empty: "Xabar bo‘sh.", failed: "Javob olib bo‘lmadi. Qayta yuborib ko‘ring.", network: "Internet aloqasini tekshiring va qayta yuboring." }
   },
   ru: {
-    title: "Юридический AI-помощник", description: "Задайте правовой вопрос — VERIUS ответит в формате чата.",
+    title: "Юридический AI-помощник", description: "Задайте правовой или любой другой вопрос — VERIUS ответит в формате чата.",
     hello: "Здравствуйте! Я юридический помощник VERIUS.",
     helloText: "Опишите ситуацию простыми словами — задавайте вопросы, уточняйте, продолжайте. Я помню предыдущие сообщения.",
     placeholder: "Напишите вопрос…", send: "Отправить", newChat: "Новый чат", copy: "Копировать", copied: "Скопировано",
@@ -33,7 +33,7 @@ const T = {
     errors: { privacy: "В сообщении есть пароль, ключ или данные карты. Удалите их и напишите снова.", busy: "Слишком много сообщений. Продолжите через несколько минут.", rate: "Gemini сейчас занят (лимит). Повторите немного позже.", timeout: "Gemini перегружен, ответ задержался. Попробуйте снова.", overload: "Серверы Gemini сейчас перегружены (503). Попробуйте позже.", auth: "Проблема с настройкой AI. Сообщите администратору.", empty: "Пустое сообщение.", failed: "Не удалось получить ответ. Попробуйте снова.", network: "Проверьте интернет и отправьте снова." }
   },
   en: {
-    title: "Legal AI Assistant", description: "Ask a legal question — VERIUS answers like a chat.",
+    title: "Legal AI Assistant", description: "Ask a legal or any other question — VERIUS answers like a chat.",
     hello: "Hello! I am the VERIUS legal assistant.",
     helloText: "Describe your situation in plain words — ask, clarify, continue. I remember the earlier messages.",
     placeholder: "Type your question…", send: "Send", newChat: "New chat", copy: "Copy", copied: "Copied",
@@ -267,6 +267,10 @@ function parseHistory(raw) {
   return merged;
 }
 
+function looksLegal(text) {
+  return /lex\.uz|kodeks|modda|qonun|\bsud|кодекс|стать|закон|суд|\bcode\b|\barticle\b|\blaw\b|\bcourt\b/i.test(String(text || ""));
+}
+
 function errorCode(error) {
   const m = String(error && error.message || "");
   if (m === "AI_PRIVACY_UNVERIFIED_CONTENT") return "privacy";
@@ -293,7 +297,9 @@ async function handle(req, res, pathname, lang, deps) {
     const text = body.replace(/\*\*/g, "").trim();
     // In a chat only real warnings are shown (live LexUZ check failed, accuracy
     // warning); routine status lines would repeat under every message.
-    const notes = notices.filter(n => /^⚠️/u.test(n));
+    // The "LexUZ check failed" warning only makes sense under a legal answer;
+    // general (non-legal) answers in the chat do not get it.
+    const notes = notices.filter(n => /^⚠️/u.test(n) && (!/LexUZ/i.test(n) || looksLegal(body)));
     sendJson(res, { ok: true, text, html: toChatHtml(body, renderLegalAnswer), notes });
   } catch (error) {
     console.error("AI CHAT ERROR:", error && error.message);
@@ -303,4 +309,4 @@ async function handle(req, res, pathname, lang, deps) {
   return true;
 }
 
-module.exports = { page, handle, parseHistory, toChatHtml, errorCode, _reset: () => { hits.clear(); globalHits = []; } };
+module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, _reset: () => { hits.clear(); globalHits = []; } };

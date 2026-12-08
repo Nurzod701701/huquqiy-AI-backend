@@ -28,7 +28,8 @@ test("prompt guard flags injection phrases in uz/ru/en and ignores ordinary lega
 test("callAI keeps user/case/document text out of the system role", () => {
   const start = source.indexOf("async function callAI(");
   const block = source.slice(start, source.indexOf("const audited = auditOutbound(messages);", start));
-  assert.match(block, /role: "system", content: guard\.INJECTION_GUARD_RULE/);
+  // The guard rule is always the first system message (chat uses a variant that only widens the topic scope).
+  assert.match(block, /role: "system", content: chatMode \? guard\.CHAT_INJECTION_GUARD_RULE : guard\.INJECTION_GUARD_RULE/);
   assert.doesNotMatch(block, /role: "system", content: "Collected case information/);
   assert.match(block, /guard\.wrapUntrusted\("case_data", context\)/);
   assert.match(block, /guard\.wrapUntrusted\("document", opts\.document\)/);
