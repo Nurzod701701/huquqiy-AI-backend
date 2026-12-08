@@ -4,10 +4,10 @@
 // redacted on the server with sanitizeText, and secrets are refused by
 // auditOutbound inside callAI. The notice under the input tells users that
 // messages go to Google Gemini. History lives only in the visitor's browser.
-const { sanitizeText } = require("./ai-egress-consent");
+const { sanitizeText, auditOutbound } = require("./ai-egress-consent");
 const { splitNotices } = require("./claim-helpers");
 
-const MAX_MESSAGE = 4000, MAX_HISTORY = 12, MAX_HISTORY_CHARS = 16000;
+const MAX_MESSAGE = 4000, MAX_HISTORY = 12, MAX_HISTORY_CHARS = 16000, MAX_ASSISTANT_CHARS = 2500;
 
 const T = {
   uz: {
@@ -230,6 +230,10 @@ function limited(req, now = Date.now()) {
   return false;
 }
 
+function passesAudit(role, content) {
+  try { auditOutbound([{ role, content }]); return true; } catch (_) { return false; }
+}
+
 function parseHistory(raw) {
   let list;
   try { list = JSON.parse(String(raw || "[]")); } catch (_) { return []; }
@@ -238,14 +242,29 @@ function parseHistory(raw) {
   let total = 0;
   for (const m of list.slice(-MAX_HISTORY).reverse()) {
     if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") continue;
-    const content = sanitizeText(m.content.slice(0, MAX_MESSAGE)).trim();
+    // Earlier assistant replies are only context: keep their opening part so
+    // long conversations stay fast.
+    const limit = m.role === "assistant" ? MAX_ASSISTANT_CHARS : MAX_MESSAGE;
+    const content = sanitizeText(m.content.slice(0, limit)).trim();
     if (!content) continue;
+    // One earlier turn that the outbound privacy audit refuses (e.g. an AI
+    // answer saying "OneID login va parol: ...") must not block every later
+    // question: that turn is left out of the context instead.
+    if (!passesAudit(m.role, content)) continue;
     total += content.length;
     if (total > MAX_HISTORY_CHARS) break;
     out.unshift({ role: m.role, content });
   }
   while (out.length && out[0].role !== "user") out.shift();
-  return out;
+  // A skipped turn can leave two messages of the same role next to each other:
+  // join them so the model always sees alternating turns.
+  const merged = [];
+  for (const m of out) {
+    const last = merged[merged.length - 1];
+    if (last && last.role === m.role) last.content += "\n\n" + m.content;
+    else merged.push({ ...m });
+  }
+  return merged;
 }
 
 function errorCode(error) {

@@ -98,3 +98,24 @@ test("chat end to end against a mock Gemini", { timeout: 60000 }, async () => {
     mock.close();
   }
 });
+
+// Regression: an earlier AI answer such as "OneID login va parol: ..." used to
+// make auditOutbound refuse every following question (chat stuck after 2 turns).
+test("history: a turn the privacy audit refuses is skipped, not fatal", () => {
+  const { auditOutbound } = require("../ai-egress-consent");
+  const h = chat.parseHistory(JSON.stringify([
+    { role: "user", content: "Ajrashish uchun ariza qanday beriladi?" },
+    { role: "assistant", content: "my.gov.uz orqali: OneID login va parol: shaxsiy kabinet ma’lumotlari bilan kiring." },
+    { role: "user", content: "Davlat boji qancha?" },
+    { role: "assistant", content: "1 BHM." }
+  ]));
+  assert.deepEqual(h.map(m => m.role), ["user", "assistant"]);
+  assert.ok(h[0].content.includes("Ajrashish") && h[0].content.includes("Davlat boji"));
+  assert.doesNotThrow(() => auditOutbound(h));
+});
+
+test("history: long assistant replies are shortened, user turns kept", () => {
+  const long = "a ".repeat(3000);
+  const h = chat.parseHistory(JSON.stringify([{ role: "user", content: "savol" }, { role: "assistant", content: long }]));
+  assert.ok(h[1].content.length <= 2500);
+});
