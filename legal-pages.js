@@ -25,7 +25,7 @@ const PRIVACY = {
     ["5. Kimga uzatiladi", ["Xosting va ma’lumotlar bazasi provayderlari (Render, Neon PostgreSQL), email yuborish xizmati (Resend yoki SMTP), AI xizmati (Google Gemini). Bu provayderlarning serverlari O‘zbekiston hududidan tashqarida joylashgan bo‘lishi mumkin.", "Ma’lumotlar sotilmaydi va reklama maqsadida berilmaydi. Qonunda nazarda tutilgan hollarda vakolatli organlarga berilishi mumkin."]],
     ["6. Cookie", ["Faqat bitta zarur cookie ishlatiladi: hq_session (kirgan holatni saqlaydi, 7 kun, HttpOnly). Reklama yoki kuzatuv cookie'lari yo‘q."]],
     ["7. Saqlash muddati", ["Sessiyalar — 7 kun yoki chiqishgacha. Tasdiqlash va tiklash kodlari — 15–20 daqiqa. Akkaunt ma’lumotlari — akkaunt o‘chirilguncha. Shifrlangan zaxira nusxalar — 7 kun."]],
-    ["8. Huquqlaringiz", ["Ma’lumotlaringiz bilan tanishish, tuzatish, o‘chirishni va qayta ishlashni to‘xtatishni talab qilish, rozilikni qaytarib olish. Profil va parolni shaxsiy kabinetda o‘zgartirishingiz mumkin; boshqa so‘rovlar uchun quyidagi manzilga murojaat qiling."]],
+    ["8. Huquqlaringiz", ["Ma’lumotlaringiz bilan tanishish, tuzatish, o‘chirishni va qayta ishlashni to‘xtatishni talab qilish, rozilikni qaytarib olish. Profil va parolni shaxsiy kabinetda o‘zgartirishingiz, «Sozlamalar» bo‘limida barcha ma’lumotlaringizni yuklab olishingiz va akkauntni o‘chirishingiz mumkin; boshqa so‘rovlar uchun quyidagi manzilga murojaat qiling."]],
     ["9. Himoya choralari", ["Parollar scrypt bilan xeshlanadi, sessiya tokenlari xesh sifatida saqlanadi, ulanishlar HTTPS orqali, zaxira nusxalar shifrlangan. Hech bir tizim 100% xavfsiz emas."]],
     ["10. O‘zgarishlar", ["Siyosat o‘zgarsa, yangi versiya shu sahifada e’lon qilinadi va versiya raqami yangilanadi."]]
   ] },
@@ -37,7 +37,7 @@ const PRIVACY = {
     ["5. Кому передаются", ["Провайдеры хостинга и базы данных (Render, Neon PostgreSQL), сервис отправки email (Resend или SMTP), AI-сервис (Google Gemini). Их серверы могут находиться за пределами Узбекистана.", "Данные не продаются и не передаются для рекламы. В случаях, предусмотренных законом, могут быть переданы уполномоченным органам."]],
     ["6. Cookie", ["Используется только один необходимый cookie: hq_session (сохраняет вход, 7 дней, HttpOnly). Рекламных и отслеживающих cookie нет."]],
     ["7. Сроки хранения", ["Сессии — 7 дней или до выхода. Коды подтверждения и восстановления — 15–20 минут. Данные аккаунта — до удаления аккаунта. Зашифрованные резервные копии — 7 дней."]],
-    ["8. Ваши права", ["Ознакомиться с данными, исправить их, потребовать удаления и прекращения обработки, отозвать согласие. Профиль и пароль можно изменить в личном кабинете; по остальным вопросам обращайтесь по адресу ниже."]],
+    ["8. Ваши права", ["Ознакомиться с данными, исправить их, потребовать удаления и прекращения обработки, отозвать согласие. В разделе «Настройки» личного кабинета можно скачать все свои данные и удалить аккаунт. Профиль и пароль можно изменить в личном кабинете; по остальным вопросам обращайтесь по адресу ниже."]],
     ["9. Меры защиты", ["Пароли хешируются scrypt, токены сессий хранятся в виде хеша, соединения — по HTTPS, резервные копии зашифрованы. Ни одна система не защищена на 100%."]],
     ["10. Изменения", ["При изменении политики новая версия публикуется на этой странице с новым номером версии."]]
   ] },
@@ -49,7 +49,7 @@ const PRIVACY = {
     ["5. Who receives data", ["Hosting and database providers (Render, Neon PostgreSQL), the email service (Resend or SMTP) and the AI service (Google Gemini). Their servers may be located outside Uzbekistan.", "Data is not sold or shared for advertising. It may be disclosed to competent authorities where the law requires."]],
     ["6. Cookies", ["Only one essential cookie is used: hq_session (keeps you signed in, 7 days, HttpOnly). No advertising or tracking cookies."]],
     ["7. Retention", ["Sessions — 7 days or until sign-out. Verification and reset codes — 15–20 minutes. Account data — until the account is deleted. Encrypted backups — 7 days."]],
-    ["8. Your rights", ["Access, correct, request deletion of and restrict processing of your data, and withdraw consent. You can change your profile and password in your account; for anything else use the contact below."]],
+    ["8. Your rights", ["Access, correct, request deletion of and restrict processing of your data, and withdraw consent. You can change your profile and password, download all your data and delete your account under Settings in your account; for anything else use the contact below."]],
     ["9. Safeguards", ["Passwords are hashed with scrypt, session tokens are stored as hashes, connections use HTTPS and backups are encrypted. No system is 100% secure."]],
     ["10. Changes", ["If this policy changes, the new version is published on this page with a new version number."]]
   ] }

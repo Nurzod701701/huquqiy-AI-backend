@@ -13970,7 +13970,11 @@ function accountProfilePage(lang,user,msg="",isError=false){
 function accountSecurityPage(lang,user,msg=""){
   return accountAppPage(lang,user,"security",at(lang,"security"),`<section class="accountPanel"><h1>${accountLocale(lang,'Parol va sessiyalar')}</h1>${msg?accountMessage(msg,msg.includes("xato")?"error":"success"):""}<form class="accountForm" method="post" action="/account/security?lang=${lang}"><label>${accountLocale(lang,'Joriy parol')}<input name="currentPassword" type="password" required></label><label>${accountLocale(lang,'Yangi parol')}<input name="newPassword" type="password" minlength="8" required></label><label>${accountLocale(lang,'Yangi parolni takrorlang')}<input name="newPassword2" type="password" minlength="8" required></label><button class="accountButton">${accountLocale(lang,'Parolni almashtirish')}</button></form></section>`);
 }
-function accountSettingsPage(lang,user){ return accountAppPage(lang,user,"settings",at(lang,"settings"),`<section class="accountPanel"><h1>${at(lang,"settings")}</h1><div class="accountCards"><div class="accountCard"><h3>${accountLocale(lang,'Til')}</h3><p class="accountMuted">${accountLocale(lang,'Interfeys tili URL orqali UZ/RU/EN ishlaydi.')}</p></div><div class="accountCard"><h3>${accountLocale(lang,'Maxfiylik')}</h3><p class="accountMuted">${accountLocale(lang,'Rozilik va account faoliyati audit jurnalida qayd etiladi.')}</p></div><div class="accountCard"><h3>Account ID</h3><span class="accountCode">${esc(user.id)}</span></div></div></section>`); }
+function accountRightsPanel(lang,msg=""){
+  const L=getLang(lang), t=(uz,ru,en)=>L==="ru"?ru:L==="en"?en:uz;
+  return `<div class="accountCards" style="margin-top:18px"><div class="accountCard"><h3>${t("Ma’lumotlarimni yuklab olish","Скачать мои данные","Download my data")}</h3><p class="accountMuted">${t("Profil, ishlar, hujjatlar, AI suhbatlar va roziliklar — bitta JSON faylda.","Профиль, дела, документы, чаты с ИИ и согласия — в одном JSON-файле.","Profile, cases, documents, AI chats and consents in one JSON file.")}</p><a class="accountButton" href="/account/data-export?lang=${L}">${t("Yuklab olish","Скачать","Download")}</a></div><div class="accountCard"><h3>${t("Akkauntni o‘chirish","Удалить аккаунт","Delete account")}</h3><p class="accountMuted">${t("Akkaunt va unga bog‘liq barcha ma’lumotlar butunlay o‘chiriladi. Buni qaytarib bo‘lmaydi.","Аккаунт и все связанные данные будут удалены безвозвратно.","Your account and all linked data are deleted permanently. This cannot be undone.")}</p>${msg?accountMessage(msg,"error"):""}<form class="accountForm" method="post" action="/account/delete?lang=${L}"><label>${t("Tasdiqlash uchun parolingiz","Пароль для подтверждения","Your password to confirm")}<input name="password" type="password" required autocomplete="current-password"></label><label><input name="confirm" type="checkbox" value="yes" required> ${t("Ha, akkauntimni butunlay o‘chirmoqchiman","Да, удалить мой аккаунт навсегда","Yes, delete my account permanently")}</label><button class="accountButton danger" type="submit">${t("Akkauntni o‘chirish","Удалить аккаунт","Delete account")}</button></form></div></div>`;
+}
+function accountSettingsPage(lang,user,msg=""){ return accountAppPage(lang,user,"settings",at(lang,"settings"),`<section class="accountPanel"><h1>${at(lang,"settings")}</h1><div class="accountCards"><div class="accountCard"><h3>${accountLocale(lang,'Til')}</h3><p class="accountMuted">${accountLocale(lang,'Interfeys tili URL orqali UZ/RU/EN ishlaydi.')}</p></div><div class="accountCard"><h3>${accountLocale(lang,'Maxfiylik')}</h3><p class="accountMuted">${accountLocale(lang,'Rozilik va account faoliyati audit jurnalida qayd etiladi.')}</p></div><div class="accountCard"><h3>Account ID</h3><span class="accountCode">${esc(user.id)}</span></div></div>${accountRightsPanel(lang,msg)}</section>`); }
 
 function adminDashboardPage(lang,user,db){
   const active=db.users.filter(x=>x.status==="active").length;
@@ -14301,6 +14305,12 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(req.method==="GET" && pathname==="/account/security"){sendHtml(res,accountSecurityPage(lang,user));return true;}
     if(req.method==="POST" && pathname==="/account/security"){const f=await readForm(req),db=await accountLoadDb(),u=db.users.find(x=>x.id===user.id);let msg="Parol yangilandi.";if(!await accountVerifyPassword(f.currentPassword,u.passwordHash)||String(f.newPassword||"").length<8||f.newPassword!==f.newPassword2){msg="Joriy parol yoki yangi parol ma’lumotlarida xato.";}else{u.passwordHash=await accountHashPassword(f.newPassword);db.sessions=db.sessions.filter(s=>s.userId!==u.id);accountAudit(db,u.id,"password_changed",{});await accountSaveDb(db);await accountSetSession(res,u.id);}sendHtml(res,accountSecurityPage(lang,u,msg));return true;}
     if(req.method==="GET" && pathname==="/account/settings"){sendHtml(res,accountSettingsPage(lang,user));return true;}
+    if(req.method==="GET" && pathname==="/account/data-export"){const data=require("./account-rights").exportUserData(await accountLoadDb(),user.id);const body=JSON.stringify(data,null,2);res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Content-Disposition":`attachment; filename="verius-data-${String(user.id).replace(/[^A-Za-z0-9-]/g,"")}.json"`,"Cache-Control":"no-store"});res.end(body);return true;}
+    if(req.method==="POST" && pathname==="/account/delete"){const f=await readForm(req),db=await accountLoadDb(),u=db.users.find(x=>x.id===user.id);const L=getLang(lang);
+      if(!u||u.role==="owner"){sendHtml(res,accountSettingsPage(lang,user,L==="ru"?"Аккаунт владельца нельзя удалить здесь.":L==="en"?"The owner account cannot be deleted here.":"Owner akkauntini bu yerdan o‘chirib bo‘lmaydi."));return true;}
+      if(f.confirm!=="yes"||!await accountVerifyPassword(f.password,u.passwordHash)){sendHtml(res,accountSettingsPage(lang,user,L==="ru"?"Неверный пароль или не отмечено подтверждение.":L==="en"?"Wrong password or confirmation not ticked.":"Parol noto‘g‘ri yoki tasdiqlash belgilanmagan."));return true;}
+      require("./account-rights").deleteUserData(db,u.id);accountAudit(db,null,"account_deleted",{});await accountSaveDb(db);
+      res.setHeader("Set-Cookie","hq_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"+(accountCookieSecure(res)?"; Secure":""));accountRedirect(res,`/?lang=${L}&deleted=1`);return true;}
   }
 
   if(pathname.startsWith("/admin")){
@@ -14331,6 +14341,18 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
 // ======================================================
 // HEALTH RESPONSE
 // ======================================================
+
+// /health?deep=1 — also checks that the account store answers and which
+// integrations are configured (names only, never values).
+async function deepHealthResponse(){
+  const checks={};
+  const started=Date.now();
+  try{ const db=await Promise.race([accountLoadDb(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),5000))]); checks.accountStore={ok:Array.isArray(db.users),mode:accountPgStore?"postgres":"file",ms:Date.now()-started}; }
+  catch(err){ checks.accountStore={ok:false,mode:accountPgStore?"postgres":"file",error:String(err&&err.message||err).slice(0,80)}; }
+  checks.ai={ok:!!process.env.GEMINI_API_KEY,backupKey:!!process.env.GEMINI_API_KEY_2};
+  checks.email={ok:!!(process.env.RESEND_API_KEY||process.env.SMTP_HOST)};
+  return {ok:checks.accountStore.ok&&checks.ai.ok,service:"VERIUS",checks,timestamp:new Date().toISOString()};
+}
 
 function healthResponse(){
 
@@ -14474,7 +14496,10 @@ const server =
           return sendCompressed(res, 200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" }, QOMUS_ACADEMY_THEME_CSS);
         }
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
-          return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\n");
+          return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");
+        }
+        if((req.method === "GET" || req.method === "HEAD") && pathname === "/sitemap.xml"){
+          return sendCompressed(res, 200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=86400" }, require("./sitemap")());
         }
         // Privacy policy and terms of use (linked from registration consent and footers).
         if(req.method === "GET" && (pathname === "/privacy" || pathname === "/terms")){
@@ -14961,6 +14986,11 @@ const server =
           pathname === "/health"
         ){
 
+          if(url.searchParams.get("deep")==="1"){
+            const deep=await deepHealthResponse();
+            res.statusCode=deep.ok?200:503;
+            return sendJson(res,deep);
+          }
           return sendJson(
             res,
             healthResponse()
