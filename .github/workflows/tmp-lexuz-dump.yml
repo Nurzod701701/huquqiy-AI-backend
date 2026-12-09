@@ -1,0 +1,13 @@
+name: tmp-lexuz-dump
+on:
+  push:
+    branches: [tmp/lexuz-jpk-dump]
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/extract-lexuz-anchors.js 111460 > jpk.json
+      - run: node -e 'const j=require("./jpk.json");for(const [k,v] of Object.entries(j.anchors))console.log("A",k,v)'
