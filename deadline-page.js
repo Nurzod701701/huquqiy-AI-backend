@@ -35,7 +35,8 @@ const UI = {
     disclaimer: "Bu hisob-kitob ma’lumot uchun. Aniq ishingizda muddat boshqacha hisoblanishi mumkin (masalan, nusxa kechikib topshirilgan bo‘lsa). Muddatni oxirgi kunga qoldirmang; shubha bo‘lsa, advokat bilan maslahatlashing.",
     errDate: "To‘g‘ri sanani kiriting.", errTime: "Vaqtni soat:daqiqa ko‘rinishida kiriting.",
     week: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
-    ev: "Muddat tugaydi", privacy: "Kiritgan ma’lumotlaringiz hech qayerga yuborilmaydi — hisob brauzeringizda bajariladi."
+    ev: "Muddat tugaydi", privacy: "Hisob brauzeringizda bajariladi. Kalendar fayli uchun faqat muddat turi va sana yuboriladi, saqlanmaydi.",
+    phoneHint: "iPhone: «Kalendarga qo‘shish»ni bosing va «Add to Calendar»ni tanlang. Android: «Google Calendar»ni bosing yoki yuklangan .ics faylni oching."
   },
   ru: {
     title: "Калькулятор сроков", brand: "Для граждан", back: "Главная",
@@ -54,7 +55,8 @@ const UI = {
     disclaimer: "Расчёт носит справочный характер. В вашем деле срок может считаться иначе (например, при позднем вручении копии). Не откладывайте на последний день; при сомнениях обратитесь к адвокату.",
     errDate: "Введите корректную дату.", errTime: "Введите время в формате часы:минуты.",
     week: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
-    ev: "Истекает срок", privacy: "Введённые данные никуда не отправляются — расчёт выполняется в браузере."
+    ev: "Истекает срок", privacy: "Расчёт выполняется в браузере. Для файла календаря передаются только вид срока и дата, они не сохраняются.",
+    phoneHint: "iPhone: нажмите «Добавить в календарь» и выберите «Add to Calendar». Android: нажмите «Google Календарь» или откройте скачанный .ics файл."
   },
   en: {
     title: "Deadline calculator", brand: "For citizens", back: "Home",
@@ -73,7 +75,8 @@ const UI = {
     disclaimer: "This is for information. In your case the period may run differently (e.g. if a copy was handed over late). Do not leave it to the last day; if in doubt, consult a lawyer.",
     errDate: "Enter a valid date.", errTime: "Enter the time as hh:mm.",
     week: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    ev: "Deadline", privacy: "Nothing you enter is sent anywhere — the calculation runs in your browser."
+    ev: "Deadline", privacy: "The calculation runs in your browser. For the calendar file only the deadline type and date are sent, and they are not stored.",
+    phoneHint: "iPhone: tap “Add to calendar”, then “Add to Calendar”. Android: tap “Google Calendar” or open the downloaded .ics file."
   }
 };
 
@@ -91,7 +94,7 @@ function deadlinePage(lang = "uz", selected = "") {
     refs: r.refs.map(([law, n]) => refLink(law, n, lang))
   }));
   const ui = { until: t.until, exactly: t.exactly, shiftedTpl: t.shifted("{S}", "{L}"), offTpl: t.offNoShift("{S}"), hayit: t.hayit, law: t.law, start: t.start,
-    ics: t.ics, google: t.google, copy: t.copy, copied: t.copied, remind: t.remind, remindHours: t.remindHours, errDate: t.errDate, errTime: t.errTime,
+    ics: t.ics, google: t.google, phoneHint: t.phoneHint, copy: t.copy, copied: t.copied, remind: t.remind, remindHours: t.remindHours, errDate: t.errDate, errTime: t.errTime,
     week: t.week, ev: t.ev, resTitle: t.resTitle,
     left: [t.left(2).replace("2", "{N}"), t.left(1), t.left(0), t.left(-1)], hoursLeft: [t.hoursLeft(2).replace("2", "{N}"), t.hoursLeft(0)], leftLegal: t.leftLegal("{D}") };
   const langs = ["uz", "ru", "en"].map(l => '<a href="/deadlines?lang=' + l + '"' + (l === lang ? ' aria-current="page"' : "") + ">" + l.toUpperCase() + "</a>").join("");
@@ -103,13 +106,13 @@ main{max-width:880px;margin:auto;padding:22px 18px 40px}h1{font-size:28px;margin
 label{display:block;font-weight:700;margin:12px 0 6px}select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid #c9d4e0;border-radius:10px;background:#fff;color:inherit}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
 .hint{font-size:14px;color:#516579;margin-top:6px}button,.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;text-decoration:none}
-.primary{background:#06111f;color:#fff;margin-top:16px}.ghost{background:#eef3f8;color:#14263a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.primary{background:#06111f;color:#fff}form .primary{margin-top:16px}.ghost{background:#eef3f8;color:#14263a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .big{font-size:30px;font-weight:800;margin:4px 0}.left{display:inline-block;background:#fff4d6;color:#7a5200;border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px}
 .left.over{background:#fde2e2;color:#9b1c1c}.warn{background:#fff8e6;border-left:4px solid #d9a521;padding:10px 12px;border-radius:8px;margin-top:12px;font-size:15px}
 .muted{color:#516579;font-size:14px}.refs a{display:inline-block;margin:4px 10px 0 0;font-weight:700}.err{color:#9b1c1c;font-weight:700;margin-top:10px}
 .disc{font-size:14px;color:#516579}h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:#516579;margin:0 0 4px}`;
   const script = `(()=>{"use strict";
-const RULES=${json(rules)},UI=${json(ui)},FIXED_HOLIDAYS=${json(FIXED_HOLIDAYS)};
+const RULES=${json(rules)},UI=${json(ui)},FIXED_HOLIDAYS=${json(FIXED_HOLIDAYS)},LANG=${json(lang)};
 const addCalendar=${addCalendar.toString()};
 const isNonWorking=${isNonWorking.toString()};
 const computeDeadline=${computeDeadline.toString()};
@@ -146,20 +149,14 @@ function render(){
   h+='<p>'+safe(r.note)+'</p><div class="refs"><strong>'+safe(UI.law)+':</strong> '+r.refs.map(x=>'<a href="'+safe(x.url)+'" target="_blank" rel="noopener noreferrer">'+safe(x.label)+' ↗</a>').join("")+'</div>';
   const [s,e]=eventTimes(r,res);
   const g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(UI.ev+": "+r.title)+"&dates="+utcStamp(s)+"/"+utcStamp(e)+"&details="+encodeURIComponent(details(r,res))+"&ctz=Asia/Tashkent";
-  h+='<div class="actions"><button type="button" class="ghost" id="ics">📅 '+safe(UI.ics)+'</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+safe(g)+'">'+safe(UI.google)+' ↗</a><button type="button" class="ghost" id="copy">⧉ '+safe(UI.copy)+'</button></div><p class="muted">'+safe(r.unit==="hours"?UI.remindHours:UI.remind)+'</p>';
+  const icsUrl="/deadlines/ics?lang="+LANG+"&rule="+encodeURIComponent(r.id)+"&date="+encodeURIComponent($("date").value)+(r.unit==="hours"?"&time="+encodeURIComponent($("time").value):"");
+  // Android's Google Calendar app does not import .ics files: lead with the Google link there.
+  const android=/Android/i.test(navigator.userAgent);
+  const icsBtn='<a class="btn '+(android?"ghost":"primary")+'" id="ics" href="'+safe(icsUrl)+'">📅 '+safe(UI.ics)+'</a>';
+  const gBtn='<a class="btn '+(android?"primary":"ghost")+'" id="gcal" target="_blank" rel="noopener noreferrer" href="'+safe(g)+'">'+safe(UI.google)+' ↗</a>';
+  h+='<div class="actions">'+(android?gBtn+icsBtn:icsBtn+gBtn)+'<button type="button" class="ghost" id="copy">⧉ '+safe(UI.copy)+'</button></div><p class="muted">'+safe(r.unit==="hours"?UI.remindHours:UI.remind)+' '+safe(UI.phoneHint)+'</p>';
   out.hidden=false;out.innerHTML=h;
-  $("ics").addEventListener("click",downloadIcs);
   $("copy").addEventListener("click",()=>{const txt=details(r,res);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$("copy").textContent="✓ "+UI.copied;}).catch(()=>{});});
-}
-function downloadIcs(){
-  if(!last)return;const {r,res}=last;const [s,e,alarms]=eventTimes(r,res);
-  const uid="verius-"+r.id+"-"+utcStamp(e)+"-"+Math.random().toString(36).slice(2)+"@verius.uz";
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//VERIUS//Deadline calculator//UZ","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+utcStamp(nowTk()),"DTSTART:"+utcStamp(s),"DTEND:"+utcStamp(e),
-    "SUMMARY:"+icsText(UI.ev+": "+r.title),"DESCRIPTION:"+icsText(details(r,res)),"URL:https://verius.uz/deadlines"];
-  for(const a of alarms)lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsText(UI.ev+": "+r.title),"TRIGGER:"+a,"END:VALARM");
-  lines.push("END:VEVENT","END:VCALENDAR");
-  const blob=new Blob([lines.join("\\r\\n")+"\\r\\n"],{type:"text/calendar;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="verius-muddat-"+r.id+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const n=nowTk();$("date").value=n.y+"-"+pad(n.m)+"-"+pad(n.d);$("time").value=pad(n.hh)+":"+pad(n.mm);
 $("rule").addEventListener("change",()=>{syncTime();$("result").hidden=true;});
@@ -176,4 +173,63 @@ syncTime();
     '<script>' + script + '</script></body></html>';
 }
 
-module.exports = { deadlinePage, UI, refLink };
+// Calendar file served by the server (GET /deadlines/ics). Phones open a
+// served text/calendar response in the "Add to calendar" sheet; a file
+// generated in the page (blob download) is ignored by iPhone Safari,
+// Telegram's in-app browser and several Android browsers.
+function icsFor(lang, ruleId, date, time) {
+  lang = Object.prototype.hasOwnProperty.call(UI, lang) ? lang : "uz";
+  const t = UI[lang];
+  const r = RULES.find(x => x.id === ruleId);
+  if (!r) return null;
+  const res = computeDeadline(r, date, time);
+  if (!res.ok) return null;
+  const pad = n => String(n).padStart(2, "0");
+  const fmt = o => pad(o.d) + "." + pad(o.m) + "." + o.y;
+  // Tashkent wall time (UTC+5, no DST) -> UTC stamp
+  const stamp = o => { const d = new Date(Date.UTC(o.y, o.m - 1, o.d, o.hh, o.mm) - 5 * 3600000); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + "00Z"; };
+  let start, end, alarms;
+  if (r.unit === "hours") {
+    end = res.legal;
+    const s = new Date(Date.UTC(end.y, end.m - 1, end.d, end.hh, end.mm) - 30 * 60000);
+    start = { y: s.getUTCFullYear(), m: s.getUTCMonth() + 1, d: s.getUTCDate(), hh: s.getUTCHours(), mm: s.getUTCMinutes() };
+    alarms = ["-PT12H", "-PT2H"];
+  } else {
+    start = { y: res.safe.y, m: res.safe.m, d: res.safe.d, hh: 9, mm: 0 };
+    end = { y: res.safe.y, m: res.safe.m, d: res.safe.d, hh: 9, mm: 30 };
+    alarms = ["-P3D", "-P1D", "-PT0M"];
+  }
+  const title = r.title[lang];
+  const due = fmt(res.safe) + (r.unit === "hours" ? " " + pad(res.legal.hh) + ":" + pad(res.legal.mm) : " (" + t.until + ")");
+  const refs = r.refs.map(([law, n]) => { const x = refLink(law, n, lang); return x.label + " " + x.url; }).join("; ");
+  const desc = [title, t.resTitle + ": " + due, res.shifted ? t.shifted(fmt(res.safe), fmt(res.legal)) : "", r.note[lang], t.law + ": " + refs, "https://verius.uz/deadlines?lang=" + lang].filter(Boolean).join("\n");
+  const text = v => String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  // RFC 5545: fold lines longer than 75 octets
+  const fold = line => { const b = Buffer.from(line, "utf8"); if (b.length <= 75) return line; const out = []; let cur = ""; for (const ch of line) { if (Buffer.byteLength(cur + ch) > (out.length ? 74 : 75)) { out.push(cur); cur = ""; } cur += ch; } out.push(cur); return out.join("\r\n "); };
+  const now = new Date();
+  const dtstamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + "Z";
+  const uid = "verius-" + r.id + "-" + stamp(end) + "-" + require("node:crypto").randomBytes(6).toString("hex") + "@verius.uz";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VERIUS//Deadline calculator//UZ", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + dtstamp, "DTSTART:" + stamp(start), "DTEND:" + stamp(end),
+    "SUMMARY:" + text(t.ev + ": " + title), "DESCRIPTION:" + text(desc), "URL:https://verius.uz/deadlines?lang=" + lang];
+  for (const a of alarms) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + text(t.ev + ": " + title), "TRIGGER:" + a, "END:VALARM");
+  lines.push("END:VEVENT", "END:VCALENDAR");
+  return { filename: "verius-muddat-" + r.id + ".ics", body: lines.map(fold).join("\r\n") + "\r\n" };
+}
+
+function handleIcs(req, res, pathname, lang, url) {
+  if (pathname !== "/deadlines/ics" || req.method !== "GET") return false;
+  const p = url.searchParams;
+  const out = icsFor(lang, String(p.get("rule") || "").slice(0, 40), String(p.get("date") || "").slice(0, 10), String(p.get("time") || "").slice(0, 5));
+  if (!out) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); res.end("Bad request"); return true; }
+  res.writeHead(200, {
+    "Content-Type": "text/calendar; charset=utf-8",
+    "Content-Disposition": 'inline; filename="' + out.filename + '"',
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex"
+  });
+  res.end(out.body);
+  return true;
+}
+
+module.exports = { deadlinePage, UI, refLink, icsFor, handleIcs };

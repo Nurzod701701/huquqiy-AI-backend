@@ -14817,6 +14817,7 @@ const server =
         }
 
         // Procedural deadline calculator (computed in the browser; nothing stored).
+        if(require("./deadline-page").handleIcs(req,res,pathname,lang,url)) return;
         if(req.method === "GET" && pathname === "/deadlines"){
           return sendHtml(res, require("./deadline-page").deadlinePage(lang, String(url.searchParams.get("rule")||"").slice(0,40)));
         }

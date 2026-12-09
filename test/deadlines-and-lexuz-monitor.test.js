@@ -88,3 +88,22 @@ test("every article the site cites is in the LexUZ watch baseline", () => {
   assert.deepEqual(missing, [], "Add them: run the lexuz-monitor workflow (or `node tools/lexuz-monitor.js --baseline`) and copy the new baseline into data/lexuz-watch.json");
   for (const r of RULES) for (const [law, n] of r.refs) assert.ok(cited[law] && cited[law].has(n), `deadline ref ${law}:${n} is watched`);
 });
+
+test("calendar file is served by the server for phones", () => {
+  const { icsFor, handleIcs } = require("../deadline-page");
+  const o = icsFor("uz", "lab-reinstatement", "2026-12-01");
+  assert.match(o.body, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(o.body, /DTSTART:20270301T040000Z\r\n/, "09:00 Tashkent on the last day");
+  assert.equal((o.body.match(/BEGIN:VALARM/g) || []).length, 3);
+  for (const line of o.body.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75, "folded: " + line);
+  assert.match(icsFor("ru", "crim-detention", "2026-12-01", "09:15").body, /DTEND:20261203T041500Z/);
+  assert.equal(icsFor("uz", "nope", "2026-12-01"), null);
+  assert.equal(icsFor("uz", "civ-appeal", "2026-02-31"), null);
+  const res = { writeHead(s, h) { this.s = s; this.h = h; }, end(b) { this.b = b; } };
+  const url = new URL("http://x/deadlines/ics?rule=civ-appeal&date=2026-11-07");
+  assert.equal(handleIcs({ method: "GET" }, res, "/deadlines/ics", "uz", url), true);
+  assert.equal(res.s, 200);
+  assert.equal(res.h["Content-Type"], "text/calendar; charset=utf-8");
+  assert.match(res.h["Content-Disposition"], /^inline; filename="verius-muddat-civ-appeal\.ics"$/);
+  assert.equal(handleIcs({ method: "GET" }, res, "/deadlines", "uz", url), false);
+});
