@@ -14080,6 +14080,25 @@ function ownerLoginPage(lang,msg=""){
   return accountPublicPage(lang,"Admin kirish",`<section class="accountAuth"><h1>Owner / Admin kirish</h1><p class="accountMuted">Owner email va OWNER_PASSWORD bilan kiring.</p><p class="accountMuted">Admin parolini unutdingizmi? Xavfsizlik uchun u oddiy email kodi bilan tiklanmaydi. Hosting Environment sozlamalarida OWNER_PASSWORD qiymatini yangilang va deploy yakunlangach yangi parol bilan kiring.</p>${msg?accountMessage(msg,"error"):""}<form class="accountForm" method="post" action="/admin/login?lang=${lang}"><label>Owner email<input name="email" type="email" required autocomplete="username"></label><label>Parol<input name="password" type="password" required autocomplete="current-password"></label><button class="accountButton gold">ADMIN PANELGA KIRISH</button></form></section>`);
 }
 
+// Owner email + OWNER_PASSWORD already verified: send the email code
+// (second factor) or finish the login when OWNER_2FA=off.
+async function ownerAfterPassword(res,lang){
+  const db=await accountLoadDb(), user=await ownerUpsert(db);
+  if(!OWNER_2FA_ENABLED){ await ownerFinishLogin(res,db,user,lang); return; }
+  // Second factor: a one-time code to the owner email. Fails closed: if the
+  // email cannot be sent there is no login (emergency switch: OWNER_2FA=off).
+  const code=accountSixDigitCode(), pending=crypto.randomBytes(24).toString("hex");
+  user.adminCodeHash=accountSessionHash(code+":"+pending); user.adminCodeExpiresAt=new Date(Date.now()+ADMIN_CODE_TTL_MS).toISOString(); user.adminCodeAttempts=0;
+  accountAudit(db,user.id,"admin_code_sent",{}); await accountSaveDb(db);
+  let sent=false; try{ sent=await accountSendEmail(OWNER_EMAIL,"VERIUS — admin kirish kodi",`Admin panelga kirish kodingiz: ${code}. Kod 10 daqiqa amal qiladi. Agar siz kirmayotgan bo‘lsangiz, OWNER_PASSWORD ni darhol almashtiring.`); }catch(e){ console.error("ADMIN 2FA EMAIL ERROR",e&&e.message); }
+  if(!sent){ console.error("ADMIN 2FA EMAIL NOT SENT"); sendHtml(res,ownerLoginPage(lang,"Tasdiqlash kodi emailga yuborilmadi. Email sozlamalarini tekshiring (favqulodda holatda Render’da OWNER_2FA=off)."),503); return; }
+  sendHtml(res,ownerCodePage(lang,pending));
+}
+function ownerPasswordMatches(email,password){
+  if(!OWNER_EMAIL || !OWNER_PASSWORD || email!==OWNER_EMAIL) return false;
+  return crypto.timingSafeEqual(crypto.createHash("sha256").update(String(password||"")).digest(),crypto.createHash("sha256").update(OWNER_PASSWORD).digest());
+}
+
 async function accountHandleRoutes(req,res,url,pathname,lang){
   if(req.method==="GET" && pathname==="/admin/setup"){
     accountRedirect(res,`/admin/login?lang=${lang}`); return true;
@@ -14096,18 +14115,9 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(!OWNER_EMAIL || !OWNER_PASSWORD){ sendHtml(res,ownerLoginPage(lang,"Render Environment’da OWNER_EMAIL va OWNER_PASSWORD o‘rnatilmagan."),500); return true; }
     const adminRetry=await getEffectiveLoginBlockSeconds("admin",email);
     if(adminRetry){res.setHeader("Retry-After",String(adminRetry));sendHtml(res,ownerLoginPage(lang,"Ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."),429);return true;}
-    if(email!==OWNER_EMAIL || !crypto.timingSafeEqual(crypto.createHash("sha256").update(String(f.password||"")).digest(),crypto.createHash("sha256").update(OWNER_PASSWORD).digest())){ await recordEffectiveLoginFailure("admin",email); alertEvent("FAILED_ADMIN_LOGIN",require("./request-limits").clientKey(req),"/admin/login"); sendHtml(res,ownerLoginPage(lang,"Admin email yoki parol noto‘g‘ri."),401); return true; }
+    if(!ownerPasswordMatches(email,f.password)){ await recordEffectiveLoginFailure("admin",email); alertEvent("FAILED_ADMIN_LOGIN",require("./request-limits").clientKey(req),"/admin/login"); sendHtml(res,ownerLoginPage(lang,"Admin email yoki parol noto‘g‘ri."),401); return true; }
     await clearEffectiveLoginFailures("admin",email);
-    const db=await accountLoadDb(), user=await ownerUpsert(db);
-    if(!OWNER_2FA_ENABLED){ await ownerFinishLogin(res,db,user,lang); return true; }
-    // Second factor: a one-time code to the owner email. Fails closed: if the
-    // email cannot be sent there is no login (emergency switch: OWNER_2FA=off).
-    const code=accountSixDigitCode(), pending=crypto.randomBytes(24).toString("hex");
-    user.adminCodeHash=accountSessionHash(code+":"+pending); user.adminCodeExpiresAt=new Date(Date.now()+ADMIN_CODE_TTL_MS).toISOString(); user.adminCodeAttempts=0;
-    accountAudit(db,user.id,"admin_code_sent",{}); await accountSaveDb(db);
-    let sent=false; try{ sent=await accountSendEmail(OWNER_EMAIL,"VERIUS — admin kirish kodi",`Admin panelga kirish kodingiz: ${code}. Kod 10 daqiqa amal qiladi. Agar siz kirmayotgan bo‘lsangiz, OWNER_PASSWORD ni darhol almashtiring.`); }catch(e){ console.error("ADMIN 2FA EMAIL ERROR",e&&e.message); }
-    if(!sent){ sendHtml(res,ownerLoginPage(lang,"Tasdiqlash kodi emailga yuborilmadi. Email sozlamalarini tekshiring (favqulodda holatda Render’da OWNER_2FA=off)."),503); return true; }
-    sendHtml(res,ownerCodePage(lang,pending)); return true;
+    await ownerAfterPassword(res,lang); return true;
   }
   if(req.method==="POST" && pathname==="/admin/login/verify"){
     const f=await readForm(req), pending=String(f.pending||""), code=String(f.code||"").replace(/\s+/g,"");
@@ -14132,6 +14142,15 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     // so /login cannot be used to confirm which address is the administrator's.
     const loginRetry=await getEffectiveLoginBlockSeconds("user",email);
     if(loginRetry){res.setHeader("Retry-After",String(loginRetry));sendHtml(res,accountLoginPage(lang,"Ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."),429);return true;}
+    // The owner may sign in here too, but only with the exact OWNER_EMAIL and
+    // OWNER_PASSWORD (then the email code is still required). A wrong password
+    // for the owner email gets the same generic failure as any account.
+    if(ownerPasswordMatches(email,f.password)){
+      const adminRetry=await getEffectiveLoginBlockSeconds("admin",email);
+      if(adminRetry){res.setHeader("Retry-After",String(adminRetry));sendHtml(res,accountLoginPage(lang,"Ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."),429);return true;}
+      await clearEffectiveLoginFailures("admin",email);
+      await ownerAfterPassword(res,lang); return true;
+    }
     if(!user || user.role!=="user" || !await accountVerifyPassword(f.password,user.passwordHash) || user.status!=="active"){ await recordEffectiveLoginFailure("user",email); alertEvent("FAILED_LOGIN",require("./request-limits").clientKey(req),"/login"); sendHtml(res,accountLoginPage(lang,"Email yoki parol noto‘g‘ri, yoki account faol emas."),401); return true; }
     if(!user.emailVerified){ accountRedirect(res,`/verify-email?lang=${lang}&email=${encodeURIComponent(email)}`); return true; }
     await clearEffectiveLoginFailures("user",email);
