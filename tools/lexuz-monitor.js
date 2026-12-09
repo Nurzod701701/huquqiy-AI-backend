@@ -68,7 +68,9 @@ function parseArticles(html, doc) {
       // LexUZ editorial notes are not the law; leave them out of the hash.
       .filter(s => s && !/^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?)/i.test(s))
       .join("\n");
-    out[h.number] = { id: h.id, doc, title: h.title, body };
+    const first = body.split("\n")[0] || "";
+    const title = h.title || first.replace(/^\d{1,4}(?:-\d{1,2})?-modda\.\s*/, "");
+    out[h.number] = { id: h.id, doc, title, body };
   });
   return out;
 }
