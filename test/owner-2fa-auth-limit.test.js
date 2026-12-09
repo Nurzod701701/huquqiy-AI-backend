@@ -92,3 +92,26 @@ test("auth limiter keys on the client address, not the shared proxy socket", () 
   assert.equal(guardSensitiveRequest(req(a), res()), false, "can be switched off");
   delete process.env.QOMUS_PILOT_AUTH_LIMIT;
 });
+
+test("owner can start sign-in from /login; wrong password there stays generic", { timeout: 60000 }, async () => {
+  let s = await startServer({});
+  try {
+    // correct owner credentials on the user login page -> the owner email-code step
+    let r = await s.post("/login", { email: OWNER, password: PASS });
+    assert.equal(r.status, 503, "goes to the owner flow (code email cannot be sent in tests)");
+    assert.match(await r.text(), /kodi emailga yuborilmadi/);
+    assert.doesNotMatch(r.headers.get("set-cookie") || "", /hq_session=[a-f0-9]/, "still no session without the code");
+    // wrong password for the owner email: same generic answer as any account
+    r = await s.post("/login", { email: OWNER, password: "wrong-" + PASS });
+    const body = await r.text();
+    assert.match(body, /Email yoki parol noto‘g‘ri/);
+    assert.doesNotMatch(body, /admin|Owner/i, "does not reveal that this is the admin email");
+  } finally { s.stop(); }
+  s = await startServer({ OWNER_2FA: "off" });
+  try {
+    const r = await s.post("/login", { email: OWNER.toUpperCase(), password: PASS });
+    assert.equal(r.status, 302);
+    assert.match(r.headers.get("location") || "", /^\/admin/);
+    assert.match(r.headers.get("set-cookie") || "", /hq_session=[a-f0-9]{64}/);
+  } finally { s.stop(); }
+});
