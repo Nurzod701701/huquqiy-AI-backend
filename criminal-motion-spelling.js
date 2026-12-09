@@ -89,4 +89,4 @@ function correctNarrativeFields(form){
   }
   return {form:next,count};
 }
-module.exports={correctSpelling,correctNarrativeFields,NARRATIVE_FIELDS,PRESERVE_FIELDS,REPLACEMENTS};
+module.exports={correctSpelling,correctNarrativeFields,NARRATIVE_FIELDS,PRESERVE_FIELDS,REPLACEMENTS,TOKEN};
