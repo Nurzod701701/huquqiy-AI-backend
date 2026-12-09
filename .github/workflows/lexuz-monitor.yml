@@ -31,8 +31,7 @@ jobs:
         run: node tools/lexuz-monitor.js --show $(node -e 'const r=require("./deadline-rules").RULES;const m={};for(const x of r)for(const [l,n] of x.refs)(m[l]=m[l]||new Set()).add(n);console.log(Object.entries(m).map(([l,s])=>l+":"+[...s].join(",")).join(" "))')
       - name: TEMP probe
         if: github.event_name == 'pull_request'
-        run: |
-          for spec in "fpk muddat" "fpk apellyatsiya" "fpk kassatsiya" "fpk qonuniy kuch" "iqtisodiy qonuniy kuch" "jpk muddat" "mehnat muddat" "mehnat nizo" "mjtk muddat" "mjtk shikoyat" "fuqarolik da" ; do echo "### FIND $spec"; node tools/lexuz-monitor.js --find $spec || true; done
+        run: node tools/lexuz-monitor.js --show fpk:385-1,405-1,264,151 iqtisodiy:192 jpk:314,315,226,241,377,497-4 mehnat:9,554,556,560 mjtk:316,324-3,324-14 fuqarolik:154 || true
       - name: New baseline (copy into data/lexuz-watch.json after review)
         run: cat new-baseline.json
       - uses: actions/upload-artifact@v4
