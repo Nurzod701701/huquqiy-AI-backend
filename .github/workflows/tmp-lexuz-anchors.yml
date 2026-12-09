@@ -1,0 +1,15 @@
+name: tmp-lexuz-anchors
+on:
+  push:
+    branches: [tmp/lexuz-jpk-anchors]
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/extract-lexuz-anchors.js 111460 > jpk.json
+      - run: node -e 'const j=require("./jpk.json");console.log("COUNT",j.count);for(const n of ["48","49","50","51","55","56","66","94","95-1","97","116","117","118","217","221","225","226","230","241","324","329","330","333","338","358","377","497-4","528"])console.log("ANCHOR",n,j.anchors[n])'
+      - uses: actions/upload-artifact@v4
+        with: { name: jpk-anchors, path: jpk.json }
