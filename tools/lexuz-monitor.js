@@ -66,7 +66,7 @@ function parseArticles(html, doc) {
     const raw = html.slice(h.at, i + 1 < heads.length ? heads[i + 1].at : h.at + 40000);
     const body = text(raw).split("\n").map(s => s.replace(/\s+/g, " ").trim())
       // LexUZ editorial notes are not the law; leave them out of the hash.
-      .filter(s => s && !/^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?)/i.test(s))
+      .filter(s => s && !/^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[OKOZ:|\d\.\d\d\.00\.00\.00 )/i.test(s))
       .join("\n");
     const first = body.split("\n")[0] || "";
     const title = h.title || first.replace(/^\d{1,4}(?:-\d{1,2})?-modda\.\s*/, "");
