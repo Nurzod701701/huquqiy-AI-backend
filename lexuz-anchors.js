@@ -12,6 +12,7 @@ const BASE = {
   iqtisodiy: "https://lex.uz/docs/-3523891",
   jinoyat: "https://lex.uz/docs/-111453",
   jpk: "https://lex.uz/docs/-111460",
+  mjtk: "https://lex.uz/docs/-97664",
   fpk: "https://lex.uz/docs/-3517337"
 };
 
