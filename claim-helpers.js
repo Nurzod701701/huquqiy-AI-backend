@@ -59,7 +59,9 @@ function legalBasisFor(type, lang) {
   const head = lang === "ru" ? "Гражданский кодекс Республики Узбекистан (названия статей сверены с LexUZ):"
     : lang === "en" ? "Civil Code of Uzbekistan (article titles checked against LexUZ):"
     : "O‘zbekiston Respublikasi Fuqarolik kodeksi (modda nomlari LexUZ bilan solishtirilgan):";
-  return head + "\n" + rows.map(([, n, title, url]) => `- ${n}-modda — ${title} (${url})`).join("\n") +
+  // Exact article link on LexUZ, so a copied link opens the article itself.
+  const exact = n => require("./lexuz-anchors").articleUrl("fuqarolik", n);
+  return head + "\n" + rows.map(([, n, title, url]) => `- ${n}-modda — ${title} (${exact(n) || url})`).join("\n") +
     "\nFaqat ushbu faktlarga haqiqatan tegishli moddalarni keltiring; ro‘yxatda yo‘q modda raqamini qo‘shmang.";
 }
 

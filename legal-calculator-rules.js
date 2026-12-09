@@ -24,6 +24,6 @@ function calculateAliment({children,income}={}) {
  return {children:n,share,proportional,minimumPerChild,minimumTotal,
    indicative:Math.max(proportional,minimumTotal),mhtEKM:MHTEKM.amount,
    effectiveFrom:MHTEKM.effectiveFrom,source:MHTEKM.source,
-   legalSource:FAMILY_CODE_URL,preliminary:true};
+   legalSource:require("./lexuz-anchors").articleUrl("oila",99)||FAMILY_CODE_URL,preliminary:true};
 }
 module.exports={calculateAliment,MHTEKM,FAMILY_CODE_URL};

@@ -36,3 +36,26 @@ test("/lexuz redirect handles JPK and 95-1 style numbers", () => {
   assert.equal(res.s, 302);
   assert.equal(res.h.Location, "https://lex.uz/docs/-111460#-3644484");
 });
+
+// renderLegalAnswer lives in server.js; load just that part for a unit test.
+function loadRenderLegalAnswer() {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "server.js"), "utf8");
+  const start = src.indexOf("const ARTICLE_LAWS = [");
+  const fnStart = src.indexOf("function renderLegalAnswer(text)", start);
+  const end = src.indexOf("\n}\n", fnStart) + 3;
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return new Function("require", "esc", src.slice(start, end) + "\nreturn renderLegalAnswer;")(id => require(require("node:path").join(__dirname, "..", id)), esc);
+}
+
+test("AI answers link every supported code to the exact article", () => {
+  const render = loadRenderLegalAnswer();
+  const href = html => (html.match(/href="([^"]+)"/) || [])[1];
+  assert.equal(href(render("JPK 221-moddasi bo‘yicha ushlab turiladi")), "https://lex.uz/docs/-111460#-254609");
+  assert.equal(href(render("Jinoyat-protsessual kodeksining 95¹-moddasi")), "https://lex.uz/docs/-111460#-3644484");
+  assert.equal(href(render("Jinoyat kodeksining 168-moddasi")), "https://lex.uz/docs/-111453#-310589");
+  assert.match(href(render("Fuqarolik protsessual kodeksining 189-moddasi")), /^https:\/\/lex\.uz\/docs\/-3517337#-\d+$/);
+  assert.equal(href(render("Oila kodeksi 38-modda")), "https://lex.uz/docs/-104720#-158836");
+  assert.match(href(render("Fuqarolik kodeksining 735-moddasi")), /^https:\/\/lex\.uz\/docs\/-180552#-\d+$/);
+  // nearest code wins: Oila kodeksi mentioned earlier, Mehnat kodeksi right before the number
+  assert.match(href(render("Oila kodeksi bilan birga Mehnat kodeksining 160-moddasi")), /^https:\/\/lex\.uz\/docs\/-6257288#-\d+$/);
+});
