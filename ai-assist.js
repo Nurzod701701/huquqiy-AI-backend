@@ -133,7 +133,7 @@ const UI = {
     pageOutput: "Sahifadagi tekshiruv natijasi",
     note: "AI natijasi yuridik xulosa emas. Moddalar va muddatlarni LexUZdagi amaldagi matn bilan tekshiring.",
     errors: {
-      empty: "Avval sahifadagi maydonlarni to‘ldiring (kamida bir necha jumla).",
+      empty: "Avval vaziyatingiz yoki hujjat matnini sahifadagi maydonga yozing — kamida 2–3 jumla.",
       privacy: "Matnda maxfiy ma’lumot (parol, kalit, karta ma’lumoti va h.k.) bor. Uni olib tashlab, qayta urinib ko‘ring.",
       consent: "Rozilik belgilanmagan yoki matn o‘zgargan. Qayta urinib ko‘ring.",
       busy: "So‘rovlar juda ko‘p. Bir necha daqiqadan keyin qayta urinib ko‘ring.",
@@ -154,7 +154,7 @@ const UI = {
     pageOutput: "Результат проверки на странице",
     note: "Результат AI не является юридическим заключением. Сверяйте статьи и сроки с действующим текстом LexUZ.",
     errors: {
-      empty: "Сначала заполните поля на странице (хотя бы несколько предложений).",
+      empty: "Сначала опишите ситуацию или вставьте текст в поле на странице — хотя бы 2–3 предложения.",
       privacy: "В тексте есть конфиденциальные данные (пароль, ключ, данные карты и т.п.). Удалите их и повторите.",
       consent: "Согласие не отмечено или текст изменён. Повторите попытку.",
       busy: "Слишком много запросов. Повторите через несколько минут.",
@@ -175,7 +175,7 @@ const UI = {
     pageOutput: "Page check result",
     note: "AI output is not a legal opinion. Verify articles and deadlines against the current LexUZ text.",
     errors: {
-      empty: "Fill in the fields on this page first (at least a few sentences).",
+      empty: "First describe your situation or paste the text into the field on this page — at least 2–3 sentences.",
       privacy: "The text contains secrets (password, key, card data, etc.). Remove them and try again.",
       consent: "Consent missing or the text changed. Please try again.",
       busy: "Too many requests. Please try again in a few minutes.",
