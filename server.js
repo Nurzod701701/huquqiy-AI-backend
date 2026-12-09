@@ -13701,6 +13701,17 @@ function accountSameOriginPost(req){
 }
 function accountMessage(text,type="info"){ return `<div class="accountAlert ${type}">${esc(text)}</div>`; }
 
+const RESET_RESPONSE_FLOOR_MS=Number(process.env.RESET_RESPONSE_FLOOR_MS||1500);
+// Delays the final write of this response until at least ms after the request
+// started, whichever branch produced it.
+function accountResponseFloor(res,ms){
+  const started=Date.now(), writeHead=res.writeHead.bind(res), end=res.end.bind(res);
+  let pending=null;
+  const wait=()=>{ const left=ms-(Date.now()-started); return left>0?new Promise(r=>setTimeout(r,left)):null; };
+  res.writeHead=(...a)=>{ if(pending) return res; pending=a; return res; };
+  res.end=(...a)=>{ const go=()=>{ if(pending) writeHead(...pending); end(...a); }; const w=wait(); if(w) w.then(go); else go(); return res; };
+  return Promise.resolve();
+}
 async function accountSendEmail(to,subject,text){
   // Production: confirmed domain on Resend OR authenticated SMTP.
   // Never treat a failed email as delivered or skip verification.
@@ -14083,7 +14094,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(!OWNER_EMAIL || !OWNER_PASSWORD){ sendHtml(res,ownerLoginPage(lang,"Render Environment’da OWNER_EMAIL va OWNER_PASSWORD o‘rnatilmagan."),500); return true; }
     const adminRetry=await getEffectiveLoginBlockSeconds("admin",email);
     if(adminRetry){res.setHeader("Retry-After",String(adminRetry));sendHtml(res,ownerLoginPage(lang,"Ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."),429);return true;}
-    if(email!==OWNER_EMAIL || !crypto.timingSafeEqual(crypto.createHash("sha256").update(String(f.password||"")).digest(),crypto.createHash("sha256").update(OWNER_PASSWORD).digest())){ await recordEffectiveLoginFailure("admin",email); alertEvent("FAILED_ADMIN_LOGIN",req.socket.remoteAddress,"/admin/login"); sendHtml(res,ownerLoginPage(lang,"Admin email yoki parol noto‘g‘ri."),401); return true; }
+    if(email!==OWNER_EMAIL || !crypto.timingSafeEqual(crypto.createHash("sha256").update(String(f.password||"")).digest(),crypto.createHash("sha256").update(OWNER_PASSWORD).digest())){ await recordEffectiveLoginFailure("admin",email); alertEvent("FAILED_ADMIN_LOGIN",require("./request-limits").clientKey(req),"/admin/login"); sendHtml(res,ownerLoginPage(lang,"Admin email yoki parol noto‘g‘ri."),401); return true; }
     await clearEffectiveLoginFailures("admin",email);
     const db=await accountLoadDb(), user=await ownerUpsert(db);
     if(!OWNER_2FA_ENABLED){ await ownerFinishLogin(res,db,user,lang); return true; }
@@ -14105,7 +14116,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(!/^\d{6}$/.test(code) || expected.length!==got.length || !crypto.timingSafeEqual(expected,got)){
       user.adminCodeAttempts=(user.adminCodeAttempts||0)+1;
       const locked=user.adminCodeAttempts>=CODE_MAX_ATTEMPTS;
-      if(locked){ delete user.adminCodeHash; delete user.adminCodeExpiresAt; accountAudit(db,user.id,"admin_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",req.socket.remoteAddress,"/admin/login/verify"); }
+      if(locked){ delete user.adminCodeHash; delete user.adminCodeExpiresAt; accountAudit(db,user.id,"admin_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",require("./request-limits").clientKey(req),"/admin/login/verify"); }
       await accountSaveDb(db);
       sendHtml(res,locked?ownerLoginPage(lang,"Kod ko‘p marta noto‘g‘ri kiritildi. Qaytadan kiring."):ownerCodePage(lang,pending,"Kod noto‘g‘ri."),401); return true;
     }
@@ -14119,7 +14130,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     // so /login cannot be used to confirm which address is the administrator's.
     const loginRetry=await getEffectiveLoginBlockSeconds("user",email);
     if(loginRetry){res.setHeader("Retry-After",String(loginRetry));sendHtml(res,accountLoginPage(lang,"Ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."),429);return true;}
-    if(!user || user.role!=="user" || !await accountVerifyPassword(f.password,user.passwordHash) || user.status!=="active"){ await recordEffectiveLoginFailure("user",email); alertEvent("FAILED_LOGIN",req.socket.remoteAddress,"/login"); sendHtml(res,accountLoginPage(lang,"Email yoki parol noto‘g‘ri, yoki account faol emas."),401); return true; }
+    if(!user || user.role!=="user" || !await accountVerifyPassword(f.password,user.passwordHash) || user.status!=="active"){ await recordEffectiveLoginFailure("user",email); alertEvent("FAILED_LOGIN",require("./request-limits").clientKey(req),"/login"); sendHtml(res,accountLoginPage(lang,"Email yoki parol noto‘g‘ri, yoki account faol emas."),401); return true; }
     if(!user.emailVerified){ accountRedirect(res,`/verify-email?lang=${lang}&email=${encodeURIComponent(email)}`); return true; }
     await clearEffectiveLoginFailures("user",email);
     user.lastLoginAt=accountNow(); accountAudit(db,user.id,"login",{}); await accountSaveDb(db); await accountSetSession(res,user.id); accountRedirect(res,`/?lang=${lang}`); return true;
@@ -14128,7 +14139,8 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
   if(req.method==="POST" && pathname==="/register"){
     const f=await readForm(req), email=accountEmail(f.email); const db=await accountLoadDb();
     const firstName=String(f.firstName||"").trim(), lastName=String(f.lastName||"").trim();
-    if(!firstName||!lastName||firstName.length>60||lastName.length>60||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||String(f.password||"").length<8||f.password!==f.password2||f.terms!=="yes"){ sendHtml(res,accountRegisterPage(lang,"Ism va familiya 1–60 belgi, email to‘g‘ri formatda, parol esa kamida 8 belgi bo‘lishi kerak."),400); return true; }
+    if(!firstName||!lastName||firstName.length>60||lastName.length>60||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||String(f.password||"").length<8||f.password!==f.password2||f.terms!=="yes"){ sendHtml(res,accountRegisterPage(lang,"Ism va familiya 1–60 belgi, email to‘g‘ri formatda, parol esa kamida 8 belgi (harf va raqam bilan) bo‘lishi kerak."),400); return true; }
+    { const pp=require("./password-policy"), problem=pp.passwordProblem(f.password,{email,firstName,lastName}); if(problem){ sendHtml(res,accountRegisterPage(lang,pp.passwordMessage(problem,getLang(lang))),400); return true; } }
     if(email===OWNER_EMAIL){ sendHtml(res,accountRegisterPage(lang,"Bu email ro‘yxatdan o‘tgan. Kirish yoki parolni tiklashdan foydalaning."),409); return true; }
     const existing=db.users.find(u=>u.email===email);
     if(existing){
@@ -14175,7 +14187,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(!await accountVerifyPassword(f.code,user.verificationCodeHash)){
       await recordEffectiveLoginFailure("verify",email);
       user.verificationAttempts=(Number(user.verificationAttempts)||0)+1;
-      if(user.verificationAttempts>=CODE_MAX_ATTEMPTS){ delete user.verificationCodeHash; delete user.verificationExpiresAt; accountAudit(db,user.id,"verification_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",req.socket.remoteAddress,"/verify-email"); }
+      if(user.verificationAttempts>=CODE_MAX_ATTEMPTS){ delete user.verificationCodeHash; delete user.verificationExpiresAt; accountAudit(db,user.id,"verification_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",require("./request-limits").clientKey(req),"/verify-email"); }
       await accountSaveDb(db);
       sendHtml(res,accountVerifyPage(lang,email,user.verificationCodeHash?"Kod noto‘g‘ri yoki muddati tugagan.":"Juda ko‘p noto‘g‘ri urinish. Yangi kod so‘rang."),400); return true;
     }
@@ -14190,6 +14202,9 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     sendHtml(res,accountPublicPage(lang,rfui.title(lang),rfui.stepEmail(lang))); return true;
   }
   if(req.method==="POST" && pathname==="/forgot-password"){
+    // Same minimum response time whether or not the address has an account,
+    // so the email-sending delay does not reveal registered addresses.
+    await accountResponseFloor(res,RESET_RESPONSE_FLOOR_MS);
     const rfui=require("./reset-flow-ui"), t=rfui.messages(lang);
     const f=await readForm(req);
     const email=accountEmail(f.email);
@@ -14245,7 +14260,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(!await accountVerifyPassword(String(f.code||"").replace(/\D/g,""),user.resetCodeHash)){
       await recordEffectiveLoginFailure("reset",email);
       user.resetAttempts=(Number(user.resetAttempts)||0)+1;
-      if(user.resetAttempts>=CODE_MAX_ATTEMPTS){ delete user.resetCodeHash; delete user.resetExpiresAt; accountAudit(db,user.id,"reset_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",req.socket.remoteAddress,"/reset-password"); }
+      if(user.resetAttempts>=CODE_MAX_ATTEMPTS){ delete user.resetCodeHash; delete user.resetExpiresAt; accountAudit(db,user.id,"reset_code_locked",{}); alertEvent("CODE_BRUTE_FORCE",require("./request-limits").clientKey(req),"/reset-password"); }
       await accountSaveDb(db); codeStep(user.resetCodeHash?t.errCode:t.errLocked,400); return true;
     }
     await clearEffectiveLoginFailures("reset",email);
@@ -14273,6 +14288,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     const again=(error)=>sendHtml(res,accountPublicPage(lang,rfui.title(lang),rfui.stepPassword(lang,{token,error})),400);
     if(password.length<8||password.length>200||password!==String(f.password2||"")){ again(t.errPass); return true; }
     if(password.trim().toLowerCase()===String(user.email||"").toLowerCase()){ again(t.errSameEmail); return true; }
+    { const pp=require("./password-policy"), problem=pp.passwordProblem(password,{email:user.email,firstName:user.firstName,lastName:user.lastName}); if(problem){ again(pp.passwordMessage(problem,getLang(lang))); return true; } }
     user.passwordHash=await accountHashPassword(password);
     delete user.resetTokenHash; delete user.resetTokenExpiresAt; delete user.resetSentAt; user.resetAttempts=0; user.updatedAt=accountNow();
     db.sessions=db.sessions.filter(s=>s.userId!==user.id);
@@ -14355,7 +14371,7 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
       if(!firstName||!lastName||firstName.length>60||lastName.length>60){sendHtml(res,accountProfilePage(lang,u,"Ism va familiya 1–60 belgidan iborat bo‘lishi kerak.",true),400);return true;}
       u.firstName=firstName;u.lastName=lastName;u.updatedAt=accountNow();accountAudit(db,u.id,"profile_updated",{});await accountSaveDb(db);sendHtml(res,accountProfilePage(lang,u,(lang==="ru"?"Профиль сохранён.":lang==="en"?"Profile saved.":"Profil saqlandi.")));return true;}
     if(req.method==="GET" && pathname==="/account/security"){sendHtml(res,accountSecurityPage(lang,user));return true;}
-    if(req.method==="POST" && pathname==="/account/security"){const f=await readForm(req),db=await accountLoadDb(),u=db.users.find(x=>x.id===user.id);let msg="Parol yangilandi.";if(!await accountVerifyPassword(f.currentPassword,u.passwordHash)||String(f.newPassword||"").length<8||f.newPassword!==f.newPassword2){msg="Joriy parol yoki yangi parol ma’lumotlarida xato.";}else{u.passwordHash=await accountHashPassword(f.newPassword);db.sessions=db.sessions.filter(s=>s.userId!==u.id);accountAudit(db,u.id,"password_changed",{});await accountSaveDb(db);await accountSetSession(res,u.id);}sendHtml(res,accountSecurityPage(lang,u,msg));return true;}
+    if(req.method==="POST" && pathname==="/account/security"){const f=await readForm(req),db=await accountLoadDb(),u=db.users.find(x=>x.id===user.id);let msg="Parol yangilandi.";const pp=require("./password-policy"),problem=pp.passwordProblem(f.newPassword,{email:u.email,firstName:u.firstName,lastName:u.lastName});if(!await accountVerifyPassword(f.currentPassword,u.passwordHash)||String(f.newPassword||"").length<8||f.newPassword!==f.newPassword2){msg="Joriy parol yoki yangi parol ma’lumotlarida xato.";}else if(problem){msg=pp.passwordMessage(problem,getLang(lang));}else{u.passwordHash=await accountHashPassword(f.newPassword);db.sessions=db.sessions.filter(s=>s.userId!==u.id);accountAudit(db,u.id,"password_changed",{});await accountSaveDb(db);await accountSetSession(res,u.id);}sendHtml(res,accountSecurityPage(lang,u,msg));return true;}
     if(req.method==="GET" && pathname==="/account/settings"){sendHtml(res,accountSettingsPage(lang,user));return true;}
     if(req.method==="GET" && pathname==="/account/data-export"){const data=require("./account-rights").exportUserData(await accountLoadDb(),user.id);const body=JSON.stringify(data,null,2);res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Content-Disposition":`attachment; filename="verius-data-${String(user.id).replace(/[^A-Za-z0-9-]/g,"")}.json"`,"Cache-Control":"no-store"});res.end(body);return true;}
     if(req.method==="POST" && pathname==="/account/delete"){const f=await readForm(req),db=await accountLoadDb(),u=db.users.find(x=>x.id===user.id);const L=getLang(lang);
