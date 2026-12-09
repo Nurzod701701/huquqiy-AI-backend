@@ -8404,48 +8404,10 @@ function documentsPage(lang) {
 // ======================================================
 
 
+// Per-type questions live in claim-forms.js: each claim type shows only the
+// questions that belong to it.
 function claimSpecificFields(type, lang) {
-  const L=(uz,ru,en)=>lang==="ru"?ru:lang==="en"?en:uz;
-  const input=(name,label,ph="",required=false)=>`<div class="formGroup"><label>${esc(label)}${required?" *":""}</label><input name="${esc(name)}" placeholder="${esc(ph)}" ${required?"required":""}></div>`;
-  const area=(name,label,ph="",required=false)=>`<div class="formGroup full"><label>${esc(label)}${required?" *":""}</label><textarea name="${esc(name)}" placeholder="${esc(ph)}" ${required?"required":""}></textarea></div>`;
-  const select=(name,label,opts,required=false)=>`<div class="formGroup"><label>${esc(label)}${required?" *":""}</label><select name="${esc(name)}" ${required?"required":""}><option value="">${esc(L("Tanlang","Выберите","Select"))}</option>${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select></div>`;
-
-  if(type==="divorce_claim") return `
-    ${input("marriage_date",L("Nikoh qayd etilgan sana","Дата регистрации брака","Marriage registration date"),"",true)}
-    ${input("marriage_registry",L("Nikoh qayd etilgan FHDYO organi","Орган ЗАГС","Registry office"),"",true)}
-    ${select("minor_children",L("Umumiy voyaga yetmagan farzand bormi?","Есть общие несовершеннолетние дети?","Any common minor children?"),[["yes",L("Ha","Да","Yes")],["no",L("Yo‘q","Нет","No")]],true)}
-    ${area("children_details",L("Agar bo‘lsa: har bir bolaning F.I.Sh., tug‘ilgan sanasi va hozir kim bilan yashashi","Если есть: Ф.И.О., дата рождения и с кем проживает каждый ребёнок","If yes: each child's name, date of birth and current residence"))}
-    ${area("divorce_reason",L("Nikohni bekor qilish sabablari va birga yashash qachondan to‘xtagan","Причины развода и с какого времени прекращено совместное проживание","Reasons for divorce and when cohabitation ended"),"",true)}
-    ${select("other_party_consent",L("Javobgar nikohdan ajralishga rozimi?","Согласен ли ответчик на развод?","Does defendant consent to divorce?"),[["yes",L("Ha","Да","Yes")],["no",L("Yo‘q","Нет","No")],["unknown",L("Noma’lum","Неизвестно","Unknown")]])}
-    ${select("ask_child_residence",L("Shu da’voda bolaning yashash joyini belgilashni ham so‘raysizmi?","Просите определить место жительства ребёнка в этом иске?","Also request determination of child's residence?"),[["no",L("Yo‘q","Нет","No")],["yes",L("Ha","Да","Yes")]])}
-    ${select("ask_alimony",L("Shu da’voda aliment undirishni ham so‘raysizmi?","Просите взыскать алименты в этом иске?","Also request child support?"),[["no",L("Yo‘q","Нет","No")],["yes",L("Ha","Да","Yes")]])}
-    ${select("ask_property",L("Shu da’voda mol-mulkni bo‘lishni ham so‘raysizmi?","Просите разделить имущество в этом иске?","Also request property division?"),[["no",L("Yo‘q","Нет","No")],["yes",L("Ha","Да","Yes")]])}
-  `;
-  if(type==="aliment_claim") return `
-    ${area("children_details",L("Har bir bola: F.I.Sh., tug‘ilgan sana va kim bilan yashaydi","Каждый ребёнок: Ф.И.О., дата рождения и с кем проживает","Each child: name, birth date and residence"),"",true)}
-    ${input("payer_work",L("Javobgarning ish joyi (ma’lum bo‘lsa)","Место работы ответчика","Defendant employer, if known"))}
-    ${input("payer_income",L("Javobgarning oylik daromadi (ma’lum bo‘lsa)","Месячный доход ответчика","Defendant monthly income, if known"))}
-    ${select("income_type",L("Daromad turi","Характер дохода","Income type"),[["stable",L("Barqaror/rasmiy","Стабильный/официальный","Stable/official")],["variable",L("O‘zgaruvchan/norasmiy","Переменный/неофициальный","Variable/informal")],["unknown",L("Noma’lum","Неизвестно","Unknown")]])}
-    ${area("child_expenses",L("Bola xarajatlari va alohida ehtiyojlari","Расходы и особые потребности ребёнка","Child expenses and special needs"))}
-  `;
-  if(type==="property_claim") return `
-    ${area("property_list",L("Har bir mol-mulkni alohida yozing: turi, manzili/markasi, kadastr/VIN, olish sanasi, kim nomida, olish qiymati va hozirgi bozor qiymati","Каждый объект: вид, адрес/марка, кадастр/VIN, дата приобретения, владелец, цена приобретения и текущая рыночная стоимость","Each asset: type, address/make, cadastral/VIN, acquisition date, registered owner, purchase and current market value"),"",true)}
-    ${area("funding_source",L("Mol-mulk qaysi mablag‘ hisobidan olingan? Kredit/ipoteka/qarz bormi?","Источник средств; кредит/ипотека/долг?","Source of funds; any loan/mortgage/debt?"),"",true)}
-    ${area("separate_property",L("Nikohdan oldingi, hadya yoki meros mulki bormi?","Есть добрачное, подаренное или наследственное имущество?","Any pre-marital, gifted or inherited property?"))}
-    ${area("major_improvements",L("Ta’mir, rekonstruksiya yoki katta qo‘shimcha mablag‘ sarflanganmi?","Были существенные улучшения/вложения?","Any major improvements/investments?"))}
-    ${input("requested_share",L("Talab qilinayotgan ulush (%)","Требуемая доля (%)","Requested share (%)"),"50")}
-  `;
-  if(type.startsWith("employment_")) return `
-    ${input("employer_name",L("Ish beruvchining to‘liq nomi","Полное наименование работодателя","Full employer name"),"",true)}
-    ${input("position",L("Lavozim/kasb","Должность/профессия","Position/profession"),"",true)}
-    ${input("employment_start",L("Ish boshlagan sana","Дата начала работы","Employment start date"))}
-    ${input("contract_details",L("Mehnat shartnomasi raqami va sanasi","Номер и дата трудового договора","Employment contract number/date"))}
-    ${input("dismissal_details",L("Bo‘shatish buyruği: sana, raqam va asos (bo‘lsa)","Приказ об увольнении: дата, номер, основание","Dismissal order: date, number, basis"))}
-    ${input("salary",L("Oylik ish haqi","Месячная зарплата","Monthly salary"))}
-    ${area("employment_calculation",L("Undiriladigan ish haqi/kompensatsiya davri va hisob-kitobi","Период и расчёт зарплаты/компенсации","Period and calculation of wages/compensation"))}
-    ${area("employment_violation",L("Qaysi harakat yoki qaror noqonuniy deb hisoblanmoqda?","Какое действие/решение оспаривается?","Which action/decision is disputed?"),"",true)}
-  `;
-  return "";
+  return require("./claim-forms").renderFields(type, lang, esc);
 }
 
 function claimLegalBasis(type, lang){
@@ -8488,6 +8450,16 @@ Da’vo bahosi va har bir obyektning qiymatini foydalanuvchi bergan ma’lumot a
 `Семейный кодекс Республики Узбекистан: статьи 23, 25, 27 и 28 об общем и личном имуществе супругов, разделе, долях и общих долгах.`,
 `Family Code of Uzbekistan: Articles 23, 25, 27 and 28 on marital/separate property, division, shares and common debts.`
     );
+  if(String(type).startsWith("employment_")) return common+"\n"+L(
+`O‘zbekiston Respublikasi Mehnat kodeksi (2022-yil 28-oktabr, 2023-yil 30-apreldan amalda) va Oliy sud Plenumining 2023-yil 20-noyabrdagi 26-son qarori (lex.uz/docs/-6684613):
+- 559-modda — ishga tiklash to‘g‘risidagi nizolar bevosita sudda ko‘riladi.
+- 560-modda — ishga tiklash to‘g‘risidagi da’vo bo‘shatish buyrug‘i nusxasi topshirilgan kundan boshlab uch oy ichida beriladi.
+- 562-modda — xodim yakka tartibdagi mehnat nizolari bo‘yicha sud xarajatlarini to‘lamaydi.
+- 174-modda — xodimning iltimosiga ko‘ra sud ishga tiklash o‘rniga qo‘shimcha kompensatsiya undirishi mumkin.
+Majburiy progul uchun o‘rtacha ish haqi va ma’naviy zarar faqat foydalanuvchi so‘ragan bo‘lsa (ask_* = yes) talab sifatida yozilsin.`,
+`Трудовой кодекс Республики Узбекистан (2022) и Постановление Пленума Верховного суда от 20.11.2023 № 26: ст. 559, 560 (иск о восстановлении — в течение трёх месяцев), 562 (работник не несёт судебных расходов), 174.`,
+`Labour Code of Uzbekistan (2022) and Supreme Court Plenum Resolution No 26 of 20.11.2023: Arts. 559, 560 (reinstatement claim within three months), 562 (employee bears no court costs), 174.`
+  );
   return common;
 }
 
@@ -8576,14 +8548,20 @@ region.addEventListener('change',renderDistricts);district.addEventListener('cha
 })();</script>
           <div class="formGroup"><label>${esc(L("Da’vogar F.I.Sh. *","Ф.И.О. истца *","Claimant full name *"))}</label><input name="claimant" required></div>
           <div class="formGroup"><label>${esc(L("Javobgar F.I.Sh. *","Ф.И.О. ответчика *","Defendant full name *"))}</label><input name="defendant" required></div>
-          <div class="formGroup full"><label>${esc(L("Da’vogar manzili, telefon va e-pochta","Адрес, телефон и e-mail истца","Claimant address, phone and email"))}</label><input name="claimant_contact"></div>
-          <div class="formGroup full"><label>${esc(L("Javobgar manzili va ma’lum aloqa ma’lumotlari","Адрес и известные контакты ответчика","Defendant address and known contacts"))}</label><input name="defendant_contact"></div>
+          <div class="formGroup full"><label>${esc(L("Da’vogarning yashash manzili *, telefon va e-pochta","Место жительства истца *, телефон и e-mail","Claimant's address *, phone and email"))}</label><input name="claimant_contact" required placeholder="${esc(L("Masalan: Toshkent sh., Yunusobod t., 4-mavze, 12-uy, 5-xonadon; +998 90 123 45 67","Например: г. Ташкент, Юнусабадский р-н, ...; +998 90 123 45 67","e.g. Tashkent, Yunusobod district, ...; +998 90 123 45 67"))}"></div>
+          <div class="formGroup full"><label>${esc(L("Javobgarning manzili * (tashkilot bo‘lsa — yuridik manzili)","Адрес ответчика * (для организации — юридический адрес)","Defendant's address * (for a company — registered address)"))}</label><input name="defendant_contact" required></div>
+          <div class="formGroup full"><label>${esc(require("./claim-forms").t(require("./claim-forms").COMMON_REP,lang))}</label><input name="representative"></div>
+          <h3 style="grid-column:1/-1;margin:18px 0 4px">${esc(L("Ushbu da’vo turiga oid savollar","Вопросы по этому виду иска","Questions for this type of claim"))}</h3>
           ${claimSpecificFields(selectedType.id,lang)}
           <div class="formGroup full"><label>${esc(L("Ish holatlari — faqat aniq faktlar *","Обстоятельства дела — только точные факты *","Case facts — exact facts only *"))}</label><textarea name="facts" required placeholder="${esc(L("Voqealarni sana va ketma-ketlik bilan yozing.","Изложите события по датам и последовательно.","Describe events chronologically with dates."))}"></textarea></div>
-          <div class="formGroup full"><label>${esc(L("Suddan aynan nima so‘raysiz? *","Что именно вы просите у суда? *","Exactly what relief do you request? *"))}</label><textarea name="request"></textarea></div>
-          ${require("./claim-helpers").isMonetary(selectedType.id)?`<div class="formGroup"><label>${esc(L("Da’vo bahosi (so‘m)","Цена иска (сум)","Claim value (UZS)"))}</label><input name="claim_amount" inputmode="numeric" pattern="[0-9 ]{1,18}" placeholder="${esc(L("Masalan: 150000000","Например: 150000000","e.g. 150000000"))}"></div>
-          <div class="formGroup"><label>${esc(L("Davlat bojidan ozodmisiz?","Освобождены ли вы от госпошлины?","Are you exempt from the court fee?"))}</label><select name="fee_exemption"><option value="unknown">${esc(L("Bilmayman","Не знаю","Not sure"))}</option><option value="no">${esc(L("Yo‘q, boj to‘layman","Нет, оплачиваю","No, I pay the fee"))}</option><option value="yes">${esc(L("Ha, qonun bo‘yicha ozodman","Да, освобождён по закону","Yes, exempt by law"))}</option></select></div>`:""}
+          <div class="formGroup full"><label>${esc(L("Suddan aynan nima so‘raysiz? *","Что именно вы просите у суда? *","Exactly what relief do you request? *"))}</label><textarea name="request" placeholder="${esc((()=>{const cf=require("./claim-forms"),d=cf.formFor(selectedType.id);return d&&d.request?L("Masalan: ","Например: ","e.g. ")+cf.t(d.request,lang):"";})())}"></textarea></div>
+          ${(()=>{const cf=require("./claim-forms"),def=cf.formFor(selectedType.id)||{};let h="";
+            if(def.valued)h+=`<div class="formGroup"><label>${esc(L("Da’vo bahosi (so‘m)","Цена иска (сум)","Claim value (UZS)"))}</label><input name="claim_amount" inputmode="numeric" pattern="[0-9 ]{1,18}" placeholder="${esc(L("Masalan: 150000000","Например: 150000000","e.g. 150000000"))}">${def.valueHint?`<small>${esc(cf.t(def.valueHint,lang))}</small>`:""}</div>`;
+            if(require("./claim-helpers").isMonetary(selectedType.id))h+=`<div class="formGroup"><label>${esc(L("Davlat bojidan ozodmisiz?","Освобождены ли вы от госпошлины?","Are you exempt from the court fee?"))}</label><select name="fee_exemption"><option value="unknown">${esc(L("Bilmayman","Не знаю","Not sure"))}</option><option value="no">${esc(L("Yo‘q, boj to‘layman","Нет, оплачиваю","No, I pay the fee"))}</option><option value="yes">${esc(L("Ha, qonun bo‘yicha ozodman","Да, освобождён по закону","Yes, exempt by law"))}</option></select></div>`;
+            if(def.feeExempt)h+=`<div class="notice noticeGold" style="grid-column:1/-1"><span class="noticeIcon">i</span><span>${esc(L("Mehnat nizolari bo‘yicha xodim davlat boji va sud xarajatlarini to‘lashdan ozod (Davlat boji to‘g‘risidagi qonun 8-modda, MK 562-modda).","По трудовым спорам работник освобождён от госпошлины и судебных расходов.","Employees pay no state duty or court costs in labour disputes."))}</span></div>`;
+            return h;})()}
           <div class="formGroup full"><label>${esc(L("Dalillar va ilovalar (mavjud bo‘lsa)","Доказательства и приложения (при наличии)","Evidence and attachments (if available)"))}</label><textarea id="claimEvidence" name="evidence" placeholder="Hujjat bo‘lmasa, dalillarni qo‘lda tasvirlang."></textarea></div>
+          ${require("./claim-forms").renderAttachments(selectedType.id,lang,esc)}
           <div class="formGroup full" style="padding:18px;border:1px dashed #aab7c5;border-radius:12px">
             <label>${esc(L("Dalil hujjatlarini yuklash (ixtiyoriy)","Загрузить доказательства (необязательно)","Upload evidence (optional)"))}</label>
             <input id="claimFiles" type="file" multiple accept=".pdf,.docx,.txt" style="display:block;margin:10px 0" />
@@ -8627,6 +8605,7 @@ region.addEventListener('change',renderDistricts);district.addEventListener('cha
 
           <script>
           (function(){
+            var EX=${JSON.stringify((()=>{const cf=require("./claim-forms"),d=cf.formFor(selectedType.id)||{};return {evTitle:d.evidence?cf.t(d.evidence[0],lang):"",evFact:d.evidence?cf.t(d.evidence[1],lang):"",request:d.request?cf.t(d.request,lang):""};})()).replace(/</g,"\\u003c")};
             var form=document.querySelector('form[action^="/claim-result"]');
             if(!form)return;
             var evidence=form.querySelector('textarea[name="evidence"]');
@@ -8653,13 +8632,13 @@ region.addEventListener('change',renderDistricts);district.addEventListener('cha
             var evidenceItems=[],requestItems=[];
             function addEvidence(){
               var item=el('div');item.style.cssText='padding:12px;margin:12px 0;border:1px solid #b9c5d1;border-radius:9px';
-              var title=field('Dalil nomi','Masalan: mehnat shartnomasi');
+              var title=field('Dalil nomi',EX.evTitle?'Masalan: '+EX.evTitle:'');
               var date=field('Dalil sanasi (ixtiyoriy)','YYYY-MM-DD');
-              var fact=field('Qaysi faktni tasdiqlaydi?','Masalan: mehnat munosabatlari mavjudligi');
+              var fact=field('Qaysi faktni tasdiqlaydi?',EX.evFact?'Masalan: '+EX.evFact:'');
               var source=field('Manba yoki fayl nomi','Masalan: shartnoma.pdf');
               var page=field('Hujjat beti yoki bandi','Masalan: 2-bet, 4-band');
-              var requestLink=field('Qaysi talabni asoslaydi?','Masalan: ish haqi undirish');
-              var authenticity=field('Kelib chiqishi va asl nusxa holati','Masalan: ish beruvchidan olingan, asl nusxa menda');
+              var requestLink=field('Qaysi talabni asoslaydi?','');
+              var authenticity=field('Kelib chiqishi va asl nusxa holati','Masalan: asl nusxa menda');
               var remove=el('button','Olib tashlash');remove.type='button';remove.className='btn btnOutline';
               item.append(title.wrap,date.wrap,fact.wrap,source.wrap,page.wrap,requestLink.wrap,authenticity.wrap,remove);evRows.appendChild(item);
               var record={item:item,title:title.input,date:date.input,fact:fact.input,source:source.input,page:page.input,requestLink:requestLink.input,authenticity:authenticity.input};
@@ -8668,9 +8647,9 @@ region.addEventListener('change',renderDistricts);district.addEventListener('cha
             }
             function addRequest(){
               var item=el('div');item.style.cssText='padding:12px;margin:12px 0;border:1px solid #b9c5d1;border-radius:9px';
-              var name=field('Suddan talab','Masalan: ish haqi qarzdorligini undirish');
+              var name=field('Suddan talab',EX.request?'Masalan: '+EX.request:'');
               var amount=field('Summa (ixtiyoriy, so‘m)','Masalan: 5000000');
-              var proof=field('Asoslovchi dalil yoki fakt','Masalan: ish haqi hisob-kitobi');
+              var proof=field('Asoslovchi dalil yoki fakt','');
               var remove=el('button','Olib tashlash');remove.type='button';remove.className='btn btnOutline';
               item.append(name.wrap,amount.wrap,proof.wrap,remove);reqRows.appendChild(item);
               var record={item:item,name:name.input,amount:amount.input,proof:proof.input};
@@ -8762,8 +8741,8 @@ async function claimResultPage(lang,form,onGenerated=null,restoreMap=null){
   if(!validCourtRecord){
     return appLayout(lang,"documents",'<section class="surface surfacePad"><h2>Sudni aniqlash imkoni bo‘lmadi</h2><p>Sudga tegishlilik tasdiqlanmaguncha hujjat avtomatik yaratilmaydi. Ma’muriy va iqtisodiy sudlar uchun hududiy katalog hali to‘liq tekshirilmagan.</p></section>',"Sud katalogi","Sud aniqlanmadi");
   }
-  const mustHave=["court","claimant","defendant","facts","request"];
-  const missing=mustHave.filter(key=>!String(form[key]||"").trim());
+  const mustHave=["court","claimant","defendant","claimant_contact","defendant_contact","facts","request"];
+  const missing=mustHave.filter(key=>!String(form[key]||"").trim()).concat(require("./claim-forms").missingRequired(documentType.id,form));
   const oversized=Object.values(form||{}).some(value=>String(value||"").length>50000);
   if(missing.length||oversized){
     const message=missing.length?"Majburiy maydonlar yetishmayapti: "+missing.join(", "):"Kiritilgan ma’lumot haddan tashqari uzun.";
@@ -8775,7 +8754,7 @@ async function claimResultPage(lang,form,onGenerated=null,restoreMap=null){
   const supplied=Object.entries(form||{})
     .filter(([k,v])=>!CLAIM_INTERNAL_KEYS.has(k)&&/^[a-z][a-z0-9_]{0,40}$/.test(k)&&String(v||"").trim())
     .slice(0,60)
-    .map(([k,v])=>`${k}: ${String(v).trim()}`).join("\n");
+    .map(([k,v])=>`${k} (${require("./claim-forms").labelFor(documentType.id,k)}): ${String(Array.isArray(v)?v.join("; "):v).trim()}`).join("\n");
   const claimHelpers=require("./claim-helpers");
   const legal=[claimLegalBasis(documentType.id,lang),claimHelpers.legalBasisFor(documentType.id,lang)].filter(Boolean).join("\n\n");
   const feeInfo=claimHelpers.stateFee(documentType.id,original);
@@ -8808,7 +8787,14 @@ QAT’IY QOIDALAR:
   );
   // Trusted (developer-authored) reference goes to the system role; everything
   // the user typed or uploaded goes to <case_data> in the user role.
-  const reference=`DOCUMENT TYPE:\n${localized(documentType.title,lang)}\n\nREFERENCE LEGAL BASIS (not live-verified; verify current LexUZ text):\n${legal}${feeInfo&&feeInfo.confirmed?`\n\n${claimHelpers.stateFeeInstruction(feeInfo,lang)}`:"\n\nSTATE FEE: do not write any state fee amount in the document; VERIUS shows the fee separately to the user."}${signature?`\n\nSIGNATURE LINE: use exactly "Imzo: ____________ " followed by the claimant name given as signature_name in the case data.`:""}\n\nPLACEHOLDERS: values such as [MANZIL_1], [TELEFON_2], [PASPORT_1] stand for real personal data that VERIUS inserts after you finish. Copy each placeholder exactly, unchanged, wherever that data belongs (for example the parties' addresses in the header). Never invent, translate, merge or drop them.`;
+  let reference=`DOCUMENT TYPE:\n${localized(documentType.title,lang)}\n\nREFERENCE LEGAL BASIS (not live-verified; verify current LexUZ text):\n${legal}${feeInfo&&feeInfo.confirmed?`\n\n${claimHelpers.stateFeeInstruction(feeInfo,lang)}`:"\n\nSTATE FEE: do not write any state fee amount in the document; VERIUS shows the fee separately to the user."}${signature?`\n\nSIGNATURE LINE: use exactly "Imzo: ____________ " followed by the claimant name given as signature_name in the case data.`:""}\n\nPLACEHOLDERS: values such as [MANZIL_1], [TELEFON_2], [PASPORT_1] stand for real personal data that VERIUS inserts after you finish. Copy each placeholder exactly, unchanged, wherever that data belongs (for example the parties' addresses in the header). Never invent, translate, merge or drop them.`;
+  const formDef=require("./claim-forms").formFor(documentType.id)||{};
+  // FPK 189: required parts of every statement of claim, in court order.
+  const fpkStructure=`FPK 189-MODDA BO‘YICHA MAJBURIY QISMLAR (shu tartibda, faqat foydalanuvchi bergan ma’lumot bilan):
+1) sudning nomi; 2) da’vogar F.I.Sh. va yashash manzili (vakil bo‘lsa — vakil F.I.Sh. va ishonchnoma rekvizitlari); 3) javobgar F.I.Sh./nomi va manzili; 4) da’vo bahosi — faqat baholanadigan da’voda va foydalanuvchi bergan bo‘lsa; 5) DA’VO ARIZASI sarlavhasi va da’vo predmeti; 6) ish holatlari va ularni tasdiqlovchi dalillar; 7) sudgacha tartibga rioya qilingani — faqat "pretrial" maydoni to‘ldirilgan bo‘lsa, aynan undagi ma’lumot bilan; 8) huquqiy asoslar; 9) SUDDAN SO‘RAYMAN — raqamlangan talablar; 10) ILOVALAR — faqat "attachments" va dalillarda foydalanuvchi ko‘rsatgan hujjatlar, javobgarlar soniga teng nusxalar bilan; 11) sana va imzo joyi.
+${formDef.feeExempt?"Bu mehnat nizosi: da’vogar davlat boji va sud xarajatlarini to‘lashdan ozod (Davlat boji to‘g‘risidagi qonun 8-modda, MK 562-modda) — arizada shuni bir jumla bilan ko‘rsating, boj summasini yozmang.":""}
+Savollarga javoblar "maydon (savol): javob" ko‘rinishida berilgan; ularni o‘z o‘rnida ishlating, maydon nomlarini hujjatga ko‘chirmang.`;
+  reference+="\n\n"+fpkStructure;
   const context=`${signature?`signature_name: ${signature}\n`:""}${supplied}`;
   let answer="";
   try{ answer=await callAI("",lang,context,{long:true,task:instruction,reference}); }
