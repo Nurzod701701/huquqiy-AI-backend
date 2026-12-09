@@ -1,6 +1,6 @@
 "use strict";
 const {DOC_TYPES,draftDocument,validateDraft,normalize,REQUIRED,articleLink}=require("./criminal-procedural-drafts");
-const {correctSpelling,correctNarrativeFields,NARRATIVE_FIELDS,REPLACEMENTS}=require("./criminal-motion-spelling");
+const {correctSpelling,correctNarrativeFields,NARRATIVE_FIELDS,REPLACEMENTS,TOKEN}=require("./criminal-motion-spelling");
 const COPY={
  uz:{title:"Jinoyat ishi — iltimosnoma va e’tiroz konstruktori",subtitle:"Ish bo‘yicha faktlarni kiriting, JPKga tayangan tahrirlanadigan hujjat loyihasini tayyorlang.",back:"Advokat ish markazi",type:"Hujjat turi",authority:"Kimga (tergovchi, prokuror yoki sudning aniq nomi)",lawyer:"Advokat F.I.Sh. va rekvizitlari",caseReference:"Ish raqami yoki shartli identifikator",proceduralRole:"Himoya qilinayotgan shaxsning maqomi",facts:"Ish holatlari: faqat ishonchli faktlarni yozing",evidence:"Talab qilinadigan yoki tekshiriladigan dalil/hujjat",relevance:"Dalilning ish uchun ahamiyati",issue:"Jarayonda aniqlangan ehtimoliy muammo (tasdiqlanmagan bo‘lsa, shunday yozing)",action:"Aniq nimani so‘raysiz?",attachments:"Ilovalar",date:"Sana",make:"Hujjat loyihasini tuzish",preview:"Tahrirlanadigan hujjat",download:"Word (.doc) faylini yuklash",copy:"Matnni nusxalash",missing:"Majburiy maydonlar to‘ldirilmagan",warning:"Maxfiy ma’lumotlar brauzerda qoladi; hech narsa serverga yoki AI’ga yuborilmaydi. Faqat nazorat ostida, ish uchun zarur ma’lumotni kiriting.",note:"Hujjat avtomatik tarzda sudga yoki tergov organiga yuborilmaydi. Advokat rekvizitlar, moddalar, amal qiluvchi qonun tahriri, vakolat va protsessual muddatlarni tekshirishi shart.",link:"JK/JPK manbalarini tekshirish",placeholder:"Zarur bo‘lsa o‘zingiz to‘ldiring"},
  ru:{title:"Конструктор ходатайств и возражений",subtitle:"Заполните обстоятельства дела и получите редактируемый проект процессуального документа.",back:"К рабочему кабинету",type:"Тип документа",authority:"Адресат",lawyer:"Ф.И.О. адвоката и реквизиты",caseReference:"Номер дела или условный код",proceduralRole:"Процессуальный статус",facts:"Проверенные обстоятельства дела",evidence:"Запрашиваемые или проверяемые материалы",relevance:"Значение доказательства",issue:"Предполагаемая процессуальная проблема",action:"Конкретное процессуальное требование",attachments:"Приложения",date:"Дата",make:"Составить проект",preview:"Редактируемый документ",download:"Скачать Word (.doc)",copy:"Копировать текст",missing:"Заполните обязательные поля",warning:"Информация остаётся в браузере, не передаётся на сервер и во внешний AI.",note:"Проект не направляется в государственные органы. Адвокат обязан проверить все реквизиты, статьи и процессуальные сроки.",link:"Проверить УПК",placeholder:"Заполните по необходимости"},
@@ -36,6 +36,7 @@ function criminalDraftPage(lang="uz"){
  const correctNarrativeFields=${correctNarrativeFields.toString()};
  const REPLACEMENTS=${JSON.stringify(REPLACEMENTS).replace(/</g,"\\u003c")};
  const NARRATIVE_FIELDS=${JSON.stringify(NARRATIVE_FIELDS)};
+ const TOKEN=${TOKEN.toString()};
  let latest=null;
  const $=id=>document.getElementById(id);
  let correctedCount=0;
