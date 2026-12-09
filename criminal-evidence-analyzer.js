@@ -25,7 +25,8 @@ const FLAGS=Object.freeze([
  {id:"denied",pattern:"(?:advokatsiz|himoyachisiz|tarjimonsiz|без защитника|без адвоката|without counsel|without interpreter)",label:"Matnda himoyachi yoki tarjimon ishtirokisiz protsessual harakat haqida ibora uchradi: bu holat qonuniyligini tekshiring.",refs:["95¹"]}
 ]);
 function linkFor(article){
- return LAW_URL+"#:~:text="+encodeURIComponent(String(article)+"-modda.");
+ // Exact article on LexUZ (element anchor), not the top of the code.
+ return require("./lexuz-anchors").articleUrl("jpk",article)||LAW_URL;
 }
 function analyzeEvidenceText(raw){
  const text=String(raw||"").slice(0,30000);

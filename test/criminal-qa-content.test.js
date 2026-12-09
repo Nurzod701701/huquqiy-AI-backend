@@ -39,7 +39,7 @@ test("key verified numbers are stated", () => {
 test("pages render the detailed answers; RU/EN advocate keep the short checklist", () => {
   const uz = criminalQuestionsPage("uz", "citizen");
   assert.match(uz, /Nima qilish kerak/);
-  assert.match(uz, /lex\.uz\/docs\/-111460#:~:text=221-modda\./);
+  assert.match(uz, /lex\.uz\/docs\/-111460#-254609/);
   assert.match(criminalQuestionsPage("ru", "citizen"), /Что делать/);
   assert.match(criminalQuestionsPage("ru", "advocate"), /Установлен ли процессуальный статус/);
 });

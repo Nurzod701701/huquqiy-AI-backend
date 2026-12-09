@@ -9,8 +9,7 @@ test("sources use verified article numbers and official LexUZ documents",()=>{
   const a=ARTICLES[key];
   assert.equal(a.number,number);
   assert.equal(a.url,a.code==="JK"?"https://lex.uz/docs/-111453":"https://lex.uz/docs/-111460");
-  assert.ok(urlForArticle(a).includes("#:~:text="),"text fragment may focus article on supported browsers");
-  assert.ok(urlForArticle(a).includes(encodeURIComponent(a.fragment)));
+  assert.match(urlForArticle(a),/^https:\/\/lex\.uz\/docs\/-\d+#-\d+$/,"opens the exact article, not the top of the code");
  }
 });
 for(const lang of ["uz","ru","en"]){
