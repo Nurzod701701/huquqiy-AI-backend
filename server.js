@@ -14816,6 +14816,11 @@ const server =
           return sendHtml(res, require("./advokat-language")(lang,pathname,require("./advokat-criminal-workbench").advocateCriminalWorkbench(lang)));
         }
 
+        // Procedural deadline calculator (computed in the browser; nothing stored).
+        if(req.method === "GET" && pathname === "/deadlines"){
+          return sendHtml(res, require("./deadline-page").deadlinePage(lang, String(url.searchParams.get("rule")||"").slice(0,40)));
+        }
+
         // VERIUS criminal-law question hubs: informative, source-linked, no case data stored.
         if(req.method === "GET" && (pathname === "/criminal" || pathname === "/advokat-pro/criminal")){
           const role=pathname === "/criminal" ? "citizen" : "advocate";

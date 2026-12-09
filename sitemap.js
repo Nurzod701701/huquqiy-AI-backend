@@ -5,7 +5,7 @@
 const BASE = "https://verius.uz";
 const PAGES = [
   "/", "/fuqarolar", "/ai", "/claim", "/documents", "/legal-review", "/family", "/business", "/employment",
-  "/calculators", "/pension", "/court", "/sources", "/criminal", "/advokat-pro", "/advokat-pro/check",
+  "/calculators", "/deadlines", "/pension", "/court", "/sources", "/criminal", "/advokat-pro", "/advokat-pro/check",
   "/advokat-pro/court-practice", "/privacy", "/terms"
 ];
 const LANGS = ["uz", "ru", "en"];

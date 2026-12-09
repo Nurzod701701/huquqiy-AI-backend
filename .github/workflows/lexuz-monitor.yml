@@ -29,9 +29,6 @@ jobs:
       - name: Official text of the deadline articles (review aid)
         if: github.event_name == 'pull_request'
         run: node tools/lexuz-monitor.js --show $(node -e 'const r=require("./deadline-rules").RULES;const m={};for(const x of r)for(const [l,n] of x.refs)(m[l]=m[l]||new Set()).add(n);console.log(Object.entries(m).map(([l,s])=>l+":"+[...s].join(",")).join(" "))')
-      - name: TEMP probe
-        if: github.event_name == 'pull_request'
-        run: node tools/lexuz-monitor.js --show mehnat:208 fuqarolik:146,147,148 || true
       - name: New baseline (copy into data/lexuz-watch.json after review)
         run: cat new-baseline.json
       - uses: actions/upload-artifact@v4
