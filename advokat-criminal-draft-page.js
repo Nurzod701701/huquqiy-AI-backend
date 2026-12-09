@@ -1,5 +1,5 @@
 "use strict";
-const {DOC_TYPES,draftDocument,validateDraft,normalize,REQUIRED,articleLink}=require("./criminal-procedural-drafts");
+const {DOC_TYPES,draftDocument,validateDraft,normalize,REQUIRED,articleLink,JPK_LINKS}=require("./criminal-procedural-drafts");
 const {correctSpelling,correctNarrativeFields,NARRATIVE_FIELDS,REPLACEMENTS,TOKEN}=require("./criminal-motion-spelling");
 const COPY={
  uz:{title:"Jinoyat ishi — iltimosnoma va e’tiroz konstruktori",subtitle:"Ish bo‘yicha faktlarni kiriting, JPKga tayangan tahrirlanadigan hujjat loyihasini tayyorlang.",back:"Advokat ish markazi",type:"Hujjat turi",authority:"Kimga (tergovchi, prokuror yoki sudning aniq nomi)",lawyer:"Advokat F.I.Sh. va rekvizitlari",caseReference:"Ish raqami yoki shartli identifikator",proceduralRole:"Himoya qilinayotgan shaxsning maqomi",facts:"Ish holatlari: faqat ishonchli faktlarni yozing",evidence:"Talab qilinadigan yoki tekshiriladigan dalil/hujjat",relevance:"Dalilning ish uchun ahamiyati",issue:"Jarayonda aniqlangan ehtimoliy muammo (tasdiqlanmagan bo‘lsa, shunday yozing)",action:"Aniq nimani so‘raysiz?",attachments:"Ilovalar",date:"Sana",make:"Hujjat loyihasini tuzish",preview:"Tahrirlanadigan hujjat",download:"Word (.doc) faylini yuklash",copy:"Matnni nusxalash",missing:"Majburiy maydonlar to‘ldirilmagan",warning:"Maxfiy ma’lumotlar brauzerda qoladi; hech narsa serverga yoki AI’ga yuborilmaydi. Faqat nazorat ostida, ish uchun zarur ma’lumotni kiriting.",note:"Hujjat avtomatik tarzda sudga yoki tergov organiga yuborilmaydi. Advokat rekvizitlar, moddalar, amal qiluvchi qonun tahriri, vakolat va protsessual muddatlarni tekshirishi shart.",link:"JK/JPK manbalarini tekshirish",placeholder:"Zarur bo‘lsa o‘zingiz to‘ldiring"},
@@ -96,6 +96,7 @@ function criminalDraftPage(lang="uz"){
  // Embed the same vetted draft validation functions in this browser-only page.
  const dependencies='const DOC_TYPES='+JSON.stringify(DOC_TYPES).replace(/</g,"\\u003c")+
  ';const CODE_URL="https://lex.uz/docs/-111460";'+
+ 'const JPK_LINKS='+JSON.stringify(JPK_LINKS)+';'+
  'const REQUIRED='+JSON.stringify(REQUIRED)+';'+
  'const normalize='+normalize.toString()+';'+
  'const articleLink='+articleLink.toString()+';'+

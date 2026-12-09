@@ -69,7 +69,8 @@ const GLOBAL_LEXUZ_SCRIPT = String.raw`<script id="global-lexuz-links">
     { id:'fuqarolik', names:/fuqarolik kodeks|гражданск(?:ого|ий) кодекс|civil code/i, url:'https://lex.uz/docs/-111189' },
     { id:'iqtisodiy', names:/iqtisodiy protsessual kodeks|экономическ.{0,30}процессуальн.{0,15}кодекс|economic procedural code/i, url:'https://lex.uz/docs/-3523891' },
     { id:'jinoyat', names:/jinoyat kodeks|уголовн(?:ого|ый) кодекс|criminal code/i, url:'https://lex.uz/docs/-111453' },
-    { id:'fpk', names:/fuqarolik protsessual kodeks|гражданск.{0,25}процессуальн.{0,15}кодекс|civil procedure code/i, url:'https://lex.uz/docs/-3517337' }
+    { id:'fpk', names:/fuqarolik protsessual kodeks|гражданск.{0,25}процессуальн.{0,15}кодекс|civil procedure code/i, url:'https://lex.uz/docs/-3517337' },
+    { id:'jpk', names:/jinoyat[- ]protsessual kodeks|уголовно[- ]процессуальн.{0,15}кодекс|criminal procedure code|\bJPK\b/i, url:'https://lex.uz/docs/-111460' }
   ];
   // Aniq LexUZ modda ichki havolalari mustaqil tekshirilgandan keyin shu yerga yoziladi.
   const verifiedArticleUrls = Object.freeze({});
@@ -370,12 +371,27 @@ function legalLinksFor(text) {
 const VERIFIED_LEXUZ_ARTICLES = Object.freeze({
   // "oila:99": "https://lex.uz/docs/-104720#-TASDIQLANGAN_ID"
 });
+// Each pattern names one code only ("Fuqarolik kodeksi" never matches
+// "Fuqarolik protsessual kodeksi", "Jinoyat kodeksi" never matches JPK).
 const ARTICLE_LAWS = [
-  { id: 'oila', regex: /(?:Oila kodeksi|Семейного кодекса|Family Code)/i, url: 'https://lex.uz/docs/-104720' },
-  { id: 'mehnat', regex: /(?:Mehnat kodeksi|Трудового кодекса|Labou?r Code)/i, url: 'https://lex.uz/docs/-6257288' },
-  { id: 'fuqarolik', regex: /(?:Fuqarolik kodeksi|Гражданского кодекса|Civil Code)/i, url: 'https://lex.uz/docs/-111189' },
-  { id: 'iqtisodiy', regex: /(?:Iqtisodiy protsessual kodeksi|Экономического процессуального кодекса|Economic Procedural Code)/i, url: 'https://lex.uz/docs/-3523891' }
+  { id: 'oila', regex: /(?:Oila kodeks|Семейн(?:ого|ый|ом) кодекс|Family Code)/gi, url: 'https://lex.uz/docs/-104720' },
+  { id: 'mehnat', regex: /(?:Mehnat kodeks|Трудов(?:ого|ой|ом) кодекс|Labou?r Code)/gi, url: 'https://lex.uz/docs/-6257288' },
+  { id: 'fuqarolik', regex: /(?:Fuqarolik kodeks|Гражданск(?:ого|ий|ом) кодекс|Civil Code)/gi, url: 'https://lex.uz/docs/-111189' },
+  { id: 'iqtisodiy', regex: /(?:Iqtisodiy protsessual kodeks|Экономическ\S* процессуальн\S* кодекс|Economic Procedural Code|\bIPK\b)/gi, url: 'https://lex.uz/docs/-3523891' },
+  { id: 'fpk', regex: /(?:Fuqarolik protsessual kodeks|Гражданск\S* процессуальн\S* кодекс|Civil Procedur\w* Code|\bFPK\b|\bГПК\b)/gi, url: 'https://lex.uz/docs/-3517337' },
+  { id: 'jinoyat', regex: /(?:Jinoyat kodeks|Уголовн(?:ого|ый|ом) кодекс|Criminal Code|\bJK\b|\bУК\b)/gi, url: 'https://lex.uz/docs/-111453' },
+  { id: 'jpk', regex: /(?:Jinoyat[- ]protsessual kodeks|Уголовно[- ]процессуальн\S* кодекс|Criminal Procedur\w* Code|\bJPK\b|\bУПК\b)/gi, url: 'https://lex.uz/docs/-111460' }
 ];
+// The code named closest before the article number (not just any code in the text).
+function nearestArticleLaw(nearby) {
+  let best = null, bestAt = -1;
+  for (const law of ARTICLE_LAWS) {
+    law.regex.lastIndex = 0;
+    let m;
+    while ((m = law.regex.exec(nearby))) if (m.index >= bestAt) { best = law; bestAt = m.index; }
+  }
+  return best;
+}
 function renderLegalAnswer(text) {
   const source = String(text || '');
   // URL va modda ifodalarini bitta o'tishda ko'rib chiqamiz, shunda HTML atributlari buzilmaydi.
@@ -389,9 +405,9 @@ function renderLegalAnswer(text) {
     } else {
       // Qonun nomini modda yaqinidagi jumladan aniqlaymiz. Taxmin qilib boshqa kodeksga havola bermaymiz.
       const nearby = source.slice(Math.max(0, match.index - 240), match.index);
-      const law = ARTICLE_LAWS.filter(x => x.regex.test(nearby)).pop();
+      const law = nearestArticleLaw(nearby);
       if (law) {
-        const number = (label.match(/^\d+/) || [])[0];
+        const number = (label.match(/^\d+[¹²³⁴⁵⁶⁷⁸⁹]?/) || [])[0];
         const exactUrl = require("./lexuz-anchors").articleUrl(law.id, number);
         const url = exactUrl || law.url;
         output += `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${exactUrl ? 'LexUZ: aynan ' + number + '-modda' : 'LexUZ: kodeks sahifasi'}" style="color:#1763aa;text-decoration:underline;font-weight:600">${esc(label)}</a>`;

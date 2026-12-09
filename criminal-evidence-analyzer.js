@@ -24,9 +24,11 @@ const FLAGS=Object.freeze([
  {id:"altered",pattern:"(?:soxtalashtir|qalbakilashtir|o.zgartirilgan|поддел|фальсифицир|tamper|fabricat)",label:"Matnda dalil o‘zgartirilishi yoki qalbakilashtirilishiga oid ibora uchradi: kontekstni tekshiring.",refs:["95¹",95]},
  {id:"denied",pattern:"(?:advokatsiz|himoyachisiz|tarjimonsiz|без защитника|без адвоката|without counsel|without interpreter)",label:"Matnda himoyachi yoki tarjimon ishtirokisiz protsessual harakat haqida ibora uchradi: bu holat qonuniyligini tekshiring.",refs:["95¹"]}
 ]);
+const JPK_LINKS=require("./lexuz-anchors").linkMap("jpk",[...new Set([81,95,"95¹",...RULES.flatMap(r=>r.refs||[]),...FLAGS.flatMap(f=>f.refs||[])])]);
 function linkFor(article){
- // Exact article on LexUZ (element anchor), not the top of the code.
- return require("./lexuz-anchors").articleUrl("jpk",article)||LAW_URL;
+ // Exact article on LexUZ (element anchor); also embedded in a browser page,
+ // so it only reads JPK_LINKS.
+ return JPK_LINKS[String(article)]||LAW_URL;
 }
 function analyzeEvidenceText(raw){
  const text=String(raw||"").slice(0,30000);
@@ -41,4 +43,4 @@ function analyzeEvidenceText(raw){
   sources:[81,95,"95¹"].map(number=>({number,url:linkFor(number)})),
   caveat:"'Matndan topilmadi' hujjatda band yo‘qligini yoki dalil nomaqbulligini isbotlamaydi. Matn ajratilishi va huquqiy holat advokat tomonidan tekshiriladi."};
 }
-module.exports={analyzeEvidenceText,RULES,TYPES,FLAGS,linkFor};
+module.exports={analyzeEvidenceText,RULES,TYPES,FLAGS,linkFor,JPK_LINKS};

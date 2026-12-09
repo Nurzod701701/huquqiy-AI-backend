@@ -40,4 +40,11 @@ function handle(req, res, pathname) {
   return true;
 }
 
-module.exports = { articleUrl, handle, BASE, checked: DATA.checked };
+// Plain {number: exact URL} map, safe to embed in browser scripts.
+function linkMap(law, numbers) {
+  const out = {};
+  for (const n of numbers) { const u = articleUrl(law, n); if (u) out[String(n)] = u; }
+  return out;
+}
+
+module.exports = { articleUrl, linkMap, handle, BASE, checked: DATA.checked };

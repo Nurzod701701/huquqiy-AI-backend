@@ -15,7 +15,9 @@ const DOC_TYPES=Object.freeze({
 });
 const normalize=(value,max=3500)=>String(value||"").replace(/\r/g,"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim().slice(0,max);
 // Exact article on LexUZ (element anchor), not the top of the code.
-const articleLink=n=>require("./lexuz-anchors").articleUrl("jpk",n)||CODE_URL;
+// articleLink is also embedded in a browser page, so it only reads JPK_LINKS.
+const JPK_LINKS=require("./lexuz-anchors").linkMap("jpk",[...new Set(Object.values(DOC_TYPES).flatMap(t=>t.refs||[]))]);
+const articleLink=n=>JPK_LINKS[String(n)]||CODE_URL;
 const REQUIRED=["authority","lawyer","caseReference","facts","evidence","relevance","action"];
 function validateDraft(f){
  const missing=REQUIRED.filter(k=>!normalize(f?.[k]));
@@ -83,4 +85,4 @@ function draftDocument(raw){
  const text=lines.join("\n");
  return {ok:true,title:spec.title,refs:spec.refs,text,warnings,readyForSignature:warnings.length===0,documentType:kind,sourceLinks:spec.refs.map(n=>({article:n,url:articleLink(n)}))};
 }
-module.exports={DOC_TYPES,draftDocument,validateDraft,normalize,REQUIRED,articleLink};
+module.exports={DOC_TYPES,draftDocument,validateDraft,normalize,REQUIRED,articleLink,JPK_LINKS};
