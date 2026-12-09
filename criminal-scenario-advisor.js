@@ -41,20 +41,23 @@ const SCENARIOS={
 };
 const {DETAILS,TITLES}=require("./criminal-advice-details");
 const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-const urlForArticle=a=>a.url+"#:~:text="+encodeURIComponent(a.fragment);
+// Exact article on LexUZ (element anchor), not the top of the code.
+const lexAnchors=require("./lexuz-anchors");
+const urlForArticle=a=>lexAnchors.articleUrl(a.code==="JK"?"jinoyat":"jpk",a.number)||a.url;
+const ARTICLE_LINKS=Object.freeze(Object.fromEntries(Object.entries(ARTICLES).map(([k,a])=>[k,{...a,href:urlForArticle(a)}])));
 function scenarioAdvisorPage(lang="uz",role="citizen"){
  lang=Object.prototype.hasOwnProperty.call(UI,lang)?lang:"uz";
  role=role==="advocate"?"advocate":"citizen";
  const t=UI[lang],cases=SCENARIOS[lang],back=(role==="citizen"?"/criminal":"/advokat-pro/criminal")+"?lang="+lang;
  const options=cases.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.label)+'</option>').join("");
  const records=Object.fromEntries(cases.map(c=>[c.id,{citizen:c.citizen,advocate:c.advocate,details:DETAILS[lang][c.id],refs:c.refs}]));
- const payload=JSON.stringify({records,articles:ARTICLES,role,ui:{result:t.result,legal:t.legal,open:t.open,fallback:t.fallback,sections:TITLES[lang],need:t.need,ai:t.ai}}).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+ const payload=JSON.stringify({records,articles:ARTICLE_LINKS,role,ui:{result:t.result,legal:t.legal,open:t.open,fallback:t.fallback,sections:TITLES[lang],need:t.need,ai:t.ai}}).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
  const script=`(()=>{"use strict";
  const data=${payload};
  const select=document.getElementById("caseType");
  const output=document.getElementById("result");
  const safe=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
- const lexUrl=(a)=>a.url+"#:~:text="+encodeURIComponent(a.fragment);
+ const lexUrl=(a)=>a.href||a.url;
  function render(){
   const c=data.records[select.value];
   if(!c)return;

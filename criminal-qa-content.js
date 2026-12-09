@@ -9,6 +9,7 @@
 //   MJtK — lex.uz/docs/-97664.
 // Keep wording factual: no prediction of guilt, sentence or outcome.
 
+const lexAnchors = require("./lexuz-anchors");
 const JPK = "https://lex.uz/docs/-111460", JK = "https://lex.uz/docs/-111453", MJTK = "https://lex.uz/docs/-97664";
 const A = (code, url, n, frag, uz, ru, en) => ({ code, url, n, frag, title: { uz, ru, en } });
 const ARTICLES = {
@@ -50,9 +51,13 @@ const ARTICLES = {
   "mjtk": A("MJtK", MJTK, "", "", "Ma’muriy javobgarlik to‘g‘risidagi kodeks", "Кодекс об административной ответственности", "Code of Administrative Liability")
 };
 
+// Opens the article itself on LexUZ (element anchor, e.g. -111460#-254609),
+// not the top of the code. Anchors come from data/lexuz-article-anchors.json.
+const LEX_LAW = { JPK: "jpk", JK: "jinoyat" };
 function articleUrl(key) {
   const a = ARTICLES[key];
-  return a.frag ? a.url + "#:~:text=" + encodeURIComponent(a.frag) : a.url;
+  const exact = a.n && LEX_LAW[a.code] ? lexAnchors.articleUrl(LEX_LAW[a.code], a.n) : null;
+  return exact || a.url;
 }
 
 const Q = (q, s, steps, know, refs) => ({ q, s, steps, know, refs });

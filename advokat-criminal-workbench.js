@@ -70,8 +70,8 @@ const I18N={
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function articleLink(ref){
  const [code,number]=ref,source=SOURCES[code];
- const encoded=encodeURIComponent(String(number)+"-modda.");
- return source.url+"#:~:text="+encoded;
+ // Exact article on LexUZ (element anchor), not the top of the code.
+ return require("./lexuz-anchors").articleUrl(code==="jk"?"jinoyat":"jpk",number)||source.url;
 }
 function advocateCriminalWorkbench(lang="uz"){
  lang=Object.prototype.hasOwnProperty.call(I18N,lang)?lang:"uz";

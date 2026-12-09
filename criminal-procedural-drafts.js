@@ -14,7 +14,8 @@ const DOC_TYPES=Object.freeze({
   ask:"Ish uchun ahamiyatli holatlarni har tomonlama tekshirish uchun zarur qo‘shimcha protsessual harakatlarni o‘tkazish, maxsus bilim talab etilsa ekspertiza tayinlash masalasini qonuniy tartibda hal etishingizni so‘rayman."}
 });
 const normalize=(value,max=3500)=>String(value||"").replace(/\r/g,"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim().slice(0,max);
-const articleLink=n=>CODE_URL+"#:~:text="+encodeURIComponent(String(n)+"-modda.");
+// Exact article on LexUZ (element anchor), not the top of the code.
+const articleLink=n=>require("./lexuz-anchors").articleUrl("jpk",n)||CODE_URL;
 const REQUIRED=["authority","lawyer","caseReference","facts","evidence","relevance","action"];
 function validateDraft(f){
  const missing=REQUIRED.filter(k=>!normalize(f?.[k]));

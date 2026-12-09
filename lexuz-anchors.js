@@ -11,12 +11,19 @@ const BASE = {
   fuqarolik: "https://lex.uz/docs/-111189",
   iqtisodiy: "https://lex.uz/docs/-3523891",
   jinoyat: "https://lex.uz/docs/-111453",
+  jpk: "https://lex.uz/docs/-111460",
   fpk: "https://lex.uz/docs/-3517337"
 };
 
 // Exact article URL, or null when the article is unknown.
 function articleUrl(law, number) {
-  const ref = DATA.laws[String(law)] && DATA.laws[String(law)][String(Number(number))];
+  // "95-1" or "95¹" is article 95¹; plain numbers are normalised ("048" -> "48").
+  const sup = "⁰¹²³⁴⁵⁶⁷⁸⁹"; // "95¹" is written as "95-1" in the data
+  const plain = String(number).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+$/, (x) => "-" + [...x].map((c) => sup.indexOf(c)).join(""));
+  const m = /^0*(\d{1,4})(?:-(\d{1,2}))?$/.exec(plain);
+  if (!m) return null;
+  const key = m[2] ? `${m[1]}-${m[2]}` : m[1];
+  const ref = DATA.laws[String(law)] && DATA.laws[String(law)][key];
   if (!ref) return null;
   const [doc, anchor] = ref.split("#");
   return `https://lex.uz/docs/-${doc}#${anchor}`;
@@ -24,7 +31,7 @@ function articleUrl(law, number) {
 
 // GET /lexuz/<law>/<number> -> 302 to the exact article (or the code page).
 function handle(req, res, pathname) {
-  const m = /^\/lexuz\/([a-z]+)\/(\d{1,4})$/.exec(pathname);
+  const m = /^\/lexuz\/([a-z]+)\/(\d{1,4}(?:-\d{1,2})?)$/.exec(pathname);
   if (!m || req.method !== "GET") return false;
   const target = articleUrl(m[1], m[2]) || BASE[m[1]];
   if (!target) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Not found"); return true; }

@@ -15,7 +15,7 @@ test("six distinct lawyer-focused workflows have seven tasks each and lawful sou
   }
   for(const ref of flow.refs){
    assert.ok(SOURCES[ref[0]]);
-   assert.ok(articleLink(ref).startsWith(SOURCES[ref[0]].url+"#:~:text="));
+   assert.match(articleLink(ref), new RegExp("^"+SOURCES[ref[0]].url.replace(/[.\\-]/g,"\\$&")+"#-\\d+$"), "opens the exact article on LexUZ");
   }
  }
 });
