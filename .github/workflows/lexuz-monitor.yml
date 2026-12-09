@@ -1,0 +1,50 @@
+name: lexuz-monitor
+# Weekly check that the LexUZ articles cited by the site have not changed.
+# On a change it opens (or updates) one issue listing the articles to review.
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 08:17 Tashkent
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/lexuz-monitor.js"
+      - "lexuz-cited.js"
+      - "deadline-rules.js"
+      - "data/lexuz-watch.json"
+      - ".github/workflows/lexuz-monitor.yml"
+permissions:
+  contents: read
+  issues: write
+concurrency: { group: lexuz-monitor, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: check
+        run: node tools/lexuz-monitor.js --check --report report.md --baseline-out new-baseline.json
+      - name: Official text of the deadline articles (review aid)
+        if: github.event_name == 'pull_request'
+        run: node tools/lexuz-monitor.js --show $(node -e 'const r=require("./deadline-rules").RULES;const m={};for(const x of r)for(const [l,n] of x.refs)(m[l]=m[l]||new Set()).add(n);console.log(Object.entries(m).map(([l,s])=>l+":"+[...s].join(",")).join(" "))')
+      - name: TEMP probe
+        if: github.event_name == 'pull_request'
+        run: |
+          node tools/lexuz-monitor.js --show fpk:152,153,386,406,178,181,265 iqtisodiy:119,120,262,285,193 fuqarolik:150,151 || true
+          for l in jpk mehnat mjtk fpk; do echo "### FIND $l"; node tools/lexuz-monitor.js --find $l muddat || true; done
+          node tools/lexuz-monitor.js --find mehnat nizo || true
+          node tools/lexuz-monitor.js --find mjtk shikoyat || true
+      - name: New baseline (copy into data/lexuz-watch.json after review)
+        run: cat new-baseline.json
+      - uses: actions/upload-artifact@v4
+        with: { name: lexuz-monitor, path: "report.md\nnew-baseline.json", retention-days: 30 }
+      - name: Open or update the review issue
+        if: github.event_name != 'pull_request' && steps.check.outputs.changed == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          title="LexUZ: saytda ishlatilgan moddalar o‘zgardi"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          { cat report.md; echo; echo "_Tekshiruv: $(date -u +%F), workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}_"; } > body.md
+          if [ -n "$num" ]; then gh issue edit "$num" --body-file body.md && gh issue comment "$num" --body "Yangilandi: $(date -u +%F)"; else gh issue create --title "$title" --body-file body.md; fi
