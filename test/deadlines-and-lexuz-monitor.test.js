@@ -107,3 +107,21 @@ test("calendar file is served by the server for phones", () => {
   assert.match(res.h["Content-Disposition"], /^inline; filename="verius-muddat-civ-appeal\.ics"$/);
   assert.equal(handleIcs({ method: "GET" }, res, "/deadlines", "uz", url), false);
 });
+
+test("criminal Q&A and claim pages link to the deadline calculator", () => {
+  const { criminalQuestionsPage } = require("../criminal-questions");
+  const ids = new Set(RULES.map(r => r.id));
+  const uz = criminalQuestionsPage("uz", "citizen");
+  const rules = [...uz.matchAll(/href="\/deadlines\?lang=uz&amp;rule=([a-z-]+)"/g)].map(m => m[1]);
+  assert.ok(rules.length >= 4, "buttons on answers that state a period");
+  for (const id of rules) assert.ok(ids.has(id), id);
+  for (const id of ["crim-detention", "crim-measure-appeal", "crim-motion-complaint", "crim-verdict-appeal"]) assert.ok(rules.includes(id), id);
+  const cf = require("../claim-forms");
+  for (const [type, list] of Object.entries(cf.CLAIM_DEADLINES)) {
+    assert.ok(cf.formFor(type), type);
+    for (const id of list) assert.ok(ids.has(id), id);
+  }
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  assert.match(cf.renderDeadlines("employment_reinstatement_claim", "ru", esc), /rule=lab-reinstatement/);
+  assert.equal(cf.renderDeadlines("unknown", "uz", esc), "");
+});
