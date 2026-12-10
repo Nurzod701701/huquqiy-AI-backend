@@ -14436,7 +14436,9 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
 async function deepHealthResponse(){
   const checks={};
   const started=Date.now();
-  try{ const db=await Promise.race([accountLoadDb(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),5000))]); checks.accountStore={ok:Array.isArray(db.users),mode:accountPgStore?"postgres":"file",ms:Date.now()-started}; }
+  // 12 s: Neon free plan suspends an idle database; waking it takes ~5 s and
+  // must not be reported as an outage.
+  try{ const db=await Promise.race([accountLoadDb(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]); checks.accountStore={ok:Array.isArray(db.users),mode:accountPgStore?"postgres":"file",ms:Date.now()-started}; }
   catch(err){ checks.accountStore={ok:false,mode:accountPgStore?"postgres":"file",error:String(err&&err.message||err).slice(0,80)}; }
   checks.ai={ok:!!process.env.GEMINI_API_KEY,backupKey:!!process.env.GEMINI_API_KEY_2};
   checks.email={ok:!!(process.env.RESEND_API_KEY||process.env.SMTP_HOST)};
