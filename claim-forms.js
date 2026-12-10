@@ -419,4 +419,27 @@ function missingRequired(type, form) {
   return out;
 }
 
-module.exports = { FORMS, formFor, renderFields, renderAttachments, labelFor, missingRequired, COMMON_REP, t };
+// Deadline calculator links for a claim type (opens /deadlines in a new tab
+// so the half-filled form is kept). Only periods verified in deadline-rules.js.
+const CLAIM_DEADLINES = {
+  employment_reinstatement_claim: ["lab-reinstatement", "lab-commission-appeal"],
+  employment_wage_claim: ["lab-other", "lab-commission-appeal"],
+  employment_compensation_claim: ["lab-other"],
+  employment_general_claim: ["lab-other", "lab-commission-appeal"],
+  debt_recovery_claim: ["gen-limitation"], contract_breach_claim: ["gen-limitation"], contract_termination_claim: ["gen-limitation"],
+  damages_claim: ["gen-limitation"], consumer_rights_claim: ["gen-limitation"], property_recovery_claim: ["gen-limitation"]
+};
+function renderDeadlines(type, lang, esc) {
+  if (!formFor(type)) return "";
+  const { RULES } = require("./deadline-rules");
+  const ids = [...(CLAIM_DEADLINES[type] || []), "civ-appeal"];
+  const L = { uz: ["Muddatlar", "Muddatni o‘tkazib yubormang — oxirgi kunni hisoblang va kalendarga eslatma qo‘shing:"],
+    ru: ["Сроки", "Не пропустите срок — рассчитайте последний день и добавьте напоминание:"],
+    en: ["Deadlines", "Do not miss a deadline — work out the last day and add a reminder:"] }[lang] || null;
+  const [title, lead] = L || ["Muddatlar", ""];
+  const links = ids.map(id => RULES.find(r => r.id === id)).filter(Boolean)
+    .map(r => `<a class="claimDeadline" target="_blank" rel="noopener" href="/deadlines?lang=${esc(lang)}&amp;rule=${esc(r.id)}" style="display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border-radius:10px;background:#06111f;color:#fff;text-decoration:none;font-weight:700">⏱ ${esc(r.title[lang] || r.title.uz)}</a>`).join("");
+  return `<div class="formGroup full claimDeadlines" style="padding:14px 16px;border:1px solid #d9c79f;background:#fffaf0;border-radius:12px"><strong>${esc(title)}</strong><p style="margin:6px 0 2px">${esc(lead)}</p>${links}</div>`;
+}
+
+module.exports = { FORMS, formFor, renderFields, renderAttachments, renderDeadlines, CLAIM_DEADLINES, labelFor, missingRequired, COMMON_REP, t };

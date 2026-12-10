@@ -8577,6 +8577,7 @@ region.addEventListener('change',renderDistricts);district.addEventListener('cha
             if(def.feeExempt)h+=`<div class="notice noticeGold" style="grid-column:1/-1"><span class="noticeIcon">i</span><span>${esc(L("Mehnat nizolari bo‘yicha xodim davlat boji va sud xarajatlarini to‘lashdan ozod (Davlat boji to‘g‘risidagi qonun 8-modda, MK 562-modda).","По трудовым спорам работник освобождён от госпошлины и судебных расходов.","Employees pay no state duty or court costs in labour disputes."))}</span></div>`;
             return h;})()}
           <div class="formGroup full"><label>${esc(L("Dalillar va ilovalar (mavjud bo‘lsa)","Доказательства и приложения (при наличии)","Evidence and attachments (if available)"))}</label><textarea id="claimEvidence" name="evidence" placeholder="Hujjat bo‘lmasa, dalillarni qo‘lda tasvirlang."></textarea></div>
+          ${require("./claim-forms").renderDeadlines(selectedType.id,lang,esc)}
           ${require("./claim-forms").renderAttachments(selectedType.id,lang,esc)}
           <div class="formGroup full" style="padding:18px;border:1px dashed #aab7c5;border-radius:12px">
             <label>${esc(L("Dalil hujjatlarini yuklash (ixtiyoriy)","Загрузить доказательства (необязательно)","Upload evidence (optional)"))}</label>
