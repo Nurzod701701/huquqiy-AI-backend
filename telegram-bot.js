@@ -494,7 +494,7 @@ async function handleUpdate(update, deps) {
   }
   const mk = menuKey(text);
   if (mk) return openSection(mk, chatId, s, deps);
-  if (s.claim && s.claim.values && s.claim.values.court && !s.claim.running && claims(deps)) return claims(deps).answer(chatId, s, text);
+  if (s.claim && s.claim.values && (s.claim.values.court || s.claim.awaitCourt) && !s.claim.running && claims(deps)) return claims(deps).answer(chatId, s, text);
   if (s.wizard && s.wizard.kind === "aliment" && s.wizard.children) {
     const income = parseMoney(text);
     if (income === null) return send(chatId, t.alBad);

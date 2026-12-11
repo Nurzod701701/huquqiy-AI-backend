@@ -8723,11 +8723,46 @@ function cleanClaimText(value){
 }
 
 // Word output uses a real DOCX file and the same claim text shown in the preview.
+// Economic and administrative courts (Telegram bot). Article numbers checked
+// against the LexUZ table of contents on 2026-12-11: IPK lex.uz/docs/-3523891,
+// MSIYuK lex.uz/docs/-3527353. Only topics are given, not article text.
+const SPECIAL_COURT_RULES={
+  economic:{
+    basis:`O‘zbekiston Respublikasi Iqtisodiy protsessual kodeksi (lex.uz/docs/-3523891):
+- 150-modda — da’vo arizasining shakli va mazmuni.
+- 152-modda — da’vo arizasiga ilova qilinadigan hujjatlar.
+Bu iqtisodiy sud ishi: Fuqarolik protsessual kodeksiga havola qilmang.`,
+    structure:`IQTISODIY PROTSESSUAL KODEKS 150-MODDA BO‘YICHA TUZILISH (faqat foydalanuvchi bergan ma’lumot bilan): sud nomi; da’vogar va javobgarning nomi (tashkilot bo‘lsa to‘liq nomi), manzili, mavjud bo‘lsa STIR va bank rekvizitlari; da’vo bahosi (foydalanuvchi bergan bo‘lsa); DA’VO ARIZASI sarlavhasi va predmeti; ish holatlari va dalillar; sudgacha tartib (talabnoma) — faqat foydalanuvchi aytgan bo‘lsa; huquqiy asos; SUDDAN SO‘RAYMAN — raqamlangan talablar; ILOVALAR, jumladan ariza nusxasi javobgarga yuborilganini tasdiqlovchi hujjat (yuqoridagi 152-modda) — faqat foydalanuvchi bergan bo‘lsa mavjud deb yozing; sana va imzo (yuridik shaxs bo‘lsa rahbar lavozimi). Davlat boji summasini yozmang.
+Savollarga javoblar "maydon (savol): javob" ko‘rinishida; maydon nomlarini hujjatga ko‘chirmang.`,
+    notice:"Iqtisodiy sudning hududiy sudlovliligi VERIUS’da tasdiqlanmagan: sud nomini va davlat boji miqdorini sud.uz yoki my.sud.uz orqali tekshiring. Ariza va ilovalar nusxasi javobgarga yuborilganini tasdiqlovchi hujjat ilova qilinadi.",
+    court:/iqtisodiy\s+sud|иқтисодий\s+суд|экономическ\S*\s+суд|economic\s+court/i
+  },
+  administrative:{
+    basis:`O‘zbekiston Respublikasi Ma’muriy sud ishlarini yuritish to‘g‘risidagi kodeksi (lex.uz/docs/-3527353):
+- 128-modda — arizaning (shikoyatning) shakli va mazmuni.
+- 130-modda — arizaga ilova qilinadigan hujjatlar.
+- 186-modda — ma’muriy organ qarori, harakati (harakatsizligi) ustidan sudga murojaat qilish muddatlari.
+Bu ma’muriy sud ishi: Fuqarolik protsessual kodeksiga havola qilmang. Hujjat sarlavhasi — ARIZA (da’vo arizasi emas); taraflar — arizachi va javobgar (ma’muriy organ yoki mansabdor shaxs).`,
+    structure:`MA’MURIY SUD ISHLARINI YURITISH TO‘G‘RISIDAGI KODEKS 128-MODDA BO‘YICHA TUZILISH (faqat foydalanuvchi bergan ma’lumot bilan): sud nomi; arizachi F.I.Sh./nomi va manzili; javobgar — ma’muriy organ yoki mansabdor shaxs nomi va manzili; alohida satrda ARIZA va predmeti (qarorni haqiqiy emas deb topish yoki harakatsizlikni qonunga xilof deb topish); nizolashilayotgan qaror yoki harakatsizlik (organ, sana, raqam — foydalanuvchi bergan bo‘lsa); arizachining qaysi huquqi buzilgani; ish holatlari va dalillar; murojaat muddati — foydalanuvchi qaror haqida bilgan sanani bergan bo‘lsa shu fakt bilan, muddat o‘tgan-o‘tmaganini qat’iy baholamang; SUDDAN SO‘RAYMAN — raqamlangan talablar; ILOVALAR — faqat foydalanuvchi ko‘rsatganlari; sana va imzo.
+Savollarga javoblar "maydon (savol): javob" ko‘rinishida; maydon nomlarini hujjatga ko‘chirmang.`,
+    notice:"Ma’muriy ishlarni birinchi instansiyada odatda tumanlararo ma’muriy sudlar ko‘radi; sud nomini sud.uz orqali tekshiring. Murojaat muddatini (MSIYuK 186-modda) qaror haqida bilgan sanangizdan hisoblab tekshiring.",
+    court:/ma[’'ʼ`]?muriy\s+sud|маъмурий\s+суд|административн\S*\s+суд|administrative\s+court/i
+  }
+};
+function specialCourtValid(kind,form){
+  const rule=SPECIAL_COURT_RULES[kind];
+  if(!rule) return false;
+  const reg=require("./data/court-types-registry.json");
+  const regions=new Set((reg.economic_courts||[]).map(c=>c.region));
+  const court=String(form.court||"").trim();
+  return regions.has(String(form.court_region||""))&&court.length>=8&&court.length<=160&&rule.court.test(court);
+}
+
 // Telegram bot: civil claim types that have a guided form, and the website
 // generator in data mode (same validation, prompt and quality gate).
 let botClaimTypesCache=null;
 function BOT_CLAIM_TYPES(){
-  if(!botClaimTypesCache) botClaimTypesCache=DOCUMENT_TYPES.filter(t=>!/^(economic_|administrative_)/.test(t.id)&&require("./claim-forms").formFor(t.id)).map(t=>({id:t.id,title:t.title}));
+  if(!botClaimTypesCache) botClaimTypesCache=DOCUMENT_TYPES.filter(t=>/^(economic_|administrative_)/.test(t.id)||require("./claim-forms").formFor(t.id)).map(t=>({id:t.id,title:t.title,court:/^economic_/.test(t.id)?"economic":/^administrative_/.test(t.id)?"administrative":"civil"}));
   return botClaimTypesCache;
 }
 function BOT_GENERATE_CLAIM(lang,form,restoreMap){ return claimResultPage(lang,form,null,restoreMap,true); }
@@ -8766,7 +8801,11 @@ async function claimResultPage(lang,form,onGenerated=null,restoreMap=null,asData
     if(asData) return {error:"court"};
     return appLayout(lang,"documents",'<section class="surface surfacePad"><h2>Sud yo‘nalishi mos kelmadi</h2><p>Ariza turiga mos sudni qayta tanlang.</p></section>',"Sud yo‘nalishi","Tekshiruvdan o‘tmadi");
   }
-  const validCourtRecord=expectedCourtType==="civil"&&require("./data/court-jurisdiction.json").routes.some(r=>r.region===String(form.court_region||"")&&r.districts.includes(String(form.court_district||""))&&r.court===String(form.court||""));
+  // Economic/administrative (Telegram bot only): there is no verified district
+  // catalog, so the user names the court; it must be that kind of court in a
+  // known region, and the draft carries a notice to verify jurisdiction.
+  const specialCourt=asData&&expectedCourtType!=="civil"&&specialCourtValid(expectedCourtType,form);
+  const validCourtRecord=specialCourt||expectedCourtType==="civil"&&require("./data/court-jurisdiction.json").routes.some(r=>r.region===String(form.court_region||"")&&r.districts.includes(String(form.court_district||""))&&r.court===String(form.court||""));
   if(!validCourtRecord){
     if(asData) return {error:"court"};
     return appLayout(lang,"documents",'<section class="surface surfacePad"><h2>Sudni aniqlash imkoni bo‘lmadi</h2><p>Sudga tegishlilik tasdiqlanmaguncha hujjat avtomatik yaratilmaydi. Ma’muriy va iqtisodiy sudlar uchun hududiy katalog hali to‘liq tekshirilmagan.</p></section>',"Sud katalogi","Sud aniqlanmadi");
@@ -8787,7 +8826,7 @@ async function claimResultPage(lang,form,onGenerated=null,restoreMap=null,asData
     .slice(0,60)
     .map(([k,v])=>`${k} (${require("./claim-forms").labelFor(documentType.id,k)}): ${String(Array.isArray(v)?v.join("; "):v).trim()}`).join("\n");
   const claimHelpers=require("./claim-helpers");
-  const legal=[claimLegalBasis(documentType.id,lang),claimHelpers.legalBasisFor(documentType.id,lang)].filter(Boolean).join("\n\n");
+  const legal=[expectedCourtType==="civil"?claimLegalBasis(documentType.id,lang):SPECIAL_COURT_RULES[expectedCourtType].basis,claimHelpers.legalBasisFor(documentType.id,lang)].filter(Boolean).join("\n\n");
   const feeInfo=claimHelpers.stateFee(documentType.id,original);
   const signature=claimHelpers.signatureName(original.claimant);
   const instruction=L(
@@ -8825,7 +8864,7 @@ QAT’IY QOIDALAR:
 1) sudning nomi; 2) da’vogar F.I.Sh. va yashash manzili (vakil bo‘lsa — vakil F.I.Sh. va ishonchnoma rekvizitlari); 3) javobgar F.I.Sh./nomi va manzili; 4) da’vo bahosi — faqat baholanadigan da’voda va foydalanuvchi bergan bo‘lsa; 5) DA’VO ARIZASI sarlavhasi va da’vo predmeti; 6) ish holatlari va ularni tasdiqlovchi dalillar; 7) sudgacha tartibga rioya qilingani — faqat "pretrial" maydoni to‘ldirilgan bo‘lsa, aynan undagi ma’lumot bilan; 8) huquqiy asoslar; 9) SUDDAN SO‘RAYMAN — raqamlangan talablar; 10) ILOVALAR — faqat "attachments" va dalillarda foydalanuvchi ko‘rsatgan hujjatlar, javobgarlar soniga teng nusxalar bilan; 11) sana va imzo joyi.
 ${formDef.feeExempt?"Bu mehnat nizosi: da’vogar davlat boji va sud xarajatlarini to‘lashdan ozod (Davlat boji to‘g‘risidagi qonun 8-modda, MK 562-modda) — arizada shuni bir jumla bilan ko‘rsating, boj summasini yozmang.":""}
 Savollarga javoblar "maydon (savol): javob" ko‘rinishida berilgan; ularni o‘z o‘rnida ishlating, maydon nomlarini hujjatga ko‘chirmang.`;
-  reference+="\n\n"+fpkStructure;
+  reference+="\n\n"+(expectedCourtType==="civil"?fpkStructure:SPECIAL_COURT_RULES[expectedCourtType].structure);
   const context=`${signature?`signature_name: ${signature}\n`:""}${supplied}`;
   let answer="";
   try{ answer=await callAI("",lang,context,{long:true,task:instruction,reference}); }
@@ -8857,7 +8896,7 @@ Savollarga javoblar "maydon (savol): javob" ko‘rinishida berilgan; ularni o‘
   if(typeof onGenerated==="function"){
     try { await onGenerated(localized(documentType.title,lang),answer); } catch(e){ console.error("ACCOUNT DOCUMENT SAVE ERROR",e.message); }
   }
-  if(asData) return {ok:true,answer,notices:aiNotices,quality:qualityGate,title:localized(documentType.title,lang)};
+  if(asData) return {ok:true,answer,notices:specialCourt?[SPECIAL_COURT_RULES[expectedCourtType].notice,...aiNotices]:aiNotices,quality:qualityGate,title:localized(documentType.title,lang)};
   return appLayout(lang,"documents",`
     <div class="surface surfacePad">
       <div class="resultLabel">${esc(L("DA’VO ARIZASI LOYIHASI — SUDGA TOPSHIRISHDAN OLDIN TEKSHIRING","ПРОЕКТ ИСКА — ПРОВЕРЬТЕ ПЕРЕД ПОДАЧЕЙ","DRAFT CLAIM — REVIEW BEFORE FILING"))}</div>

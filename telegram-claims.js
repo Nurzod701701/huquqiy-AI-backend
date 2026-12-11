@@ -35,7 +35,34 @@ const TAIL = [
   { name: "representative", kind: "input", required: false, label: claimForms.COMMON_REP }
 ];
 
+// Administrative court: applicant vs public body; the contested act and the
+// date the applicant learned of it (for the filing deadline).
+const ADMIN_BEFORE = [
+  { name: "claimant", kind: "input", required: true, label: { uz: "Arizachi — sizning F.I.Sh. yoki tashkilot nomi", ru: "Заявитель — ваше Ф.И.О. или организация", en: "Applicant — your name or organisation" } },
+  COMMON_BEFORE[1],
+  { name: "defendant", kind: "input", required: true, label: { uz: "Javobgar — davlat organi yoki mansabdor shaxs (masalan: Chilonzor tumani hokimligi)", ru: "Ответчик — госорган или должностное лицо (например: хокимият Чиланзарского района)", en: "Respondent — public body or official (e.g. Chilanzar district khokimiyat)" } },
+  { name: "defendant_contact", kind: "input", required: true, label: { uz: "Davlat organining manzili", ru: "Адрес госоргана", en: "Public body’s address" } },
+  { name: "admin_act", kind: "area", required: true, label: { uz: "Qaysi qaror yoki harakatsizlik ustidan? Organ, sana, raqam (bo‘lsa), qisqa mazmuni", ru: "Какое решение или бездействие обжалуете? Орган, дата, номер, суть", en: "Which decision or inaction? Body, date, number, gist" } },
+  { name: "learned_date", kind: "date", required: false, label: { uz: "Qaror (harakatsizlik) haqida qachon bildingiz?", ru: "Когда вы узнали о решении (бездействии)?", en: "When did you learn of it?" } }
+];
+// Economic court: businesses; tax id and bank details where available.
+const ECON_BEFORE = [
+  { name: "claimant", kind: "input", required: true, label: { uz: "Da’vogar — tashkilot yoki YaTT nomi (to‘liq)", ru: "Истец — наименование организации или ИП", en: "Claimant — company or sole trader name" } },
+  { name: "claimant_contact", kind: "input", required: true, label: { uz: "Da’vogar manzili, STIR, bank rekvizitlari, telefon", ru: "Адрес истца, ИНН, банковские реквизиты, телефон", en: "Claimant’s address, tax ID, bank details, phone" } },
+  { name: "defendant", kind: "input", required: true, label: { uz: "Javobgar — tashkilot yoki YaTT nomi", ru: "Ответчик — организация или ИП", en: "Defendant — company or sole trader" } },
+  { name: "defendant_contact", kind: "input", required: true, label: { uz: "Javobgar manzili va STIR (bo‘lsa)", ru: "Адрес и ИНН ответчика (если есть)", en: "Defendant’s address and tax ID (if known)" } },
+  { name: "pretrial", kind: "area", required: false, label: { uz: "Javobgarga talabnoma (pretenziya) yuborilganmi? Sana va javob", ru: "Направлялась ли претензия? Дата и ответ", en: "Was a demand letter sent? Date and reply" } }
+];
+const courtKind = type => /^economic_/.test(type) ? "economic" : /^administrative_/.test(type) ? "administrative" : "civil";
+
 function steps(type, values) {
+  const kind = courtKind(type);
+  if (kind !== "civil") {
+    const list = [...(kind === "economic" ? ECON_BEFORE : ADMIN_BEFORE), ...COMMON_AFTER];
+    if (kind === "economic") list.push({ name: "claim_amount", kind: "input", required: false, money: true, label: { uz: "Da’vo bahosi (so‘mda, bitta aniq summa)", ru: "Цена иска (в сумах, одна сумма)", en: "Claim value (UZS, one amount)" } });
+    list.push(...TAIL);
+    return list;
+  }
   const def = claimForms.formFor(type) || { fields: [] };
   const list = [...COMMON_BEFORE];
   for (const f of def.fields) list.push(f);
@@ -51,11 +78,13 @@ function steps(type, values) {
 
 function create(deps) {
   const { send, upload, esc, mainKeyboard, claimTypes } = deps;
-  const types = claimTypes.filter(t => claimForms.formFor(t.id));
+  const types = claimTypes.filter(t => claimForms.formFor(t.id) || courtKind(t.id) !== "civil");
+  const REG = require("./data/court-types-registry.json");
+  const econCourt = region => ((REG.economic_courts || []).find(c => c.region === region) || {}).name;
   const title = (id, lang) => { const t = types.find(x => x.id === id); return t ? (t.title[lang] || t.title.uz) : id; };
 
   function typeKeyboard(lang) {
-    return { inline_keyboard: [...types.map((t, i) => [{ text: "📝 " + (t.title[lang] || t.title.uz), callback_data: "ct:" + i }]), [{ text: L(lang, "🌐 Saytda to‘ldirish", "🌐 Заполнить на сайте", "🌐 Fill in on the website"), url: deps.siteUrl("/documents", lang) }]] };
+    return { inline_keyboard: [...types.map((t, i) => [{ text: ({ economic: "🏢 ", administrative: "🏛 " }[courtKind(t.id)] || "📝 ") + (t.title[lang] || t.title.uz), callback_data: "ct:" + i }]), [{ text: L(lang, "🌐 Saytda to‘ldirish", "🌐 Заполнить на сайте", "🌐 Fill in on the website"), url: deps.siteUrl("/documents", lang) }]] };
   }
   async function start(chatId, s) {
     const now = Date.now();
@@ -103,9 +132,22 @@ function create(deps) {
     rows.push([{ text: L(lang, "❌ Bekor qilish", "❌ Отменить", "❌ Cancel"), callback_data: "cx" }]);
     return { inline_keyboard: rows };
   }
+  async function setCourt(chatId, s, name) {
+    s.claim.values.court = name; s.claim.awaitCourt = false; s.claim.i = 0;
+    await send(chatId, "🏛 " + L(s.lang, "Sud: ", "Суд: ", "Court: ") + "<b>" + esc(name) + "</b>");
+    return ask(chatId, s);
+  }
   function current(s) { const list = steps(s.claim.type, s.claim.values); return list[s.claim.i]; }
 
   async function answer(chatId, s, text) {
+    if (s.claim.awaitCourt) {
+      const name = String(text || "").trim().replace(/\s+/g, " ");
+      const kind = courtKind(s.claim.type);
+      const ok = name.length >= 8 && name.length <= 160 && (kind === "economic" ? /iqtisodiy\s+sud|иқтисодий\s+суд|экономическ\S*\s+суд|economic\s+court/i : /ma[’'ʼ`‘]?muriy\s+sud|маъмурий\s+суд|административн\S*\s+суд|administrative\s+court/i).test(name);
+      if (!ok) return send(chatId, kind === "economic" ? L(s.lang, "Sud nomida «iqtisodiy sud» bo‘lishi kerak, masalan: Samarqand tumanlararo iqtisodiy sudi", "Название должно содержать «экономический суд»", "The name must contain “economic court”") : L(s.lang, "Sud nomida «ma’muriy sud» bo‘lishi kerak, masalan: Jizzax tumanlararo ma’muriy sudi", "Название должно содержать «административный суд»", "The name must contain “administrative court”"));
+      // Uzbek spelling: o‘/g‘ with ‘, the tutuq (ma’muriy) with ’
+      return setCourt(chatId, s, name.replace(/([oOgG])['`ʼ’]/g, "$1‘").replace(/['`ʼ‘]/g, "’"));
+    }
     const c = s.claim, f = current(s), lang = s.lang;
     if (!f) return summary(chatId, s);
     if (f.kind === "select" || f.kind === "multi") return send(chatId, L(lang, "Iltimos, tugmalardan birini tanlang 👆", "Пожалуйста, выберите кнопку 👆", "Please choose one of the buttons 👆"));
@@ -151,7 +193,7 @@ function create(deps) {
     const typingTimer = setInterval(() => deps.typing(chatId), 5000);
     try {
       const restore = privacy.newRestoreState();
-      const form = { document_type: c.type, type: c.type, court_category: "civil" };
+      const form = { document_type: c.type, type: c.type, court_category: courtKind(c.type) };
       for (const [k, v] of Object.entries(c.values)) form[k] = ["court", "court_region", "court_district"].includes(k) ? v : privacy.redactReversible(String(v), restore).text;
       const r = await deps.generateClaim(lang, form, restore.map);
       if (!r || !r.ok) {
@@ -162,7 +204,7 @@ function create(deps) {
       metrics.bump("tg:claim_generated");
       s.lastClaim = { text: r.answer, title: r.title, at: Date.now() };
       const notes = [...(r.notices || []), ...((r.quality && r.quality.problems) || []).map(p => typeof p === "string" ? p : (p.text || p.message || ""))].filter(Boolean).slice(0, 6);
-      await send(chatId, L(lang, "✅ <b>Da’vo arizasi tayyor.</b> Quyida matni; fayl sifatida olish uchun tugmani bosing.\n\n⚠️ Sudga topshirishdan oldin faktlar, manzillar, summa, muddat va ilovalarni tekshiring.",
+      await send(chatId, L(lang, courtKind(c.type) === "administrative" ? "✅ <b>Ma’muriy sudga ariza tayyor.</b> Quyida matni; fayl sifatida olish uchun tugmani bosing.\n\n⚠️ Sudga topshirishdan oldin faktlar, manzillar, murojaat muddati va ilovalarni tekshiring." : "✅ <b>Da’vo arizasi tayyor.</b> Quyida matni; fayl sifatida olish uchun tugmani bosing.\n\n⚠️ Sudga topshirishdan oldin faktlar, manzillar, summa, muddat va ilovalarni tekshiring.",
         "✅ <b>Исковое заявление готово.</b> Ниже текст; нажмите кнопку, чтобы получить файл.\n\n⚠️ Перед подачей проверьте факты, адреса, суммы, сроки и приложения.",
         "✅ <b>The claim is ready.</b> The text is below; tap a button to get the file.\n\n⚠️ Before filing, check facts, addresses, amounts, deadlines and attachments."));
       // one message, valid HTML: cut the escaped text, never inside an entity
@@ -200,6 +242,21 @@ function create(deps) {
     }
     if (!s.claim) return send(chatId, L(lang, "Ariza jarayoni topilmadi. Qaytadan boshlang: /arizalar", "Процесс не найден. Начните заново: /arizalar", "No claim in progress. Start again: /arizalar"));
     if (data === "cr0") { s.claim = { type: s.claim.type, values: {}, i: 0 }; return send(chatId, L(lang, "🏛 Qaysi viloyat?", "🏛 Какой регион?", "🏛 Which region?"), { reply_markup: regionKeyboard() }); }
+    if (data.startsWith("cr:") && courtKind(s.claim.type) !== "civil") {
+      const ri = Number(data.slice(3)); if (!REGIONS[ri]) return;
+      const kind = courtKind(s.claim.type);
+      s.claim.values = { court_region: REGIONS[ri] };
+      s.claim.awaitCourt = true;
+      const sug = kind === "economic" ? econCourt(REGIONS[ri]) : null;
+      const rows = sug ? [[{ text: "🏢 " + sug, callback_data: "ce" }]] : [];
+      rows.push([{ text: L(lang, "🔎 Sudlar ro‘yxati (sud.uz)", "🔎 Список судов (sud.uz)", "🔎 Court list (sud.uz)"), url: kind === "economic" ? "https://sud.uz/la/economical-district-courts-la/" : "https://sud.uz/la/regional-courts-info-la/administrative-courts-info-la/" }]);
+      rows.push([{ text: L(lang, "❌ Bekor qilish", "❌ Отменить", "❌ Cancel"), callback_data: "cx" }]);
+      return send(chatId, kind === "economic"
+        ? L(lang, "🏢 <b>Iqtisodiy sud nomini yozing</b> yoki tavsiyani tanlang.\n\n⚠️ Viloyatda bir nechta tumanlararo iqtisodiy sud bo‘lishi mumkin. Qaysi biri ishni ko‘rishini VERIUS hali tasdiqlay olmaydi — odatda javobgar joylashgan hududdagi sud (IPK 33-modda). sud.uz’da tekshiring.", "🏢 <b>Напишите название экономического суда</b> или выберите подсказку.\n\n⚠️ В регионе может быть несколько межрайонных экономических судов; подсудность VERIUS пока не подтверждает — обычно по месту нахождения ответчика (ст. 33 ЭПК). Проверьте на sud.uz.", "🏢 <b>Type the economic court’s name</b> or pick the suggestion.\n\n⚠️ A region may have several inter-district economic courts; VERIUS cannot confirm which one yet — usually where the defendant is located (EPC Art. 33). Check sud.uz.")
+        : L(lang, "🏛 <b>Ma’muriy sud nomini yozing</b>, masalan: <i>Jizzax tumanlararo ma’muriy sudi</i>.\n\n⚠️ Birinchi instansiya — odatda tumanlararo ma’muriy sud (viloyat ma’muriy sudi apellyatsiya instansiyasi). Qaysi sud ekanini sud.uz’da tekshiring.", "🏛 <b>Напишите название административного суда</b>, например: <i>Джизакский межрайонный административный суд</i>.\n\n⚠️ Первая инстанция — обычно межрайонный административный суд (областной — апелляция). Проверьте на sud.uz.", "🏛 <b>Type the administrative court’s name</b>, e.g. <i>Jizzakh inter-district administrative court</i>.\n\n⚠️ First instance is usually an inter-district administrative court (regional = appeal). Check sud.uz."),
+        { reply_markup: { inline_keyboard: rows } });
+    }
+    if (data === "ce") { const sug = econCourt(s.claim.values.court_region); if (!sug || !s.claim.awaitCourt) return; return setCourt(chatId, s, sug); }
     if (data.startsWith("cr:")) { const ri = Number(data.slice(3)); if (!REGIONS[ri]) return; return send(chatId, L(lang, "Qaysi tuman yoki shahar?", "Какой район или город?", "Which district or city?"), { reply_markup: districtKeyboard(ri) }); }
     if (data.startsWith("cd:")) {
       const [ri, di] = data.slice(3).split(":").map(Number);
@@ -225,7 +282,7 @@ function create(deps) {
     if (data === "cg") return generate(chatId, s);
   }
 
-  return { start, answer, callback, isCallback: d => /^(ct:|cr:|cd:|co:|cm:|cmd$|cs$|cx$|cg$|cr0$|cw$|cp$)/.test(d) };
+  return { start, answer, callback, isCallback: d => /^(ct:|cr:|cd:|co:|cm:|cmd$|ce$|cs$|cx$|cg$|cr0$|cw$|cp$)/.test(d) };
 }
 
 module.exports = { create, steps, REGIONS, districtsOf };
