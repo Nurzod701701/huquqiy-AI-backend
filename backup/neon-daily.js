@@ -134,7 +134,9 @@ function startDailyBackup({initialDelayMs=15000}={}){
     try{
       const result=await writeBackup({url:process.env.DATABASE_URL,key});
       console.log("QOMUS_BACKUP_OK",JSON.stringify({tables:result.tableCount,rows:result.totalRows,bytes:result.bytes,verified:result.verified}));
+      lastBackup={ok:true,at:new Date().toISOString(),tables:result.tableCount,rows:result.totalRows,bytes:result.bytes,verified:result.verified};
     }catch(err){
+      lastBackup={ok:false,at:new Date().toISOString(),error:err.code||"INTERNAL_ERROR"};
       // Do not log database passwords, SQL contents, PII or file payload.
       console.error("QOMUS_BACKUP_FAILED",err.code||(/BACKUP_|^E(?:ACCES|NOSPC|XIST)/.test(err.message||"")?err.message:"INTERNAL_ERROR"));
     }finally{running=false;}
@@ -161,4 +163,7 @@ if(require.main===module){
     }else throw new Error("USAGE: run|verify");
   }catch(err){console.error("QOMUS_BACKUP_ERROR",err.code||err.message);process.exitCode=1;}
 }
-module.exports={backupKey,writeBackup,verifyEncryptedBackup,nextUtcHour,startDailyBackup};
+let lastBackup=null;
+// Last scheduled backup result for the admin system page (no paths or keys).
+function backupStatus(){return {enabled:process.env.QOMUS_BACKUP_ENABLED==="yes",last:lastBackup};}
+module.exports={backupKey,writeBackup,verifyEncryptedBackup,nextUtcHour,startDailyBackup,backupStatus};

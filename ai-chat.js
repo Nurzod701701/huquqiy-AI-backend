@@ -300,10 +300,12 @@ async function handle(req, res, pathname, lang, deps) {
     // The "LexUZ check failed" warning only makes sense under a legal answer;
     // general (non-legal) answers in the chat do not get it.
     const notes = notices.filter(n => /^⚠️/u.test(n) && (!/LexUZ/i.test(n) || looksLegal(body)));
+    require("./admin-metrics").bump("ai:chat");
     sendJson(res, { ok: true, text, html: toChatHtml(body, renderLegalAnswer), notes });
   } catch (error) {
     console.error("AI CHAT ERROR:", error && error.message);
     const code = errorCode(error);
+    require("./admin-metrics").bump("ai:chat_error:" + code);
     sendJson(res, { ok: false, error: code }, code === "privacy" ? 422 : code === "rate" ? 429 : 502);
   }
   return true;
