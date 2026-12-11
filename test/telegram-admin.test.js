@@ -52,8 +52,10 @@ test("owner links a chat, gets /stat and /holat, and receives security signals",
     const page = await (await fetch(base + "/admin/telegram/link-code?lang=uz", { method: "POST", headers: { cookie, origin: base, "content-type": "application/x-www-form-urlencoded" }, body: "" })).text();
     const code = (page.match(/\/admin ([A-HJ-NP-Z2-9]{8})/) || [])[1];
     assert.ok(code, "code shown to the signed-in owner");
-    // linking
-    await hook(msg(700, "/admin " + code));
+    // the page offers a one-tap Telegram deep link
+    assert.match(page, new RegExp("https://t\\.me/verius_test_bot\\?start=adm_" + code));
+    // linking through the deep link (/start adm_CODE)
+    await hook(msg(700, "/start adm_" + code));
     assert.ok(await waitFor(x => x.method === "sendMessage" && x.body.chat_id === 700 && /Admin ulandi/.test(x.body.text)));
     await hook(msg(700, "/stat"));
     assert.ok(await waitFor(x => x.method === "sendMessage" && x.body.chat_id === 700 && /VERIUS — bugun/.test(x.body.text)));
