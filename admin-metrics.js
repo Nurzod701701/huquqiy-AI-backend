@@ -32,7 +32,8 @@ function getPool() {
     pool.on("error", e => { lastError = e.code || "POOL_ERROR"; });
     ready = pool.query(`CREATE TABLE IF NOT EXISTS verius_daily_metrics(day date NOT NULL, key text NOT NULL, n bigint NOT NULL DEFAULT 0, PRIMARY KEY(day,key));
       CREATE TABLE IF NOT EXISTS verius_tg_chats(chat_id bigint PRIMARY KEY, lang text NOT NULL DEFAULT 'uz', first_seen timestamptz NOT NULL DEFAULT now(), last_seen timestamptz NOT NULL DEFAULT now(), unsubscribed boolean NOT NULL DEFAULT false, blocked boolean NOT NULL DEFAULT false);
-      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;`)
+      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;
+      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS full_name text, ADD COLUMN IF NOT EXISTS tg_username text, ADD COLUMN IF NOT EXISTS age smallint, ADD COLUMN IF NOT EXISTS registered_at timestamptz;`)
       .catch(e => { lastError = e.code || "SCHEMA_ERROR"; throw e; });
   }
   return pool;
@@ -193,9 +194,65 @@ async function tgUnlinkAllAdmins() {
   try { await ready; await p.query("UPDATE verius_tg_chats SET is_admin=false WHERE is_admin"); } catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
 }
 
+// ---- bot registration (name, Telegram username, age) ----
+// Collected only after the user agrees; /profil shows it, the user can delete it.
+async function tgProfile(chatId) {
+  const id = Number(chatId);
+  if (!Number.isSafeInteger(id)) return null;
+  const p = getPool();
+  if (p) {
+    try { await ready; const r = await p.query("SELECT full_name, tg_username, age, registered_at, lang FROM verius_tg_chats WHERE chat_id=$1", [id]); const x = r.rows[0]; return x && x.registered_at ? { fullName: x.full_name, username: x.tg_username, age: x.age, registeredAt: new Date(x.registered_at).toISOString(), lang: x.lang } : null; }
+    catch (e) { lastError = e.code || "TG_READ_ERROR"; return null; }
+  }
+  const r = tgMemory.get(id);
+  return r && r.registeredAt ? { fullName: r.fullName, username: r.username, age: r.age, registeredAt: r.registeredAt, lang: r.lang } : null;
+}
+async function tgRegister(chatId, { fullName, username, age, lang }) {
+  const id = Number(chatId);
+  if (!Number.isSafeInteger(id)) return;
+  const now = new Date().toISOString();
+  const row = tgMemory.get(id) || { lang: lang || "uz", unsubscribed: false, blocked: false, first_seen: now, last_seen: now };
+  Object.assign(row, { fullName, username: username || null, age, registeredAt: now, lang: lang || row.lang });
+  tgMemory.set(id, row);
+  const p = getPool();
+  if (!p) return;
+  try { await ready; await p.query("INSERT INTO verius_tg_chats(chat_id,lang,full_name,tg_username,age,registered_at) VALUES($1,$2,$3,$4,$5,now()) ON CONFLICT(chat_id) DO UPDATE SET full_name=EXCLUDED.full_name, tg_username=EXCLUDED.tg_username, age=EXCLUDED.age, registered_at=now(), lang=EXCLUDED.lang", [id, lang || "uz", fullName, username || null, age]); }
+  catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
+}
+async function tgDeleteProfile(chatId) {
+  const id = Number(chatId);
+  if (!Number.isSafeInteger(id)) return;
+  const r = tgMemory.get(id);
+  if (r) { delete r.fullName; delete r.username; delete r.age; delete r.registeredAt; }
+  const p = getPool();
+  if (!p) return;
+  try { await ready; await p.query("UPDATE verius_tg_chats SET full_name=NULL, tg_username=NULL, age=NULL, registered_at=NULL WHERE chat_id=$1", [id]); }
+  catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
+}
+// Registered bot users for the admin panel (owner/admin only).
+async function tgRegisteredList({ q = "", limit = 500 } = {}) {
+  const needle = String(q || "").trim().toLowerCase().slice(0, 60);
+  const p = getPool();
+  let rows;
+  if (p) {
+    try {
+      await ready;
+      const r = await p.query("SELECT full_name, tg_username, age, lang, registered_at, last_seen, unsubscribed, blocked FROM verius_tg_chats WHERE registered_at IS NOT NULL ORDER BY registered_at DESC LIMIT 5000");
+      rows = r.rows.map(x => ({ fullName: x.full_name, username: x.tg_username, age: x.age, lang: x.lang, registeredAt: new Date(x.registered_at).toISOString(), lastSeen: new Date(x.last_seen).toISOString(), unsubscribed: x.unsubscribed, blocked: x.blocked }));
+    } catch (e) { lastError = e.code || "TG_READ_ERROR"; rows = []; }
+  } else {
+    rows = [...tgMemory.values()].filter(r => r.registeredAt).map(r => ({ fullName: r.fullName, username: r.username, age: r.age, lang: r.lang, registeredAt: r.registeredAt, lastSeen: r.last_seen, unsubscribed: r.unsubscribed, blocked: r.blocked }))
+      .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
+  }
+  const filtered = needle ? rows.filter(r => [r.fullName, r.username].some(v => String(v || "").toLowerCase().includes(needle))) : rows;
+  const groups = { "<18": 0, "18–24": 0, "25–34": 0, "35–44": 0, "45–59": 0, "60+": 0 };
+  for (const r of rows) { const a = r.age; if (!a) continue; groups[a < 18 ? "<18" : a < 25 ? "18–24" : a < 35 ? "25–34" : a < 45 ? "35–44" : a < 60 ? "45–59" : "60+"]++; }
+  return { total: rows.length, rows: filtered.slice(0, limit), all: filtered, groups };
+}
+
 function status() {
   return { mode: usePostgres() ? "postgres" : "memory", lastFlush, lastError, pending: pending.size };
 }
 
-module.exports = { bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgUnlinkAllAdmins,
+module.exports = { bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
   _reset: () => { pending.clear(); memoryTotals.clear(); uniques.clear(); tgMemory.clear(); tgTouched.clear(); } };

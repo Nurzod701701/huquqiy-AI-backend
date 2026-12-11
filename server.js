@@ -14421,7 +14421,13 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     }
     if(req.method==="GET" && pathname==="/admin/stats"){sendHtml(res,accountAppPage(lang,user,"admin","Statistika",await AP.statsBody(lang)));return true;}
     if(req.method==="GET" && pathname==="/admin/system"){sendHtml(res,accountAppPage(lang,user,"admin","Tizim holati",await AP.systemBody(lang,{accountLoadDb})));return true;}
-    if(req.method==="GET" && pathname==="/admin/telegram"){sendHtml(res,accountAppPage(lang,user,"admin","Telegram bot",await AP.telegramBody(lang,user,require("./telegram-bot"))));return true;}
+    if(req.method==="GET" && pathname==="/admin/telegram"){sendHtml(res,accountAppPage(lang,user,"admin","Telegram bot",await AP.telegramBody(lang,user,require("./telegram-bot"),null,null,String(url.searchParams.get("q")||"").slice(0,60))));return true;}
+    if(req.method==="GET" && pathname==="/admin/telegram/users.csv"){
+      const reg=await require("./admin-metrics").tgRegisteredList({q:url.searchParams.get("q")||"",limit:100000});
+      const db=await accountLoadDb(); accountAudit(db,user.id,"admin_tg_users_exported",{count:reg.all.length}); await accountSaveDb(db);
+      res.writeHead(200,{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":`attachment; filename="verius-bot-users-${new Date().toISOString().slice(0,10)}.csv"`,"Cache-Control":"no-store"});
+      res.end(AP.tgUsersCsv(reg.all));return true;
+    }
     if(req.method==="POST" && (pathname==="/admin/telegram/link-code"||pathname==="/admin/telegram/unlink-admins")){
       const bot=require("./telegram-bot");
       if(user.role!=="owner"){sendHtml(res,accountAppPage(lang,user,"admin","Ruxsat yo‘q",accountMessage("Faqat egasi uchun.","error")),403);return true;}

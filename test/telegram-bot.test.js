@@ -61,7 +61,7 @@ test("bot end to end: secret, consent, AI answer with links, deadline wizard", {
   process.env.TELEGRAM_BOT_TOKEN = TOKEN;
   const secret = bot.webhookSecret();
   const post = (update, s = secret) => fetch(host + "/telegram/webhook", { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": s }, body: JSON.stringify(update) });
-  const msg = (text, chat = { id: 77, type: "private" }) => ({ update_id: Date.now(), message: { message_id: 1, chat, from: { id: 77, language_code: "uz" }, text } });
+  const msg = (text, chat = { id: 77, type: "private" }) => ({ update_id: Date.now(), message: { message_id: 1, chat, from: { id: 77, language_code: "uz", username: "aziz_k" }, text } });
   const waitFor = async (pred, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = sent.find(pred); if (hit) return hit; await delay(100); } return null; };
   try {
     for (let i = 0; i < 80; i++) { try { if ((await fetch(host + "/health")).ok) break; } catch {} await delay(150); }
@@ -83,16 +83,35 @@ test("bot end to end: secret, consent, AI answer with links, deadline wizard", {
     await delay(400);
     assert.equal(sent.filter(x => x.method === "sendMessage").length, 0);
 
-    // before consent no question reaches the AI
+    // before registration no question reaches the AI
     sent.length = 0;
     await post(msg("Ushlab turishdi, nima qilaman?"));
-    const ask = await waitFor(x => x.method === "sendMessage");
+    const ask = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.inline_keyboard);
     assert.equal(ask.body.reply_markup.inline_keyboard[0][0].callback_data, "ok");
+    assert.match(ask.body.text, /Ro‘yxatdan o‘tish/);
     assert.equal(prompts.length, 0);
 
-    // consent, then a question with a passport number
-    await post({ update_id: 2, callback_query: { id: "c1", from: { id: 77 }, data: "ok", message: { chat: { id: 77, type: "private" } } } });
-    await waitFor(x => x.method === "sendMessage" && /Rahmat/.test(x.body.text));
+    // registration: consent -> name -> username -> age
+    const cbq = (data, from = { id: 77, username: "aziz_k" }) => post({ update_id: Date.now(), callback_query: { id: "c" + Date.now(), from, data, message: { chat: { id: 77, type: "private" } } } });
+    await cbq("ok");
+    await waitFor(x => x.method === "sendMessage" && /Ismingiz va familiyangizni/.test(x.body.text));
+    await post(msg("1234"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /harflar bilan/.test(x.body.text)), "digits rejected as a name");
+    await post(msg("Aziz Karimov"));
+    const userAsk = await waitFor(x => x.method === "sendMessage" && /@aziz_k/.test(x.body.text) || (x.method === "sendMessage" && /username/.test(x.body.text)));
+    assert.ok(userAsk);
+    await cbq("rg:u_ok");
+    await waitFor(x => x.method === "sendMessage" && /Yoshingiz/.test(x.body.text));
+    await post(msg("200"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /10 dan 100 gacha/.test(x.body.text)));
+    await post(msg("27"));
+    const done = await waitFor(x => x.method === "sendMessage" && /Ro‘yxatdan o‘tdingiz/.test(x.body.text));
+    assert.ok(done && done.body.reply_markup.keyboard, "menu after registration");
+    // /profil shows the stored data
+    sent.length = 0;
+    await post(msg("/profil"));
+    const prof = await waitFor(x => x.method === "sendMessage" && /Profilingiz/.test(x.body.text));
+    assert.match(prof.body.text, /Aziz Karimov/); assert.match(prof.body.text, /@aziz_k/); assert.match(prof.body.text, /27/);
     sent.length = 0;
     await post(msg("Pasportim AA1234567, akam ushlandi. Nima qilaman?"));
     const answer = await waitFor(x => x.method === "sendMessage" && /48 soat/.test(x.body.text), 30000);
@@ -154,12 +173,24 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     assert.ok(await waitFor(x => x.method === "deleteMyCommands" && x.body.language_code === "ru"));
     assert.ok(await waitFor(x => x.method === "setMyDescription"));
 
-    // a Russian-language Telegram app still gets Uzbek, with the main menu keyboard
+    // a Russian-language Telegram app still gets Uzbek
     sent.length = 0;
     await post(msg("/start"));
     const hello = await waitFor(x => x.method === "sendMessage" && /Assalomu alaykum/.test(x.body.text));
     assert.ok(hello, "Uzbek welcome");
-    assert.equal(hello.body.reply_markup.keyboard[1][0].text, "💰 Aliment");
+    // menu buttons wait for registration
+    await post(msg("💰 Aliment"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /Avval qisqa ro‘yxatdan o‘ting/.test(x.body.text)));
+    // register without a Telegram username
+    await post(cb("ok"));
+    await waitFor(x => x.method === "sendMessage" && /Ismingiz/.test(x.body.text));
+    await post(msg("Malika Rahimova"));
+    await waitFor(x => x.method === "sendMessage" && /username/.test(x.body.text) && x.body.reply_markup && x.body.reply_markup.inline_keyboard.length === 2);
+    await post(cb("rg:u_skip"));
+    await waitFor(x => x.method === "sendMessage" && /Yoshingiz/.test(x.body.text));
+    await post(msg("34"));
+    const done = await waitFor(x => x.method === "sendMessage" && /Ro‘yxatdan o‘tdingiz/.test(x.body.text));
+    assert.equal(done.body.reply_markup.keyboard[1][0].text, "💰 Aliment");
 
     // aliment: menu button -> children -> income
     sent.length = 0;

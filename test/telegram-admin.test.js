@@ -80,3 +80,19 @@ test("owner links a chat, gets /stat and /holat, and receives security signals",
     assert.ok(!sent.some(x => x.method === "sendMessage" && x.body.chat_id === 800 && /Xavfsizlik/.test(x.body.text)), "only admin chats get signals");
   } finally { child.kill(); tgMock.close(); fs.rmSync(dir, { recursive: true, force: true }); delete process.env.TELEGRAM_BOT_TOKEN; }
 });
+
+test("registered bot users: list, age groups, CSV is formula-safe", async () => {
+  const metrics = require("../admin-metrics"), AP = require("../admin-pages");
+  metrics._reset();
+  await metrics.tgRegister(1, { fullName: "Aziz Karimov", username: "aziz", age: 27, lang: "uz" });
+  await metrics.tgRegister(2, { fullName: "=cmd Bek", username: null, age: 65, lang: "ru" });
+  const reg = await metrics.tgRegisteredList({});
+  assert.equal(reg.total, 2);
+  assert.equal(reg.groups["25–34"], 1); assert.equal(reg.groups["60+"], 1);
+  assert.equal((await metrics.tgRegisteredList({ q: "aziz" })).rows.length, 1);
+  const csv = AP.tgUsersCsv(reg.all);
+  assert.match(csv, /"'=cmd Bek"/); assert.match(csv, /"aziz"/);
+  await metrics.tgDeleteProfile(1);
+  assert.equal(await metrics.tgProfile(1), null, "user can delete their data");
+  assert.equal((await metrics.tgRegisteredList({})).total, 1);
+});

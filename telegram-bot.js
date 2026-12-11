@@ -46,7 +46,25 @@ const T = {
     hayit: "Hayit kunlari va farmon bilan ko‘chirilgan dam olish kunlari hisobga olinmagan.",
     law: "Qonun asosi", calendar: "📅 Kalendarga qo‘shish", open: "🌐 Saytda ochish",
     week: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
-    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
+    reg: {
+      consent: "📋 <b>Ro‘yxatdan o‘tish</b>\n\nBotdan foydalanish uchun qisqa ro‘yxatdan o‘ting: <b>ismingiz</b>, <b>Telegram username</b> va <b>yoshingiz</b>.\n\n• Bu ma’lumotlar faqat VERIUS xizmati va statistikasi uchun saqlanadi, uchinchi shaxslarga berilmaydi.\n• Istalgan vaqtda /profil orqali ko‘rib, o‘chirishingiz mumkin.\n• Savollaringiz javob uchun Google Gemini AI’ga yuboriladi; pasport, telefon kabi ma’lumotlar avtomatik yashiriladi.\n• Vaqti-vaqti bilan VERIUS yangiliklari yuborilishi mumkin — /stop bilan o‘chirasiz.\n\nRozimisiz?",
+      agree: "✅ Roziman, ro‘yxatdan o‘taman",
+      askName: "1/3. <b>Ismingiz va familiyangizni</b> yozing. Masalan: Aziz Karimov",
+      badName: "Ismni harflar bilan yozing (2–60 belgi). Masalan: Aziz Karimov",
+      askUser: (u) => "2/3. Telegram username’ingiz: <b>@" + u + "</b>\nTo‘g‘rimi?",
+      userOk: "✅ To‘g‘ri",
+      noUser: "2/3. Telegram akkauntingizda <b>username</b> yo‘q.\nTelegram → Sozlamalar → Username bo‘limida qo‘yib, «🔄 Tekshirish» ni bosing.",
+      check: "🔄 Tekshirish", skipUser: "Username’siz davom etish",
+      askAge: "3/3. <b>Yoshingiz</b> nechada? Raqam bilan yozing, masalan: 25",
+      badAge: "Yoshni raqam bilan yozing (10 dan 100 gacha). Masalan: 25",
+      done: (n) => "🎉 Rahmat, <b>" + n + "</b>! Ro‘yxatdan o‘tdingiz.\n\nEndi pastdagi menyudan tanlang yoki savolingizni yozing 👇",
+      needReg: "Avval qisqa ro‘yxatdan o‘ting 👇",
+      continueReg: "Ro‘yxatdan o‘tishni davom ettiring 👇",
+      profile: (p) => "👤 <b>Profilingiz</b>\n\nIsm: " + p.name + "\nUsername: " + p.user + "\nYosh: " + p.age + "\nRo‘yxatdan o‘tgan: " + p.date,
+      del: "🗑 Ma’lumotlarimni o‘chirish", delAsk: "Rostdan ma’lumotlaringiz o‘chirilsinmi? Botdan foydalanish uchun qayta ro‘yxatdan o‘tishingiz kerak bo‘ladi.", delYes: "Ha, o‘chirilsin", delNo: "Yo‘q",
+      deleted: "Ma’lumotlaringiz o‘chirildi. Qayta foydalanish uchun /start bosing.", none: "Siz hali ro‘yxatdan o‘tmagansiz. /start bosing.", noUsername: "yo‘q"
+    },
+    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
     menu: { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" },
     share: "📲 VERIUS’ni do‘stlaringizga yuboring — huquqiy savol tug‘ilganda ularga ham yordam beradi:", shareBtn: "📤 Ulashish", shareText: "VERIUS — bepul huquqiy yordamchi: O‘zbekiston qonunlari bo‘yicha javob, muddat, aliment va davlat boji hisob-kitobi.",
     askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
@@ -89,6 +107,20 @@ const T = {
     hayit: "Дни хайита и выходные, перенесённые указом, не учтены.",
     law: "Правовое основание", calendar: "📅 В календарь", open: "🌐 Открыть на сайте",
     week: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
+    reg: {
+      consent: "📋 <b>Регистрация</b>\n\nЧтобы пользоваться ботом, пройдите короткую регистрацию: <b>имя</b>, <b>username в Telegram</b> и <b>возраст</b>.\n\n• Данные хранятся только для сервиса VERIUS и статистики и не передаются третьим лицам.\n• Посмотреть и удалить их можно в любой момент через /profil.\n• Вопросы отправляются в Google Gemini AI; паспорт, телефон и т. п. скрываются автоматически.\n• Иногда могут приходить новости VERIUS — отключить: /stop.\n\nСогласны?",
+      agree: "✅ Согласен, зарегистрироваться",
+      askName: "1/3. Напишите <b>имя и фамилию</b>. Например: Азиз Каримов", badName: "Напишите имя буквами (2–60 символов). Например: Азиз Каримов",
+      askUser: (u) => "2/3. Ваш username в Telegram: <b>@" + u + "</b>\nВерно?", userOk: "✅ Верно",
+      noUser: "2/3. У вашего аккаунта нет <b>username</b>.\nУстановите его: Telegram → Настройки → Имя пользователя, затем нажмите «🔄 Проверить».",
+      check: "🔄 Проверить", skipUser: "Продолжить без username",
+      askAge: "3/3. Сколько вам <b>лет</b>? Напишите число, например: 25", badAge: "Напишите возраст числом (от 10 до 100). Например: 25",
+      done: (n) => "🎉 Спасибо, <b>" + n + "</b>! Регистрация завершена.\n\nВыберите в меню ниже или напишите вопрос 👇",
+      needReg: "Сначала пройдите короткую регистрацию 👇", continueReg: "Продолжите регистрацию 👇",
+      profile: (p) => "👤 <b>Ваш профиль</b>\n\nИмя: " + p.name + "\nUsername: " + p.user + "\nВозраст: " + p.age + "\nЗарегистрирован: " + p.date,
+      del: "🗑 Удалить мои данные", delAsk: "Удалить ваши данные? Для работы с ботом нужно будет зарегистрироваться снова.", delYes: "Да, удалить", delNo: "Нет",
+      deleted: "Ваши данные удалены. Чтобы снова пользоваться ботом, нажмите /start.", none: "Вы ещё не зарегистрированы. Нажмите /start.", noUsername: "нет"
+    },
     commands: [["start", "Главное меню"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
     menu: { ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", share: "📲 Поделиться", lang: "🌐 Язык" },
     share: "📲 Отправьте VERIUS друзьям — пригодится, когда возникнет юридический вопрос:", shareBtn: "📤 Поделиться", shareText: "VERIUS — бесплатный юридический помощник: ответы по законам Узбекистана, сроки, алименты и госпошлина.",
@@ -130,6 +162,20 @@ const T = {
     hayit: "Eid days and rest days moved by decree are not included.",
     law: "Legal basis", calendar: "📅 Add to calendar", open: "🌐 Open on the website",
     week: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    reg: {
+      consent: "📋 <b>Registration</b>\n\nTo use the bot, register briefly: your <b>name</b>, <b>Telegram username</b> and <b>age</b>.\n\n• This is kept only for the VERIUS service and statistics and is not shared with third parties.\n• You can view and delete it any time with /profil.\n• Questions are sent to Google Gemini AI; passport, phone and similar data are hidden automatically.\n• VERIUS news may be sent occasionally — turn off with /stop.\n\nDo you agree?",
+      agree: "✅ I agree, register me",
+      askName: "1/3. Write your <b>first and last name</b>. For example: Aziz Karimov", badName: "Write your name in letters (2–60 characters). For example: Aziz Karimov",
+      askUser: (u) => "2/3. Your Telegram username: <b>@" + u + "</b>\nIs that right?", userOk: "✅ Correct",
+      noUser: "2/3. Your Telegram account has no <b>username</b>.\nSet one in Telegram → Settings → Username, then tap “🔄 Check”.",
+      check: "🔄 Check", skipUser: "Continue without a username",
+      askAge: "3/3. How <b>old</b> are you? Write a number, e.g. 25", badAge: "Write your age as a number (10 to 100). For example: 25",
+      done: (n) => "🎉 Thank you, <b>" + n + "</b>! You are registered.\n\nChoose from the menu below or write your question 👇",
+      needReg: "Please register first 👇", continueReg: "Please continue the registration 👇",
+      profile: (p) => "👤 <b>Your profile</b>\n\nName: " + p.name + "\nUsername: " + p.user + "\nAge: " + p.age + "\nRegistered: " + p.date,
+      del: "🗑 Delete my data", delAsk: "Delete your data? You will need to register again to use the bot.", delYes: "Yes, delete", delNo: "No",
+      deleted: "Your data has been deleted. Tap /start to use the bot again.", none: "You are not registered yet. Tap /start.", noUsername: "none"
+    },
     commands: [["start", "Main menu"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
     menu: { ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", share: "📲 Share", lang: "🌐 Language" },
     share: "📲 Send VERIUS to your friends — it helps when a legal question comes up:", shareBtn: "📤 Share", shareText: "VERIUS — a free legal assistant: answers under Uzbek law, deadlines, alimony and court fees.",
@@ -160,7 +206,7 @@ function state(chatId, fromLang) {
   if (!s || now - s.at > STATE_TTL_MS) {
     // VERIUS speaks Uzbek by default, whatever the Telegram app language;
     // Russian/English only when chosen with /til.
-    s = { lang: "uz", consent: false, history: [], wizard: null, hits: [] };
+    s = { lang: "uz", consent: false, registered: false, profileChecked: false, reg: null, history: [], wizard: null, hits: [] };
     chats.set(chatId, s);
   }
   s.at = now;
@@ -311,6 +357,49 @@ function deadlineReply(rule, res, lang, input, refLink) {
 }
 
 // ---- update handling ----
+// ---- registration (name, Telegram username, age) ----
+const NAME_RE = /^[\p{L}][\p{L}\s'‘’ʼ`.-]{1,59}$/u;
+async function loadProfile(chatId, s) {
+  if (s.profileChecked) return;
+  s.profileChecked = true;
+  const p = await metrics.tgProfile(chatId);
+  if (p) { s.registered = true; s.consent = true; if (T[p.lang]) s.lang = p.lang; }
+}
+function regConsent(chatId, s) {
+  const r = T[s.lang].reg;
+  return send(chatId, r.consent, { reply_markup: { inline_keyboard: [[{ text: r.agree, callback_data: "ok" }]] } });
+}
+function askUsername(chatId, s, username) {
+  const r = T[s.lang].reg;
+  s.reg.step = "username";
+  if (username) return send(chatId, r.askUser(escHtml(username)), { reply_markup: { inline_keyboard: [[{ text: r.userOk, callback_data: "rg:u_ok" }]] } });
+  return send(chatId, r.noUser, { reply_markup: { inline_keyboard: [[{ text: r.check, callback_data: "rg:u_check" }], [{ text: r.skipUser, callback_data: "rg:u_skip" }]] } });
+}
+async function finishRegistration(chatId, s, age) {
+  const r = T[s.lang].reg;
+  const fullName = s.reg.name, username = s.reg.username || null;
+  await metrics.tgRegister(chatId, { fullName, username, age, lang: s.lang });
+  s.registered = true; s.consent = true; s.reg = null;
+  metrics.bump("tg:registered");
+  admin.notify(`🆕 <b>Botda yangi foydalanuvchi</b>\n👤 ${escHtml(fullName)}\n${username ? "@" + escHtml(username) : "username yo‘q"} · ${age} yosh`).catch(() => {});
+  return send(chatId, r.done(escHtml(fullName.split(/\s+/)[0])), { reply_markup: mainKeyboard(s.lang) });
+}
+async function regInput(chatId, s, text) {
+  const r = T[s.lang].reg;
+  if (s.reg.step === "name") {
+    const name = text.replace(/\s+/g, " ").trim();
+    if (!NAME_RE.test(name)) return send(chatId, r.badName);
+    s.reg.name = name;
+    return askUsername(chatId, s, s.reg.tgUsername);
+  }
+  if (s.reg.step === "age") {
+    const age = /^\d{1,3}$/.test(text.trim()) ? Number(text.trim()) : NaN;
+    if (!Number.isInteger(age) || age < 10 || age > 100) return send(chatId, r.badAge);
+    return finishRegistration(chatId, s, age);
+  }
+  return send(chatId, r.continueReg); // waiting for a button (username step)
+}
+
 async function handleUpdate(update, deps) {
   if (update.callback_query) return handleCallback(update.callback_query, deps);
   const msg = update.message;
@@ -322,6 +411,8 @@ async function handleUpdate(update, deps) {
   const t = T[s.lang];
   const text = typeof msg.text === "string" ? msg.text.trim() : "";
   if (!text) return send(chatId, t.onlyText);
+  await loadProfile(chatId, s);
+  if (s.reg) s.reg.tgUsername = (msg.from && msg.from.username) || null;
   const cmd = /^\/([a-z_]+)(@\w+)?/i.exec(text);
   if (cmd) {
     const c = cmd[1].toLowerCase();
@@ -347,10 +438,26 @@ async function handleUpdate(update, deps) {
     if (c === "stop" || c === "unsubscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", true); metrics.bump("tg:unsubscribed"); return send(chatId, t.stopped); }
     if (c === "obuna" || c === "subscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", false); return send(chatId, t.resubscribed); }
     if (c === "start") metrics.bump("tg:start");
+    if (c === "profil" || c === "profile") {
+      const r = T[s.lang].reg, p = await metrics.tgProfile(chatId);
+      if (!p) return send(chatId, r.none);
+      return send(chatId, r.profile({ name: escHtml(p.fullName), user: p.username ? "@" + escHtml(p.username) : r.noUsername, age: p.age, date: p.registeredAt.slice(0, 10) }), { reply_markup: { inline_keyboard: [[{ text: r.del, callback_data: "rg:del" }]] } });
+    }
+    if (c === "til" || c === "lang" || c === "language") return openSection("lang", chatId, s, deps);
+    if (!s.registered) {
+      // Everything else waits for the short registration.
+      if (c === "start" || !s.reg) { s.reg = null; await send(chatId, t.welcome, { reply_markup: { remove_keyboard: true } }); return regConsent(chatId, s); }
+      return send(chatId, T[s.lang].reg.continueReg);
+    }
     if (c === "start" || c === "help" || c === "menu") { s.wizard = null; await send(chatId, t.welcome, { reply_markup: mainKeyboard(s.lang) }); if (!s.consent) await send(chatId, t.consent, { reply_markup: { inline_keyboard: [[{ text: t.agree, callback_data: "ok" }]] } }); return; }
     if (c === "yangi" || c === "new" || c === "reset") { s.history = []; s.wizard = null; return send(chatId, t.reset, { reply_markup: mainKeyboard(s.lang) }); }
     if (c === "til" || c === "lang" || c === "language") return openSection("lang", chatId, s, deps);
     if (COMMAND_KEY[c]) return openSection(COMMAND_KEY[c], chatId, s, deps);
+  }
+  if (!s.registered) {
+    if (s.reg) return regInput(chatId, s, text);
+    await send(chatId, T[s.lang].reg.needReg);
+    return regConsent(chatId, s);
   }
   const mk = menuKey(text);
   if (mk) return openSection(mk, chatId, s, deps);
@@ -410,7 +517,35 @@ async function handleCallback(cq, deps) {
   const s = state(chatId, cq.from && cq.from.language_code);
   const data = String(cq.data || "");
   await tg("answerCallbackQuery", { callback_query_id: cq.id });
-  if (data === "ok") { s.consent = true; metrics.bump("tg:consent"); return send(chatId, T[s.lang].agreed, { reply_markup: mainKeyboard(s.lang) }); }
+  await loadProfile(chatId, s);
+  const r = T[s.lang].reg;
+  if (data === "ok") {
+    if (s.registered) return send(chatId, T[s.lang].agreed, { reply_markup: mainKeyboard(s.lang) });
+    s.consent = true; metrics.bump("tg:consent");
+    s.reg = { step: "name", tgUsername: (cq.from && cq.from.username) || null };
+    return send(chatId, r.askName, { reply_markup: { remove_keyboard: true } });
+  }
+  if (data.startsWith("rg:")) {
+    if (data === "rg:del") return send(chatId, r.delAsk, { reply_markup: { inline_keyboard: [[{ text: r.delYes, callback_data: "rg:del_yes" }, { text: r.delNo, callback_data: "rg:del_no" }]] } });
+    if (data === "rg:del_no") return send(chatId, "👍");
+    if (data === "rg:del_yes") {
+      await metrics.tgDeleteProfile(chatId);
+      s.registered = false; s.consent = false; s.reg = null; s.history = []; s.wizard = null;
+      metrics.bump("tg:profile_deleted");
+      return send(chatId, r.deleted, { reply_markup: { remove_keyboard: true } });
+    }
+    if (!s.reg || s.reg.step !== "username") return;
+    const u = (cq.from && cq.from.username) || null;
+    if (data === "rg:u_ok" || data === "rg:u_check") {
+      if (!u) return askUsername(chatId, s, null);
+      if (data === "rg:u_check") return askUsername(chatId, s, u);
+      s.reg.username = u;
+    } else if (data === "rg:u_skip") s.reg.username = null;
+    else return;
+    s.reg.step = "age";
+    return send(chatId, r.askAge);
+  }
+  if (!s.registered && !data.startsWith("l:") && !data.startsWith("adm:")) { await send(chatId, r.needReg); return regConsent(chatId, s); }
   if (data === "adm:off" || data === "adm:keep") {
     if (!(await isAdminChat(chatId))) return;
     if (data === "adm:keep") return send(chatId, "✅ Admin ulangan holda qoldi.");

@@ -73,8 +73,8 @@ async function statsBody(lang) {
     (Object.keys(errors).length ? rankTable("AI chat xatolari (30 kun)", errors, { rate: "Limit (rate)", overload: "Gemini band", timeout: "Vaqt tugadi", auth: "Kalit xatosi", privacy: "Maxfiy ma’lumot", failed: "Boshqa" }) : "");
 }
 
-async function telegramBody(lang, user, bot, notice, linkCode) {
-  const [info, sub, s, admins] = await Promise.all([bot.webhookInfo().catch(() => ({ enabled: bot.enabled() })), metrics.tgSummary(), metrics.series(30), metrics.tgAdmins()]);
+async function telegramBody(lang, user, bot, notice, linkCode, q = "") {
+  const [info, sub, s, admins, reg] = await Promise.all([bot.webhookInfo().catch(() => ({ enabled: bot.enabled() })), metrics.tgSummary(), metrics.series(30), metrics.tgAdmins(), metrics.tgRegisteredList({ q, limit: 200 })]);
   const b = bot.broadcastStatus();
   const menu = sumPrefix(s, "tg:menu:");
   const labels = { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", lang: "🌐 Til" };
@@ -94,6 +94,10 @@ async function telegramBody(lang, user, bot, notice, linkCode) {
       <div class="admRow"><span>/stop qilganlar · botni bloklaganlar</span><b>${num(sub.unsubscribed)} · ${num(sub.blocked)}</b></div>
       <div class="admRow"><span>AI xatolari (30 kun)</span><b>${num(Object.values(sumPrefix(s, "tg:ai_error:")).reduce((a, v) => a + v, 0))}</b></div>
     </section></div>` +
+    `<section class="accountPanel" id="users"><div class="accountTop"><div><h2>👤 Ro‘yxatdan o‘tganlar — ${num(reg.total)}</h2><p class="accountMuted">Ism, Telegram username va yosh — foydalanuvchi roziligi bilan. Foydalanuvchi /profil orqali o‘z ma’lumotini o‘chira oladi.</p></div><a class="accountButton light" href="/admin/telegram/users.csv?lang=${lang}&q=${encodeURIComponent(q)}">⬇ CSV</a></div>` +
+    `<form class="admFilters" method="get" action="/admin/telegram#users"><input type="hidden" name="lang" value="${lang}"><input name="q" value="${esc(q)}" placeholder="Ism yoki username bo‘yicha qidirish" style="flex:1;min-width:200px"><button class="accountButton small">Qidirish</button></form>` +
+    `<div class="admGrid"><div>${rankTable("Yosh guruhlari", reg.groups)}</div><div>${barChart("Kunlik ro‘yxatdan o‘tish", pointsFor(s, "tg:registered"), "#c9a86a")}</div></div>` +
+    `<div class="accountTableWrap"><table class="accountTable"><thead><tr><th>Ism</th><th>Username</th><th>Yosh</th><th>Til</th><th>Ro‘yxatdan o‘tgan</th><th>Oxirgi faollik</th><th>Holat</th></tr></thead><tbody>${reg.rows.map(r => `<tr><td><b>${esc(r.fullName)}</b></td><td>${r.username ? `<a href="https://t.me/${esc(r.username)}" target="_blank" rel="noopener">@${esc(r.username)}</a>` : "—"}</td><td>${esc(r.age)}</td><td>${esc(String(r.lang || "").toUpperCase())}</td><td>${esc(String(r.registeredAt).slice(0, 10))}</td><td>${esc(String(r.lastSeen || "").slice(0, 10))}</td><td>${r.blocked ? '<span class="accountBadge bad">botni bloklagan</span>' : r.unsubscribed ? '<span class="accountBadge warn">/stop</span>' : '<span class="accountBadge good">faol</span>'}</td></tr>`).join("") || '<tr><td colspan="7">Hali hech kim yo‘q.</td></tr>'}</tbody></table></div>${reg.all.length > reg.rows.length ? `<p class="accountMuted">Birinchi ${num(reg.rows.length)} tasi ko‘rsatildi; hammasi CSV’da.</p>` : ""}</section>` +
     `<section class="accountPanel"><h2>🔐 Telegram orqali kuzatish (admin)</h2><p class="accountMuted">Botga admin sifatida ulangan chatlarga xavfsizlik signallari, yangi ro‘yxatdan o‘tishlar, zaxira xatolari va har kuni 21:00 da hisobot keladi; u yerda /stat va /holat ishlaydi.</p>` +
     `<div class="admRow"><span>Ulangan admin chatlar</span><b>${num(admins.length)}</b></div>` +
     (linkCode ? `<div class="accountAlert success" style="margin:12px 0">${info.username ? `<a class="accountButton gold" style="display:inline-flex;margin:4px 0 10px" href="https://t.me/${esc(info.username)}?start=adm_${esc(linkCode.code)}" target="_blank" rel="noopener">📲 Telegram’da ochish va ulash</a><br>Tugmani bosing → Telegram’da <b>START / BOSHLASH</b> ni bosing — tamom. 10 daqiqa amal qiladi, bir marta ishlaydi.<br><span class="accountMuted">Yoki qo‘lda botga yuboring:</span>` : "Botga shu xabarni yuboring (10 daqiqa, bir marta):"}<div style="font:700 22px/1.4 monospace;letter-spacing:3px;margin-top:6px">/admin ${esc(linkCode.code)}</div></div>` : "") +
@@ -166,6 +170,11 @@ function usersBody(lang, user, db, q, status, notice) {
     `<div class="accountTableWrap"><table class="accountTable"><thead><tr><th>Ism</th><th>Email</th><th>Rol</th><th>Tasdiqlangan</th><th>Holat</th><th>Ro‘yxat</th><th>Oxirgi kirish</th><th>Sessiyalar</th><th>Amal</th></tr></thead><tbody>${rows || '<tr><td colspan="9">Topilmadi.</td></tr>'}</tbody></table></div></section>`;
 }
 // CSV with spreadsheet formula injection neutralised (=, +, -, @, tab, CR).
+function tgUsersCsv(rows) {
+  const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  return "\ufeff" + [["full_name", "telegram_username", "age", "lang", "registered_at", "last_seen", "unsubscribed", "blocked"].join(","),
+    ...rows.map(r => [r.fullName, r.username || "", r.age, r.lang, r.registeredAt, r.lastSeen, r.unsubscribed ? "yes" : "no", r.blocked ? "yes" : "no"].map(cell).join(","))].join("\r\n") + "\r\n";
+}
 function usersCsv(users) {
   const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const head = ["first_name", "last_name", "email", "role", "status", "email_verified", "created_at", "last_login_at"];
@@ -181,4 +190,4 @@ async function dashboardExtra(lang) {
     `<section class="accountCards"><a class="accountCard" href="/admin/stats?lang=${lang}"><h3>📊 Statistika</h3><p class="accountMuted">Tashriflar, bo‘limlar, AI savollari, grafiklar.</p></a><a class="accountCard" href="/admin/telegram?lang=${lang}"><h3>🤖 Telegram bot</h3><p class="accountMuted">Foydalanuvchilar, faollik, barchaga xabar.</p></a><a class="accountCard" href="/admin/system?lang=${lang}"><h3>🩺 Tizim holati</h3><p class="accountMuted">Baza, AI, email, zaxira, server.</p></a></section>`;
 }
 
-module.exports = { statsBody, telegramBody, systemBody, usersBody, usersCsv, filterUsers, dashboardExtra, barChart, nav };
+module.exports = { statsBody, telegramBody, systemBody, usersBody, usersCsv, tgUsersCsv, filterUsers, dashboardExtra, barChart, nav };
