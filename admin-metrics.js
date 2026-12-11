@@ -31,7 +31,8 @@ function getPool() {
     pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, max: 2, connectionTimeoutMillis: 12000 });
     pool.on("error", e => { lastError = e.code || "POOL_ERROR"; });
     ready = pool.query(`CREATE TABLE IF NOT EXISTS verius_daily_metrics(day date NOT NULL, key text NOT NULL, n bigint NOT NULL DEFAULT 0, PRIMARY KEY(day,key));
-      CREATE TABLE IF NOT EXISTS verius_tg_chats(chat_id bigint PRIMARY KEY, lang text NOT NULL DEFAULT 'uz', first_seen timestamptz NOT NULL DEFAULT now(), last_seen timestamptz NOT NULL DEFAULT now(), unsubscribed boolean NOT NULL DEFAULT false, blocked boolean NOT NULL DEFAULT false);`)
+      CREATE TABLE IF NOT EXISTS verius_tg_chats(chat_id bigint PRIMARY KEY, lang text NOT NULL DEFAULT 'uz', first_seen timestamptz NOT NULL DEFAULT now(), last_seen timestamptz NOT NULL DEFAULT now(), unsubscribed boolean NOT NULL DEFAULT false, blocked boolean NOT NULL DEFAULT false);
+      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;`)
       .catch(e => { lastError = e.code || "SCHEMA_ERROR"; throw e; });
   }
   return pool;
@@ -167,9 +168,34 @@ async function tgRecipients() {
   return [...tgMemory].filter(([, r]) => !r.unsubscribed && !r.blocked).map(([id]) => id);
 }
 
+// Telegram chats linked as VERIUS admins (receive /stat, /holat and alerts).
+async function tgSetAdmin(chatId, value) {
+  const id = Number(chatId);
+  if (!Number.isSafeInteger(id)) return;
+  const row = tgMemory.get(id) || { lang: "uz", unsubscribed: false, blocked: false, first_seen: new Date().toISOString(), last_seen: new Date().toISOString() };
+  row.is_admin = Boolean(value); tgMemory.set(id, row);
+  const p = getPool();
+  if (!p) return;
+  try { await ready; await p.query("INSERT INTO verius_tg_chats(chat_id,is_admin) VALUES($1,$2) ON CONFLICT(chat_id) DO UPDATE SET is_admin=EXCLUDED.is_admin", [id, Boolean(value)]); } catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
+}
+async function tgAdmins() {
+  const p = getPool();
+  if (p) {
+    try { await ready; const r = await p.query("SELECT chat_id FROM verius_tg_chats WHERE is_admin AND NOT blocked"); return r.rows.map(x => Number(x.chat_id)); }
+    catch (e) { lastError = e.code || "TG_READ_ERROR"; return []; }
+  }
+  return [...tgMemory].filter(([, r]) => r.is_admin && !r.blocked).map(([id]) => id);
+}
+async function tgUnlinkAllAdmins() {
+  for (const [, r] of tgMemory) r.is_admin = false;
+  const p = getPool();
+  if (!p) return;
+  try { await ready; await p.query("UPDATE verius_tg_chats SET is_admin=false WHERE is_admin"); } catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
+}
+
 function status() {
   return { mode: usePostgres() ? "postgres" : "memory", lastFlush, lastError, pending: pending.size };
 }
 
-module.exports = { bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients,
+module.exports = { bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgUnlinkAllAdmins,
   _reset: () => { pending.clear(); memoryTotals.clear(); uniques.clear(); tgMemory.clear(); tgTouched.clear(); } };

@@ -11,6 +11,8 @@ const crypto = require("node:crypto");
 const { sanitizeText } = require("./ai-egress-consent");
 const { RULES, GROUPS, computeDeadline } = require("./deadline-rules");
 const metrics = require("./admin-metrics");
+const admin = require("./telegram-admin");
+async function isAdminChat(chatId) { return (await metrics.tgAdmins()).includes(Number(chatId)); }
 
 const PUBLIC_URL = () => String(process.env.PUBLIC_BASE_URL || "https://verius.uz").replace(/\/+$/, "");
 const API_BASE = () => String(process.env.TELEGRAM_API_BASE || "https://api.telegram.org").replace(/\/+$/, "");
@@ -314,6 +316,23 @@ async function handleUpdate(update, deps) {
   const cmd = /^\/([a-z_]+)(@\w+)?/i.exec(text);
   if (cmd) {
     const c = cmd[1].toLowerCase();
+    if (c === "admin") {
+      const arg = text.split(/\s+/)[1] || "";
+      if (!arg) return send(chatId, (await isAdminChat(chatId)) ? "✅ Bu chat VERIUS admini sifatida ulangan.\n/stat — bugungi raqamlar\n/holat — tizim holati\n/admin_off — uzish" : "Admin sifatida ulanish uchun verius.uz/admin/telegram sahifasidan bir martalik kod oling va shunday yuboring:\n<code>/admin KOD</code>");
+      const ok = admin.consumeLinkCode(chatId, arg);
+      if (ok === "limited") return send(chatId, "Juda ko‘p noto‘g‘ri urinish. 1 soatdan keyin qayta urinib ko‘ring.");
+      if (!ok) return send(chatId, "Kod noto‘g‘ri yoki muddati o‘tgan. Admin paneldan yangi kod oling.");
+      await metrics.tgSetAdmin(chatId, true);
+      console.log("TELEGRAM_ADMIN_LINKED");
+      return send(chatId, "✅ <b>Admin ulandi.</b>\n\nEndi shu yerga keladi:\n🛡 xavfsizlik signallari\n🆕 yangi ro‘yxatdan o‘tishlar\n❌ zaxira nusxa xatolari\n🌙 har kuni 21:00 da kunlik hisobot\n\nBuyruqlar: /stat, /holat, /admin_off");
+    }
+    if (c === "stat" || c === "holat" || c === "admin_off") {
+      if (!(await isAdminChat(chatId))) return send(chatId, "Bu buyruq faqat VERIUS admini uchun.");
+      if (c === "stat") return send(chatId, await admin.statsText());
+      if (c === "holat") return send(chatId, await admin.statusText(deps));
+      await metrics.tgSetAdmin(chatId, false);
+      return send(chatId, "Admin uzildi. Endi signal va hisobotlar kelmaydi.");
+    }
     if (c === "stop" || c === "unsubscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", true); metrics.bump("tg:unsubscribed"); return send(chatId, t.stopped); }
     if (c === "obuna" || c === "subscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", false); return send(chatId, t.resubscribed); }
     if (c === "start") metrics.bump("tg:start");
@@ -467,6 +486,8 @@ async function handle(req, res, pathname, deps) {
 // Registers the webhook and the command menu. Called once at start-up.
 async function setup() {
   if (!enabled()) return false;
+  admin.setSender((chatId, html) => send(chatId, html));
+  admin.startDaily();
   const r = await tg("setWebhook", { url: `${PUBLIC_URL()}/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query"], drop_pending_updates: false, max_connections: 20 });
   // One Uzbek menu for everyone (Telegram app language does not switch it).
   await tg("setMyCommands", { commands: T.uz.commands.map(([command, description]) => ({ command, description })) });
