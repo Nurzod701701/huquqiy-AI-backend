@@ -46,8 +46,9 @@ const T = {
     hayit: "Hayit kunlari va farmon bilan ko‘chirilgan dam olish kunlari hisobga olinmagan.",
     law: "Qonun asosi", calendar: "📅 Kalendarga qo‘shish", open: "🌐 Saytda ochish",
     week: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
-    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
-    menu: { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", lang: "🌐 Til" },
+    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
+    menu: { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" },
+    share: "📲 VERIUS’ni do‘stlaringizga yuboring — huquqiy savol tug‘ilganda ularga ham yordam beradi:", shareBtn: "📤 Ulashish", shareText: "VERIUS — bepul huquqiy yordamchi: O‘zbekiston qonunlari bo‘yicha javob, muddat, aliment va davlat boji hisob-kitobi.",
     askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
     menuHint: "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",
     alChildren: "💰 Aliment: nechta voyaga yetmagan farzand uchun?", alIncome: "To‘lovchining oylik daromadi qancha (so‘mda)? Masalan: 5000000",
@@ -89,7 +90,8 @@ const T = {
     law: "Правовое основание", calendar: "📅 В календарь", open: "🌐 Открыть на сайте",
     week: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
     commands: [["start", "Главное меню"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
-    menu: { ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", lang: "🌐 Язык" },
+    menu: { ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", share: "📲 Поделиться", lang: "🌐 Язык" },
+    share: "📲 Отправьте VERIUS друзьям — пригодится, когда возникнет юридический вопрос:", shareBtn: "📤 Поделиться", shareText: "VERIUS — бесплатный юридический помощник: ответы по законам Узбекистана, сроки, алименты и госпошлина.",
     askPrompt: "Опишите ситуацию простыми словами. Например: «Мне 3 месяца не платят зарплату, что делать?»",
     menuHint: "Выберите в меню ниже или напишите вопрос 👇",
     alChildren: "💰 Алименты: на скольких несовершеннолетних детей?", alIncome: "Ежемесячный доход плательщика (в сумах)? Например: 5000000",
@@ -129,7 +131,8 @@ const T = {
     law: "Legal basis", calendar: "📅 Add to calendar", open: "🌐 Open on the website",
     week: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     commands: [["start", "Main menu"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
-    menu: { ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", lang: "🌐 Language" },
+    menu: { ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", share: "📲 Share", lang: "🌐 Language" },
+    share: "📲 Send VERIUS to your friends — it helps when a legal question comes up:", shareBtn: "📤 Share", shareText: "VERIUS — a free legal assistant: answers under Uzbek law, deadlines, alimony and court fees.",
     askPrompt: "Describe your situation in plain words. For example: “My salary has not been paid for 3 months, what can I do?”",
     menuHint: "Choose from the menu below or write your question 👇",
     alChildren: "💰 Alimony: for how many minor children?", alIncome: "Payer’s monthly income (UZS)? For example: 5000000",
@@ -238,14 +241,15 @@ const CLAIM_LINKS = {
 const siteUrl = (path, lang) => `${PUBLIC_URL()}${path}${path.includes("?") ? "&" : "?"}lang=${lang}`;
 function mainKeyboard(lang) {
   const m = T[lang].menu;
-  return { keyboard: [[{ text: m.ask }, { text: m.deadline }], [{ text: m.aliment }, { text: m.fee }], [{ text: m.claims }, { text: m.courts }], [{ text: m.criminal }, { text: m.guides }], [{ text: m.lang }]], resize_keyboard: true, is_persistent: true };
+  return { keyboard: [[{ text: m.ask }, { text: m.deadline }], [{ text: m.aliment }, { text: m.fee }], [{ text: m.claims }, { text: m.courts }], [{ text: m.criminal }, { text: m.guides }], [{ text: m.share }, { text: m.lang }]], resize_keyboard: true, is_persistent: true };
 }
 // A menu button pressed in any language -> its key.
 function menuKey(text) {
   for (const lang of Object.keys(T)) for (const [k, v] of Object.entries(T[lang].menu)) if (v === text) return k;
   return null;
 }
-const COMMAND_KEY = { savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
+let botUsername = ""; // filled by setup() from getMe
+const COMMAND_KEY = { ulashish: "share", share: "share", savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
 function fmtMoney(lang) {
   const unit = lang === "ru" ? " сум" : lang === "en" ? " UZS" : " so‘m";
   return n => Math.round(n).toLocaleString("ru-RU").replace(/\u00a0|\u202f/g, " ") + unit;
@@ -269,6 +273,11 @@ async function openSection(key, chatId, s, deps) {
   if (key === "courts") return send(chatId, t.courts, { reply_markup: { inline_keyboard: [[{ text: t.courtsBtn, url: siteUrl("/court", L) }]] } });
   if (key === "criminal") return send(chatId, t.criminal, { reply_markup: { inline_keyboard: [[{ text: t.criminalBtn, url: siteUrl("/criminal", L) }], [{ text: t.criminalAdv, url: siteUrl("/advokat-pro/criminal", L) }]] } });
   if (key === "guides") return send(chatId, t.guides, { reply_markup: { inline_keyboard: [t.guideBtns.slice(0, 2).map(([x, p]) => ({ text: x, url: siteUrl(p, L) })), t.guideBtns.slice(2).map(([x, p]) => ({ text: x, url: siteUrl(p, L) })), [{ text: t.site, url: siteUrl("/fuqarolar", L) }]] } });
+  if (key === "share") {
+    const me = botUsername || "verius_uz_bot";
+    const link = "https://t.me/" + me;
+    return send(chatId, t.share + "\n\n" + link, { reply_markup: { inline_keyboard: [[{ text: t.shareBtn, url: "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(t.shareText) }]] } });
+  }
   if (key === "lang") return send(chatId, t.lang, { reply_markup: { inline_keyboard: [[{ text: "O‘zbekcha", callback_data: "l:uz" }, { text: "Русский", callback_data: "l:ru" }, { text: "English", callback_data: "l:en" }]] } });
 }
 
@@ -495,6 +504,8 @@ async function handle(req, res, pathname, deps) {
 async function setup() {
   if (!enabled()) return false;
   admin.setSender((chatId, html) => send(chatId, html));
+  const me = await tg("getMe", {});
+  if (me && me.ok && me.result && me.result.username) botUsername = me.result.username;
   admin.startDaily();
   const r = await tg("setWebhook", { url: `${PUBLIC_URL()}/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query"], drop_pending_updates: false, max_connections: 20 });
   // One Uzbek menu for everyone (Telegram app language does not switch it).
