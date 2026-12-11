@@ -324,14 +324,14 @@ async function handleUpdate(update, deps) {
       if (!ok) return send(chatId, "Kod noto‘g‘ri yoki muddati o‘tgan. Admin paneldan yangi kod oling.");
       await metrics.tgSetAdmin(chatId, true);
       console.log("TELEGRAM_ADMIN_LINKED");
-      return send(chatId, "✅ <b>Admin ulandi.</b>\n\nEndi shu yerga keladi:\n🛡 xavfsizlik signallari\n🆕 yangi ro‘yxatdan o‘tishlar\n❌ zaxira nusxa xatolari\n🌙 har kuni 21:00 da kunlik hisobot\n\nBuyruqlar: /stat, /holat, /admin_off");
+      return send(chatId, "✅ <b>Admin ulandi.</b>\n\nEndi shu yerga keladi:\n🛡 xavfsizlik signallari\n🆕 yangi ro‘yxatdan o‘tishlar\n❌ zaxira nusxa xatolari\n🌙 har kuni 21:00 da kunlik hisobot\n\nBuyruqlar: /stat, /holat");
     }
     if (c === "stat" || c === "holat" || c === "admin_off") {
       if (!(await isAdminChat(chatId))) return send(chatId, "Bu buyruq faqat VERIUS admini uchun.");
       if (c === "stat") return send(chatId, await admin.statsText());
       if (c === "holat") return send(chatId, await admin.statusText(deps));
-      await metrics.tgSetAdmin(chatId, false);
-      return send(chatId, "Admin uzildi. Endi signal va hisobotlar kelmaydi.");
+      // Ask first: a mistaken tap would silently stop all alerts.
+      return send(chatId, "⚠️ Rostdan admin uzilsinmi? Shundan keyin xavfsizlik signallari va kunlik hisobot kelmaydi.", { reply_markup: { inline_keyboard: [[{ text: "Ha, uzilsin", callback_data: "adm:off" }, { text: "Yo‘q, qolsin", callback_data: "adm:keep" }]] } });
     }
     if (c === "stop" || c === "unsubscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", true); metrics.bump("tg:unsubscribed"); return send(chatId, t.stopped); }
     if (c === "obuna" || c === "subscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", false); return send(chatId, t.resubscribed); }
@@ -400,6 +400,12 @@ async function handleCallback(cq, deps) {
   const data = String(cq.data || "");
   await tg("answerCallbackQuery", { callback_query_id: cq.id });
   if (data === "ok") { s.consent = true; metrics.bump("tg:consent"); return send(chatId, T[s.lang].agreed, { reply_markup: mainKeyboard(s.lang) }); }
+  if (data === "adm:off" || data === "adm:keep") {
+    if (!(await isAdminChat(chatId))) return;
+    if (data === "adm:keep") return send(chatId, "✅ Admin ulangan holda qoldi.");
+    await metrics.tgSetAdmin(chatId, false);
+    return send(chatId, "Admin uzildi. Qayta ulash: verius.uz/admin/telegram → kod oling → /admin KOD");
+  }
   if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) }); }
   if (data.startsWith("al:")) {
     const n = Number(data.slice(3));
