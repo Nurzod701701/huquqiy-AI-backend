@@ -224,20 +224,29 @@ function limited(s) {
 }
 
 // ---- Telegram API ----
-async function tg(method, payload) {
+// A dropped connection (fetch TypeError) or Telegram 429/5xx is retried, so
+// one network blip never leaves a user waiting on a message that was lost.
+async function tg(method, payload, attempt = 0) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
+  let retryAfter = 0;
   try {
     const r = await fetch(`${API_BASE()}/bot${TOKEN()}/${method}`, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: ctrl.signal
     });
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) console.error("TELEGRAM API", method, r.status, j.error_code || "", String(j.description || "").slice(0, 120));
-    return j;
+    if (j.ok) return j;
+    console.error("TELEGRAM API", method, r.status, j.error_code || "", String(j.description || "").slice(0, 120));
+    if (r.status !== 429 && r.status < 500) return j;
+    retryAfter = Math.min(10, Number(j.parameters && j.parameters.retry_after) || 0) * 1000;
   } catch (e) {
-    console.error("TELEGRAM API", method, e && e.name);
-    return { ok: false };
+    console.error("TELEGRAM API", method, e && e.name, (e && e.cause && e.cause.code) || "", "attempt", attempt + 1);
+    // a timed-out send may already have been delivered: do not duplicate it
+    if (e && e.name === "AbortError") return { ok: false };
   } finally { clearTimeout(timer); }
+  if (attempt >= 2) return { ok: false };
+  await new Promise(res => setTimeout(res, retryAfter || 700 * (attempt + 1)));
+  return tg(method, payload, attempt + 1);
 }
 
 const escHtml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -430,7 +439,10 @@ async function regInput(chatId, s, text) {
     if (!Number.isInteger(age) || age < 10 || age > 100) return send(chatId, r.badAge);
     return finishRegistration(chatId, s, age);
   }
-  return send(chatId, r.continueReg); // waiting for a button (username step)
+  // username step waits for a button: show the question with its buttons again
+  // (also recovers a chat whose question was lost on the way)
+  if (s.reg.step === "username") return askUsername(chatId, s, s.reg.tgUsername);
+  return send(chatId, r.continueReg);
 }
 
 async function handleUpdate(update, deps) {
@@ -687,4 +699,4 @@ async function setup() {
   return !!(r && r.ok);
 }
 
-module.exports = { handle, setup, handleUpdate, startBroadcast, broadcastStatus, webhookInfo, toTelegramHtml, splitMessage, parseDateInput, webhookSecret, enabled, T, _reset: () => { chats.clear(); globalHits = []; } };
+module.exports = { _tg: (m, p) => tg(m, p), handle, setup, handleUpdate, startBroadcast, broadcastStatus, webhookInfo, toTelegramHtml, splitMessage, parseDateInput, webhookSecret, enabled, T, _reset: () => { chats.clear(); globalHits = []; } };

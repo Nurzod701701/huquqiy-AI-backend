@@ -233,3 +233,26 @@ test("share section gives a Telegram share link", () => {
   assert.equal(t.menu.share, "📲 Do‘stlarga ulashish");
   assert.match(t.shareText, /VERIUS/);
 });
+
+test("a dropped connection to Telegram is retried", async () => {
+  const http2 = require("node:http");
+  let hits = 0;
+  const srv = http2.createServer((req, res) => {
+    hits++;
+    if (hits === 1) return req.socket.destroy(); // network drop -> fetch TypeError
+    let b = ""; req.on("data", c => (b += c)); req.on("end", () => { res.writeHead(200, { "content-type": "application/json" }); res.end('{"ok":true,"result":true}'); });
+  });
+  await new Promise(r => srv.listen(0, "127.0.0.1", r));
+  const prev = { base: process.env.TELEGRAM_API_BASE, token: process.env.TELEGRAM_BOT_TOKEN };
+  process.env.TELEGRAM_API_BASE = "http://127.0.0.1:" + srv.address().port;
+  process.env.TELEGRAM_BOT_TOKEN = "1:" + "Z".repeat(35);
+  try {
+    const r = await bot._tg("sendMessage", { chat_id: 1, text: "x" });
+    assert.equal(r.ok, true);
+    assert.equal(hits, 2);
+  } finally {
+    srv.close();
+    if (prev.base === undefined) delete process.env.TELEGRAM_API_BASE; else process.env.TELEGRAM_API_BASE = prev.base;
+    if (prev.token === undefined) delete process.env.TELEGRAM_BOT_TOKEN; else process.env.TELEGRAM_BOT_TOKEN = prev.token;
+  }
+});
