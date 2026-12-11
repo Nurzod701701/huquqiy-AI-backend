@@ -23,7 +23,7 @@ const WINDOW_MS = 10 * 60 * 1000, PER_CHAT = 8, GLOBAL = 300;
 
 const T = {
   uz: {
-    welcome: "Assalomu alaykum! Men <b>VERIUS</b> huquqiy yordamchisiman.\n\nVaziyatingizni oddiy tilda yozing — O‘zbekiston qonunlari bo‘yicha javob beraman va LexUZ’dagi aniq moddalarga havola qilaman.\n\n⏱ /muddat — shikoyat, apellyatsiya, sudga murojaat muddatini hisoblash\n🌐 /til — tilni almashtirish\n🧹 /yangi — yangi suhbat",
+    welcome: "Assalomu alaykum! Men <b>VERIUS</b> huquqiy yordamchisiman.\n\nNimalar qila olaman:\n⚖️ Huquqiy savolingizga O‘zbekiston qonunlari bo‘yicha javob beraman — LexUZ’dagi aniq moddalar bilan\n⏱ Shikoyat, apellyatsiya, sudga murojaat muddatini hisoblayman\n💰 Aliment va 🧾 davlat bojini hisoblayman\n📄 Da’vo arizasi, 🏛 sudlar, 🚨 jinoyat ishi va 📚 qo‘llanmalarga yo‘l ko‘rsataman\n\nPastdagi menyudan tanlang yoki savolingizni yozing.",
     consent: "Davom etishdan oldin:\n\n• Savollaringiz javob tayyorlash uchun Google Gemini AI’ga yuboriladi.\n• Pasport, telefon, karta raqami kabi ma’lumotlar avtomatik yashiriladi — baribir ularni yozmang.\n• Javob dastlabki huquqiy yo‘naltirish; muhim qarordan oldin advokat bilan maslahatlashing.\n\nRozimisiz?",
     agree: "✅ Roziman", agreed: "Rahmat! Savolingizni yozing.", needConsent: "Avval shartlarga rozilik bering 👇",
     thinking: "⏳ Javob tayyorlanmoqda…", busy: "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.",
@@ -42,10 +42,29 @@ const T = {
     hayit: "Hayit kunlari va farmon bilan ko‘chirilgan dam olish kunlari hisobga olinmagan.",
     law: "Qonun asosi", calendar: "📅 Kalendarga qo‘shish", open: "🌐 Saytda ochish",
     week: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
-    commands: [["start", "Boshlash"], ["muddat", "Muddatni hisoblash"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"]]
+    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"]],
+    menu: { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", lang: "🌐 Til" },
+    askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
+    menuHint: "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",
+    alChildren: "💰 Aliment: nechta voyaga yetmagan farzand uchun?", alIncome: "To‘lovchining oylik daromadi qancha (so‘mda)? Masalan: 5000000",
+    alBad: "Raqamni tushunmadim. Masalan: 5000000",
+    alResult: (r, fmtMoney) => "💰 <b>Aliment (taxminiy)</b>\n\nFarzandlar: " + r.children + "\nUlush: daromadning " + (r.children === 1 ? "1/4" : r.children === 2 ? "1/3" : "1/2") + " = <b>" + fmtMoney(r.proportional) + "</b>\nEng kam miqdor: har bir bolaga MHTEKMning 26,5 % = " + fmtMoney(r.minimumPerChild) + " (jami " + fmtMoney(r.minimumTotal) + ")\n\nTaxminiy oylik aliment: <b>" + fmtMoney(r.indicative) + "</b>\n\n<i>MHTEKM " + fmtMoney(r.mhtEKM) + " (" + r.effectiveFrom + " dan). Yakuniy miqdorni sud belgilaydi.</i>",
+    feePick: "🧾 Davlat boji: qaysi da’vo?", feeAmount: "Da’vo summasi qancha (so‘mda)? Masalan: 20000000",
+    feeTypes: { divorce: "Ajrashish (birinchi marta)", divorce2: "Ajrashish (takroriy)", property: "Mulkiy da’vo (qarz, zarar)", exempt: "Aliment yoki mehnat nizosi" },
+    feeExempt: "🧾 Aliment va mehnat nizolari bo‘yicha da’vogar davlat bojidan <b>ozod</b>.",
+    feeResult: (label, fee, formula, fmtMoney) => "🧾 <b>Davlat boji (taxminiy)</b>\n\n" + label + ": <b>" + fmtMoney(fee) + "</b>\nHisob: " + formula + "\n\n<i>BHM 440 000 so‘m (2026-09-01 dan). Imtiyozga ega shaxslar bojdan ozod bo‘lishi mumkin — aniq summani sud yoki to‘lov kvitansiyasida tekshiring.</i>",
+    claims: "📄 Da’vo arizasini saytda bosqichma-bosqich tayyorlang — har bir turda faqat o‘ziga tegishli savollar:",
+    claimsAll: "📄 Barcha arizalar",
+    courts: "🏛 Toshkentdagi sudlar, MIB va IIB bo‘limlari manzillari, xaritada yo‘l ko‘rsatish bilan:",
+    courtsBtn: "🗺 Sudlar va xarita",
+    criminal: "🚨 Jinoyat ishi bo‘yicha: ushlanganda, so‘roqda, tintuvda nima qilish kerak — moddalar bilan, bosqichma-bosqich.",
+    criminalBtn: "🚨 Fuqarolar uchun savol-javob", criminalAdv: "⚖️ Advokatlar uchun",
+    guides: "📚 Qo‘llanmalar — oddiy tilda, LexUZ moddalari bilan:",
+    guideBtns: [["👨‍👩‍👧 Oila", "/family"], ["💼 Mehnat", "/employment"], ["🏢 Biznes", "/business"], ["👵 Pensiya", "/pension"]],
+    site: "🌐 verius.uz"
   },
   ru: {
-    welcome: "Здравствуйте! Я юридический помощник <b>VERIUS</b>.\n\nОпишите ситуацию простыми словами — отвечу по законам Узбекистана со ссылками на статьи в LexUZ.\n\n⏱ /muddat — рассчитать срок жалобы, апелляции, иска\n🌐 /til — сменить язык\n🧹 /yangi — новый диалог",
+    welcome: "Здравствуйте! Я юридический помощник <b>VERIUS</b>.\n\nЧто я умею:\n⚖️ Отвечаю на юридические вопросы по законам Узбекистана — со статьями LexUZ\n⏱ Считаю сроки жалобы, апелляции, иска\n💰 Считаю алименты и 🧾 госпошлину\n📄 Подскажу иски, 🏛 суды, 🚨 уголовное дело и 📚 руководства\n\nВыберите в меню ниже или напишите вопрос.",
     consent: "Перед началом:\n\n• Вопросы отправляются в Google Gemini AI для подготовки ответа.\n• Паспорт, телефон, номер карты скрываются автоматически — но лучше их не писать.\n• Ответ — первичная правовая ориентация; перед важным решением посоветуйтесь с адвокатом.\n\nСогласны?",
     agree: "✅ Согласен", agreed: "Спасибо! Напишите вопрос.", needConsent: "Сначала подтвердите согласие 👇",
     thinking: "⏳ Готовлю ответ…", busy: "Слишком много запросов. Попробуйте через 10 минут.",
@@ -64,10 +83,27 @@ const T = {
     hayit: "Дни хайита и выходные, перенесённые указом, не учтены.",
     law: "Правовое основание", calendar: "📅 В календарь", open: "🌐 Открыть на сайте",
     week: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
-    commands: [["start", "Начать"], ["muddat", "Рассчитать срок"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]]
+    commands: [["start", "Главное меню"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
+    menu: { ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", lang: "🌐 Язык" },
+    askPrompt: "Опишите ситуацию простыми словами. Например: «Мне 3 месяца не платят зарплату, что делать?»",
+    menuHint: "Выберите в меню ниже или напишите вопрос 👇",
+    alChildren: "💰 Алименты: на скольких несовершеннолетних детей?", alIncome: "Ежемесячный доход плательщика (в сумах)? Например: 5000000",
+    alBad: "Не понял число. Например: 5000000",
+    alResult: (r, fmtMoney) => "💰 <b>Алименты (ориентировочно)</b>\n\nДетей: " + r.children + "\nДоля: " + (r.children === 1 ? "1/4" : r.children === 2 ? "1/3" : "1/2") + " дохода = <b>" + fmtMoney(r.proportional) + "</b>\nМинимум: 26,5 % МРЗП на ребёнка = " + fmtMoney(r.minimumPerChild) + " (всего " + fmtMoney(r.minimumTotal) + ")\n\nОриентировочно в месяц: <b>" + fmtMoney(r.indicative) + "</b>\n\n<i>МРЗП " + fmtMoney(r.mhtEKM) + " (с " + r.effectiveFrom + "). Окончательную сумму определяет суд.</i>",
+    feePick: "🧾 Госпошлина: какой иск?", feeAmount: "Сумма иска (в сумах)? Например: 20000000",
+    feeTypes: { divorce: "Развод (впервые)", divorce2: "Развод (повторно)", property: "Имущественный иск (долг, ущерб)", exempt: "Алименты или трудовой спор" },
+    feeExempt: "🧾 По алиментам и трудовым спорам истец <b>освобождён</b> от госпошлины.",
+    feeResult: (label, fee, formula, fmtMoney) => "🧾 <b>Госпошлина (ориентировочно)</b>\n\n" + label + ": <b>" + fmtMoney(fee) + "</b>\nРасчёт: " + formula + "\n\n<i>БРВ 440 000 сум (с 2026-09-01). Льготники могут быть освобождены — сверяйте сумму с судом или квитанцией.</i>",
+    claims: "📄 Подготовьте исковое заявление на сайте по шагам:", claimsAll: "📄 Все иски",
+    courts: "🏛 Суды Ташкента, бюро МИБ и ОВД с адресами и маршрутом на карте:", courtsBtn: "🗺 Суды и карта",
+    criminal: "🚨 Уголовное дело: что делать при задержании, допросе, обыске — по шагам, со статьями.",
+    criminalBtn: "🚨 Вопросы и ответы", criminalAdv: "⚖️ Для адвокатов",
+    guides: "📚 Руководства простым языком со статьями LexUZ:",
+    guideBtns: [["👨‍👩‍👧 Семья", "/family"], ["💼 Труд", "/employment"], ["🏢 Бизнес", "/business"], ["👵 Пенсия", "/pension"]],
+    site: "🌐 verius.uz"
   },
   en: {
-    welcome: "Hello! I am the <b>VERIUS</b> legal assistant.\n\nDescribe your situation in plain words — I answer under the laws of Uzbekistan with links to the exact articles on LexUZ.\n\n⏱ /muddat — work out a complaint, appeal or claim deadline\n🌐 /til — change language\n🧹 /yangi — new conversation",
+    welcome: "Hello! I am the <b>VERIUS</b> legal assistant.\n\nWhat I can do:\n⚖️ Answer legal questions under the laws of Uzbekistan — with LexUZ articles\n⏱ Work out complaint, appeal and claim deadlines\n💰 Calculate alimony and 🧾 court fees\n📄 Point you to claim forms, 🏛 courts, 🚨 criminal case help and 📚 guides\n\nChoose from the menu below or write your question.",
     consent: "Before we start:\n\n• Your questions are sent to Google Gemini AI to prepare an answer.\n• Passport, phone and card numbers are hidden automatically — still, please do not write them.\n• Answers are initial legal orientation; consult a lawyer before an important decision.\n\nDo you agree?",
     agree: "✅ I agree", agreed: "Thank you! Write your question.", needConsent: "Please agree to the terms first 👇",
     thinking: "⏳ Preparing an answer…", busy: "Too many requests. Please try again in 10 minutes.",
@@ -86,7 +122,24 @@ const T = {
     hayit: "Eid days and rest days moved by decree are not included.",
     law: "Legal basis", calendar: "📅 Add to calendar", open: "🌐 Open on the website",
     week: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    commands: [["start", "Start"], ["muddat", "Deadline calculator"], ["yangi", "New conversation"], ["til", "Change language"]]
+    commands: [["start", "Main menu"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
+    menu: { ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", lang: "🌐 Language" },
+    askPrompt: "Describe your situation in plain words. For example: “My salary has not been paid for 3 months, what can I do?”",
+    menuHint: "Choose from the menu below or write your question 👇",
+    alChildren: "💰 Alimony: for how many minor children?", alIncome: "Payer’s monthly income (UZS)? For example: 5000000",
+    alBad: "I did not understand the number. For example: 5000000",
+    alResult: (r, fmtMoney) => "💰 <b>Alimony (indicative)</b>\n\nChildren: " + r.children + "\nShare: " + (r.children === 1 ? "1/4" : r.children === 2 ? "1/3" : "1/2") + " of income = <b>" + fmtMoney(r.proportional) + "</b>\nMinimum: 26.5% of the minimum consumer spending per child = " + fmtMoney(r.minimumPerChild) + " (total " + fmtMoney(r.minimumTotal) + ")\n\nIndicative monthly alimony: <b>" + fmtMoney(r.indicative) + "</b>\n\n<i>Minimum " + fmtMoney(r.mhtEKM) + " (from " + r.effectiveFrom + "). The court sets the final amount.</i>",
+    feePick: "🧾 Court fee: which claim?", feeAmount: "Claim amount (UZS)? For example: 20000000",
+    feeTypes: { divorce: "Divorce (first time)", divorce2: "Divorce (repeat)", property: "Property claim (debt, damage)", exempt: "Alimony or labour dispute" },
+    feeExempt: "🧾 In alimony and labour disputes the claimant is <b>exempt</b> from the court fee.",
+    feeResult: (label, fee, formula, fmtMoney) => "🧾 <b>Court fee (indicative)</b>\n\n" + label + ": <b>" + fmtMoney(fee) + "</b>\nFormula: " + formula + "\n\n<i>Base amount 440,000 UZS (from 2026-09-01). Some people are exempt — check the amount with the court or the payment slip.</i>",
+    claims: "📄 Prepare a claim step by step on the website:", claimsAll: "📄 All claim forms",
+    courts: "🏛 Tashkent courts, enforcement and police offices with addresses and map directions:", courtsBtn: "🗺 Courts and map",
+    criminal: "🚨 Criminal case: what to do on arrest, questioning, search — step by step, with articles.",
+    criminalBtn: "🚨 Questions and answers", criminalAdv: "⚖️ For lawyers",
+    guides: "📚 Guides in plain words with LexUZ articles:",
+    guideBtns: [["👨‍👩‍👧 Family", "/family"], ["💼 Labour", "/employment"], ["🏢 Business", "/business"], ["👵 Pension", "/pension"]],
+    site: "🌐 verius.uz"
   }
 };
 
@@ -96,8 +149,9 @@ function state(chatId, fromLang) {
   let s = chats.get(chatId);
   const now = Date.now();
   if (!s || now - s.at > STATE_TTL_MS) {
-    const l = String(fromLang || "").slice(0, 2);
-    s = { lang: l === "ru" ? "ru" : l === "en" ? "en" : "uz", consent: false, history: [], wizard: null, hits: [] };
+    // VERIUS speaks Uzbek by default, whatever the Telegram app language;
+    // Russian/English only when chosen with /til.
+    s = { lang: "uz", consent: false, history: [], wizard: null, hits: [] };
     chats.set(chatId, s);
   }
   s.at = now;
@@ -169,6 +223,48 @@ async function send(chatId, text, extra = {}) {
   }
 }
 
+// ---- menu and site sections ----
+const CLAIM_LINKS = {
+  uz: [["Qarz undirish", "debt_recovery_claim"], ["Ajrashish", "divorce_claim"], ["Aliment undirish", "aliment_claim"], ["Ishga tiklash", "employment_reinstatement_claim"], ["Ish haqini undirish", "employment_wage_claim"], ["Iste’molchi huquqlari", "consumer_rights_claim"]],
+  ru: [["Взыскание долга", "debt_recovery_claim"], ["Развод", "divorce_claim"], ["Взыскание алиментов", "aliment_claim"], ["Восстановление на работе", "employment_reinstatement_claim"], ["Взыскание зарплаты", "employment_wage_claim"], ["Права потребителей", "consumer_rights_claim"]],
+  en: [["Debt recovery", "debt_recovery_claim"], ["Divorce", "divorce_claim"], ["Alimony", "aliment_claim"], ["Reinstatement", "employment_reinstatement_claim"], ["Unpaid wages", "employment_wage_claim"], ["Consumer rights", "consumer_rights_claim"]]
+};
+const siteUrl = (path, lang) => `${PUBLIC_URL()}${path}${path.includes("?") ? "&" : "?"}lang=${lang}`;
+function mainKeyboard(lang) {
+  const m = T[lang].menu;
+  return { keyboard: [[{ text: m.ask }, { text: m.deadline }], [{ text: m.aliment }, { text: m.fee }], [{ text: m.claims }, { text: m.courts }], [{ text: m.criminal }, { text: m.guides }], [{ text: m.lang }]], resize_keyboard: true, is_persistent: true };
+}
+// A menu button pressed in any language -> its key.
+function menuKey(text) {
+  for (const lang of Object.keys(T)) for (const [k, v] of Object.entries(T[lang].menu)) if (v === text) return k;
+  return null;
+}
+const COMMAND_KEY = { savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
+function fmtMoney(lang) {
+  const unit = lang === "ru" ? " сум" : lang === "en" ? " UZS" : " so‘m";
+  return n => Math.round(n).toLocaleString("ru-RU").replace(/\u00a0|\u202f/g, " ") + unit;
+}
+function parseMoney(text) {
+  const t = String(text || "").toLowerCase().replace(/so[‘'’`]?m|сум|uzs|sum/g, "").replace(/[\s,]/g, "");
+  const m = /^(\d+(?:\.\d+)?)(mln|млн|m)?$/.exec(t);
+  if (!m) return null;
+  const n = Number(m[1]) * (m[2] ? 1e6 : 1);
+  return Number.isFinite(n) && n >= 0 && n <= 1e13 ? n : null;
+}
+async function openSection(key, chatId, s, deps) {
+  const t = T[s.lang], L = s.lang;
+  s.wizard = null;
+  if (key === "ask") return send(chatId, t.askPrompt);
+  if (key === "deadline") return send(chatId, t.pickGroup, { reply_markup: groupKeyboard(L) });
+  if (key === "aliment") { s.wizard = { kind: "aliment" }; return send(chatId, t.alChildren, { reply_markup: { inline_keyboard: [[1, 2, 3, 4, 5].map(n => ({ text: String(n), callback_data: "al:" + n }))] } }); }
+  if (key === "fee") return send(chatId, t.feePick, { reply_markup: { inline_keyboard: Object.entries(t.feeTypes).map(([k, v]) => [{ text: v, callback_data: "fe:" + k }]) } });
+  if (key === "claims") return send(chatId, t.claims, { reply_markup: { inline_keyboard: [...CLAIM_LINKS[L].map(([label, id]) => [{ text: "📝 " + label, url: siteUrl("/claim?type=" + id, L) }]), [{ text: t.claimsAll, url: siteUrl("/documents", L) }]] } });
+  if (key === "courts") return send(chatId, t.courts, { reply_markup: { inline_keyboard: [[{ text: t.courtsBtn, url: siteUrl("/court", L) }]] } });
+  if (key === "criminal") return send(chatId, t.criminal, { reply_markup: { inline_keyboard: [[{ text: t.criminalBtn, url: siteUrl("/criminal", L) }], [{ text: t.criminalAdv, url: siteUrl("/advokat-pro/criminal", L) }]] } });
+  if (key === "guides") return send(chatId, t.guides, { reply_markup: { inline_keyboard: [t.guideBtns.slice(0, 2).map(([x, p]) => ({ text: x, url: siteUrl(p, L) })), t.guideBtns.slice(2).map(([x, p]) => ({ text: x, url: siteUrl(p, L) })), [{ text: t.site, url: siteUrl("/fuqarolar", L) }]] } });
+  if (key === "lang") return send(chatId, t.lang, { reply_markup: { inline_keyboard: [[{ text: "O‘zbekcha", callback_data: "l:uz" }, { text: "Русский", callback_data: "l:ru" }, { text: "English", callback_data: "l:en" }]] } });
+}
+
 // ---- deadline wizard ----
 const pad = n => String(n).padStart(2, "0");
 const fmt = o => pad(o.d) + "." + pad(o.m) + "." + o.y;
@@ -211,10 +307,26 @@ async function handleUpdate(update, deps) {
   const cmd = /^\/([a-z_]+)(@\w+)?/i.exec(text);
   if (cmd) {
     const c = cmd[1].toLowerCase();
-    if (c === "start" || c === "help") { await send(chatId, t.welcome); if (!s.consent) await send(chatId, t.consent, { reply_markup: { inline_keyboard: [[{ text: t.agree, callback_data: "ok" }]] } }); return; }
-    if (c === "yangi" || c === "new" || c === "reset") { s.history = []; s.wizard = null; return send(chatId, t.reset); }
-    if (c === "til" || c === "lang" || c === "language") return send(chatId, t.lang, { reply_markup: { inline_keyboard: [[{ text: "O‘zbekcha", callback_data: "l:uz" }, { text: "Русский", callback_data: "l:ru" }, { text: "English", callback_data: "l:en" }]] } });
-    if (c === "muddat" || c === "deadline" || c === "srok") { s.wizard = null; return send(chatId, t.pickGroup, { reply_markup: groupKeyboard(s.lang) }); }
+    if (c === "start" || c === "help" || c === "menu") { s.wizard = null; await send(chatId, t.welcome, { reply_markup: mainKeyboard(s.lang) }); if (!s.consent) await send(chatId, t.consent, { reply_markup: { inline_keyboard: [[{ text: t.agree, callback_data: "ok" }]] } }); return; }
+    if (c === "yangi" || c === "new" || c === "reset") { s.history = []; s.wizard = null; return send(chatId, t.reset, { reply_markup: mainKeyboard(s.lang) }); }
+    if (c === "til" || c === "lang" || c === "language") return openSection("lang", chatId, s, deps);
+    if (COMMAND_KEY[c]) return openSection(COMMAND_KEY[c], chatId, s, deps);
+  }
+  const mk = menuKey(text);
+  if (mk) return openSection(mk, chatId, s, deps);
+  if (s.wizard && s.wizard.kind === "aliment" && s.wizard.children) {
+    const income = parseMoney(text);
+    if (income === null) return send(chatId, t.alBad);
+    const r = require("./legal-calculator-rules").calculateAliment({ children: s.wizard.children, income });
+    s.wizard = null;
+    return send(chatId, t.alResult(r, fmtMoney(s.lang)), { reply_markup: { inline_keyboard: [[{ text: "Oila kodeksi 99", url: r.legalSource }], [{ text: t.open, url: siteUrl("/calculators", s.lang) }]] } });
+  }
+  if (s.wizard && s.wizard.kind === "fee") {
+    const amount = parseMoney(text);
+    if (!amount) return send(chatId, t.alBad);
+    const r = require("./court-fee-rules").calculateCourtFee({ claim: "property", amount, exemption: "no" });
+    s.wizard = null;
+    return send(chatId, t.feeResult(t.feeTypes.property, r.fee, r.formula, fmtMoney(s.lang)));
   }
   if (s.wizard && s.wizard.rule) {
     const rule = RULES.find(r => r.id === s.wizard.rule);
@@ -253,13 +365,27 @@ async function handleCallback(cq, deps) {
   const s = state(chatId, cq.from && cq.from.language_code);
   const data = String(cq.data || "");
   await tg("answerCallbackQuery", { callback_query_id: cq.id });
-  if (data === "ok") { s.consent = true; return send(chatId, T[s.lang].agreed); }
-  if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet); }
+  if (data === "ok") { s.consent = true; return send(chatId, T[s.lang].agreed, { reply_markup: mainKeyboard(s.lang) }); }
+  if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) }); }
+  if (data.startsWith("al:")) {
+    const n = Number(data.slice(3));
+    if (!Number.isInteger(n) || n < 1 || n > 10) return;
+    s.wizard = { kind: "aliment", children: n };
+    return send(chatId, T[s.lang].alIncome);
+  }
+  if (data.startsWith("fe:")) {
+    const t = T[s.lang], k = data.slice(3), fm = fmtMoney(s.lang);
+    const { calculateCourtFee } = require("./court-fee-rules");
+    if (k === "exempt") { s.wizard = null; return send(chatId, t.feeExempt); }
+    if (k === "divorce" || k === "divorce2") { s.wizard = null; const r = calculateCourtFee({ claim: "divorce", exemption: "no", repeatDivorce: k === "divorce2" }); return send(chatId, t.feeResult(t.feeTypes[k], r.fee, r.formula, fm)); }
+    if (k === "property") { s.wizard = { kind: "fee" }; return send(chatId, t.feeAmount); }
+    return;
+  }
   if (data.startsWith("dg:")) { const g = data.slice(3); if (!GROUPS[g]) return; return send(chatId, T[s.lang].pickRule, { reply_markup: ruleKeyboard(g, s.lang) }); }
   if (data.startsWith("dr:")) {
     const rule = RULES.find(r => r.id === data.slice(3));
     if (!rule) return;
-    s.wizard = { rule: rule.id };
+    s.wizard = { kind: "deadline", rule: rule.id };
     const t = T[s.lang];
     return send(chatId, "⏱ <b>" + escHtml(rule.title[s.lang]) + "</b>\n\n" + escHtml(rule.unit === "hours" ? t.askDateTime(rule.start[s.lang]) : t.askDate(rule.start[s.lang])));
   }
@@ -293,10 +419,11 @@ async function handle(req, res, pathname, deps) {
 async function setup() {
   if (!enabled()) return false;
   const r = await tg("setWebhook", { url: `${PUBLIC_URL()}/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query"], drop_pending_updates: false, max_connections: 20 });
-  for (const lang of ["uz", "ru", "en"]) {
-    const commands = T[lang].commands.map(([command, description]) => ({ command, description }));
-    await tg("setMyCommands", lang === "uz" ? { commands } : { commands, language_code: lang });
-  }
+  // One Uzbek menu for everyone (Telegram app language does not switch it).
+  await tg("setMyCommands", { commands: T.uz.commands.map(([command, description]) => ({ command, description })) });
+  for (const language_code of ["ru", "en"]) await tg("deleteMyCommands", { language_code });
+  await tg("setMyShortDescription", { short_description: "VERIUS — huquqiy yordamchi: savollarga javob, muddat, aliment va davlat boji hisob-kitobi. verius.uz" });
+  await tg("setMyDescription", { description: "Assalomu alaykum! VERIUS — O‘zbekiston qonunlari bo‘yicha huquqiy yordamchi.\n\n⚖️ Savolingizga LexUZ’dagi aniq moddalar bilan javob\n⏱ Shikoyat va apellyatsiya muddatlari\n💰 Aliment va 🧾 davlat boji hisob-kitobi\n📄 Da’vo arizalari, 🏛 sudlar\n\n«Boshlash» tugmasini bosing." });
   console.log("TELEGRAM_BOT", r && r.ok ? "WEBHOOK_SET" : "WEBHOOK_FAILED");
   return !!(r && r.ok);
 }
