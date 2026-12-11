@@ -5950,6 +5950,7 @@ function footer(lang = "uz") {
           <a href="/${q(lang)}">${esc(tr(lang,"home"))}</a>
           <a href="/sources${q(lang)}">${esc(tr(lang,"sources"))}</a>
           <a href="/court${q(lang)}">${esc(tr(lang,"court"))}</a>
+          <a href="https://t.me/verius_uz_bot" target="_blank" rel="noopener">📲 ${lang === "ru" ? "Telegram-бот" : "Telegram bot"}</a>
           <a href="/login${q(lang)}">${lang === "ru" ? "Войти" : lang === "en" ? "Sign in" : "Kirish"}</a>
           <a href="/privacy${q(lang)}">${esc(require("./legal-pages").links(lang).privacy.label)}</a>
           <a href="/terms${q(lang)}">${esc(require("./legal-pages").links(lang).terms.label)}</a>

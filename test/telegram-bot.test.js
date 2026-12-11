@@ -195,3 +195,9 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     delete process.env.TELEGRAM_BOT_TOKEN;
   }
 });
+
+test("share section gives a Telegram share link", () => {
+  const t = bot.T.uz;
+  assert.equal(t.menu.share, "📲 Do‘stlarga ulashish");
+  assert.match(t.shareText, /VERIUS/);
+});
