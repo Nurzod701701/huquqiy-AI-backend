@@ -33,6 +33,7 @@ function alertEvent(category, address, path) {
   recentEvents.unshift(safeEvent);
   if (recentEvents.length > MAX_RECENT_EVENTS) recentEvents.length = MAX_RECENT_EVENTS;
   console.warn("QOMUS_SECURITY_EVENT", JSON.stringify(safeEvent));
+  try { require("./telegram-admin").securityEvent(safeEvent); } catch (_) {}
   let target = "";
   let payload;
   let headers = {"Content-Type":"application/json"};

@@ -137,6 +137,7 @@ function startDailyBackup({initialDelayMs=15000}={}){
       lastBackup={ok:true,at:new Date().toISOString(),tables:result.tableCount,rows:result.totalRows,bytes:result.bytes,verified:result.verified};
     }catch(err){
       lastBackup={ok:false,at:new Date().toISOString(),error:err.code||"INTERNAL_ERROR"};
+      try{require("../telegram-admin").backupFailed(lastBackup.error);}catch(_){}
       // Do not log database passwords, SQL contents, PII or file payload.
       console.error("QOMUS_BACKUP_FAILED",err.code||(/BACKUP_|^E(?:ACCES|NOSPC|XIST)/.test(err.message||"")?err.message:"INTERNAL_ERROR"));
     }finally{running=false;}

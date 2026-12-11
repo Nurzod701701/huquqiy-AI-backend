@@ -13691,6 +13691,7 @@ async function accountStoreHistory(userId,kind,title,content,requestedCaseId="")
 const METRIC_AUDIT_ACTIONS=new Set(["login","admin_login","register","email_verified","password_reset_completed","account_deleted","case_created","advokat_workspace_saved","advokat_draft_imported"]);
 function accountAudit(db,userId,action,meta={}){
   if(METRIC_AUDIT_ACTIONS.has(action)) require("./admin-metrics").bump("acct:"+action);
+  if(action==="register") setImmediate(()=>require("./telegram-admin").newRegistration().catch(()=>{}));
   db.auditLogs.unshift({id:accountId("LOG"),userId:userId||null,action,meta,createdAt:accountNow()});
   db.auditLogs=db.auditLogs.slice(0,5000);
 }
@@ -14420,6 +14421,15 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     if(req.method==="GET" && pathname==="/admin/stats"){sendHtml(res,accountAppPage(lang,user,"admin","Statistika",await AP.statsBody(lang)));return true;}
     if(req.method==="GET" && pathname==="/admin/system"){sendHtml(res,accountAppPage(lang,user,"admin","Tizim holati",await AP.systemBody(lang,{accountLoadDb})));return true;}
     if(req.method==="GET" && pathname==="/admin/telegram"){sendHtml(res,accountAppPage(lang,user,"admin","Telegram bot",await AP.telegramBody(lang,user,require("./telegram-bot"))));return true;}
+    if(req.method==="POST" && (pathname==="/admin/telegram/link-code"||pathname==="/admin/telegram/unlink-admins")){
+      const bot=require("./telegram-bot");
+      if(user.role!=="owner"){sendHtml(res,accountAppPage(lang,user,"admin","Ruxsat yo‘q",accountMessage("Faqat egasi uchun.","error")),403);return true;}
+      const db=await accountLoadDb();let notice=null,linkCode=null;
+      if(pathname.endsWith("link-code")){ if(!bot.enabled()) notice={type:"error",text:"Bot yoqilmagan."}; else { linkCode=require("./telegram-admin").createLinkCode(user.id); accountAudit(db,user.id,"admin_telegram_link_code",{}); } }
+      else { await require("./admin-metrics").tgUnlinkAllAdmins(); accountAudit(db,user.id,"admin_telegram_unlinked",{}); notice={type:"success",text:"Barcha admin chatlar uzildi."}; }
+      await accountSaveDb(db);
+      sendHtml(res,accountAppPage(lang,user,"admin","Telegram bot",await require("./admin-pages").telegramBody(lang,user,bot,notice,linkCode)));return true;
+    }
     if(req.method==="POST" && pathname==="/admin/telegram/broadcast"){
       const bot=require("./telegram-bot");
       if(user.role!=="owner"){sendHtml(res,accountAppPage(lang,user,"admin","Ruxsat yo‘q",accountMessage("Xabar yuborish faqat egasi uchun.","error")),403);return true;}
@@ -14520,7 +14530,7 @@ const server =
         if(require("./lexuz-anchors").handle(req,res,pathname)) return;
         if(await require("./ai-assist").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         // Telegram bot webhook (off unless TELEGRAM_BOT_TOKEN is set; secret header checked inside).
-        if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink})) return; }
+        if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink,accountLoadDb})) return; }
         if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         if(req.method==="GET") res.__aiAssist={pathname,lang};
 

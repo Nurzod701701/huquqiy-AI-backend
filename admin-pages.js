@@ -73,8 +73,8 @@ async function statsBody(lang) {
     (Object.keys(errors).length ? rankTable("AI chat xatolari (30 kun)", errors, { rate: "Limit (rate)", overload: "Gemini band", timeout: "Vaqt tugadi", auth: "Kalit xatosi", privacy: "Maxfiy ma’lumot", failed: "Boshqa" }) : "");
 }
 
-async function telegramBody(lang, user, bot, notice) {
-  const [info, sub, s] = await Promise.all([bot.webhookInfo().catch(() => ({ enabled: bot.enabled() })), metrics.tgSummary(), metrics.series(30)]);
+async function telegramBody(lang, user, bot, notice, linkCode) {
+  const [info, sub, s, admins] = await Promise.all([bot.webhookInfo().catch(() => ({ enabled: bot.enabled() })), metrics.tgSummary(), metrics.series(30), metrics.tgAdmins()]);
   const b = bot.broadcastStatus();
   const menu = sumPrefix(s, "tg:menu:");
   const labels = { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", lang: "🌐 Til" };
@@ -94,6 +94,12 @@ async function telegramBody(lang, user, bot, notice) {
       <div class="admRow"><span>/stop qilganlar · botni bloklaganlar</span><b>${num(sub.unsubscribed)} · ${num(sub.blocked)}</b></div>
       <div class="admRow"><span>AI xatolari (30 kun)</span><b>${num(Object.values(sumPrefix(s, "tg:ai_error:")).reduce((a, v) => a + v, 0))}</b></div>
     </section></div>` +
+    `<section class="accountPanel"><h2>🔐 Telegram orqali kuzatish (admin)</h2><p class="accountMuted">Botga admin sifatida ulangan chatlarga xavfsizlik signallari, yangi ro‘yxatdan o‘tishlar, zaxira xatolari va har kuni 21:00 da hisobot keladi; u yerda /stat va /holat ishlaydi.</p>` +
+    `<div class="admRow"><span>Ulangan admin chatlar</span><b>${num(admins.length)}</b></div>` +
+    (linkCode ? `<div class="accountAlert success" style="margin:12px 0">Botga (<b>@${esc(info.username || "bot")}</b>) shu xabarni yuboring — 10 daqiqa amal qiladi, bir marta ishlatiladi:<div style="font:700 26px/1.4 monospace;letter-spacing:3px;margin-top:8px">/admin ${esc(linkCode.code)}</div></div>` : "") +
+    (user.role !== "owner" ? `<p class="accountMuted">Faqat egasi (owner) ulay oladi.</p>` : !info.enabled ? `<p class="accountMuted">Bot yoqilmagan.</p>` :
+      `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><form method="post" action="/admin/telegram/link-code?lang=${lang}"><button class="accountButton gold">🔑 Ulanish kodini olish</button></form>${admins.length ? `<form method="post" action="/admin/telegram/unlink-admins?lang=${lang}"><button class="accountButton light">Barcha admin chatlarni uzish</button></form>` : ""}</div>`) +
+    `</section>` +
     `<section class="accountPanel"><h2>📣 Barcha obunachilarga xabar</h2>` +
     (b ? `<p class="accountMuted">Oxirgi yuborish: ${esc(String(b.startedAt).slice(0, 16).replace("T", " "))} UTC — ${b.running ? "⏳ yuborilmoqda" : "✅ tugadi"}: ${num(b.sent)} / ${num(b.total)} yetkazildi, ${num(b.blocked)} bloklagan, ${num(b.failed)} xato. <a href="/admin/telegram?lang=${lang}">Yangilash</a></p>` : "") +
     (!owner ? `<p class="accountMuted">Xabar yuborish faqat egasi (owner) uchun.</p>` : !info.enabled ? `<p class="accountMuted">Bot yoqilmagan.</p>` :
