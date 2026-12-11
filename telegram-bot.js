@@ -316,8 +316,10 @@ async function handleUpdate(update, deps) {
   const cmd = /^\/([a-z_]+)(@\w+)?/i.exec(text);
   if (cmd) {
     const c = cmd[1].toLowerCase();
-    if (c === "admin") {
-      const arg = text.split(/\s+/)[1] || "";
+    // Deep link from the admin panel: t.me/<bot>?start=adm_CODE
+    const startArg = c === "start" ? (text.split(/\s+/)[1] || "") : "";
+    if (c === "admin" || /^adm_[A-Za-z0-9]{8}$/.test(startArg)) {
+      const arg = c === "admin" ? (text.split(/\s+/)[1] || "") : startArg.slice(4);
       if (!arg) return send(chatId, (await isAdminChat(chatId)) ? "✅ Bu chat VERIUS admini sifatida ulangan.\n/stat — bugungi raqamlar\n/holat — tizim holati\n/admin_off — uzish" : "Admin sifatida ulanish uchun verius.uz/admin/telegram sahifasidan bir martalik kod oling va shunday yuboring:\n<code>/admin KOD</code>");
       const ok = admin.consumeLinkCode(chatId, arg);
       if (ok === "limited") return send(chatId, "Juda ko‘p noto‘g‘ri urinish. 1 soatdan keyin qayta urinib ko‘ring.");
