@@ -121,3 +121,77 @@ test("bot end to end: secret, consent, AI answer with links, deadline wizard", {
     delete process.env.TELEGRAM_BOT_TOKEN;
   }
 });
+
+test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 90000 }, async () => {
+  const TOKEN = "987654321:" + "B".repeat(35);
+  const sent = [];
+  const tgMock = http.createServer((req, res) => {
+    let b = ""; req.on("data", c => (b += c)); req.on("end", () => {
+      sent.push({ method: req.url.split("/").pop(), body: JSON.parse(b || "{}") });
+      res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ ok: true, result: true }));
+    });
+  });
+  await new Promise(r => tgMock.listen(0, "127.0.0.1", r));
+  const port = 44000 + crypto.randomInt(1, 1900);
+  const child = spawn(process.execPath, ["server.js"], {
+    cwd: process.cwd(), stdio: "ignore",
+    env: { ...process.env, PORT: String(port), NODE_ENV: "test", TELEGRAM_SETUP_IN_TESTS: "1", TELEGRAM_BOT_TOKEN: TOKEN,
+      TELEGRAM_API_BASE: "http://127.0.0.1:" + tgMock.address().port, GEMINI_API_KEY: "k", ACCOUNT_DATA_FILE: "/tmp/verius-tg2-" + port + ".json" }
+  });
+  const host = "http://127.0.0.1:" + port;
+  process.env.TELEGRAM_BOT_TOKEN = TOKEN;
+  const secret = bot.webhookSecret();
+  const post = update => fetch(host + "/telegram/webhook", { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: JSON.stringify(update) });
+  const msg = text => ({ update_id: 1, message: { message_id: 1, chat: { id: 91, type: "private" }, from: { id: 91, language_code: "ru" }, text } });
+  const cb = data => ({ update_id: 2, callback_query: { id: "q", from: { id: 91 }, data, message: { chat: { id: 91, type: "private" } } } });
+  const waitFor = async (pred, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = sent.find(pred); if (hit) return hit; await delay(100); } return null; };
+  try {
+    for (let i = 0; i < 80; i++) { try { if ((await fetch(host + "/health")).ok) break; } catch {} await delay(150); }
+    // one Uzbek command menu for everyone; old Russian/English menus removed
+    const cmds = await waitFor(x => x.method === "setMyCommands");
+    assert.equal(cmds.body.language_code, undefined);
+    assert.ok(cmds.body.commands.some(c => c.command === "aliment"));
+    assert.ok(await waitFor(x => x.method === "deleteMyCommands" && x.body.language_code === "ru"));
+    assert.ok(await waitFor(x => x.method === "setMyDescription"));
+
+    // a Russian-language Telegram app still gets Uzbek, with the main menu keyboard
+    sent.length = 0;
+    await post(msg("/start"));
+    const hello = await waitFor(x => x.method === "sendMessage" && /Assalomu alaykum/.test(x.body.text));
+    assert.ok(hello, "Uzbek welcome");
+    assert.equal(hello.body.reply_markup.keyboard[1][0].text, "💰 Aliment");
+
+    // aliment: menu button -> children -> income
+    sent.length = 0;
+    await post(msg("💰 Aliment"));
+    await waitFor(x => x.method === "sendMessage" && /nechta/.test(x.body.text));
+    await post(cb("al:2"));
+    await waitFor(x => x.method === "sendMessage" && /daromadi/.test(x.body.text));
+    sent.length = 0;
+    await post(msg("6 000 000 so‘m"));
+    const al = await waitFor(x => x.method === "sendMessage" && /Taxminiy oylik aliment/.test(x.body.text));
+    assert.match(al.body.text, /2 000 000 so‘m/, "1/3 of 6 000 000");
+    assert.match(al.body.reply_markup.inline_keyboard[0][0].url, /lex\.uz\/docs\/-104720#-/);
+
+    // court fee: divorce and property claim
+    sent.length = 0;
+    await post(msg("/boj"));
+    await waitFor(x => x.method === "sendMessage" && /Davlat boji/.test(x.body.text));
+    await post(cb("fe:divorce"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /880 000 so‘m/.test(x.body.text)));
+    await post(cb("fe:property"));
+    await waitFor(x => x.method === "sendMessage" && /summasi/.test(x.body.text));
+    sent.length = 0;
+    await post(msg("20000000"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /800 000 so‘m/.test(x.body.text)));
+
+    // claims section links to the claim pages
+    sent.length = 0;
+    await post(msg("📄 Da’vo arizalari"));
+    const cl = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.inline_keyboard);
+    assert.match(cl.body.reply_markup.inline_keyboard[0][0].url, /^https:\/\/verius\.uz\/claim\?type=debt_recovery_claim&lang=uz$/);
+  } finally {
+    child.kill(); tgMock.close();
+    delete process.env.TELEGRAM_BOT_TOKEN;
+  }
+});
