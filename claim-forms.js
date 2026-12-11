@@ -291,10 +291,16 @@ const FORMS = {
   property_right_claim: {
     valued: true,
     fields: [
-      f.area("property_details", T("Mol-mulk: turi, manzili, kadastr raqami yoki boshqa identifikatori", "Имущество: вид, адрес, кадастровый номер", "Property: type, address, cadastral number"), { required: true }),
-      f.area("acquisition_basis", T("Mulk qanday asosda sizniki: shartnoma, meros, qurilish va h.k. (sana bilan)", "На каком основании имущество ваше (с датой)", "How you acquired it (with date)"), { required: true }),
+      f.select("property_type", T("Mol-mulk turi", "Вид имущества", "Type of property"), [["apartment", T("Kvartira", "Квартира", "Apartment")], ["house", T("Xususiy uy", "Частный дом", "House")], ["land", T("Yer uchastkasi", "Земельный участок", "Land plot")], ["nonresidential", T("Noturar bino", "Нежилое помещение", "Non-residential")], ["other", T("Boshqa", "Другое", "Other")]], { required: true }),
+      f.input("property_address", T("Mol-mulkning to‘liq manzili: viloyat, tuman, ko‘cha (mahalla), uy va xonadon raqami", "Полный адрес имущества: область, район, улица, дом, квартира", "Full address of the property: region, district, street, house, flat"), { required: true, check: "address" }),
+      f.input("cadastre_number", T("Kadastr raqami (kadastr pasportidan aynan ko‘chiring)", "Кадастровый номер (точно из кадастрового паспорта)", "Cadastral number (copy exactly from the cadastre passport)"), { required: true, check: "cadastre", placeholder: T("Masalan: 11:08:02:01:01:0123", "Например: 11:08:02:01:01:0123", "e.g. 11:08:02:01:01:0123") }),
+      f.select("acquisition_type", T("Mulk qanday asosda olingan?", "На каком основании приобретено?", "How was it acquired?"), [["purchase", T("Oldi-sotdi (sotib olingan)", "Купля-продажа", "Purchase")], ["gift", T("Hadya", "Дарение", "Gift")], ["inheritance", T("Meros", "Наследство", "Inheritance")], ["construction", T("O‘zi qurgan", "Построено самостоятельно", "Self-built")], ["other", T("Boshqa", "Другое", "Other")]], { required: true }),
+      f.area("acquisition_basis", T("Hujjat: turi, sanasi, raqami, notarial tasdiqlanganmi (notarius va reyestr raqami)", "Документ: вид, дата, номер, нотариально ли удостоверен (нотариус, реестровый номер)", "Document: type, date, number, notarised or not (notary, registry no.)"), { required: true, check: "detail" }),
+      f.area("payment_details", T("To‘lov: qancha, qachon, qanday (naqd, bank) to‘langan va nima bilan tasdiqlanadi (tilxat, bank o‘tkazmasi)", "Оплата: сколько, когда, как и чем подтверждается (расписка, банковский перевод)", "Payment: how much, when, how and what proves it (receipt, bank transfer)"), { required: true, check: "detail", showIf: ["acquisition_type", "purchase"] }),
+      f.select("possession", T("Mol-mulk sizga topshirilganmi, undan foydalanyapsizmi?", "Передано ли имущество вам, пользуетесь ли им?", "Was it handed over to you, do you use it?"), [["yes", T("Ha, menda", "Да, у меня", "Yes, I have it")], ["no", T("Yo‘q, javobgarda yoki boshqa shaxsda", "Нет, у ответчика или другого лица", "No, the defendant or someone else has it")]], { required: true }),
       f.select("registration_status", T("Davlat ro‘yxatidan o‘tkazilganmi?", "Зарегистрировано ли право?", "Is the right registered?"), [["no", T("Yo‘q", "Нет", "No")], ["other_name", T("Boshqa shaxs nomida", "На другое лицо", "In another person's name")], ["refused", T("Ro‘yxatga olish rad etilgan", "В регистрации отказано", "Registration refused")]], { required: true }),
-      f.area("dispute_details", T("Huquqingizni kim va qanday nizolashtirmoqda", "Кто и как оспаривает ваше право", "Who disputes your right and how"), { required: true })
+      f.area("refusal_details", T("Rad etish: qaysi organ, qachon, qanday sabab bilan (xat raqami va sanasi)", "Отказ: какой орган, когда, по какой причине (номер и дата письма)", "Refusal: which body, when, on what grounds (letter no. and date)"), { required: true, check: "detail", showIf: ["registration_status", "refused"] }),
+      f.area("dispute_details", T("Huquqingizni kim va qanday nizolashtirmoqda? Javobgar aynan nima deyapti yoki qilyapti", "Кто и как оспаривает ваше право? Что именно говорит или делает ответчик", "Who disputes your right and how? What exactly the defendant says or does"), { required: true, check: "detail" })
     ],
     request: T("... manzilidagi uy-joyga mening mulk huquqimni e’tirof etishni so‘rayman", "Прошу признать право собственности", "I ask the court to recognise my ownership"),
     evidence: [T("Oldi-sotdi shartnomasi", "Договор купли-продажи", "Sale contract"), T("mulk sotib olinganligi", "имущество приобретено", "the property was bought")],
@@ -372,10 +378,11 @@ function renderFields(type, lang, esc) {
   const html = def.fields.map(fd => {
     const label = esc(t(fd.label, lang)) + req(fd);
     const ph = fd.placeholder ? ` placeholder="${esc(t(fd.placeholder, lang))}"` : "";
-    if (fd.kind === "area") return `<div class="formGroup full"${show(fd)}><label>${label}</label><textarea name="${esc(fd.name)}"${ph}${reqAttr(fd)}></textarea></div>`;
+    if (fd.kind === "area") return `<div class="formGroup full"${show(fd)}><label>${label}</label><textarea name="${esc(fd.name)}"${ph}${reqAttr(fd)}${fd.check === "detail" ? ' minlength="25"' : ""}></textarea></div>`;
     if (fd.kind === "select") return `<div class="formGroup"${show(fd)}><label>${label}</label><select name="${esc(fd.name)}"${reqAttr(fd)}><option value="">${esc(t(T("Tanlang", "Выберите", "Select"), lang))}</option>${fd.options.map(o => `<option value="${esc(o[0])}">${esc(t(o[1], lang))}</option>`).join("")}</select></div>`;
     if (fd.kind === "date") return `<div class="formGroup"${show(fd)}><label>${label}</label><input type="date" name="${esc(fd.name)}"${reqAttr(fd)}></div>`;
-    return `<div class="formGroup"${show(fd)}><label>${label}</label><input name="${esc(fd.name)}"${ph}${reqAttr(fd)}></div>`;
+    const constraint = fd.check === "cadastre" ? ` pattern="\\s*\\d{1,3}(\\s*:\\s*\\d{1,6}){3,7}(\\s*/\\s*\\d{1,6}){0,2}\\s*" title="${esc(t(CHECK_MSG.cadastre, lang))}"` : fd.check === "address" ? ` minlength="15" title="${esc(t(CHECK_MSG.address, lang))}"` : "";
+    return `<div class="formGroup${fd.check === "address" ? " full" : ""}"${show(fd)}><label>${label}</label><input name="${esc(fd.name)}"${ph}${reqAttr(fd)}${constraint}>${fd.check ? `<small>${esc(t(CHECK_MSG[fd.check], lang))}</small>` : ""}</div>`;
   }).join("\n");
   const pre = def.preTrial ? `<div class="formGroup full"><label>${esc(t(def.preTrial, lang))}${def.preTrialRequired ? " *" : ""}</label><textarea name="pretrial"${def.preTrialRequired ? " required" : ""}></textarea><small>${esc(t(T("FPK 189-modda 7-band: qonun yoki shartnoma talab qilsa, sudgacha tartibga rioya qilingani ko‘rsatiladi.", "П. 7 ст. 189 ГПК: указывается соблюдение досудебного порядка, если он обязателен.", "CPC Art. 189(7): state the pre-trial step if law or contract requires it."), lang))}</small></div>` : "";
   const deadline = def.deadline ? `<div class="notice noticeGold" style="grid-column:1/-1"><span class="noticeIcon">!</span><span>${esc(t(def.deadline, lang))}</span></div>` : "";
@@ -442,4 +449,49 @@ function renderDeadlines(type, lang, esc) {
   return `<div class="formGroup full claimDeadlines" style="padding:14px 16px;border:1px solid #d9c79f;background:#fffaf0;border-radius:12px"><strong>${esc(title)}</strong><p style="margin:6px 0 2px">${esc(lead)}</p>${links}</div>`;
 }
 
-module.exports = { FORMS, formFor, renderFields, renderAttachments, renderDeadlines, CLAIM_DEADLINES, labelFor, missingRequired, COMMON_REP, t };
+// ---- answer quality checks (website and Telegram bot) ----
+// A court sends papers to the address, identifies property by its cadastre
+// number and needs a claim value for the fee, so vague answers are refused
+// with a concrete hint instead of producing a weak claim.
+const CHECK_MSG = {
+  address: T("Manzilni to‘liq yozing: viloyat, tuman (shahar), ko‘cha yoki mahalla va uy raqami. Masalan: Toshkent viloyati, Bo‘ka tumani, Navbahor ko‘chasi, 12-uy", "Укажите полный адрес: область, район (город), улица или махалля и номер дома", "Write the full address: region, district (city), street or mahalla and house number"),
+  phone: T("Telefon raqamingizni ham yozing (sud xabarnomasi uchun), masalan: +998 90 123 45 67", "Укажите и номер телефона (для судебных извещений), например: +998 90 123 45 67", "Add your phone number too (for court notices), e.g. +998 90 123 45 67"),
+  cadastre: T("Kadastr raqami ikki nuqta bilan ajratilgan raqamlardan iborat, masalan: 11:08:02:01:01:0123 (kvartira bo‘lsa oxirida /0005 kabi). Kadastr pasportidan aynan ko‘chiring", "Кадастровый номер — цифры через двоеточие, например 11:08:02:01:01:0123 (для квартиры с /0005). Скопируйте из кадастрового паспорта", "A cadastral number is digits separated by colons, e.g. 11:08:02:01:01:0123 (flat: /0005 at the end). Copy it from the cadastre passport"),
+  detail: T("Batafsilroq yozing: sana, summa, hujjat raqami, kim nima qilgani", "Опишите подробнее: даты, суммы, номера документов, кто что сделал", "Give more detail: dates, amounts, document numbers, who did what"),
+  facts: T("Ish holatlarini batafsil yozing (kamida 2–3 gap): nima bo‘ldi, qachon (sana), qancha (summa), qaysi hujjat bilan tasdiqlanadi", "Опишите обстоятельства подробно (2–3 предложения): что, когда (дата), сколько (сумма), чем подтверждается", "Describe the facts in detail (2–3 sentences): what, when (date), how much, what proves it"),
+  amount: T("Da’vo bahosini so‘mda bitta raqam bilan yozing, masalan: 1040000000. Chet el valyutasida bo‘lsa, topshirish kunidagi Markaziy bank kursi bo‘yicha so‘mga o‘giring", "Укажите цену иска одним числом в сумах, например 1040000000. Валюту пересчитайте по курсу ЦБ на день подачи", "Write the claim value as one number in UZS, e.g. 1040000000. Convert foreign currency at the Central Bank rate on the filing date")
+};
+const CHECKS = {
+  address: v => v.replace(/\s+/g, " ").trim().length >= 15 && /\d/.test(v),
+  phone: v => /\[TELEFON_\d+\]|\[TELEFON_YASHIRILDI\]/.test(v) || /(?:\+?998[\s-]?)?\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/.test(v),
+  cadastre: v => /^\d{1,3}(?::\d{1,6}){3,7}(?:\/\d{1,6}){0,2}$/.test(v.replace(/\s+/g, "")),
+  detail: v => v.replace(/\s+/g, " ").trim().length >= 25,
+  facts: v => v.replace(/\s+/g, " ").trim().length >= 80,
+  amount: v => /^\d{4,18}$/.test(v.replace(/[\s,.]/g, ""))
+};
+// Checks for the fields every claim has.
+const COMMON_CHECKS = { claimant_contact: ["address", "phone"], defendant_contact: ["address"], facts: ["facts"], claim_amount: ["amount"] };
+
+// First failed check for one answer, as a {uz,ru,en} message, or null.
+function checkValue(type, name, value) {
+  const def = formFor(type);
+  const fd = def && def.fields.find(x => x.name === name);
+  const v = String(value || "");
+  if (!v.trim()) return null; // emptiness is missingRequired's job
+  const list = [...(COMMON_CHECKS[name] || []), ...(fd && fd.check ? [fd.check] : [])];
+  for (const c of list) if (CHECKS[c] && !CHECKS[c](v)) return CHECK_MSG[c];
+  return null;
+}
+// All answer problems of a submitted claim: [{ field, label, message }].
+// The claim value is required when the claim is valued (FPK 189: price of claim).
+function invalidFields(type, form, lang = "uz") {
+  const def = formFor(type);
+  const value = n => String((form && form[n]) || "");
+  const out = [];
+  const names = ["claimant_contact", "defendant_contact", "facts", "claim_amount", ...(def ? def.fields.filter(fd => fd.check && (!fd.showIf || value(fd.showIf[0]) === fd.showIf[1])).map(fd => fd.name) : [])];
+  for (const n of names) { const m = checkValue(type, n, value(n)); if (m) out.push({ field: n, label: labelFor(type, n), message: t(m, lang) }); }
+  if (def && def.valued && !value("claim_amount").trim()) out.push({ field: "claim_amount", label: labelFor(type, "claim_amount"), message: t(CHECK_MSG.amount, lang) });
+  return out;
+}
+
+module.exports = { checkValue, invalidFields, CHECK_MSG, FORMS, formFor, renderFields, renderAttachments, renderDeadlines, CLAIM_DEADLINES, labelFor, missingRequired, COMMON_REP, t };

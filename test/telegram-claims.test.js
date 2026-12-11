@@ -112,7 +112,7 @@ test("bot drafts a claim step by step and sends Word and PDF", { timeout: 120000
       if (kb.some(b => b.callback_data === "cmd")) { await cb(kb.find(b => /^cm:/.test(b.callback_data)).callback_data); await delay(150); await cb("cmd"); }
       else if (kb.some(b => /^co:/.test(b.callback_data))) await cb(kb.find(b => /^co:/.test(b.callback_data)).callback_data);
       else if (/Da’vogar — sizning/.test(t)) await msg(answers.claimant);
-      else if (/Yashash manzilingiz/.test(t)) await msg(answers.claimant_contact);
+      else if (/Yashash manzilingiz/.test(t)) { await msg("Toshkent viloyati Bo‘ka tumani"); assert.ok(await waitFor(x => /✏️ Manzilni to‘liq yozing/.test(x.body.text || "")), "vague address refused"); sent.length = 0; await msg(answers.claimant_contact); }
       else if (/Javobgar F\.I\.Sh/.test(t)) await msg(answers.defendant);
       else if (/Javobgarning manzili/.test(t)) await msg(answers.defendant_contact);
       else if (/Ish holatlari/.test(t)) await msg(answers.facts);
@@ -205,7 +205,7 @@ test("bot drafts economic and administrative court documents with a named court"
       if (/KK\.OO\.YYYY/.test(t)) await msg("02.11.2026");
       else if (/Da’vo bahosi/.test(t)) await msg("40000000");
       else if (kb.some(b => b.callback_data === "cs")) await cb("cs");
-      else await msg("Ma’lumot " + guard + ": 2026-yil 2-noyabr, 15-son qaror, Jizzax shahar hokimligi");
+      else await msg("Ma’lumot " + guard + ": Jizzax shahri, Navbahor ko‘chasi 12-uy, +998901234567; 2026-yil 2-noyabrdagi 15-son qaror bo‘yicha 40000000 so‘m, hujjatlar ilova qilinadi");
       await waitFor(x => x.method === "sendMessage");
     }
     throw new Error("wizard did not finish");
@@ -279,4 +279,19 @@ test("bot drafts economic and administrative court documents with a named court"
   } finally {
     child.kill(); tgMock.close(); gemini.close();
   }
+});
+
+test("vague answers are refused with a concrete hint (site and bot share the checks)", () => {
+  const cf = require("../claim-forms");
+  const weak = cf.invalidFields("property_right_claim", { claimant_contact: "Toshkent viloyati Bo‘ka tumani", defendant_contact: "Toshkent viloyati Bo‘ka tumani",
+    facts: "Uy sotib oldim, bermayapti.", cadastre_number: "1237839", acquisition_basis: "shartnoma", acquisition_type: "purchase", payment_details: "berdim" }).map(x => x.field);
+  for (const f of ["claimant_contact", "defendant_contact", "facts", "cadastre_number", "acquisition_basis", "payment_details", "claim_amount"]) assert.ok(weak.includes(f), f);
+  const good = cf.invalidFields("property_right_claim", { claimant_contact: "Toshkent viloyati, Bo‘ka tumani, Navbahor ko‘chasi 12-uy, +998 90 123 45 67", defendant_contact: "Toshkent viloyati, Bo‘ka tumani, Guliston ko‘chasi 5-uy",
+    facts: "2026-yil 1-martda notarial tasdiqlangan oldi-sotdi shartnomasi bo‘yicha uyni 80 000 AQSh dollariga sotib oldim, pul tilxat bilan berilgan.", cadastre_number: "11:08:02:01:01:0123", acquisition_type: "purchase",
+    acquisition_basis: "Oldi-sotdi shartnomasi, 2026-03-01, notarius A. Aliyev, reyestr 1234", payment_details: "80 000 AQSh dollari, 2026-03-01, naqd, tilxat bor", dispute_details: "Javobgar uy yo‘qligini aytib, ro‘yxatdan o‘tkazishdan bosh tortmoqda", claim_amount: "1040000000" });
+  assert.deepEqual(good, []);
+  // a phone hidden by the privacy filter still counts as a phone
+  assert.equal(cf.checkValue("debt_recovery_claim", "claimant_contact", "Toshkent, Chilonzor 5-uy, [TELEFON_1]"), null);
+  // payment question only when the property was bought
+  assert.ok(!cf.invalidFields("property_right_claim", { acquisition_type: "inheritance", payment_details: "" }).some(x => x.field === "payment_details"));
 });

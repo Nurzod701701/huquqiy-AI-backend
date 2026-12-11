@@ -59,7 +59,7 @@ function steps(type, values) {
   const kind = courtKind(type);
   if (kind !== "civil") {
     const list = [...(kind === "economic" ? ECON_BEFORE : ADMIN_BEFORE), ...COMMON_AFTER];
-    if (kind === "economic") list.push({ name: "claim_amount", kind: "input", required: false, money: true, label: { uz: "Da’vo bahosi (so‘mda, bitta aniq summa)", ru: "Цена иска (в сумах, одна сумма)", en: "Claim value (UZS, one amount)" } });
+    if (kind === "economic") list.push({ name: "claim_amount", kind: "input", required: true, money: true, label: { uz: "Da’vo bahosi (so‘mda, bitta aniq summa)", ru: "Цена иска (в сумах, одна сумма)", en: "Claim value (UZS, one amount)" } });
     list.push(...TAIL);
     return list;
   }
@@ -68,7 +68,7 @@ function steps(type, values) {
   for (const f of def.fields) list.push(f);
   if (def.preTrial) list.push({ name: "pretrial", kind: "area", required: !!def.preTrialRequired, label: def.preTrial });
   list.push(...COMMON_AFTER);
-  if (def.valued) list.push({ name: "claim_amount", kind: "input", required: false, money: true, label: { uz: "Da’vo bahosi (so‘mda, bitta aniq summa)", ru: "Цена иска (в сумах, одна сумма)", en: "Claim value (UZS, one amount)" } });
+  if (def.valued) list.push({ name: "claim_amount", kind: "input", required: true, money: true, label: { uz: "Da’vo bahosi (so‘mda, bitta aniq summa)", ru: "Цена иска (в сумах, одна сумма)", en: "Claim value (UZS, one amount)" } });
   if (require("./claim-helpers").isMonetary(type) && !def.feeExempt) list.push({ name: "fee_exemption", kind: "select", required: true, options: [["no", { uz: "Yo‘q", ru: "Нет", en: "No" }], ["yes", { uz: "Ha, ozodman", ru: "Да, освобождён", en: "Yes, exempt" }]], label: { uz: "Davlat bojidan ozodmisiz?", ru: "Освобождены ли вы от госпошлины?", en: "Are you exempt from the court fee?" } });
   if (Array.isArray(def.attachments) && def.attachments.length) list.push({ name: "attachments", kind: "multi", required: false, options: def.attachments.map((lab, k) => [String(k), lab]), label: { uz: "Qaysi hujjatlar ilova qilinadi? Bor bo‘lganlarini belgilang", ru: "Какие документы прилагаются? Отметьте имеющиеся", en: "Which documents are attached? Tick the ones you have" } });
   list.push(...TAIL);
@@ -116,6 +116,11 @@ function create(deps) {
     const n = c.i + 1, total = list.length;
     const label = esc(claimForms.t ? claimForms.t(f.label, lang) : (f.label[lang] || f.label.uz));
     const hint = f.kind === "date" ? L(lang, "\n<i>Sana: KK.OO.YYYY, masalan 05.12.2026</i>", "\n<i>Дата: ДД.ММ.ГГГГ, например 05.12.2026</i>", "\n<i>Date: DD.MM.YYYY, e.g. 05.12.2026</i>")
+      : f.placeholder ? "\n<i>" + esc(f.placeholder[lang] || f.placeholder.uz) + "</i>"
+      : f.money ? "\n<i>" + esc(claimForms.t(claimForms.CHECK_MSG.amount, lang)) + "</i>"
+      : f.name === "claimant_contact" ? L(lang, "\n<i>Masalan: Toshkent viloyati, Bo‘ka tumani, Navbahor ko‘chasi, 12-uy, +998 90 123 45 67</i>", "\n<i>Например: Ташкентская обл., Букинский р-н, ул. Навбахор, 12, +998 90 123 45 67</i>", "\n<i>E.g. Tashkent region, Buka district, Navbahor street 12, +998 90 123 45 67</i>")
+      : f.name === "defendant_contact" ? L(lang, "\n<i>Ko‘cha (mahalla) va uy raqami bilan, masalan: Toshkent viloyati, Bo‘ka tumani, Guliston ko‘chasi, 5-uy</i>", "\n<i>С улицей и номером дома</i>", "\n<i>With street and house number</i>")
+      : f.name === "facts" ? L(lang, "\n<i>Nima bo‘ldi, qachon (sana), qancha (summa), qaysi hujjat bilan tasdiqlanadi — kamida 2–3 gap.</i>", "\n<i>Что, когда (дата), сколько, чем подтверждается — 2–3 предложения.</i>", "\n<i>What, when (date), how much, what proves it — 2–3 sentences.</i>")
       : f.kind === "area" ? L(lang, "\n<i>Batafsil yozing.</i>", "\n<i>Опишите подробно.</i>", "\n<i>Describe in detail.</i>") : "";
     const rows = [];
     if (f.kind === "select") rows.push(...(f.options || []).map(([v, lab], k) => [{ text: lab[lang] || lab.uz, callback_data: "co:" + k }]));
@@ -159,7 +164,15 @@ function create(deps) {
       if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > 31) return send(chatId, L(lang, "Sanani KK.OO.YYYY ko‘rinishida yozing, masalan 05.12.2026", "Напишите дату как ДД.ММ.ГГГГ, например 05.12.2026", "Write the date as DD.MM.YYYY, e.g. 05.12.2026"));
       v = `${m[3]}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
     }
-    if (f.money) { const d = v.replace(/[\s,]/g, "").replace(/so[‘'’`]?m|сум|uzs/gi, ""); if (!/^\d+(\.\d+)?$/.test(d)) return send(chatId, L(lang, "Bitta aniq summani raqam bilan yozing, masalan 15000000", "Укажите одну сумму числом, например 15000000", "Write one amount as a number, e.g. 15000000")); v = d; }
+    if (f.money || f.kind === "money") {
+      const d = v.replace(/[\s,]/g, "").replace(/so[‘'’`]?m|сум|uzs/gi, "");
+      if (/\$|dollar|долл|usd|evro|euro|евро|rubl|руб/i.test(v)) return send(chatId, "✏️ " + esc(claimForms.t(claimForms.CHECK_MSG.amount, lang)));
+      if (!/^\d+(\.\d+)?$/.test(d)) return send(chatId, L(lang, "Bitta aniq summani raqam bilan yozing, masalan 15000000", "Укажите одну сумму числом, например 15000000", "Write one amount as a number, e.g. 15000000"));
+      v = d;
+    }
+    // same checks as the website: full address, phone, cadastre format, detail
+    const bad = claimForms.checkValue(c.type, f.name, v);
+    if (bad) return send(chatId, "✏️ " + esc(claimForms.t(bad, lang)));
     c.values[f.name] = v; c.i++;
     return ask(chatId, s);
   }
@@ -198,6 +211,7 @@ function create(deps) {
       const r = await deps.generateClaim(lang, form, restore.map);
       if (!r || !r.ok) {
         metrics.bump("tg:claim_error:" + ((r && r.error) || "failed"));
+        if (r && r.error === "invalid") return send(chatId, "✏️ " + esc(r.message) + "\n\n" + L(lang, "«🔁 Qaytadan to‘ldirish» ni bosing.", "Нажмите «🔁 Заполнить заново».", "Tap “🔁 Start over”."), { reply_markup: { inline_keyboard: [[{ text: L(lang, "🔁 Qaytadan to‘ldirish", "🔁 Заполнить заново", "🔁 Start over"), callback_data: "cr0" }]] } });
         return send(chatId, r && r.error === "missing" ? L(lang, "Ba’zi majburiy ma’lumotlar yetishmayapti. «🔁 Qaytadan to‘ldirish» ni bosing.", "Не хватает обязательных данных. Нажмите «🔁 Заполнить заново».", "Some required details are missing. Tap “🔁 Start over”.")
           : L(lang, "Arizani hozir tayyorlab bo‘lmadi. Birozdan so‘ng «✅ Arizani tayyorlash» ni qayta bosing.", "Сейчас не удалось подготовить иск. Повторите позже.", "Could not prepare the claim right now. Please try again shortly."), { reply_markup: { inline_keyboard: [[{ text: L(lang, "🔁 Qayta urinish", "🔁 Повторить", "🔁 Retry"), callback_data: "cg" }]] } });
       }
