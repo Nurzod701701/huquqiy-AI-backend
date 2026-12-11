@@ -216,11 +216,12 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     await post(msg("20000000"));
     assert.ok(await waitFor(x => x.method === "sendMessage" && /800 000 so‘m/.test(x.body.text)));
 
-    // claims section links to the claim pages
+    // claims section starts the in-bot wizard (types as buttons, site link last)
     sent.length = 0;
     await post(msg("📄 Da’vo arizalari"));
     const cl = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.inline_keyboard);
-    assert.match(cl.body.reply_markup.inline_keyboard[0][0].url, /^https:\/\/verius\.uz\/claim\?type=debt_recovery_claim&lang=uz$/);
+    assert.match(cl.body.reply_markup.inline_keyboard[0][0].callback_data, /^ct:\d+$/);
+    assert.match(cl.body.reply_markup.inline_keyboard.at(-1)[0].url, /^https:\/\/verius\.uz\/documents\?lang=uz$/);
   } finally {
     child.kill(); tgMock.close();
     delete process.env.TELEGRAM_BOT_TOKEN;

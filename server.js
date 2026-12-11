@@ -8723,6 +8723,14 @@ function cleanClaimText(value){
 }
 
 // Word output uses a real DOCX file and the same claim text shown in the preview.
+// Telegram bot: civil claim types that have a guided form, and the website
+// generator in data mode (same validation, prompt and quality gate).
+let botClaimTypesCache=null;
+function BOT_CLAIM_TYPES(){
+  if(!botClaimTypesCache) botClaimTypesCache=DOCUMENT_TYPES.filter(t=>!/^(economic_|administrative_)/.test(t.id)&&require("./claim-forms").formFor(t.id)).map(t=>({id:t.id,title:t.title}));
+  return botClaimTypesCache;
+}
+function BOT_GENERATE_CLAIM(lang,form,restoreMap){ return claimResultPage(lang,form,null,restoreMap,true); }
 async function claimDocxBuffer(rawText){
   const {Document, Packer, Paragraph, TextRun, AlignmentType}=require("docx");
   const lines=String(rawText||"").replace(/\r/g,"").split("\n");
@@ -8742,7 +8750,9 @@ async function claimDocxBuffer(rawText){
   return Packer.toBuffer(doc);
 }
 
-async function claimResultPage(lang,form,onGenerated=null,restoreMap=null){
+// asData: return {ok,answer,notices,quality,title} or {error} instead of HTML
+// (used by the Telegram bot; same validation, prompt and quality gate).
+async function claimResultPage(lang,form,onGenerated=null,restoreMap=null,asData=false){
   lang=getLang(lang);
   const privacy=require("./ai-privacy");
   // `form` holds placeholders ([MANZIL_1] ...) as sent to Gemini; `original`
@@ -8753,10 +8763,12 @@ async function claimResultPage(lang,form,onGenerated=null,restoreMap=null){
   // CLAIM V3: validate on server, not only browser.
   const expectedCourtType=documentType.id.startsWith("economic_")?"economic":documentType.id.startsWith("administrative_")?"administrative":"civil";
   if(String(form.court_category||"")!==expectedCourtType){
+    if(asData) return {error:"court"};
     return appLayout(lang,"documents",'<section class="surface surfacePad"><h2>Sud yo‘nalishi mos kelmadi</h2><p>Ariza turiga mos sudni qayta tanlang.</p></section>',"Sud yo‘nalishi","Tekshiruvdan o‘tmadi");
   }
   const validCourtRecord=expectedCourtType==="civil"&&require("./data/court-jurisdiction.json").routes.some(r=>r.region===String(form.court_region||"")&&r.districts.includes(String(form.court_district||""))&&r.court===String(form.court||""));
   if(!validCourtRecord){
+    if(asData) return {error:"court"};
     return appLayout(lang,"documents",'<section class="surface surfacePad"><h2>Sudni aniqlash imkoni bo‘lmadi</h2><p>Sudga tegishlilik tasdiqlanmaguncha hujjat avtomatik yaratilmaydi. Ma’muriy va iqtisodiy sudlar uchun hududiy katalog hali to‘liq tekshirilmagan.</p></section>',"Sud katalogi","Sud aniqlanmadi");
   }
   const mustHave=["court","claimant","defendant","claimant_contact","defendant_contact","facts","request"];
@@ -8764,6 +8776,7 @@ async function claimResultPage(lang,form,onGenerated=null,restoreMap=null){
   const oversized=Object.values(form||{}).some(value=>String(value||"").length>50000);
   if(missing.length||oversized){
     const message=missing.length?"Majburiy maydonlar yetishmayapti: "+missing.join(", "):"Kiritilgan ma’lumot haddan tashqari uzun.";
+    if(asData) return {error:"missing",missing,message};
     return appLayout(lang,"documents",
       '<section class="surface surfacePad"><h2>QORALAMA — majburiy ma’lumotlarni to‘ldirish zarur</h2><p>'+esc(message)+'</p><a class="btn btnGold" href="/claim?lang='+encodeURIComponent(lang)+'&type='+encodeURIComponent(documentType.id)+'">Qayta to‘ldirish</a></section>',
       "Da’vo tekshiruvi",message);
@@ -8836,6 +8849,7 @@ Savollarga javoblar "maydon (savol): javob" ko‘rinishida berilgan; ularni o‘
   const qualityGate=require("./claim-quality-gate").reviewClaim(form,answer);
   const generationFailed=!answer.trim()||/^(Hujjatni yaratishda texnik xatolik|Произошла техническая ошибка|A technical error occurred)/i.test(answer);
   if(generationFailed){
+    if(asData) return {error:"failed"};
     return appLayout(lang,"documents",
       '<section class="surface surfacePad"><h2>Da’vo arizasi hozir yaratilmagan</h2><p>Generatsiya bajarilmadi. Texnik xatoni sudga topshiriladigan hujjat sifatida yuklab olmang.</p><a class="btn btnGold" href="/claim?lang='+encodeURIComponent(lang)+'&type='+encodeURIComponent(documentType.id)+'">Qayta urinish</a></section>',
       "Da’vo arizasi yaratilmagan","Hujjatni qayta yaratish zarur.");
@@ -8843,6 +8857,7 @@ Savollarga javoblar "maydon (savol): javob" ko‘rinishida berilgan; ularni o‘
   if(typeof onGenerated==="function"){
     try { await onGenerated(localized(documentType.title,lang),answer); } catch(e){ console.error("ACCOUNT DOCUMENT SAVE ERROR",e.message); }
   }
+  if(asData) return {ok:true,answer,notices:aiNotices,quality:qualityGate,title:localized(documentType.title,lang)};
   return appLayout(lang,"documents",`
     <div class="surface surfacePad">
       <div class="resultLabel">${esc(L("DA’VO ARIZASI LOYIHASI — SUDGA TOPSHIRISHDAN OLDIN TEKSHIRING","ПРОЕКТ ИСКА — ПРОВЕРЬТЕ ПЕРЕД ПОДАЧЕЙ","DRAFT CLAIM — REVIEW BEFORE FILING"))}</div>
@@ -14537,7 +14552,7 @@ const server =
         if(require("./lexuz-anchors").handle(req,res,pathname)) return;
         if(await require("./ai-assist").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         // Telegram bot webhook (off unless TELEGRAM_BOT_TOKEN is set; secret header checked inside).
-        if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink,accountLoadDb})) return; }
+        if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink,accountLoadDb,claimTypes:BOT_CLAIM_TYPES(),generateClaim:BOT_GENERATE_CLAIM,claimDocxBuffer})) return; }
         if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         if(req.method==="GET") res.__aiAssist={pathname,lang};
 

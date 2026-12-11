@@ -272,10 +272,41 @@ function splitMessage(text, max = 3900) {
 }
 
 async function send(chatId, text, extra = {}) {
-  for (const part of splitMessage(text)) {
-    await tg("sendMessage", { chat_id: chatId, text: part, parse_mode: "HTML", disable_web_page_preview: true, ...extra });
-    extra = {}; // keyboard only on the first part
+  const parts = splitMessage(text);
+  for (let i = 0; i < parts.length; i++) {
+    // buttons go under the last part, where the reader finishes
+    await tg("sendMessage", { chat_id: chatId, text: parts[i], parse_mode: "HTML", disable_web_page_preview: true, ...(i === parts.length - 1 ? extra : {}) });
   }
+}
+
+// Send a generated file (multipart; Node 22 fetch has FormData/Blob).
+async function upload(chatId, buffer, filename, mime, caption) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const fd = new FormData();
+    fd.append("chat_id", String(chatId));
+    if (caption) fd.append("caption", String(caption).slice(0, 1000));
+    fd.append("document", new Blob([buffer], { type: mime }), filename);
+    const r = await fetch(`${API_BASE()}/bot${TOKEN()}/sendDocument`, { method: "POST", body: fd, signal: ctrl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) console.error("TELEGRAM API sendDocument", r.status, j.error_code || "", String(j.description || "").slice(0, 120));
+    return j;
+  } catch (e) {
+    console.error("TELEGRAM API sendDocument", e && e.name);
+    return { ok: false };
+  } finally { clearTimeout(timer); }
+}
+
+// The claim wizard reuses the website generator handed in by server.js.
+let claimWizard = null, claimWizardDeps = null;
+function claims(deps) {
+  if (!deps || !deps.generateClaim) return null;
+  if (!claimWizard || claimWizardDeps !== deps.generateClaim) {
+    claimWizardDeps = deps.generateClaim;
+    claimWizard = require("./telegram-claims").create({ send, upload, esc: escHtml, mainKeyboard, siteUrl, claimTypes: deps.claimTypes || [], generateClaim: deps.generateClaim, claimDocxBuffer: deps.claimDocxBuffer, typing: chatId => tg("sendChatAction", { chat_id: chatId, action: "typing" }), editMarkup: (chatId, messageId, markup) => tg("editMessageReplyMarkup", { chat_id: chatId, message_id: messageId, reply_markup: markup }) });
+  }
+  return claimWizard;
 }
 
 // ---- menu and site sections ----
@@ -311,6 +342,8 @@ async function openSection(key, chatId, s, deps) {
   const t = T[s.lang], L = s.lang;
   metrics.bump("tg:menu:" + key);
   s.wizard = null;
+  if (!(s.claim && s.claim.running)) s.claim = null;
+  if (key === "claims" && claims(deps)) return claims(deps).start(chatId, s);
   if (key === "ask") return send(chatId, t.askPrompt);
   if (key === "deadline") return send(chatId, t.pickGroup, { reply_markup: groupKeyboard(L) });
   if (key === "aliment") { s.wizard = { kind: "aliment" }; return send(chatId, t.alChildren, { reply_markup: { inline_keyboard: [[1, 2, 3, 4, 5].map(n => ({ text: String(n), callback_data: "al:" + n }))] } }); }
@@ -461,6 +494,7 @@ async function handleUpdate(update, deps) {
   }
   const mk = menuKey(text);
   if (mk) return openSection(mk, chatId, s, deps);
+  if (s.claim && s.claim.values && s.claim.values.court && !s.claim.running && claims(deps)) return claims(deps).answer(chatId, s, text);
   if (s.wizard && s.wizard.kind === "aliment" && s.wizard.children) {
     const income = parseMoney(text);
     if (income === null) return send(chatId, t.alBad);
@@ -552,6 +586,7 @@ async function handleCallback(cq, deps) {
     await metrics.tgSetAdmin(chatId, false);
     return send(chatId, "Admin uzildi. Qayta ulash: verius.uz/admin/telegram → kod oling → /admin KOD");
   }
+  if (claims(deps) && claims(deps).isCallback(data)) return claims(deps).callback(chatId, s, data, cq.message && cq.message.message_id);
   if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) }); }
   if (data.startsWith("al:")) {
     const n = Number(data.slice(3));
