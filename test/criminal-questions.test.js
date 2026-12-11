@@ -35,7 +35,7 @@ for(const lang of ["uz","ru","en"]){
    const c=citizen(lang),a=advocate(lang);
    assert.ok(c.includes('href="/criminal?lang='+lang+'"'));
    assert.ok(a.includes('href="/advokat-pro/criminal/workbench?lang='+lang+'"'));
-   assert.equal((c.match(/<article class="card">/g)||[]).length,13,"all 13 citizen services retained (incl. deadline calculator and Telegram bot)");
+   assert.equal((c.match(/<article class="card">/g)||[]).length,14,"all 14 citizen services retained (incl. SOS, deadline calculator and Telegram bot)");
    for(const old of ["/ai","/calculators","/deadlines","/pension","/documents","/account"]){
      assert.ok(c.includes('href="'+old+'?lang='+lang+'"'));
    }

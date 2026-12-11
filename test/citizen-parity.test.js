@@ -8,7 +8,7 @@ for(const lang of ["uz","ru","en"]){
   const html=citizenHome(lang);
   assert.match(html,/<header class="bar">/);
   assert.match(html,/<main id="main">/);
-  assert.equal((html.match(/<article class="card">/g)||[]).length,13);
+  assert.equal((html.match(/<article class="card">/g)||[]).length,14);
   for(const route of existingRoutes) assert.ok(html.includes('href="'+route+'?lang='+lang+'"'),route);
   assert.ok(html.includes("/advokat-pro?lang="+lang));
   assert.ok(html.includes("/fuqarolar?lang="+lang));
