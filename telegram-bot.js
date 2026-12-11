@@ -10,6 +10,7 @@
 const crypto = require("node:crypto");
 const { sanitizeText } = require("./ai-egress-consent");
 const { RULES, GROUPS, computeDeadline } = require("./deadline-rules");
+const metrics = require("./admin-metrics");
 
 const PUBLIC_URL = () => String(process.env.PUBLIC_BASE_URL || "https://verius.uz").replace(/\/+$/, "");
 const API_BASE = () => String(process.env.TELEGRAM_API_BASE || "https://api.telegram.org").replace(/\/+$/, "");
@@ -24,7 +25,8 @@ const WINDOW_MS = 10 * 60 * 1000, PER_CHAT = 8, GLOBAL = 300;
 const T = {
   uz: {
     welcome: "Assalomu alaykum! Men <b>VERIUS</b> huquqiy yordamchisiman.\n\nNimalar qila olaman:\n⚖️ Huquqiy savolingizga O‘zbekiston qonunlari bo‘yicha javob beraman — LexUZ’dagi aniq moddalar bilan\n⏱ Shikoyat, apellyatsiya, sudga murojaat muddatini hisoblayman\n💰 Aliment va 🧾 davlat bojini hisoblayman\n📄 Da’vo arizasi, 🏛 sudlar, 🚨 jinoyat ishi va 📚 qo‘llanmalarga yo‘l ko‘rsataman\n\nPastdagi menyudan tanlang yoki savolingizni yozing.",
-    consent: "Davom etishdan oldin:\n\n• Savollaringiz javob tayyorlash uchun Google Gemini AI’ga yuboriladi.\n• Pasport, telefon, karta raqami kabi ma’lumotlar avtomatik yashiriladi — baribir ularni yozmang.\n• Javob dastlabki huquqiy yo‘naltirish; muhim qarordan oldin advokat bilan maslahatlashing.\n\nRozimisiz?",
+    consent: "Davom etishdan oldin:\n\n• Savollaringiz javob tayyorlash uchun Google Gemini AI’ga yuboriladi.\n• Pasport, telefon, karta raqami kabi ma’lumotlar avtomatik yashiriladi — baribir ularni yozmang.\n• Javob dastlabki huquqiy yo‘naltirish; muhim qarordan oldin advokat bilan maslahatlashing.\n• Vaqti-vaqti bilan VERIUS yangiliklari yuborilishi mumkin — /stop bilan o‘chirasiz.\n\nRozimisiz?",
+    stopped: "Yangiliklar endi yuborilmaydi. Qayta yoqish: /obuna. Savol berishda davom etishingiz mumkin.", resubscribed: "Yangiliklar yoqildi ✅",
     agree: "✅ Roziman", agreed: "Rahmat! Savolingizni yozing.", needConsent: "Avval shartlarga rozilik bering 👇",
     thinking: "⏳ Javob tayyorlanmoqda…", busy: "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.",
     failed: "Hozir javob bera olmadim. Birozdan so‘ng qayta urinib ko‘ring yoki verius.uz saytidan foydalaning.",
@@ -42,7 +44,7 @@ const T = {
     hayit: "Hayit kunlari va farmon bilan ko‘chirilgan dam olish kunlari hisobga olinmagan.",
     law: "Qonun asosi", calendar: "📅 Kalendarga qo‘shish", open: "🌐 Saytda ochish",
     week: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
-    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"]],
+    commands: [["start", "Bosh menyu"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
     menu: { ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", lang: "🌐 Til" },
     askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
     menuHint: "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",
@@ -65,7 +67,8 @@ const T = {
   },
   ru: {
     welcome: "Здравствуйте! Я юридический помощник <b>VERIUS</b>.\n\nЧто я умею:\n⚖️ Отвечаю на юридические вопросы по законам Узбекистана — со статьями LexUZ\n⏱ Считаю сроки жалобы, апелляции, иска\n💰 Считаю алименты и 🧾 госпошлину\n📄 Подскажу иски, 🏛 суды, 🚨 уголовное дело и 📚 руководства\n\nВыберите в меню ниже или напишите вопрос.",
-    consent: "Перед началом:\n\n• Вопросы отправляются в Google Gemini AI для подготовки ответа.\n• Паспорт, телефон, номер карты скрываются автоматически — но лучше их не писать.\n• Ответ — первичная правовая ориентация; перед важным решением посоветуйтесь с адвокатом.\n\nСогласны?",
+    consent: "Перед началом:\n\n• Вопросы отправляются в Google Gemini AI для подготовки ответа.\n• Паспорт, телефон, номер карты скрываются автоматически — но лучше их не писать.\n• Ответ — первичная правовая ориентация; перед важным решением посоветуйтесь с адвокатом.\n• Иногда могут приходить новости VERIUS — отключить: /stop.\n\nСогласны?",
+    stopped: "Новости больше не будут приходить. Включить снова: /obuna. Задавать вопросы можно как прежде.", resubscribed: "Новости включены ✅",
     agree: "✅ Согласен", agreed: "Спасибо! Напишите вопрос.", needConsent: "Сначала подтвердите согласие 👇",
     thinking: "⏳ Готовлю ответ…", busy: "Слишком много запросов. Попробуйте через 10 минут.",
     failed: "Сейчас не удалось ответить. Попробуйте позже или воспользуйтесь сайтом verius.uz.",
@@ -104,7 +107,8 @@ const T = {
   },
   en: {
     welcome: "Hello! I am the <b>VERIUS</b> legal assistant.\n\nWhat I can do:\n⚖️ Answer legal questions under the laws of Uzbekistan — with LexUZ articles\n⏱ Work out complaint, appeal and claim deadlines\n💰 Calculate alimony and 🧾 court fees\n📄 Point you to claim forms, 🏛 courts, 🚨 criminal case help and 📚 guides\n\nChoose from the menu below or write your question.",
-    consent: "Before we start:\n\n• Your questions are sent to Google Gemini AI to prepare an answer.\n• Passport, phone and card numbers are hidden automatically — still, please do not write them.\n• Answers are initial legal orientation; consult a lawyer before an important decision.\n\nDo you agree?",
+    consent: "Before we start:\n\n• Your questions are sent to Google Gemini AI to prepare an answer.\n• Passport, phone and card numbers are hidden automatically — still, please do not write them.\n• Answers are initial legal orientation; consult a lawyer before an important decision.\n• VERIUS news may be sent occasionally — turn off with /stop.\n\nDo you agree?",
+    stopped: "You will no longer receive news. Turn back on: /obuna. You can keep asking questions.", resubscribed: "News turned on ✅",
     agree: "✅ I agree", agreed: "Thank you! Write your question.", needConsent: "Please agree to the terms first 👇",
     thinking: "⏳ Preparing an answer…", busy: "Too many requests. Please try again in 10 minutes.",
     failed: "I could not answer right now. Please try again later or use verius.uz.",
@@ -253,6 +257,7 @@ function parseMoney(text) {
 }
 async function openSection(key, chatId, s, deps) {
   const t = T[s.lang], L = s.lang;
+  metrics.bump("tg:menu:" + key);
   s.wizard = null;
   if (key === "ask") return send(chatId, t.askPrompt);
   if (key === "deadline") return send(chatId, t.pickGroup, { reply_markup: groupKeyboard(L) });
@@ -301,12 +306,17 @@ async function handleUpdate(update, deps) {
   if (!msg || !msg.chat || msg.chat.type !== "private") return; // groups and channels: ignored
   const chatId = msg.chat.id;
   const s = state(chatId, msg.from && msg.from.language_code);
+  metrics.bump("tg:messages");
+  metrics.tgSeen(chatId, s.lang).catch(() => {});
   const t = T[s.lang];
   const text = typeof msg.text === "string" ? msg.text.trim() : "";
   if (!text) return send(chatId, t.onlyText);
   const cmd = /^\/([a-z_]+)(@\w+)?/i.exec(text);
   if (cmd) {
     const c = cmd[1].toLowerCase();
+    if (c === "stop" || c === "unsubscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", true); metrics.bump("tg:unsubscribed"); return send(chatId, t.stopped); }
+    if (c === "obuna" || c === "subscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", false); return send(chatId, t.resubscribed); }
+    if (c === "start") metrics.bump("tg:start");
     if (c === "start" || c === "help" || c === "menu") { s.wizard = null; await send(chatId, t.welcome, { reply_markup: mainKeyboard(s.lang) }); if (!s.consent) await send(chatId, t.consent, { reply_markup: { inline_keyboard: [[{ text: t.agree, callback_data: "ok" }]] } }); return; }
     if (c === "yangi" || c === "new" || c === "reset") { s.history = []; s.wizard = null; return send(chatId, t.reset, { reply_markup: mainKeyboard(s.lang) }); }
     if (c === "til" || c === "lang" || c === "language") return openSection("lang", chatId, s, deps);
@@ -319,6 +329,7 @@ async function handleUpdate(update, deps) {
     if (income === null) return send(chatId, t.alBad);
     const r = require("./legal-calculator-rules").calculateAliment({ children: s.wizard.children, income });
     s.wizard = null;
+    metrics.bump("tg:aliment_done");
     return send(chatId, t.alResult(r, fmtMoney(s.lang)), { reply_markup: { inline_keyboard: [[{ text: "Oila kodeksi 99", url: r.legalSource }], [{ text: t.open, url: siteUrl("/calculators", s.lang) }]] } });
   }
   if (s.wizard && s.wizard.kind === "fee") {
@@ -326,6 +337,7 @@ async function handleUpdate(update, deps) {
     if (!amount) return send(chatId, t.alBad);
     const r = require("./court-fee-rules").calculateCourtFee({ claim: "property", amount, exemption: "no" });
     s.wizard = null;
+    metrics.bump("tg:fee_done");
     return send(chatId, t.feeResult(t.feeTypes.property, r.fee, r.formula, fmtMoney(s.lang)));
   }
   if (s.wizard && s.wizard.rule) {
@@ -335,6 +347,7 @@ async function handleUpdate(update, deps) {
     const res = computeDeadline(rule, input.date, input.time);
     if (!res.ok) return send(chatId, rule.unit === "hours" ? t.badDateTime : t.badDate);
     s.wizard = null;
+    metrics.bump("tg:deadline_done");
     const out = deadlineReply(rule, res, s.lang, input, deps.refLink);
     return send(chatId, out.text, { reply_markup: out.keyboard });
   }
@@ -350,11 +363,13 @@ async function handleUpdate(update, deps) {
     const answer = body.replace(/\*\*/g, "").trim();
     s.history.push({ role: "user", content: question }, { role: "assistant", content: answer.slice(0, 2500) });
     s.history = s.history.slice(-MAX_HISTORY);
+    metrics.bump("tg:ai_answers");
     const html = toTelegramHtml(deps.toChatHtml(answer, deps.renderLegalAnswer));
     await send(chatId, html + "\n\n<i>" + escHtml(t.footer) + "</i>");
   } catch (e) {
     const code = deps.errorCode(e);
     console.error("TELEGRAM AI ERROR", code);
+    metrics.bump("tg:ai_error:" + code);
     await send(chatId, code === "privacy" ? t.privacy : code === "rate" ? t.busy : t.failed);
   }
 }
@@ -365,7 +380,7 @@ async function handleCallback(cq, deps) {
   const s = state(chatId, cq.from && cq.from.language_code);
   const data = String(cq.data || "");
   await tg("answerCallbackQuery", { callback_query_id: cq.id });
-  if (data === "ok") { s.consent = true; return send(chatId, T[s.lang].agreed, { reply_markup: mainKeyboard(s.lang) }); }
+  if (data === "ok") { s.consent = true; metrics.bump("tg:consent"); return send(chatId, T[s.lang].agreed, { reply_markup: mainKeyboard(s.lang) }); }
   if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) }); }
   if (data.startsWith("al:")) {
     const n = Number(data.slice(3));
@@ -377,7 +392,7 @@ async function handleCallback(cq, deps) {
     const t = T[s.lang], k = data.slice(3), fm = fmtMoney(s.lang);
     const { calculateCourtFee } = require("./court-fee-rules");
     if (k === "exempt") { s.wizard = null; return send(chatId, t.feeExempt); }
-    if (k === "divorce" || k === "divorce2") { s.wizard = null; const r = calculateCourtFee({ claim: "divorce", exemption: "no", repeatDivorce: k === "divorce2" }); return send(chatId, t.feeResult(t.feeTypes[k], r.fee, r.formula, fm)); }
+    if (k === "divorce" || k === "divorce2") { s.wizard = null; metrics.bump("tg:fee_done"); const r = calculateCourtFee({ claim: "divorce", exemption: "no", repeatDivorce: k === "divorce2" }); return send(chatId, t.feeResult(t.feeTypes[k], r.fee, r.formula, fm)); }
     if (k === "property") { s.wizard = { kind: "fee" }; return send(chatId, t.feeAmount); }
     return;
   }
@@ -389,6 +404,40 @@ async function handleCallback(cq, deps) {
     const t = T[s.lang];
     return send(chatId, "⏱ <b>" + escHtml(rule.title[s.lang]) + "</b>\n\n" + escHtml(rule.unit === "hours" ? t.askDateTime(rule.start[s.lang]) : t.askDate(rule.start[s.lang])));
   }
+}
+
+// ---- announcements from the admin panel ----
+let broadcast = null; // {id,total,sent,failed,blocked,running,startedAt,finishedAt}
+function broadcastStatus() { return broadcast ? { ...broadcast } : null; }
+async function startBroadcast(text) {
+  if (!enabled()) throw new Error("BOT_OFF");
+  if (broadcast && broadcast.running) throw new Error("BROADCAST_RUNNING");
+  const body = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!body || body.length > 3500) throw new Error("BAD_TEXT");
+  const ids = await metrics.tgRecipients();
+  broadcast = { id: Date.now(), total: ids.length, sent: 0, failed: 0, blocked: 0, running: true, startedAt: new Date().toISOString(), finishedAt: null };
+  const job = broadcast;
+  (async () => {
+    for (const chat_id of ids) {
+      // plain text (no parse_mode) so nothing in the announcement is interpreted as markup
+      const r = await tg("sendMessage", { chat_id, text: body + "\n\n— VERIUS · /stop", disable_web_page_preview: true });
+      if (r && r.ok) job.sent++;
+      else if (r && (r.error_code === 403 || r.error_code === 400)) { job.blocked++; await metrics.tgSetFlag(chat_id, "blocked", true); }
+      else job.failed++;
+      await new Promise(res => setTimeout(res, 60)); // ~16 messages/second, under Telegram's limit
+    }
+    job.running = false; job.finishedAt = new Date().toISOString();
+    metrics.bump("tg:broadcast_sent", job.sent || 0);
+    console.log("TELEGRAM_BROADCAST_DONE", JSON.stringify({ total: job.total, sent: job.sent, blocked: job.blocked, failed: job.failed }));
+  })().catch(e => { job.running = false; console.error("TELEGRAM_BROADCAST_ERROR", e && e.message); });
+  return { total: ids.length };
+}
+async function webhookInfo() {
+  if (!enabled()) return { enabled: false };
+  const [w, me] = await Promise.all([tg("getWebhookInfo", {}), tg("getMe", {})]);
+  const r = (w && w.result) || {};
+  return { enabled: true, username: me && me.result && me.result.username, urlOk: r.url === `${PUBLIC_URL()}/telegram/webhook`, pending: r.pending_update_count || 0,
+    lastErrorAt: r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : null, lastError: r.last_error_message ? String(r.last_error_message).slice(0, 160) : null };
 }
 
 // ---- HTTP ----
@@ -428,4 +477,4 @@ async function setup() {
   return !!(r && r.ok);
 }
 
-module.exports = { handle, setup, handleUpdate, toTelegramHtml, splitMessage, parseDateInput, webhookSecret, enabled, T, _reset: () => { chats.clear(); globalHits = []; } };
+module.exports = { handle, setup, handleUpdate, startBroadcast, broadcastStatus, webhookInfo, toTelegramHtml, splitMessage, parseDateInput, webhookSecret, enabled, T, _reset: () => { chats.clear(); globalHits = []; } };

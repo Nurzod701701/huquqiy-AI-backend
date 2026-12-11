@@ -8824,6 +8824,7 @@ Savollarga javoblar "maydon (savol): javob" ko‘rinishida berilgan; ularni o‘
     else if(!feeInfo.confirmed) aiNotices.push(L("Taxminiy davlat boji: "+claimHelpers.formatSum(feeInfo.fee)+" (da’vo bahosi "+claimHelpers.formatSum(feeInfo.amount)+", "+feeInfo.formula+"). Bojdan ozodligingiz aniqlanmagani uchun u hujjatga yozilmadi — tekshirib, qo‘lda qo‘shing.","Ориентировочная госпошлина: "+claimHelpers.formatSum(feeInfo.fee)+". Не внесена в документ, так как освобождение не уточнено.","Estimated court fee: "+claimHelpers.formatSum(feeInfo.fee)+". Not written into the document because exemption status is unknown."));
   }
   if(answer.trim()&&!/^(Hujjatni yaratishda texnik xatolik|Произошла техническая ошибка|A technical error occurred)/i.test(answer)){
+    require("./admin-metrics").bump("claims:generated");
     const split=claimHelpers.splitNotices(answer);
     aiNotices=split.notices;
     answer=claimHelpers.fixSignature(split.body,original.claimant);
@@ -13687,7 +13688,9 @@ async function accountStoreHistory(userId,kind,title,content,requestedCaseId="")
   await accountSaveDb(db);
   return true;
 }
+const METRIC_AUDIT_ACTIONS=new Set(["login","admin_login","register","email_verified","password_reset_completed","account_deleted","case_created","advokat_workspace_saved","advokat_draft_imported"]);
 function accountAudit(db,userId,action,meta={}){
+  if(METRIC_AUDIT_ACTIONS.has(action)) require("./admin-metrics").bump("acct:"+action);
   db.auditLogs.unshift({id:accountId("LOG"),userId:userId||null,action,meta,createdAt:accountNow()});
   db.auditLogs=db.auditLogs.slice(0,5000);
 }
@@ -14405,8 +14408,29 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
 
   if(pathname.startsWith("/admin")){
     const auth=await accountRequire(req,res,lang,["owner","admin"]); if(!auth) return true; const user=auth.user;
-    if(req.method==="GET" && pathname==="/admin"){sendHtml(res,adminDashboardPage(lang,user,await accountLoadDb()));return true;}
-    if(req.method==="GET" && pathname==="/admin/users"){sendHtml(res,adminUsersPage(lang,user,await accountLoadDb()));return true;}
+    const AP=require("./admin-pages");
+    if(req.method==="GET" && pathname==="/admin"){const extra=await AP.dashboardExtra(lang);sendHtml(res,adminDashboardPage(lang,user,await accountLoadDb()).replace('<section class="accountStats">',extra+'<section class="accountStats">'));return true;}
+    if(req.method==="GET" && pathname==="/admin/users"){const q=String(url.searchParams.get("q")||"").slice(0,80),st=String(url.searchParams.get("status")||"all");sendHtml(res,accountAppPage(lang,user,"admin","Foydalanuvchilar",AP.usersBody(lang,user,await accountLoadDb(),q,st)));return true;}
+    if(req.method==="GET" && pathname==="/admin/users.csv"){
+      const db=await accountLoadDb(),list=AP.filterUsers(db.users,url.searchParams.get("q"),url.searchParams.get("status"));
+      accountAudit(db,user.id,"admin_users_exported",{count:list.length}); await accountSaveDb(db);
+      res.writeHead(200,{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":`attachment; filename="verius-users-${new Date().toISOString().slice(0,10)}.csv"`,"Cache-Control":"no-store"});
+      res.end(AP.usersCsv(list));return true;
+    }
+    if(req.method==="GET" && pathname==="/admin/stats"){sendHtml(res,accountAppPage(lang,user,"admin","Statistika",await AP.statsBody(lang)));return true;}
+    if(req.method==="GET" && pathname==="/admin/system"){sendHtml(res,accountAppPage(lang,user,"admin","Tizim holati",await AP.systemBody(lang,{accountLoadDb})));return true;}
+    if(req.method==="GET" && pathname==="/admin/telegram"){sendHtml(res,accountAppPage(lang,user,"admin","Telegram bot",await AP.telegramBody(lang,user,require("./telegram-bot"))));return true;}
+    if(req.method==="POST" && pathname==="/admin/telegram/broadcast"){
+      const bot=require("./telegram-bot");
+      if(user.role!=="owner"){sendHtml(res,accountAppPage(lang,user,"admin","Ruxsat yo‘q",accountMessage("Xabar yuborish faqat egasi uchun.","error")),403);return true;}
+      const f=await readForm(req);let notice;
+      if(f.confirm!=="yes") notice={type:"error",text:"Yuborishni tasdiqlang (belgi qo‘ying)."};
+      else{
+        try{const r=await bot.startBroadcast(String(f.text||""));const db=await accountLoadDb();accountAudit(db,user.id,"admin_telegram_broadcast",{recipients:r.total,chars:String(f.text||"").length});await accountSaveDb(db);notice={type:"success",text:`Yuborish boshlandi: ${r.total} kishi. Bir necha daqiqa davom etadi.`};}
+        catch(e){notice={type:"error",text:e.message==="BROADCAST_RUNNING"?"Oldingi yuborish hali tugamagan.":e.message==="BAD_TEXT"?"Matn bo‘sh yoki 3500 belgidan uzun.":e.message==="BOT_OFF"?"Bot yoqilmagan.":"Yuborib bo‘lmadi."};}
+      }
+      sendHtml(res,accountAppPage(lang,user,"admin","Telegram bot",await AP.telegramBody(lang,user,bot,notice)),notice.type==="error"?400:200);return true;
+    }
     if(req.method==="GET" && pathname==="/admin/cases"){sendHtml(res,adminCasesPage(lang,user,await accountLoadDb()));return true;}
     if(req.method==="GET" && pathname==="/admin/audit"){sendHtml(res,adminAuditPage(lang,user,await accountLoadDb()));return true;}
     if(req.method==="GET" && pathname==="/admin/security"){sendHtml(res,adminSecurityPage(lang,user,await accountLoadDb()));return true;}
@@ -14488,6 +14512,9 @@ const server =
             )
           );
 
+
+        // Aggregate page views for the admin statistics (no IPs or ids stored).
+        if(req.method==="GET") trackPageView(req,pathname);
 
         // Gemini AI panel on tool pages: redacted preview + signed consent (see ai-assist.js).
         if(require("./lexuz-anchors").handle(req,res,pathname)) return;
@@ -15249,6 +15276,21 @@ const server =
   );
 
 
+// Admin statistics: which public sections are opened (counts only).
+const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
+const PV_BOT_UA=/bot|crawl|spider|slurp|monitor|render|curl|wget|python|go-http|headless|lighthouse|preview|facebookexternalhit|telegram/i;
+function trackPageView(req,pathname){
+  try{
+    const ua=String(req.headers["user-agent"]||"");
+    if(!ua||PV_BOT_UA.test(ua))return;
+    const section=PV_SECTIONS[pathname]||(pathname.startsWith("/advokat-pro/")?"advokat":pathname.startsWith("/account/")?"account":null);
+    if(!section)return;
+    const m=require("./admin-metrics");
+    m.bump("pv:"+section); m.bump("pv:all");
+    m.unique("visitors",require("./request-limits").clientKey(req)+"|"+ua.slice(0,120));
+  }catch{}
+}
+
 // ======================================================
 // START SERVER
 // ======================================================
@@ -15294,6 +15336,8 @@ const startServer = () => server.listen(
     console.log(
       "===================================="
     );
+
+    require("./admin-metrics").start();
 
     // Telegram bot: register the webhook when a token is configured.
     if(process.env.NODE_ENV!=="test"||process.env.TELEGRAM_SETUP_IN_TESTS==="1"){

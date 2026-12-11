@@ -222,6 +222,7 @@ function handleIcs(req, res, pathname, lang, url) {
   const p = url.searchParams;
   const out = icsFor(lang, String(p.get("rule") || "").slice(0, 40), String(p.get("date") || "").slice(0, 10), String(p.get("time") || "").slice(0, 5));
   if (!out) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); res.end("Bad request"); return true; }
+  require("./admin-metrics").bump("deadline:ics");
   res.writeHead(200, {
     "Content-Type": "text/calendar; charset=utf-8",
     "Content-Disposition": 'inline; filename="' + out.filename + '"',
