@@ -49,6 +49,18 @@ const BASES = {
     ["FK", 1134, "Qonun bo‘yicha vorislik: umumiy qoidalar", FK2],
     ["FK", 1135, "Qonun bo‘yicha birinchi navbatdagi vorislar", FK2]]
 };
+// Titles checked against lex.uz/docs/-111189 and -180552 on 2026-12-11.
+BASES.property_right_claim = [
+  ["FK", 11, "Fuqarolik huquqlarini himoya qilish usullari", FK1],
+  ["FK", 164, "Mulk huquqi tushunchasi", FK1],
+  ["FK", 182, "Mulk huquqining vujudga kelish asoslari", FK1],
+  ["FK", 185, "Shartnoma asosida mol-mulk oluvchida mulk huquqining vujudga kelish payti", FK1],
+  ["FK", 84, "Ko‘chmas mol-mulkni davlat ro‘yxatidan o‘tkazish", FK1],
+  ["FK", 111, "Bitimlarni davlat ro‘yxatidan o‘tkazish", FK1],
+  ["FK", 480, "Ko‘chmas mulkni sotish shartnomasining shakli", FK2],
+  ["FK", 481, "Ko‘chmas mulkka bo‘lgan mulk huquqi boshqa shaxsga o‘tganligini davlat ro‘yxatidan o‘tkazish", FK2],
+  ["FK", 486, "Ko‘chmas mulkni topshirish", FK2]
+];
 BASES.economic_debt_claim = BASES.debt_recovery_claim;
 BASES.economic_contract_claim = BASES.contract_breach_claim;
 BASES.economic_damages_claim = BASES.damages_claim;
