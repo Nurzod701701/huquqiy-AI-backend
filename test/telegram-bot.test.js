@@ -1,0 +1,123 @@
+"use strict";
+// Telegram bot: webhook secret, private chats only, consent before AI,
+// redaction, article links, deadline wizard. Runs against mock Telegram and
+// mock Gemini servers; no real network.
+const test = require("node:test"), assert = require("node:assert/strict");
+const http = require("node:http");
+const crypto = require("node:crypto");
+const { spawn } = require("node:child_process");
+const { setTimeout: delay } = require("node:timers/promises");
+const bot = require("../telegram-bot");
+
+test("Telegram HTML keeps only b, i, a, code and safe links", () => {
+  const html = bot.toTelegramHtml('<p><strong>Muhim</strong> <a class="x" href="https://lex.uz/docs/-111460#-254609" target="_blank">JPK 221-modda</a></p><ul><li>bir</li></ul><a href="javascript:alert(1)">x</a><script>y</script>');
+  assert.match(html, /<b>Muhim<\/b>/);
+  assert.match(html, /<a href="https:\/\/lex\.uz\/docs\/-111460#-254609">JPK 221-modda<\/a>/);
+  assert.match(html, /• bir/);
+  assert.doesNotMatch(html, /javascript|<script|<p|<ul|class=/);
+});
+
+test("long answers split under the Telegram limit", () => {
+  const parts = bot.splitMessage(Array.from({ length: 30 }, (_, i) => "Paragraf " + i + " " + "x".repeat(300)).join("\n\n"));
+  assert.ok(parts.length > 1);
+  for (const p of parts) assert.ok(p.length <= 3900);
+});
+
+test("deadline input parsing", () => {
+  assert.deepEqual(bot.parseDateInput("5.12.2026", false), { date: "2026-12-05", time: "" });
+  assert.deepEqual(bot.parseDateInput("05.12.2026 9:05", true), { date: "2026-12-05", time: "09:05" });
+  assert.equal(bot.parseDateInput("05.12.2026", true), null, "time required for hour periods");
+  assert.equal(bot.parseDateInput("ertaga", false), null);
+});
+
+test("bot end to end: secret, consent, AI answer with links, deadline wizard", { timeout: 90000 }, async () => {
+  const TOKEN = "123456789:" + "A".repeat(35);
+  const sent = [], prompts = [];
+  const tgMock = http.createServer((req, res) => {
+    let b = ""; req.on("data", c => (b += c)); req.on("end", () => {
+      const method = req.url.split("/").pop();
+      sent.push({ method, body: JSON.parse(b || "{}"), tokenOk: req.url.includes("/bot" + TOKEN + "/") });
+      res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ ok: true, result: true }));
+    });
+  });
+  const gemini = http.createServer((req, res) => {
+    let b = ""; req.on("data", c => (b += c)); req.on("end", () => {
+      prompts.push(b);
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ choices: [{ message: { content: "**Qisqa:** JPK 221-moddasi bo‘yicha 48 soat ichida.\n- Advokat talab qiling" } }] }));
+    });
+  });
+  await new Promise(r => tgMock.listen(0, "127.0.0.1", r));
+  await new Promise(r => gemini.listen(0, "127.0.0.1", r));
+  const port = 46000 + crypto.randomInt(1, 1900);
+  const child = spawn(process.execPath, ["server.js"], {
+    cwd: process.cwd(), stdio: "ignore",
+    env: { ...process.env, PORT: String(port), NODE_ENV: "test", TELEGRAM_SETUP_IN_TESTS: "1", TELEGRAM_BOT_TOKEN: TOKEN,
+      TELEGRAM_API_BASE: "http://127.0.0.1:" + tgMock.address().port, PUBLIC_BASE_URL: "https://verius.uz",
+      GEMINI_API_KEY: "k", GEMINI_API_KEY_2: "", GEMINI_MODEL: "", GEMINI_FALLBACK_MODEL: "",
+      GEMINI_API_BASE: "http://127.0.0.1:" + gemini.address().port, ACCOUNT_DATA_FILE: "/tmp/verius-tg-" + port + ".json" }
+  });
+  const host = "http://127.0.0.1:" + port;
+  process.env.TELEGRAM_BOT_TOKEN = TOKEN;
+  const secret = bot.webhookSecret();
+  const post = (update, s = secret) => fetch(host + "/telegram/webhook", { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": s }, body: JSON.stringify(update) });
+  const msg = (text, chat = { id: 77, type: "private" }) => ({ update_id: Date.now(), message: { message_id: 1, chat, from: { id: 77, language_code: "uz" }, text } });
+  const waitFor = async (pred, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = sent.find(pred); if (hit) return hit; await delay(100); } return null; };
+  try {
+    for (let i = 0; i < 80; i++) { try { if ((await fetch(host + "/health")).ok) break; } catch {} await delay(150); }
+
+    // start-up registered the webhook with the secret and the command menu
+    const hook = await waitFor(x => x.method === "setWebhook");
+    assert.ok(hook && hook.tokenOk);
+    assert.equal(hook.body.url, "https://verius.uz/telegram/webhook");
+    assert.equal(hook.body.secret_token, secret);
+    assert.ok(await waitFor(x => x.method === "setMyCommands"));
+
+    // wrong or missing secret is refused
+    assert.equal((await post(msg("salom"), "wrong")).status, 401);
+    assert.equal((await fetch(host + "/telegram/webhook")).status, 404);
+
+    // group chats are ignored
+    sent.length = 0;
+    assert.equal((await post(msg("salom", { id: -5, type: "group" }))).status, 200);
+    await delay(400);
+    assert.equal(sent.filter(x => x.method === "sendMessage").length, 0);
+
+    // before consent no question reaches the AI
+    sent.length = 0;
+    await post(msg("Ushlab turishdi, nima qilaman?"));
+    const ask = await waitFor(x => x.method === "sendMessage");
+    assert.equal(ask.body.reply_markup.inline_keyboard[0][0].callback_data, "ok");
+    assert.equal(prompts.length, 0);
+
+    // consent, then a question with a passport number
+    await post({ update_id: 2, callback_query: { id: "c1", from: { id: 77 }, data: "ok", message: { chat: { id: 77, type: "private" } } } });
+    await waitFor(x => x.method === "sendMessage" && /Rahmat/.test(x.body.text));
+    sent.length = 0;
+    await post(msg("Pasportim AA1234567, akam ushlandi. Nima qilaman?"));
+    const answer = await waitFor(x => x.method === "sendMessage" && /48 soat/.test(x.body.text), 30000);
+    assert.ok(answer, "AI answer delivered");
+    assert.equal(answer.body.parse_mode, "HTML");
+    assert.match(answer.body.text, /<a href="https:\/\/lex\.uz\/docs\/-111460#-254609">/, "article linked to the exact LexUZ anchor");
+    assert.match(answer.body.text, /verius\.uz/);
+    assert.ok(prompts.length >= 1);
+    assert.doesNotMatch(prompts.join(""), /AA1234567/, "passport number redacted before Gemini");
+
+    // deadline wizard: group -> rule -> date
+    sent.length = 0;
+    await post(msg("/muddat"));
+    const groups = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup);
+    assert.ok(groups.body.reply_markup.inline_keyboard.some(r => r[0].callback_data === "dg:civil"));
+    await post({ update_id: 3, callback_query: { id: "c2", from: { id: 77 }, data: "dr:civ-appeal", message: { chat: { id: 77, type: "private" } } } });
+    await waitFor(x => x.method === "sendMessage" && /KK\.OO\.YYYY/.test(x.body.text));
+    sent.length = 0;
+    await post(msg("31.01.2026"));
+    const dl = await waitFor(x => x.method === "sendMessage" && /28\.02\.2026/.test(x.body.text));
+    assert.ok(dl, "deadline computed");
+    assert.match(dl.body.text, /02\.03\.2026/, "weekend shift explained");
+    assert.match(dl.body.reply_markup.inline_keyboard[0][0].url, /^https:\/\/verius\.uz\/deadlines\/ics\?lang=uz&rule=civ-appeal&date=2026-01-31$/);
+  } finally {
+    child.kill(); tgMock.close(); gemini.close();
+    delete process.env.TELEGRAM_BOT_TOKEN;
+  }
+});

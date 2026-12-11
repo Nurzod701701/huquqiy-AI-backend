@@ -14492,6 +14492,8 @@ const server =
         // Gemini AI panel on tool pages: redacted preview + signed consent (see ai-assist.js).
         if(require("./lexuz-anchors").handle(req,res,pathname)) return;
         if(await require("./ai-assist").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
+        // Telegram bot webhook (off unless TELEGRAM_BOT_TOKEN is set; secret header checked inside).
+        if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink})) return; }
         if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         if(req.method==="GET") res.__aiAssist={pathname,lang};
 
@@ -15292,6 +15294,11 @@ const startServer = () => server.listen(
     console.log(
       "===================================="
     );
+
+    // Telegram bot: register the webhook when a token is configured.
+    if(process.env.NODE_ENV!=="test"||process.env.TELEGRAM_SETUP_IN_TESTS==="1"){
+      require("./telegram-bot").setup().catch(e=>console.error("TELEGRAM SETUP ERROR",e&&e.message));
+    }
 
   }
 );
