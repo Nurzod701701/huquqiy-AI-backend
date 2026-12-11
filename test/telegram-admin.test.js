@@ -61,6 +61,11 @@ test("owner links a chat, gets /stat and /holat, and receives security signals",
     const st = await waitFor(x => x.method === "sendMessage" && x.body.chat_id === 700 && /tizim holati/.test(x.body.text));
     assert.ok(st);
     assert.doesNotMatch(st.body.text, /Owner-Test-Pass|owner@example/);
+    // /admin_off asks first; "keep" leaves the chat linked
+    await hook(msg(700, "/admin_off"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && x.body.chat_id === 700 && /Rostdan admin uzilsinmi/.test(x.body.text)));
+    await hook({ update_id: 9, callback_query: { id: "k", from: { id: 700 }, data: "adm:keep", message: { chat: { id: 700, type: "private" } } } });
+    assert.ok(await waitFor(x => x.method === "sendMessage" && x.body.chat_id === 700 && /ulangan holda qoldi/.test(x.body.text)));
     // the code cannot be reused by someone else
     await hook(msg(800, "/admin " + code));
     assert.ok(await waitFor(x => x.method === "sendMessage" && x.body.chat_id === 800 && /noto‘g‘ri yoki muddati/.test(x.body.text)));
