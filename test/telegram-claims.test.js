@@ -154,3 +154,129 @@ test("bot drafts a claim step by step and sends Word and PDF", { timeout: 120000
     child.kill(); tgMock.close(); gemini.close();
   }
 });
+
+test("bot drafts economic and administrative court documents with a named court", { timeout: 150000 }, async () => {
+  const TOKEN = "555666888:" + "D".repeat(35);
+  const sent = [], prompts = [];
+  const tgMock = http.createServer((req, res) => {
+    const chunks = []; req.on("data", c => chunks.push(c)); req.on("end", () => {
+      const raw = Buffer.concat(chunks);
+      sent.push({ method: req.url.split("/").pop(), body: /json/.test(req.headers["content-type"] || "") ? JSON.parse(raw.toString() || "{}") : {}, raw });
+      res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ ok: true, result: true }));
+    });
+  });
+  const gemini = http.createServer((req, res) => {
+    let b = ""; req.on("data", c => (b += c)); req.on("end", () => {
+      prompts.push(b);
+      const admin = /MA’MURIY SUD ISHLARINI YURITISH/.test(b);
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ choices: [{ message: { content: admin
+        ? "Jizzax tumanlararo ma’muriy sudiga\nArizachi: Aziz Karimov\nJavobgar: Jizzax shahar hokimligi\n\nARIZA\nqarorni haqiqiy emas deb topish to‘g‘risida\n\nI. ISHNING HOLATLARI\nHokimlikning 2026-yil 2-noyabrdagi 15-son qarori bilan yer uchastkasi ajratish rad etildi.\n\nSUDDAN SO‘RAYMAN:\n1. Qaror haqiqiy emas deb topilsin."
+        : "Samarqand tumanlararo iqtisodiy sudiga\nDa’vogar: “Baraka Savdo” MChJ\nJavobgar: “Oltin Don” MChJ\n\nDA’VO ARIZASI\nqarzdorlikni undirish to‘g‘risida\n\nI. ISHNING HOLATLARI\nJavobgar 2026-yil 1-sentabrdagi shartnoma bo‘yicha 40 000 000 so‘m to‘lamadi.\n\nSUDDAN SO‘RAYMAN:\n1. 40 000 000 so‘m undirilsin." } }] }));
+    });
+  });
+  await new Promise(r => tgMock.listen(0, "127.0.0.1", r));
+  await new Promise(r => gemini.listen(0, "127.0.0.1", r));
+  const port = 40000 + crypto.randomInt(1, 1900);
+  const child = spawn(process.execPath, ["server.js"], {
+    cwd: process.cwd(), stdio: "ignore",
+    env: { ...process.env, PORT: String(port), NODE_ENV: "test", TELEGRAM_SETUP_IN_TESTS: "1", TELEGRAM_BOT_TOKEN: TOKEN,
+      TELEGRAM_API_BASE: "http://127.0.0.1:" + tgMock.address().port, PUBLIC_BASE_URL: "https://verius.uz",
+      GEMINI_API_KEY: "k", GEMINI_API_KEY_2: "", GEMINI_MODEL: "", GEMINI_FALLBACK_MODEL: "",
+      GEMINI_API_BASE: "http://127.0.0.1:" + gemini.address().port, ACCOUNT_DATA_FILE: "/tmp/verius-tgd-" + port + ".json" }
+  });
+  const host = "http://127.0.0.1:" + port;
+  process.env.TELEGRAM_BOT_TOKEN = TOKEN;
+  const secret = bot.webhookSecret();
+  let uid = 1;
+  const post = update => fetch(host + "/telegram/webhook", { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: JSON.stringify({ update_id: uid++, ...update }) });
+  const msg = text => post({ message: { message_id: uid, chat: { id: 502, type: "private" }, from: { id: 502 }, text } });
+  const cb = data => post({ callback_query: { id: "q" + uid, from: { id: 502 }, data, message: { message_id: 901, chat: { id: 502, type: "private" } } } });
+  const waitFor = async (pred, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = sent.find(pred); if (hit) return hit; await delay(80); } return null; };
+  const lastText = () => [...sent].reverse().find(x => x.method === "sendMessage");
+  const flat = m => (m.body.reply_markup && m.body.reply_markup.inline_keyboard || []).flat();
+  async function fill() {
+    for (let guard = 0; guard < 30; guard++) {
+      await delay(150);
+      const q = lastText();
+      if (/Arizani tayyorlash/.test(JSON.stringify(q.body.reply_markup || {}))) return q;
+      sent.length = 0;
+      const t = q.body.text, kb = flat(q);
+      if (/KK\.OO\.YYYY/.test(t)) await msg("02.11.2026");
+      else if (/Da’vo bahosi/.test(t)) await msg("40000000");
+      else if (kb.some(b => b.callback_data === "cs")) await cb("cs");
+      else await msg("Ma’lumot " + guard + ": 2026-yil 2-noyabr, 15-son qaror, Jizzax shahar hokimligi");
+      await waitFor(x => x.method === "sendMessage");
+    }
+    throw new Error("wizard did not finish");
+  }
+  async function pickType(re) {
+    sent.length = 0;
+    await msg("/arizalar");
+    const menu = await waitFor(x => /Da’vo arizasi tayyorlash/.test(x.body.text || ""));
+    const b = flat(menu).find(x => re.test(x.text));
+    assert.ok(b, "type button " + re);
+    sent.length = 0;
+    await cb(b.callback_data);
+    const regions = await waitFor(x => /viloyatda/.test(x.body.text || ""));
+    return regions;
+  }
+  try {
+    for (let i = 0; i < 80; i++) { try { if ((await fetch(host + "/health")).ok) break; } catch {} await delay(150); }
+    await waitFor(x => x.method === "setWebhook");
+    await msg("/start"); await waitFor(x => /Assalomu/.test(x.body.text || ""));
+    await cb("ok"); await waitFor(x => /Ismingiz/.test(x.body.text || ""));
+    await msg("Aziz Karimov"); await waitFor(x => /username/.test(x.body.text || ""));
+    await cb("rg:u_skip"); await waitFor(x => /Yoshingiz/.test(x.body.text || ""));
+    await msg("30"); await waitFor(x => /Ro‘yxatdan o‘tdingiz/.test(x.body.text || ""));
+
+    // economic: region -> suggested court button -> business questions
+    let regions = await pickType(/^🏢 Iqtisodiy sudda qarzdorlikni/);
+    sent.length = 0;
+    await cb(flat(regions).find(b => b.text === "Samarqand viloyati").callback_data);
+    const ask = await waitFor(x => /Iqtisodiy sud nomini yozing/.test(x.body.text || ""));
+    assert.match(flat(ask)[0].text, /Samarqand tumanlararo iqtisodiy sudi/);
+    sent.length = 0;
+    await cb("ce");
+    assert.ok(await waitFor(x => /Sud: <b>Samarqand tumanlararo iqtisodiy sudi/.test(x.body.text || "")));
+    assert.ok(await waitFor(x => /STIR/.test(x.body.text || "") || /tashkilot yoki YaTT/.test(x.body.text || "")));
+    await fill();
+    sent.length = 0;
+    await cb("cg");
+    assert.ok(await waitFor(x => /Da’vo arizasi tayyor/.test(x.body.text || ""), 40000), "economic generated");
+    const econPrompt = prompts.at(-1);
+    assert.match(econPrompt, /Iqtisodiy protsessual kodeksi/);
+    assert.match(econPrompt, /150-modda/);
+    assert.doesNotMatch(econPrompt, /FPK 189-MODDA BO‘YICHA MAJBURIY/);
+    assert.ok(await waitFor(x => /hududiy sudlovliligi VERIUS’da tasdiqlanmagan/.test(x.body.text || "")), "jurisdiction notice shown");
+    sent.length = 0;
+    await cb("cp");
+    assert.ok((await waitFor(x => x.method === "sendDocument")).raw.includes(Buffer.from("%PDF-")));
+
+    // administrative: court name typed; a wrong kind of court is refused
+    regions = await pickType(/^🏛 Davlat organi qaroridan/);
+    sent.length = 0;
+    await cb(flat(regions).find(b => b.text === "Jizzax viloyati").callback_data);
+    await waitFor(x => /Ma’muriy sud nomini yozing/.test(x.body.text || ""));
+    sent.length = 0;
+    await msg("Jizzax tumanlararo fuqarolik sudi");
+    assert.ok(await waitFor(x => /«ma’muriy sud» bo‘lishi kerak/.test(x.body.text || "")));
+    sent.length = 0;
+    await msg("Jizzax tumanlararo ma'muriy sudi");
+    assert.ok(await waitFor(x => /Sud: <b>Jizzax tumanlararo ma’muriy sudi/.test(x.body.text || "")));
+    assert.ok(await waitFor(x => /Arizachi/.test(x.body.text || "")));
+    await fill();
+    sent.length = 0;
+    await cb("cg");
+    assert.ok(await waitFor(x => /Ma’muriy sudga ariza tayyor/.test(x.body.text || ""), 40000), "administrative generated");
+    const adminPrompt = prompts.at(-1);
+    assert.match(adminPrompt, /128-modda/);
+    assert.match(adminPrompt, /admin_act/);
+    assert.ok(await waitFor(x => /^<pre>/.test(x.body.text || "") && /ARIZA\n/.test(x.body.text)));
+    sent.length = 0;
+    await cb("cw");
+    assert.ok((await waitFor(x => x.method === "sendDocument")).raw.includes(Buffer.from(".docx")));
+  } finally {
+    child.kill(); tgMock.close(); gemini.close();
+  }
+});

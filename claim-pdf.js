@@ -22,7 +22,7 @@ function claimPdfBuffer(rawText) {
     lines.forEach((line, index) => {
       const t = line.trim();
       if (!t) { doc.moveDown(0.35); return; }
-      const title = /^(DA[’'ʻ]?VO ARIZASI|ИСКОВОЕ ЗАЯВЛЕНИЕ|STATEMENT OF CLAIM)$/i.test(t);
+      const title = /^(DA[’'ʻ]?VO ARIZASI|ИСКОВОЕ ЗАЯВЛЕНИЕ|STATEMENT OF CLAIM|ARIZA|ЗАЯВЛЕНИЕ|APPLICATION)$/i.test(t);
       const heading = /^(?:[IVX]+\.\s+)?(?:ISHNING|MULK TARKIBI|HUQUQIY ASOS|SUDDAN|ILOVALAR|HISOB-KITOB|ОБСТОЯТЕЛЬСТВА|ПРАВОВЫЕ ОСНОВАНИЯ|ПРОШУ СУД|ПРИЛОЖЕНИЯ)/i.test(t);
       const isMeta = index < 7 && /^(?:Da[’'ʻ]?vogar|Javobgar|Manzil|Da[’'ʻ]?vo bahosi|Истец|Ответчик|Адрес)/i.test(t);
       doc.font(title || heading ? "bold" : "body").fontSize(title ? 15 : 13);

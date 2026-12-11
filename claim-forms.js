@@ -401,7 +401,7 @@ function labelFor(type, name) {
   const common = {
     claimant: "Da’vogar F.I.Sh.", defendant: "Javobgar F.I.Sh. yoki nomi", claimant_contact: "Da’vogarning yashash manzili va aloqa ma’lumotlari",
     defendant_contact: "Javobgarning manzili", representative: "Vakil va ishonchnoma", facts: "Ish holatlari", request: "Suddan talab",
-    evidence: "Dalillar", claim_amount: "Da’vo bahosi (so‘m)", fee_exemption: "Davlat bojidan ozodlik", pretrial: "Sudgacha tartib (pretenziya/taklif)",
+    evidence: "Dalillar", claim_amount: "Da’vo bahosi (so‘m)", fee_exemption: "Davlat bojidan ozodlik", pretrial: "Sudgacha tartib (pretenziya/taklif)", admin_act: "Nizolashilayotgan qaror yoki harakatsizlik (organ, sana, raqam, mazmuni)", learned_date: "Arizachi qaror (harakatsizlik) haqida bilgan sana",
     attachments: "Da’vogar belgilagan ilovalar", court: "Sud", court_region: "Hudud", court_district: "Tuman", court_category: "Sud turi", type: "Hujjat turi", document_type: "Hujjat turi", evidence_confirmed: "Dalil matni tasdiqlangan"
   };
   if (common[name]) return common[name];
