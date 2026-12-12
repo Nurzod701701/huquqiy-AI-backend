@@ -6,7 +6,7 @@ const routes=["/ai","/calculators","/pension","/documents","/legal-review","/que
 test("Citizens hub preserves all 11 services, real account route, mobile navigation",()=>{
  for(const lang of ["uz","ru","en"]){
   const html=citizen(lang);
-  assert.equal((html.match(/<article class="card">/g)||[]).length,13);
+  assert.equal((html.match(/<article class="card">/g)||[]).length,14);
   for(const path of routes)assert.ok(html.includes('href="'+path+'?lang='+lang+'"'),path+" missing in "+lang);
   assert.ok(html.includes('class="pill" href="/account?lang='+lang+'"'));
   assert.ok(html.includes('href="/advokat-pro?lang='+lang+'"'));

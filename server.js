@@ -14943,6 +14943,7 @@ const server =
         }
 
         // Procedural deadline calculator (computed in the browser; nothing stored).
+        if((pathname==="/sos"||pathname==="/sos/doc")&&await require("./sos-page").handle(req,res,pathname,lang,url,{readForm,claimDocxBuffer})) return;
         if(require("./deadline-page").handleIcs(req,res,pathname,lang,url)) return;
         if(req.method === "GET" && pathname === "/deadlines"){
           return sendHtml(res, require("./deadline-page").deadlinePage(lang, String(url.searchParams.get("rule")||"").slice(0,40)));
@@ -14951,6 +14952,12 @@ const server =
         // VERIUS criminal-law question hubs: informative, source-linked, no case data stored.
         if(req.method === "GET" && (pathname === "/criminal" || pathname === "/advokat-pro/criminal")){
           const role=pathname === "/criminal" ? "citizen" : "advocate";
+          if(role==="citizen"){
+            // Emergency entry point: a relative was just detained.
+            const sosText=((uz,ru,en)=>lang==="ru"?ru:lang==="en"?en:uz)("🆘 Yaqiningiz ushlandimi? Ushlab turish muddatlarini soatma-soat ko‘ring va tayyor arizalarni oling →","🆘 Задержали близкого? Сроки задержания по часам и готовые заявления →","🆘 Was a relative detained? Detention time limits hour by hour and ready applications →");
+            const banner='<a href="/sos?lang='+encodeURIComponent(lang)+'" style="display:block;margin:12px auto;max-width:1100px;background:#7a1111;color:#fff;padding:14px 18px;border-radius:12px;font-weight:700;text-decoration:none">'+esc(sosText)+'</a>';
+            return sendHtml(res, require("./criminal-questions").criminalQuestionsPage(lang,role).replace(/(<main[^>]*>)/,"$1"+banner));
+          }
           return sendHtml(res, role==="advocate" ? require("./advokat-language")(lang,pathname,require("./criminal-questions").criminalQuestionsPage(lang,role)) : require("./criminal-questions").criminalQuestionsPage(lang,role));
         }
 
@@ -15352,7 +15359,7 @@ const server =
 
 
 // Admin statistics: which public sections are opened (counts only).
-const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
+const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
 const PV_BOT_UA=/bot|crawl|spider|slurp|monitor|render|curl|wget|python|go-http|headless|lighthouse|preview|facebookexternalhit|telegram/i;
 function trackPageView(req,pathname){
   try{

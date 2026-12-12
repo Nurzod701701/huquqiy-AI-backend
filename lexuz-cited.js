@@ -37,6 +37,9 @@ function citedArticles() {
   for (const w of require("./advokat-criminal-workbench").WORKFLOWS) for (const [code, n] of w.refs) add(code === "jk" ? "jinoyat" : "jpk", n, "Advokat PRO: jinoyat ish markazi");
   for (const n of Object.keys(require("./criminal-evidence-analyzer").JPK_LINKS)) add("jpk", n, "Advokat PRO: dalillarni tekshirish");
   for (const n of Object.keys(require("./criminal-procedural-drafts").JPK_LINKS)) add("jpk", n, "Advokat PRO: iltimosnomalar");
+  // 🆘 detention timeline (website /sos and the Telegram bot)
+  for (const m of require("./detention-sos").MILESTONES) for (const n of m.law.replace(/^JPK\s*/, "").split(/\s*,\s*/)) add("jpk", n, "Yaqinim ushlandi (SOS)");
+  for (const n of ["51", "52", "241", "358", "217", "224", "225", "230"]) add("jpk", n, "Yaqinim ushlandi (SOS)");
   for (const rows of Object.values(require("./claim-helpers").BASES)) for (const [, n] of rows) add("fuqarolik", n, "Da’vo arizalari (huquqiy asos)");
   for (const r of require("./deadline-rules").RULES) for (const [law, n] of r.refs) add(law, n, "Muddat kalkulyatori");
 
