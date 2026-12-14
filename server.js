@@ -8215,6 +8215,10 @@ function legalReviewPage(lang){
       <button class="btn btnGold" type="submit" style="width:100%;font-size:19px;padding:16px">${t.go}</button>
     </form>
   </section>
+  <section class="panel" style="max-width:850px;margin:0 auto 22px;display:grid;gap:10px">
+    <a class="btn" href="/shartnoma-tekshirish?lang=${lang}">${lang==="ru"?"📝 Договор до подписания — проверка рисков (красный/жёлтый/зелёный) →":lang==="en"?"📝 Contract before signing — risk check (red/yellow/green) →":"📝 Shartnomani imzolashdan oldin — xavflarni tekshirish (qizil/sariq/yashil) →"}</a>
+    <a class="btn" href="/qaror?lang=${lang}">${lang==="ru"?"⚖️ Пришло решение суда — разъяснение и срок обжалования →":lang==="en"?"⚖️ Got a court decision — explanation and appeal deadline →":"⚖️ Sud qarori keldi — tushuntirish va shikoyat muddati →"}</a>
+  </section>
   `,t.title,t.sub);
 }
 
@@ -14944,6 +14948,7 @@ const server =
         }
 
         // Procedural deadline calculator (computed in the browser; nothing stored).
+        if((pathname==="/qaror"||pathname==="/qaror/shikoyat"||pathname==="/shartnoma-tekshirish")&&await require("./doc-insight-page").handle(req,res,pathname,lang,url,{readForm})) return;
         if((pathname==="/hujjatlar"||pathname.startsWith("/hujjatlar/"))&&await require("./everyday-docs-page").handle(req,res,pathname,lang,url,{readForm})) return;
         if((pathname==="/sos"||pathname==="/sos/doc")&&await require("./sos-page").handle(req,res,pathname,lang,url,{readForm,claimDocxBuffer})) return;
         if(require("./deadline-page").handleIcs(req,res,pathname,lang,url)) return;
@@ -15361,7 +15366,7 @@ const server =
 
 
 // Admin statistics: which public sections are opened (counts only).
-const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
+const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/qaror":"decision_help","/shartnoma-tekshirish":"contract_check","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
 const PV_BOT_UA=/bot|crawl|spider|slurp|monitor|render|curl|wget|python|go-http|headless|lighthouse|preview|facebookexternalhit|telegram/i;
 function trackPageView(req,pathname){
   try{
