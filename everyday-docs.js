@@ -248,6 +248,18 @@ const DOCS = {
   }
 };
 
+// One non-empty answer -> error message or null (website and Telegram bot).
+function checkField(f, x, lang = "uz") {
+  x = String(x || "").trim();
+  if (x.length > 600) return tr(T("juda uzun", "слишком длинно", "too long"), lang);
+  if (f.kind === "money" && !/^\d{1,15}$/.test(x.replace(/[\s,.]/g, ""))) return tr(T("faqat raqam, so‘mda (masalan 5000000)", "только число в сумах", "digits only, UZS"), lang);
+  if (f.kind === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(x)) return tr(T("sana noto‘g‘ri", "неверная дата", "invalid date"), lang);
+  if (f.kind === "select" && !(f.options || []).some(o => o[0] === x)) return tr(T("ro‘yxatdan tanlang", "выберите из списка", "choose an option"), lang);
+  if (f.check === "address" && !(x.length >= 15 && /\d/.test(x))) return tr(T("ko‘cha (mahalla) va uy raqami bilan to‘liq yozing", "полный адрес с улицей и номером дома", "full address with street and house number"), lang);
+  if (f.check === "detail" && x.length < 25) return tr(T("aniqroq yozing", "опишите точнее", "be more specific"), lang);
+  return null;
+}
+
 // Required fields, address checks and money format: [{field,label,message}]
 function problems(slug, form, lang = "uz") {
   const d = DOCS[slug];
@@ -257,12 +269,8 @@ function problems(slug, form, lang = "uz") {
     if (f.showIf && val(f.showIf[0]) !== f.showIf[1]) continue;
     const x = val(f.name), label = tr(f.label, lang);
     if (!x) { if (f.required) out.push({ field: f.name, label, message: tr(T("to‘ldirilishi shart", "обязательно", "required"), lang) }); continue; }
-    if (x.length > 600) out.push({ field: f.name, label, message: tr(T("juda uzun", "слишком длинно", "too long"), lang) });
-    if (f.kind === "money" && !/^\d{1,15}$/.test(x.replace(/[\s,.]/g, ""))) out.push({ field: f.name, label, message: tr(T("faqat raqam, so‘mda (masalan 5000000)", "только число в сумах", "digits only, UZS"), lang) });
-    if (f.kind === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(x)) out.push({ field: f.name, label, message: tr(T("sana noto‘g‘ri", "неверная дата", "invalid date"), lang) });
-    if (f.kind === "select" && !(f.options || []).some(o => o[0] === x)) out.push({ field: f.name, label, message: tr(T("ro‘yxatdan tanlang", "выберите из списка", "choose an option"), lang) });
-    if (f.check === "address" && !(x.length >= 15 && /\d/.test(x))) out.push({ field: f.name, label, message: tr(T("ko‘cha (mahalla) va uy raqami bilan to‘liq yozing", "полный адрес с улицей и номером дома", "full address with street and house number"), lang) });
-    if (f.check === "detail" && x.length < 25) out.push({ field: f.name, label, message: tr(T("aniqroq yozing", "опишите точнее", "be more specific"), lang) });
+    const m = checkField(f, x, lang);
+    if (m) out.push({ field: f.name, label, message: m });
   }
   if (slug === "ishonchnoma" && val("valid_until") && val("date")) {
     const a = new Date(val("date") + "T00:00:00Z"), b = new Date(val("valid_until") + "T00:00:00Z");
@@ -280,4 +288,4 @@ function documentText(slug, form, lang = "uz") {
   return d.build(clean, lang === "ru" ? "ru" : "uz").filter(s => s !== "" || true).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-module.exports = { DOCS, problems, documentText, uzWords, tr, T };
+module.exports = { DOCS, problems, checkField, documentText, uzWords, tr, T };

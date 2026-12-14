@@ -64,8 +64,8 @@ const T = {
       del: "🗑 Ma’lumotlarimni o‘chirish", delAsk: "Rostdan ma’lumotlaringiz o‘chirilsinmi? Botdan foydalanish uchun qayta ro‘yxatdan o‘tishingiz kerak bo‘ladi.", delYes: "Ha, o‘chirilsin", delNo: "Yo‘q",
       deleted: "Ma’lumotlaringiz o‘chirildi. Qayta foydalanish uchun /start bosing.", none: "Siz hali ro‘yxatdan o‘tmagansiz. /start bosing.", noUsername: "yo‘q"
     },
-    commands: [["start", "Bosh menyu"], ["sos", "🆘 Yaqinim ushlandi — muddatlar va arizalar"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
-    menu: { sos: "🆘 Yaqinim ushlandi", ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" },
+    commands: [["start", "Bosh menyu"], ["sos", "🆘 Yaqinim ushlandi — muddatlar va arizalar"], ["hujjatlar", "🧾 Tilxat, ijara, ishonchnoma va boshqa hujjatlar"], ["qaror", "⚖️ Sud qarori keldi — tushuntirish va muddat"], ["shartnoma", "📝 Shartnomani imzolashdan oldin tekshirish"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
+    menu: { sos: "🆘 Yaqinim ushlandi", ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", docs: "🧾 Hujjatlar", decision: "⚖️ Sud qarori keldi", contract: "📝 Shartnoma tekshirish", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" },
     share: "📲 VERIUS’ni do‘stlaringizga yuboring — huquqiy savol tug‘ilganda ularga ham yordam beradi:", shareBtn: "📤 Ulashish", shareText: "VERIUS — bepul huquqiy yordamchi: O‘zbekiston qonunlari bo‘yicha javob, muddat, aliment va davlat boji hisob-kitobi.",
     askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
     menuHint: "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",
@@ -121,8 +121,8 @@ const T = {
       del: "🗑 Удалить мои данные", delAsk: "Удалить ваши данные? Для работы с ботом нужно будет зарегистрироваться снова.", delYes: "Да, удалить", delNo: "Нет",
       deleted: "Ваши данные удалены. Чтобы снова пользоваться ботом, нажмите /start.", none: "Вы ещё не зарегистрированы. Нажмите /start.", noUsername: "нет"
     },
-    commands: [["start", "Главное меню"], ["sos", "🆘 Задержали близкого"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
-    menu: { sos: "🆘 Задержали близкого", ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", share: "📲 Поделиться", lang: "🌐 Язык" },
+    commands: [["start", "Главное меню"], ["sos", "🆘 Задержали близкого"], ["hujjatlar", "🧾 Расписка, аренда, доверенность"], ["qaror", "⚖️ Пришло решение суда"], ["shartnoma", "📝 Проверка договора"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
+    menu: { sos: "🆘 Задержали близкого", ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", docs: "🧾 Документы", decision: "⚖️ Пришло решение суда", contract: "📝 Проверка договора", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", share: "📲 Поделиться", lang: "🌐 Язык" },
     share: "📲 Отправьте VERIUS друзьям — пригодится, когда возникнет юридический вопрос:", shareBtn: "📤 Поделиться", shareText: "VERIUS — бесплатный юридический помощник: ответы по законам Узбекистана, сроки, алименты и госпошлина.",
     askPrompt: "Опишите ситуацию простыми словами. Например: «Мне 3 месяца не платят зарплату, что делать?»",
     menuHint: "Выберите в меню ниже или напишите вопрос 👇",
@@ -176,8 +176,8 @@ const T = {
       del: "🗑 Delete my data", delAsk: "Delete your data? You will need to register again to use the bot.", delYes: "Yes, delete", delNo: "No",
       deleted: "Your data has been deleted. Tap /start to use the bot again.", none: "You are not registered yet. Tap /start.", noUsername: "none"
     },
-    commands: [["start", "Main menu"], ["sos", "🆘 Someone was detained"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
-    menu: { sos: "🆘 Someone was detained", ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", share: "📲 Share", lang: "🌐 Language" },
+    commands: [["start", "Main menu"], ["sos", "🆘 Someone was detained"], ["hujjatlar", "🧾 Everyday documents"], ["qaror", "⚖️ Got a court decision"], ["shartnoma", "📝 Contract check"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
+    menu: { sos: "🆘 Someone was detained", ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", docs: "🧾 Documents", decision: "⚖️ Got a court decision", contract: "📝 Contract check", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", share: "📲 Share", lang: "🌐 Language" },
     share: "📲 Send VERIUS to your friends — it helps when a legal question comes up:", shareBtn: "📤 Share", shareText: "VERIUS — a free legal assistant: answers under Uzbek law, deadlines, alimony and court fees.",
     askPrompt: "Describe your situation in plain words. For example: “My salary has not been paid for 3 months, what can I do?”",
     menuHint: "Choose from the menu below or write your question 👇",
@@ -318,6 +318,25 @@ function claims(deps) {
   return claimWizard;
 }
 
+const L3 = (lang, uz, ru, en) => lang === "ru" ? ru : lang === "en" ? en : uz;
+// 🧾 documents, ⚖️ decision help, 📝 contract check (telegram-tools.js).
+async function tgFile(fileId) {
+  const meta = await tg("getFile", { file_id: fileId });
+  const fp = meta && meta.ok && meta.result && meta.result.file_path;
+  if (!fp || /\.\.|^\//.test(fp)) throw new Error("NO_FILE");
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const r = await fetch(`${API_BASE()}/file/bot${TOKEN()}/${fp}`, { signal: ctrl.signal });
+    if (!r.ok) throw new Error("NO_FILE");
+    return Buffer.from(await r.arrayBuffer());
+  } finally { clearTimeout(timer); }
+}
+let toolsWizard = null;
+function toolsMode(deps) {
+  if (!toolsWizard) toolsWizard = require("./telegram-tools").create({ send, upload, esc: escHtml, mainKeyboard, siteBase: PUBLIC_URL, tgFile, typing: chatId => tg("sendChatAction", { chat_id: chatId, action: "typing" }) });
+  return toolsWizard;
+}
+
 // 🆘 detention emergency mode (no registration, no AI).
 let sosWizard = null;
 function sosMode(deps) {
@@ -334,7 +353,7 @@ const CLAIM_LINKS = {
 const siteUrl = (path, lang) => `${PUBLIC_URL()}${path}${path.includes("?") ? "&" : "?"}lang=${lang}`;
 function mainKeyboard(lang) {
   const m = T[lang].menu;
-  return { keyboard: [[{ text: m.sos }], [{ text: m.ask }, { text: m.deadline }], [{ text: m.aliment }, { text: m.fee }], [{ text: m.claims }, { text: m.courts }], [{ text: m.criminal }, { text: m.guides }], [{ text: m.share }, { text: m.lang }]], resize_keyboard: true, is_persistent: true };
+  return { keyboard: [[{ text: m.sos }], [{ text: m.ask }, { text: m.deadline }], [{ text: m.claims }, { text: m.docs }], [{ text: m.decision }, { text: m.contract }], [{ text: m.aliment }, { text: m.fee }], [{ text: m.courts }, { text: m.criminal }], [{ text: m.guides }, { text: m.share }], [{ text: m.lang }]], resize_keyboard: true, is_persistent: true };
 }
 // A menu button pressed in any language -> its key.
 function menuKey(text) {
@@ -342,7 +361,7 @@ function menuKey(text) {
   return null;
 }
 let botUsername = ""; // filled by setup() from getMe
-const COMMAND_KEY = { ulashish: "share", share: "share", savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
+const COMMAND_KEY = { hujjatlar: "docs", hujjat: "docs", documents: "docs", qaror: "decision", decision: "decision", shartnoma: "contract", contract: "contract", ulashish: "share", share: "share", savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
 function fmtMoney(lang) {
   const unit = lang === "ru" ? " сум" : lang === "en" ? " UZS" : " so‘m";
   return n => Math.round(n).toLocaleString("ru-RU").replace(/\u00a0|\u202f/g, " ") + unit;
@@ -360,6 +379,9 @@ async function openSection(key, chatId, s, deps) {
   s.wizard = null;
   if (s.sos && s.sos.await) s.sos = null;
   if (!(s.claim && s.claim.running)) s.claim = null;
+  if (key !== "docs" && key !== "decision" && key !== "contract") s.tool = null;
+  if (key === "docs") return toolsMode(deps).docsMenu(chatId, s);
+  if (key === "decision" || key === "contract") return toolsMode(deps).aiStart(chatId, s, key);
   if (key === "claims" && claims(deps)) return claims(deps).start(chatId, s);
   if (key === "ask") return send(chatId, t.askPrompt);
   if (key === "deadline") return send(chatId, t.pickGroup, { reply_markup: groupKeyboard(L) });
@@ -463,6 +485,11 @@ async function handleUpdate(update, deps) {
   metrics.tgSeen(chatId, s.lang).catch(() => {});
   const t = T[s.lang];
   const text = typeof msg.text === "string" ? msg.text.trim() : "";
+  if (!text && (msg.photo || msg.document)) {
+    await loadProfile(chatId, s);
+    if (s.registered && toolsMode(deps).wantsFile(s)) return toolsMode(deps).file(chatId, s, msg);
+    return send(chatId, L3(s.lang, "📎 Hujjatni tekshirish uchun avval menyudan «⚖️ Sud qarori keldi» yoki «📝 Shartnoma tekshirish» ni tanlang.", "📎 Чтобы проверить документ, сначала выберите в меню «⚖️ Пришло решение суда» или «📝 Проверка договора».", "📎 To check a document, first choose “⚖️ Got a court decision” or “📝 Contract check” in the menu."), { reply_markup: mainKeyboard(s.lang) });
+  }
   if (!text) return send(chatId, t.onlyText);
   await loadProfile(chatId, s);
   if (s.reg) s.reg.tgUsername = (msg.from && msg.from.username) || null;
@@ -522,6 +549,7 @@ async function handleUpdate(update, deps) {
   }
   const mk = menuKey(text);
   if (mk) return openSection(mk, chatId, s, deps);
+  if (!cmd && s.registered && toolsMode(deps).active(s)) return toolsMode(deps).text(chatId, s, text.slice(0, 45000));
   if (s.claim && s.claim.values && (s.claim.values.court || s.claim.awaitCourt) && !s.claim.running && claims(deps)) return claims(deps).answer(chatId, s, text);
   if (s.wizard && s.wizard.kind === "aliment" && s.wizard.children) {
     const income = parseMoney(text);
@@ -615,6 +643,7 @@ async function handleCallback(cq, deps) {
     await metrics.tgSetAdmin(chatId, false);
     return send(chatId, "Admin uzildi. Qayta ulash: verius.uz/admin/telegram → kod oling → /admin KOD");
   }
+  if (toolsMode(deps).isCallback(data)) return toolsMode(deps).callback(chatId, s, data);
   if (claims(deps) && claims(deps).isCallback(data)) return claims(deps).callback(chatId, s, data, cq.message && cq.message.message_id);
   if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) }); }
   if (data.startsWith("al:")) {
