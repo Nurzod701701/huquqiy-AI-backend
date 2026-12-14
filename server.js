@@ -181,7 +181,7 @@ const COMPACT_SECTIONS_CSS = `<style id="verius-compact-sections">
 
 function sendHtml(res, html, status = 200) {
 
-  let pageHtml = String(html || '');
+  let pageHtml = require("./pwa").inject(String(html || ''));
   // Gemini AI panel on Advokat PRO / criminal advisor tool pages (successful GET only).
   if (status === 200 && res.__aiAssist) pageHtml = require("./ai-assist").inject(pageHtml, res.__aiAssist.pathname, res.__aiAssist.lang);
   // Practical legal guides (verified against LexUZ) on Family and Labour pages.
@@ -14691,6 +14691,7 @@ const server =
         if((req.method === "GET" || req.method === "HEAD") && pathname === QOMUS_ACADEMY_THEME_PATH){
           return sendCompressed(res, 200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" }, QOMUS_ACADEMY_THEME_CSS);
         }
+        if(require("./pwa").handle(req,res,pathname)) return;
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
           return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");
         }

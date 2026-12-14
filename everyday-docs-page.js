@@ -93,7 +93,7 @@ function previewPage(slug, lang, values, text) {
 
 async function handle(req, res, pathname, lang, url, deps) {
   lang = LANGS.includes(lang) ? lang : "uz";
-  const html = (code, body) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": req.method === "GET" ? "public, max-age=600" : "no-store", "Referrer-Policy": "no-referrer" }); res.end(body); return true; };
+  const html = (code, body) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": req.method === "GET" ? "public, max-age=600" : "no-store", "Referrer-Policy": "no-referrer" }); res.end(require("./pwa").inject(body)); return true; };
   if (pathname === "/hujjatlar" && req.method === "GET") { require("./admin-metrics").bump("docs:list"); return html(200, listPage(lang)); }
   const m = /^\/hujjatlar\/([a-z-]+)$/.exec(pathname);
   if (!m || !docs.DOCS[m[1]]) return false;
