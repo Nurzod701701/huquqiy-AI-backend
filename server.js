@@ -14943,6 +14943,7 @@ const server =
         }
 
         // Procedural deadline calculator (computed in the browser; nothing stored).
+        if((pathname==="/hujjatlar"||pathname.startsWith("/hujjatlar/"))&&await require("./everyday-docs-page").handle(req,res,pathname,lang,url,{readForm})) return;
         if((pathname==="/sos"||pathname==="/sos/doc")&&await require("./sos-page").handle(req,res,pathname,lang,url,{readForm,claimDocxBuffer})) return;
         if(require("./deadline-page").handleIcs(req,res,pathname,lang,url)) return;
         if(req.method === "GET" && pathname === "/deadlines"){
@@ -15359,13 +15360,13 @@ const server =
 
 
 // Admin statistics: which public sections are opened (counts only).
-const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
+const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
 const PV_BOT_UA=/bot|crawl|spider|slurp|monitor|render|curl|wget|python|go-http|headless|lighthouse|preview|facebookexternalhit|telegram/i;
 function trackPageView(req,pathname){
   try{
     const ua=String(req.headers["user-agent"]||"");
     if(!ua||PV_BOT_UA.test(ua))return;
-    const section=PV_SECTIONS[pathname]||(pathname.startsWith("/advokat-pro/")?"advokat":pathname.startsWith("/account/")?"account":null);
+    const section=PV_SECTIONS[pathname]||(pathname.startsWith("/hujjatlar/")?"everyday_docs":pathname.startsWith("/advokat-pro/")?"advokat":pathname.startsWith("/account/")?"account":null);
     if(!section)return;
     const m=require("./admin-metrics");
     m.bump("pv:"+section); m.bump("pv:all");
