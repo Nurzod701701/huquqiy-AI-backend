@@ -191,7 +191,7 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     await post(msg("34"));
     const done = await waitFor(x => x.method === "sendMessage" && /Ro‘yxatdan o‘tdingiz/.test(x.body.text));
     assert.equal(done.body.reply_markup.keyboard[0][0].text, "🆘 Yaqinim ushlandi");
-    assert.equal(done.body.reply_markup.keyboard[2][0].text, "💰 Aliment");
+    assert.equal(done.body.reply_markup.keyboard[4][0].text, "💰 Aliment");
 
     // aliment: menu button -> children -> income
     sent.length = 0;
