@@ -1,0 +1,90 @@
+"use strict";
+// Install VERIUS on a phone like an app: web manifest, icons, a small service
+// worker (network-first; only an offline page is cached, never answers or
+// account pages), the <head> tags every page needs, and an install button.
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ICON_DIR = path.join(__dirname, "assets", "icons");
+const ICONS = { "icon-192.png": 1, "icon-512.png": 1, "icon-maskable-512.png": 1, "apple-touch-icon.png": 1, "favicon-48.png": 1 };
+const VERSION = "v1";
+
+const manifest = () => JSON.stringify({
+  name: "VERIUS — huquqiy yordamchi", short_name: "VERIUS", description: "Huquqiy savollar, da’vo arizalari, kundalik hujjatlar va muddatlar — O‘zbekiston qonunchiligi asosida.",
+  lang: "uz", start_url: "/fuqarolar?source=app", scope: "/", display: "standalone", orientation: "portrait",
+  background_color: "#0f2a44", theme_color: "#0f2a44",
+  icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }, { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],
+  shortcuts: [
+    { name: "Yaqinim ushlandi", url: "/sos?source=app", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+    { name: "Kundalik hujjatlar", url: "/hujjatlar?source=app", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+    { name: "Muddat kalkulyatori", url: "/deadlines?source=app", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] }
+  ]
+});
+
+// Network-first for page loads; when offline show the cached /offline page.
+// Nothing else is cached, so answers, documents and accounts are never stale.
+const SW = `"use strict";
+const CACHE="verius-${VERSION}",OFFLINE="/offline";
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll([OFFLINE,"/icons/icon-192.png"])).then(()=>self.skipWaiting()));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||r.mode!=="navigate")return;e.respondWith(fetch(r).catch(()=>caches.match(OFFLINE)));});
+`;
+
+const OFFLINE_HTML = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f2a44"><title>VERIUS — internet yo‘q</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f2a44;color:#f6f0e2;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;text-align:center;padding:24px}img{width:96px;border-radius:22px}h1{font-size:22px}p{color:#cfe0f2;max-width:420px}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20px;background:#d4af5f;color:#0f2a44}</style></head>
+<body><main><img src="/icons/icon-192.png" alt=""><h1>Internet aloqasi yo‘q</h1><p>VERIUS ishlashi uchun internet kerak. Aloqa tiklangach, qayta urinib ko‘ring.</p><p>Favqulodda holatda: 102 (politsiya), 103 (tez yordam).</p><button onclick="location.reload()">Qayta urinish</button></main></body></html>`;
+
+// Tags for every page <head>, plus the service worker registration.
+const HEAD = '<link rel="manifest" href="/manifest.webmanifest" id="verius-pwa-head"><link rel="icon" type="image/png" href="/icons/favicon-48.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#0f2a44"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VERIUS">';
+const REGISTER = '<script id="verius-pwa-sw">if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>';
+
+function inject(html) {
+  let out = String(html || "");
+  if (out.includes('id="verius-pwa-head"')) return out;
+  const head = out.toLowerCase().indexOf("</head>");
+  if (head < 0) return out;
+  out = out.slice(0, head) + HEAD + out.slice(head);
+  const body = out.toLowerCase().lastIndexOf("</body>");
+  return body >= 0 ? out.slice(0, body) + REGISTER + out.slice(body) : out + REGISTER;
+}
+
+// "Install on your phone" card for the citizens home page. Android/Chrome use
+// the browser prompt; iPhone gets the Share → Add to Home Screen steps.
+function installCard(lang) {
+  const t = {
+    uz: ["📱 VERIUS’ni telefonga o‘rnating", "Ilova kabi bosh ekrandan bir bosishda ochiladi.", "O‘rnatish", "iPhone’da: pastdagi «Ulashish» (□↑) tugmasini bosing → «Bosh ekranga qo‘shish»."],
+    ru: ["📱 Установите VERIUS на телефон", "Открывается с главного экрана одним нажатием, как приложение.", "Установить", "На iPhone: нажмите «Поделиться» (□↑) → «На экран Домой»."],
+    en: ["📱 Install VERIUS on your phone", "Opens from the home screen in one tap, like an app.", "Install", "On iPhone: tap Share (□↑) → Add to Home Screen."]
+  }[lang] || null;
+  if (!t) return "";
+  return `<section id="verius-install" hidden style="max-width:1100px;margin:16px auto;padding:16px 18px;border-radius:14px;background:#0f2a44;color:#f6f0e2;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<img src="/icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px"><div style="flex:1;min-width:200px"><b>${t[0]}</b><div style="color:#cfe0f2;font-size:14px">${t[1]}</div><div id="verius-ios" hidden style="color:#cfe0f2;font-size:14px;margin-top:6px">${t[3]}</div></div>
+<button id="verius-install-btn" type="button" hidden style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;background:#d4af5f;color:#0f2a44">${t[2]}</button>
+<button id="verius-install-x" type="button" aria-label="×" style="font:inherit;border:0;background:none;color:#cfe0f2;font-size:22px">×</button></section>
+<script>(()=>{const box=document.getElementById("verius-install");if(!box)return;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let off=false;try{off=localStorage.getItem("verius-install-off")==="1";}catch(e){}
+if(standalone||off)return;let ev=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;box.hidden=false;document.getElementById("verius-install-btn").hidden=false;});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)){box.hidden=false;document.getElementById("verius-ios").hidden=false;}
+document.getElementById("verius-install-btn").addEventListener("click",async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;box.hidden=true;});
+document.getElementById("verius-install-x").addEventListener("click",()=>{box.hidden=true;try{localStorage.setItem("verius-install-off","1");}catch(e){}});
+})();</script>`;
+}
+
+// Static routes. Returns true when handled.
+function handle(req, res, pathname) {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  if (pathname === "/manifest.webmanifest") { res.writeHead(200, { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "public, max-age=86400" }); res.end(req.method === "HEAD" ? "" : manifest()); return true; }
+  if (pathname === "/sw.js") { res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache", "Service-Worker-Allowed": "/" }); res.end(req.method === "HEAD" ? "" : SW); return true; }
+  if (pathname === "/offline") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=86400" }); res.end(req.method === "HEAD" ? "" : OFFLINE_HTML); return true; }
+  const m = /^\/icons\/([a-z0-9-]+\.png)$/.exec(pathname) || (pathname === "/apple-touch-icon.png" ? [0, "apple-touch-icon.png"] : pathname === "/favicon.ico" ? [0, "favicon-48.png"] : null);
+  if (m && ICONS[m[1]]) {
+    const buf = fs.readFileSync(path.join(ICON_DIR, m[1]));
+    res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800", "Content-Length": buf.length });
+    res.end(req.method === "HEAD" ? "" : buf);
+    return true;
+  }
+  return false;
+}
+
+module.exports = { handle, inject, installCard, manifest, SW };
