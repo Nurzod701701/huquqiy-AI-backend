@@ -11,11 +11,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/lexuz-monitor.js --find fuqarolik qarz
-      - run: node tools/lexuz-monitor.js --find fuqarolik ijara
-      - run: node tools/lexuz-monitor.js --find fuqarolik ishonchnoma
-      - run: node tools/lexuz-monitor.js --find fuqarolik yozma
-      - run: node tools/lexuz-monitor.js --find fuqarolik talabnoma
-      - run: node tools/lexuz-monitor.js --find mehnat tashabbusi
-      - run: node tools/lexuz-monitor.js --find mehnat ogohlantir
-      - run: node tools/lexuz-monitor.js --find fpk talabnoma
+      - run: node tools/lexuz-monitor.js --show fuqarolik:107,108,109,732,733,734,735,736,600,603,605,607,612,615,134,135,139
+      - run: node tools/lexuz-monitor.js --show mehnat:160
