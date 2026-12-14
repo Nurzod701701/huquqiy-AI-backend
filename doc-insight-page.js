@@ -1,0 +1,169 @@
+"use strict";
+// Pages for /qaror (court decision helper) and /shartnoma-tekshirish
+// (contract check). See doc-insight.js for the analysis.
+const ins = require("./doc-insight");
+const deadlines = require("./deadline-rules");
+const { refLink } = require("./deadline-page");
+const render = require("./doc-render");
+
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const LANGS = ["uz", "ru", "en"];
+const L = (lang, uz, ru, en) => lang === "ru" ? ru : lang === "en" ? en : uz;
+const tr = (v, lang) => (v && (v[lang] || v.uz)) || "";
+const pad = n => String(n).padStart(2, "0");
+const dmy = d => pad(d.d) + "." + pad(d.m) + "." + d.y;
+
+const css = `*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#14263a;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:#1763aa}
+.top{background:#0f2a44}.topin{max-width:960px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 18px;flex-wrap:wrap}.brand{color:#fff;text-decoration:none;font-weight:800}
+.links{display:flex;gap:12px;flex-wrap:wrap}.links a{color:#cfe0f2;text-decoration:none;font-weight:600}.links a[aria-current]{color:#fff;text-decoration:underline}
+main{max-width:960px;margin:auto;padding:22px 18px 40px}h1{font-size:28px;margin:6px 0 8px}.lead{color:#3c5168;margin:0 0 18px}.card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:#516579;margin:0 0 10px}label{display:block;font-weight:700;margin:12px 0 6px}input[type=file]{width:100%;padding:16px;border:2px dashed #9fb3c8;border-radius:12px;background:#f8fbfe}
+textarea,input[type=date]{width:100%;font:inherit;padding:11px 12px;border:1px solid #c9d4e0;border-radius:10px}textarea{min-height:110px}.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check input{margin-top:5px;width:18px;height:18px}
+button,.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;text-decoration:none}.primary{background:#1763aa;color:#fff}.ghost{background:#eef3f8;color:#14263a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.muted{color:#516579;font-size:14px}.err{background:#fff1ef;border-left:4px solid #b42318;padding:12px 14px;border-radius:8px}.due{background:#0f2a44;color:#fff;border-radius:14px;padding:18px}.due b.big{display:block;font-size:30px;color:#f0c770}.due a{color:#cfe0f2}.due a.btn{color:#14263a;background:#eef3f8}
+.risk{border-left:5px solid #c9d4e0;padding:10px 14px;margin:0 0 10px;border-radius:0 10px 10px 0;background:#fafcfe}.risk.red{border-color:#b42318;background:#fff5f3}.risk.yellow{border-color:#c98a00;background:#fffaf0}.risk.green{border-color:#1f8a4c;background:#f1fbf5}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:6px}.tag.red{background:#b42318;color:#fff}.tag.yellow{background:#c98a00;color:#fff}.tag.green{background:#1f8a4c;color:#fff}
+ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.wait{display:none;margin-top:10px;color:#516579}form.busy .wait{display:block}form.busy button{opacity:.6;pointer-events:none}`;
+
+function shell(lang, path, title, desc, body) {
+  const q = "?lang=" + lang;
+  const langs = LANGS.map(l => '<a href="' + path + "?lang=" + l + '"' + (l === lang ? ' aria-current="page"' : "") + ">" + l.toUpperCase() + "</a>").join("");
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="https://verius.uz' + path + q + '"><style>' + css + "</style></head><body>" +
+    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">⚖️ VERIUS</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + L(lang, "Bosh sahifa", "Главная", "Home") + "</a>" + langs + "</nav></div></header><main>" + body +
+    '<p class="muted">' + L(lang, "Bu AI tahlili huquqiy maslahat o‘rnini bosmaydi. Muhim qarorlardan oldin advokat bilan maslahatlashing.", "Этот AI-анализ не заменяет юридическую консультацию. Перед важными решениями посоветуйтесь с адвокатом.", "This AI analysis is not legal advice. Consult a lawyer before important decisions.") + "</p></main></body></html>";
+}
+
+const consentText = lang => L(lang, "Hujjat tahlil uchun Google Gemini AI’ga yuborilishiga roziman. Matndagi telefon, manzil, pasport, JShShIR va karta raqamlari yashiriladi (ismlar yashirilmaydi); rasm yuklansa, rasm o‘zi yuboriladi. Hech narsa saqlanmaydi.",
+  "Согласен(на) на отправку документа в Google Gemini AI для анализа. Телефоны, адреса, паспорта, ПИНФЛ и номера карт в тексте скрываются (имена — нет); фото отправляется как есть. Ничего не сохраняется.",
+  "I agree that the document is sent to Google Gemini AI for analysis. Phones, addresses, passport, PINFL and card numbers in text are masked (names are not); a photo is sent as is. Nothing is stored.");
+
+function uploadForm(lang, action, opts) {
+  return '<form class="card" method="post" enctype="multipart/form-data" action="' + action + "?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')">' +
+    "<h2>" + esc(opts.heading) + '</h2><label for="file">' + L(lang, "Fayl yoki rasm: PDF, Word, JPG, PNG (8 MB gacha)", "Файл или фото: PDF, Word, JPG, PNG (до 8 МБ)", "File or photo: PDF, Word, JPG, PNG (up to 8 MB)") + '</label><input id="file" type="file" name="file" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf">' +
+    '<p class="muted">' + L(lang, "Qog‘oz hujjatni telefonda yaxshi yorug‘likda, to‘liq sahifa ko‘rinadigan qilib suratga oling.", "Сфотографируйте бумажный документ при хорошем свете, целой страницей.", "Photograph the paper document in good light, the whole page.") + "</p>" +
+    '<details><summary>' + L(lang, "Yoki matnni joylashtiring", "Или вставьте текст", "Or paste the text") + '</summary><textarea name="text" maxlength="45000"></textarea></details>' + (opts.extra || "") +
+    '<label class="check"><input type="checkbox" name="consent" value="1" required> <span>' + esc(consentText(lang)) + "</span></label>" +
+    '<div class="actions"><button class="primary" type="submit">' + esc(opts.button) + '</button></div><p class="wait">⏳ ' + L(lang, "Tahlil qilinmoqda, 20–60 soniya…", "Анализ, 20–60 секунд…", "Analysing, 20–60 seconds…") + "</p></form>";
+}
+
+const DEC = { path: "/qaror" };
+function decisionForm(lang, error) {
+  const title = L(lang, "Sud qarori keldi — nima qilish kerak?", "Пришло решение суда — что делать?", "Got a court decision — what now?");
+  const lead = L(lang, "Qaror, hukm yoki ajrimni yuklang: VERIUS uni oddiy tilda tushuntiradi, kim nima qilishi kerakligini ko‘rsatadi va shikoyat muddatini qonun bo‘yicha hisoblaydi. Xohlasangiz, shikoyat loyihasini ham tayyorlaydi.",
+    "Загрузите решение, приговор или определение: VERIUS объяснит его простыми словами, покажет, кто что должен сделать, и рассчитает срок обжалования по закону. По желанию — подготовит проект жалобы.",
+    "Upload a judgment, verdict or ruling: VERIUS explains it in plain words, shows who must do what and computes the appeal deadline by law. It can also draft the appeal.");
+  return shell(lang, DEC.path, title, lead, "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "") +
+    uploadForm(lang, DEC.path, { heading: L(lang, "Qarorni yuklang", "Загрузите решение", "Upload the decision"), button: L(lang, "Tushuntirib bering", "Объяснить", "Explain it"),
+      extra: '<label for="received">' + L(lang, "Qaror nusxasini olgan sana (bilsangiz)", "Дата получения копии (если знаете)", "Date you received the copy (if known)") + '</label><input id="received" type="date" name="received">' }));
+}
+
+function deadlineCard(lang, a, received) {
+  const rule = a.rule;
+  if (!rule) return '<section class="card"><h2>' + L(lang, "Shikoyat muddati", "Срок обжалования", "Appeal deadline") + "</h2><p>" + L(lang, "Bu turdagi hujjat uchun muddatni avtomatik aniqlab bo‘lmadi. ", "Для этого документа срок не определён автоматически. ", "The deadline could not be determined automatically. ") + '<a href="/deadlines?lang=' + lang + '">' + L(lang, "Muddat kalkulyatorida tanlang →", "Выберите в калькуляторе сроков →", "Choose it in the deadline calculator →") + "</a></p></section>";
+  const start = received && /^(crim-verdict|civ-order|adm-)/.test(rule.id) ? received : a.decisionDate;
+  const refs = rule.refs.map(([law, n]) => { const r = refLink(law, n, lang); return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a>"; }).join(" · ");
+  let head;
+  if (!start || rule.unit === "hours") head = "<b>" + esc(tr(rule.title, lang)) + "</b><p>" + L(lang, "Boshlanishi: ", "Начало: ", "Starts: ") + esc(tr(rule.start, lang)) + ". " + L(lang, "Qarorda sana topilmadi — muddat kalkulyatorida sanani kiriting.", "Дата в документе не найдена — укажите её в калькуляторе.", "No date found — enter it in the calculator.") + "</p>";
+  else {
+    const c = deadlines.computeDeadline(rule, start);
+    head = c.ok ? "<b>" + esc(tr(rule.title, lang)) + '</b><b class="big">' + dmy(c.legal) + " " + L(lang, "kuni soat 24:00 gacha", "до 24:00", "by 24:00") + "</b>" +
+      (c.shifted ? "<p>" + L(lang, "Oxirgi kun dam olish kuniga to‘g‘ri keladi, shuning uchun keyingi ish kuniga ko‘chadi. Xavfsiz sana: ", "Последний день выходной, срок переносится. Безопасная дата: ", "The last day is a day off, so it moves to the next working day. Safe date: ") + dmy(c.safe) + "</p>" : "") +
+      "<p>" + L(lang, "Hisob boshlanishi: ", "Отсчёт от: ", "Counted from: ") + esc(start.split("-").reverse().join(".")) + " — " + esc(tr(rule.start, lang)) + "</p><p>" + esc(tr(rule.note, lang)) + "</p>" +
+      '<div class="actions"><a class="btn ghost" href="/deadlines/ics?lang=' + lang + "&amp;rule=" + rule.id + "&amp;date=" + start + '">📅 ' + L(lang, "Telefon kalendariga qo‘shish", "Добавить в календарь", "Add to calendar") + '</a><a class="btn ghost" href="/deadlines?lang=' + lang + "&amp;rule=" + rule.id + '">' + L(lang, "Boshqa sana bilan hisoblash", "Пересчитать с другой датой", "Recompute with another date") + "</a></div>"
+      : "<b>" + esc(tr(rule.title, lang)) + "</b>";
+  }
+  return '<section class="due"><h2 style="color:#cfe0f2">' + L(lang, "Shikoyat muddati", "Срок обжалования", "Appeal deadline") + "</h2>" + head + '<p class="muted" style="color:#cfe0f2">' + refs + "</p></section>";
+}
+
+function decisionResult(lang, a, token, received) {
+  const title = L(lang, "Qaror tushuntirishi", "Разъяснение решения", "Decision explained");
+  const meta = [a.court, a.caseNumber && "№ " + a.caseNumber, a.decisionDate && a.decisionDate.split("-").reverse().join(".")].filter(Boolean).map(esc).join(" · ");
+  const obligations = a.obligations.length ? "<ul>" + a.obligations.map(o => "<li><b>" + esc(o.who) + ":</b> " + esc(o.what) + (o.amount ? " — <b>" + esc(o.amount) + "</b>" : "") + "</li>").join("") + "</ul>" : "<p class=\"muted\">—</p>";
+  const steps = a.nextSteps.length ? "<ul>" + a.nextSteps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ul>" : "";
+  const appeal = token ? '<form class="card" method="post" action="/qaror/shikoyat?lang=' + lang + '" onsubmit="this.classList.add(\'busy\')"><h2>' + L(lang, "Shikoyat loyihasi (Word)", "Проект жалобы (Word)", "Appeal draft (Word)") + '</h2><input type="hidden" name="token" value="' + esc(token) + '"><label for="reasons">' +
+    L(lang, "Qaror bilan nimaga rozi emassiz? (har bir e’tirozni alohida yozing)", "С чем вы не согласны? (каждое возражение отдельно)", "What do you disagree with? (one point per line)") + '</label><textarea id="reasons" name="reasons" maxlength="4000" required></textarea><div class="actions"><button class="primary">' +
+    L(lang, "Loyihani tayyorlash", "Подготовить проект", "Prepare the draft") + '</button></div><p class="wait">⏳ ' + L(lang, "Tayyorlanmoqda, 30–60 soniya…", "Готовлю, 30–60 секунд…", "Preparing, 30–60 seconds…") + '</p><p class="muted">' + L(lang, "Qaror 1 soat davomida faqat shu loyiha uchun (telefon, manzil va raqamlar yashirilgan holda) xotirada saqlanadi.", "Решение хранится 1 час только для этого проекта (с замаскированными данными).", "The decision is kept for 1 hour only for this draft (with masked personal data).") + "</p></form>" : "";
+  return shell(lang, DEC.path, title, "", "<h1>" + esc(title) + '</h1><p class="lead">' + meta + "</p>" + deadlineCard(lang, a, received) +
+    '<section class="card"><h2>' + L(lang, "Qisqacha", "Кратко", "In short") + "</h2><p>" + esc(a.summary) + "</p>" + (a.parties ? '<p class="muted">' + esc(a.parties) + "</p>" : "") + "</section>" +
+    '<section class="card"><h2>' + L(lang, "Kim nima qilishi kerak", "Кто что должен сделать", "Who must do what") + "</h2>" + obligations + (steps ? '<h2 style="margin-top:14px">' + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</h2>" + steps : "") + "</section>" + appeal +
+    '<p><a href="/qaror?lang=' + lang + '">' + L(lang, "← Boshqa qaror yuklash", "← Загрузить другое решение", "← Upload another decision") + "</a></p>");
+}
+
+const CON = { path: "/shartnoma-tekshirish" };
+function contractForm(lang, error) {
+  const title = L(lang, "Shartnomani imzolashdan oldin tekshiring", "Проверьте договор до подписания", "Check a contract before signing");
+  const lead = L(lang, "Ijara, qarz, kredit, mehnat, pudrat yoki oldi-sotdi shartnomasini yuklang: VERIUS xavfli bandlarni qizil, e’tibor talab qiladiganlarini sariq, sizni himoya qiladiganlarini yashil rangda ko‘rsatadi va nimani o‘zgartirishni so‘rashni aytadi.",
+    "Загрузите договор аренды, займа, кредита, трудовой, подряда или купли-продажи: VERIUS отметит опасные пункты красным, требующие внимания — жёлтым, защищающие вас — зелёным, и подскажет, что попросить изменить.",
+    "Upload a lease, loan, credit, employment, works or sale contract: VERIUS marks risky clauses red, ones needing attention yellow, protective ones green, and says what to ask to change.");
+  return shell(lang, CON.path, title, lead, "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "") +
+    uploadForm(lang, CON.path, { heading: L(lang, "Shartnomani yuklang", "Загрузите договор", "Upload the contract"), button: L(lang, "Tekshirish", "Проверить", "Check") }));
+}
+function contractResult(lang, c) {
+  const title = L(lang, "Shartnoma tekshiruvi", "Проверка договора", "Contract check");
+  const lv = { red: L(lang, "XAVF", "РИСК", "RISK"), yellow: L(lang, "E’TIBOR", "ВНИМАНИЕ", "CAUTION"), green: L(lang, "YAXSHI", "ХОРОШО", "GOOD") };
+  const counts = ["red", "yellow", "green"].map(l => '<span class="tag ' + l + '">' + lv[l] + " " + c.risks.filter(r => r.level === l).length + "</span>").join("");
+  const facts = [[L(lang, "Turi", "Вид", "Type"), c.type], [L(lang, "Taraflar", "Стороны", "Parties"), c.parties], [L(lang, "Predmet", "Предмет", "Subject"), c.subject], [L(lang, "Narx", "Цена", "Price"), c.price], [L(lang, "Muddat", "Срок", "Term"), c.term]].filter(x => x[1]).map(x => "<li><b>" + esc(x[0]) + ":</b> " + esc(x[1]) + "</li>").join("");
+  const risks = c.risks.map(r => '<div class="risk ' + r.level + '"><span class="tag ' + r.level + '">' + lv[r.level] + "</span>" + (r.clause ? "<b>" + esc(r.clause) + "</b>" : "") + "<p>" + esc(r.problem) + "</p>" + (r.suggestion && r.level !== "green" ? "<p>👉 " + esc(r.suggestion) + "</p>" : "") + "</div>").join("");
+  return shell(lang, CON.path, title, "", "<h1>" + esc(title) + "</h1><p>" + counts + "</p>" + (c.verdict ? '<section class="card"><h2>' + L(lang, "Xulosa", "Вывод", "Verdict") + "</h2><p>" + esc(c.verdict) + "</p></section>" : "") +
+    (facts ? '<section class="card"><ul>' + facts + "</ul></section>" : "") + '<section class="card"><h2>' + L(lang, "Bandlar", "Пункты", "Clauses") + "</h2>" + (risks || "<p>—</p>") + "</section>" +
+    (c.missing.length ? '<section class="card"><h2>' + L(lang, "Shartnomada yetishmayapti", "Не хватает в договоре", "Missing from the contract") + "</h2><ul>" + c.missing.map(m => "<li>" + esc(m) + "</li>").join("") + "</ul></section>" : "") +
+    '<p><a href="/hujjatlar?lang=' + lang + '">' + L(lang, "Tayyor shartnoma namunalari →", "Готовые образцы договоров →", "Ready templates →") + '</a> · <a href="/shartnoma-tekshirish?lang=' + lang + '">' + L(lang, "Boshqa shartnoma", "Другой договор", "Another contract") + "</a></p>");
+}
+
+function errorMessage(lang, e) {
+  const m = String(e && e.message || "");
+  if (m === "UNSUPPORTED_FORMAT") return L(lang, "Fayl turi qo‘llanmaydi. PDF, Word (DOCX), JPG yoki PNG yuklang.", "Неподдерживаемый формат. Загрузите PDF, Word, JPG или PNG.", "Unsupported file. Upload PDF, Word, JPG or PNG.");
+  if (m === "FILE_TOO_LARGE") return L(lang, "Fayl 8 MB dan katta.", "Файл больше 8 МБ.", "The file is larger than 8 MB.");
+  if (m === "AI_RATE") return L(lang, "AI so‘rovlar limiti vaqtincha tugadi. Birozdan so‘ng qayta urinib ko‘ring.", "Лимит AI временно исчерпан. Попробуйте позже.", "AI limit reached for now. Please try again shortly.");
+  if (m === "AI_TIMEOUT") return L(lang, "AI hozir band, javob kechikdi. Bir daqiqadan so‘ng qayta urinib ko‘ring.", "AI сейчас занят. Попробуйте через минуту.", "The AI is busy. Try again in a minute.");
+  if (/^AI_/.test(m)) return L(lang, "Tahlilni hozir bajarib bo‘lmadi. Qayta urinib ko‘ring.", "Сейчас не удалось выполнить анализ. Попробуйте ещё раз.", "The analysis failed. Please try again.");
+  return require("./safe-doc-parse").userMessage ? require("./safe-doc-parse").userMessage(m) : L(lang, "Faylni o‘qib bo‘lmadi.", "Не удалось прочитать файл.", "Could not read the file.");
+}
+
+async function handle(req, res, pathname, lang, url, deps) {
+  lang = LANGS.includes(lang) ? lang : "uz";
+  const html = (code, body) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(require("./pwa").inject(body)); return true; };
+  const metrics = require("./admin-metrics");
+  const isDec = pathname === DEC.path, isCon = pathname === CON.path;
+  if ((isDec || isCon) && req.method === "GET") { metrics.bump(isDec ? "insight:decision_page" : "insight:contract_page"); return html(200, isDec ? decisionForm(lang) : contractForm(lang)); }
+  const form = isDec ? decisionForm : contractForm;
+  if ((isDec || isCon) && req.method === "POST") {
+    if (require("./request-limits").limited(req, "upload")) { res.setHeader("Retry-After", "600"); return html(429, form(lang, L(lang, "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.", "Слишком много запросов. Попробуйте через 10 минут.", "Too many requests. Try again in 10 minutes."))); }
+    let input;
+    try { input = await ins.readUpload(req, ["text", "consent", "received"]); } catch (e) { return html(400, form(lang, errorMessage(lang, e))); }
+    if (input.fields.consent !== "1") return html(400, form(lang, L(lang, "Davom etish uchun roziligingizni belgilang.", "Отметьте согласие, чтобы продолжить.", "Please tick the consent box.")));
+    let text;
+    try { text = (await ins.extract(input)).text; } catch (e) { return html(400, form(lang, errorMessage(lang, e))); }
+    if (String(text || "").trim().length < 80) return html(400, form(lang, input.upload && input.upload.ext === "pdf" ? L(lang, "PDF’dan matn olinmadi (skanerlangan bo‘lishi mumkin). Sahifani suratga olib, rasm sifatida yuklang.", "Из PDF не извлечён текст (возможно, скан). Сфотографируйте страницу и загрузите фото.", "No text in the PDF (maybe a scan). Upload a photo of the page instead.") : L(lang, "Hujjat matni juda qisqa yoki o‘qilmadi.", "Текст слишком короткий или не прочитан.", "The text is too short or unreadable.")));
+    try {
+      if (isDec) {
+        const out = await ins.analyzeDecision(text, lang);
+        if (!out.analysis.isDecision) return html(200, form(lang, L(lang, "Bu sud qarori yoki hukmga o‘xshamaydi. Shartnoma bo‘lsa — «Shartnomani tekshirish» bo‘limidan foydalaning.", "Это не похоже на судебное решение. Если это договор — используйте «Проверку договора».", "This does not look like a court decision. For a contract, use the contract check.")));
+        const received = /^\d{4}-\d{2}-\d{2}$/.test(String(input.fields.received || "")) ? input.fields.received : "";
+        const token = ins.stash({ analysis: out.analysis, redacted: out.redacted, restoreMap: out.restoreMap, lang });
+        metrics.bump("insight:decision_done" + (out.analysis.rule ? ":" + out.analysis.rule.id : ""));
+        return html(200, decisionResult(lang, out.analysis, token, received));
+      }
+      const c = await ins.analyzeContract(text, lang);
+      if (!c.isContract) return html(200, form(lang, L(lang, "Bu shartnomaga o‘xshamaydi. Sud qarori bo‘lsa — «Sud qarori keldi» bo‘limidan foydalaning.", "Это не похоже на договор. Если это решение суда — используйте «Пришло решение суда».", "This does not look like a contract. For a court decision, use the decision helper.")));
+      metrics.bump("insight:contract_done");
+      return html(200, contractResult(lang, c));
+    } catch (e) { console.error("INSIGHT", e && e.message); return html(502, form(lang, errorMessage(lang, e))); }
+  }
+  if (pathname === "/qaror/shikoyat" && req.method === "POST") {
+    const f = await deps.readForm(req);
+    const entry = ins.unstash(f.token);
+    if (!entry) return html(410, decisionForm(lang, L(lang, "Sessiya muddati tugadi (1 soat). Qarorni qayta yuklang.", "Сессия истекла (1 час). Загрузите решение снова.", "The session expired (1 hour). Upload the decision again.")));
+    try {
+      const text = await ins.appealDraft(entry, f.reasons, lang);
+      const buf = await render.docx(text);
+      metrics.bump("insight:appeal_docx");
+      res.writeHead(200, { "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Content-Disposition": 'attachment; filename="VERIUS_shikoyat_loyihasi.docx"', "Cache-Control": "no-store" });
+      res.end(buf);
+      return true;
+    } catch (e) { return html(502, decisionForm(lang, errorMessage(lang, e))); }
+  }
+  return false;
+}
+
+module.exports = { handle, decisionResult, contractResult, deadlineCard };

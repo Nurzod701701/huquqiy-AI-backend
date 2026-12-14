@@ -187,9 +187,9 @@ function create(deps) {
       const shown = f.kind === "multi" ? v : f.kind === "select" ? ((f.options || []).find(o => o[0] === v) || [v, { uz: v }])[1][lang] || v : v;
       lines.push(`• <b>${esc(f.label[lang] || f.label.uz)}</b>: ${esc(String(shown).slice(0, 300))}${String(shown).length > 300 ? "…" : ""}`);
     }
-    lines.push("", L(lang, "🔒 Tayyorlash uchun ma’lumotlar Google Gemini AI’ga yuboriladi; F.I.Sh., manzil, telefon va raqamlar yashiriladi va faqat tayyor hujjatda tiklanadi. Hujjat saqlanmaydi.",
-      "🔒 Для подготовки данные отправляются в Google Gemini AI; Ф.И.О., адреса, телефоны и номера скрываются и восстанавливаются только в готовом документе. Документ не сохраняется.",
-      "🔒 To prepare it the data goes to Google Gemini AI; names, addresses, phones and numbers are masked and restored only in the final document. Nothing is stored."));
+    lines.push("", L(lang, "🔒 Tayyorlash uchun ma’lumotlar Google Gemini AI’ga yuboriladi; telefon, manzil, pasport, JShShIR va karta raqamlari yashiriladi va faqat tayyor hujjatda tiklanadi (ismlar yashirilmaydi). Hujjat saqlanmaydi.",
+      "🔒 Для подготовки данные отправляются в Google Gemini AI; телефоны, адреса, паспортные данные, ПИНФЛ и номера карт скрываются и восстанавливаются только в готовом документе (имена не скрываются). Документ не сохраняется.",
+      "🔒 To prepare it the data goes to Google Gemini AI; phones, addresses, passport, PINFL and card numbers are masked and restored only in the final document (names are not). Nothing is stored."));
     return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: [[{ text: L(lang, "✅ Arizani tayyorlash", "✅ Подготовить иск", "✅ Prepare the claim"), callback_data: "cg" }], [{ text: L(lang, "🔁 Qaytadan to‘ldirish", "🔁 Заполнить заново", "🔁 Start over"), callback_data: "cr0" }, { text: L(lang, "❌ Bekor", "❌ Отмена", "❌ Cancel"), callback_data: "cx" }]] } });
   }
 
