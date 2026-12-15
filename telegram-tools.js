@@ -146,7 +146,12 @@ function create(deps) {
     lines.push("", "<i>" + L(lang, "AI tahlili — huquqiy maslahat o‘rnini bosmaydi.", "AI-анализ — не заменяет консультацию.", "AI analysis — not legal advice.") + "</i>");
     s.tool = { kind: "decision", await: null, token: ins.stash({ analysis: a, redacted: out.redacted, restoreMap: out.restoreMap, lang }) };
     const rows = [[{ text: L(lang, "📝 Shikoyat loyihasi (Word)", "📝 Проект жалобы (Word)", "📝 Appeal draft (Word)"), callback_data: "tl:appeal" }]];
-    if (ics) rows.push([{ text: L(lang, "📅 Kalendarga qo‘shish", "📅 В календарь", "📅 Add to calendar"), url: ics }]);
+    if (ics) {
+      const c = deadlines.computeDeadline(a.rule, a.decisionDate), R = require("./telegram-reminders");
+      const b = c.ok && R.dueMs(c.safe.y, c.safe.m, c.safe.d) > Date.now() && R.button(lang, R.buttonData(a.rule.id, c.safe.y, c.safe.m, c.safe.d));
+      if (b) rows.push(b);
+      rows.push([{ text: L(lang, "📅 Kalendarga qo‘shish", "📅 В календарь", "📅 Add to calendar"), url: ics }]);
+    }
     rows.push([{ text: L(lang, "⚖️ Boshqa qaror", "⚖️ Другое решение", "⚖️ Another decision"), callback_data: "tl:decision" }]);
     return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
   }
