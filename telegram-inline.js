@@ -49,10 +49,13 @@ function build(query, lang, ctx) {
 }
 
 async function answer(inlineQuery, ctx) {
-  const lang = /^ru/.test(String(inlineQuery.from && inlineQuery.from.language_code || "")) ? "ru" : "uz";
+  // Same rule as the chat: the language chosen in the bot (/til), else
+  // Uzbek — not the Telegram app language (many Uzbek users run it in Russian).
+  let lang = "uz";
+  try { const p = await metrics.tgProfile(inlineQuery.from && inlineQuery.from.id); if (p && ["uz", "ru", "en"].includes(p.lang)) lang = p.lang; } catch (e) {}
   const results = build(inlineQuery.query, lang, ctx);
   metrics.bump("tg:inline:" + (results[0] ? results[0].id : "none"));
-  return ctx.tg("answerInlineQuery", { inline_query_id: inlineQuery.id, results, cache_time: 300, is_personal: false });
+  return ctx.tg("answerInlineQuery", { inline_query_id: inlineQuery.id, results, cache_time: 300, is_personal: true });
 }
 
 module.exports = { build, answer };

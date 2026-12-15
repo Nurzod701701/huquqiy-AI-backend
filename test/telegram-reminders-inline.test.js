@@ -60,10 +60,12 @@ test("bot: save a reminder from the deadline calculator, receive it, list and de
 
     // inline works without registration
     sent.length = 0;
-    await post({ inline_query: { id: "iq1", from: { id: 5, language_code: "uz" }, query: "aliment 6000000 2", offset: "" } });
+    await post({ inline_query: { id: "iq1", from: { id: 5, language_code: "ru" }, query: "aliment 6000000 2", offset: "" } });
     const ans = await waitFor(x => x.method === "answerInlineQuery");
     assert.equal(ans.body.inline_query_id, "iq1");
     assert.equal(ans.body.results[0].id, "al2");
+    assert.match(ans.body.results[0].title, /^💰 Aliment:/, "Uzbek by default even with a Russian Telegram app");
+    assert.equal(ans.body.is_personal, true, "answers follow each user's language");
 
     await msg("/start"); await waitFor(x => /Assalomu/.test(x.body.text || ""));
     await cb("ok"); await waitFor(x => /Ismingiz/.test(x.body.text || ""));
