@@ -513,7 +513,7 @@ async function handleUpdate(update, deps) {
     const startArg = c === "start" ? (text.split(/\s+/)[1] || "") : "";
     if (c === "admin" || /^adm_[A-Za-z0-9]{8}$/.test(startArg)) {
       const arg = c === "admin" ? (text.split(/\s+/)[1] || "") : startArg.slice(4);
-      if (!arg) return send(chatId, (await isAdminChat(chatId)) ? "✅ Bu chat VERIUS admini sifatida ulangan.\n/stat — bugungi raqamlar\n/holat — tizim holati\n/admin_off — uzish" : "Admin sifatida ulanish uchun verius.uz/admin/telegram sahifasidan bir martalik kod oling va shunday yuboring:\n<code>/admin KOD</code>");
+      if (!arg) return send(chatId, (await isAdminChat(chatId)) ? "✅ Bu chat VERIUS admini sifatida ulangan.\n/stat — bugungi raqamlar\n/holat — tizim holati\n/qonun — LexUZ o‘zgarishlarini hozir tekshirish\n/admin_off — uzish" : "Admin sifatida ulanish uchun verius.uz/admin/telegram sahifasidan bir martalik kod oling va shunday yuboring:\n<code>/admin KOD</code>");
       const ok = admin.consumeLinkCode(chatId, arg);
       if (ok === "limited") return send(chatId, "Juda ko‘p noto‘g‘ri urinish. 1 soatdan keyin qayta urinib ko‘ring.");
       if (!ok) return send(chatId, "Kod noto‘g‘ri yoki muddati o‘tgan. Admin paneldan yangi kod oling.");
@@ -545,6 +545,13 @@ async function handleUpdate(update, deps) {
     if (c === "start" || c === "help" || c === "menu") { s.wizard = null; await send(chatId, t.welcome, { reply_markup: mainKeyboard(s.lang) }); if (!s.consent) await send(chatId, t.consent, { reply_markup: { inline_keyboard: [[{ text: t.agree, callback_data: "ok" }]] } }); return; }
     if (c === "yangi" || c === "new" || c === "reset") { s.history = []; s.wizard = null; return send(chatId, t.reset, { reply_markup: mainKeyboard(s.lang) }); }
     if (c === "til" || c === "lang" || c === "language") return openSection("lang", chatId, s, deps);
+    if (c === "qonun") {
+      // admin: run the LexUZ change check now
+      if (!(await isAdminChat(chatId))) return send(chatId, "Bu buyruq faqat VERIUS admini uchun.");
+      await send(chatId, "⏳ LexUZ’dagi moddalar tekshirilmoqda (bir necha daqiqa)…");
+      const r = await require("./law-digest").runAndNotify({ send, admins: () => metrics.tgAdmins() });
+      return send(chatId, "📰 Tekshirildi: " + r.checked + " ta modda" + (r.recorded ? ", birinchi marta yozib olindi: " + r.recorded : "") + ". O‘zgarishlar: " + r.changes.length + ".");
+    }
     if (c === "eslatmalar" || c === "reminders") return require("./telegram-reminders").showList(chatId, s.lang, send);
     if (COMMAND_KEY[c]) return openSection(COMMAND_KEY[c], chatId, s, deps);
   }
@@ -642,7 +649,8 @@ async function handleCallback(cq, deps) {
     return send(chatId, r.askAge);
   }
   if (data.startsWith("sos:")) return sosMode(deps).callback(chatId, s, data);
-  if (!s.registered && !data.startsWith("l:") && !data.startsWith("adm:")) { await send(chatId, r.needReg); return regConsent(chatId, s); }
+  if (!s.registered && !data.startsWith("l:") && !data.startsWith("adm:") && !data.startsWith("ld:")) { await send(chatId, r.needReg); return regConsent(chatId, s); }
+  if (/^ld:/.test(data)) return require("./law-digest").decide(chatId, data, { send, isAdminChat, startBroadcast });
   if (data === "adm:off" || data === "adm:keep") {
     if (!(await isAdminChat(chatId))) return;
     if (data === "adm:keep") return send(chatId, "✅ Admin ulangan holda qoldi.");
@@ -746,6 +754,7 @@ async function setup() {
   admin.startDaily();
   require("./telegram-sos").startReminders(send);
   require("./telegram-reminders").start(send);
+  require("./law-digest").start({ send, admins: () => metrics.tgAdmins() });
   const r = await tg("setWebhook", { url: `${PUBLIC_URL()}/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query", "inline_query"], drop_pending_updates: false, max_connections: 20 });
   // One Uzbek menu for everyone (Telegram app language does not switch it).
   await tg("setMyCommands", { commands: T.uz.commands.map(([command, description]) => ({ command, description })) });

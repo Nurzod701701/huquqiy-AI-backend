@@ -31,7 +31,8 @@ const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference monitor; +https:
 
 async function fetchDoc(doc) {
   let lastErr;
-  for (const u of [`https://lex.uz/mact/-${doc}`, `https://lex.uz/acts/-${doc}`, `https://lex.uz/docs/-${doc}`]) {
+  const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
+  for (const u of [`${base}/mact/-${doc}`, `${base}/acts/-${doc}`, `${base}/docs/-${doc}`]) {
     try {
       const r = await fetch(u, { headers: UA });
       const html = await r.text();
@@ -180,4 +181,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e); process.exitCode = 1; });
-module.exports = { parseArticles, compare, report, hash, norm, DOCS };
+module.exports = { parseArticles, compare, report, hash, norm, DOCS, loadLaw, LAW_NAMES };
