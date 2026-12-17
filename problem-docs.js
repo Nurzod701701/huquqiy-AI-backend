@@ -1,0 +1,309 @@
+"use strict";
+// Documents for the problems citizens meet most often (2025 statistics:
+// 1.5M court orders, 690k administrative cases, 53.7k consumer complaints,
+// ~70k alimony appeals, cyber fraud ≈ half of all crimes, unpaid wages).
+// Rules read on LexUZ on 2026-12-17:
+//   FPK (lex.uz/docs/-3517337) 171 cases for a court order; 179 copy sent to
+//     the debtor; 180 in force 10 days after issue; 181 debtor’s objection
+//     within 10 days of receiving the copy — the judge cancels the order and
+//     the claimant may sue in ordinary proceedings
+//   MJtK (lex.uz/docs/-97664) 314 who may complain; 315 to the higher body or
+//     the district criminal court, through the deciding body or directly; no
+//     state fee; 316 ten days from receiving the copy (not for court rulings)
+//   MK (lex.uz/docs/-6257288) 253 pay at least twice a month; 333 late pay
+//     compensation (10% of the CBU refinancing rate) regardless of fault;
+//     554 labour disputes commission — 6 months; 560 court — 6 months
+//     (3 months for reinstatement)
+//   OK (lex.uz/docs/-104720) 139 alimony debt collected from pay, accounts,
+//     property; 3-year limit unless the payer is at fault; 140 debt fixed by
+//     the state enforcement officer, at the national average wage if the
+//     payer had no income; 142 penalty 0.1% a day under a court decision
+//   JK (lex.uz/docs/-111453) 122 evading child support (2+ months after an
+//     administrative penalty); 168 fraud; 169 theft
+//   JPK (lex.uz/docs/-111460) 329 crime reports decided at once or within
+//     10 days (up to 1 month); 330 possible decisions
+//   Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun
+//     (lex.uz/docs/-4704) 13 rights when a defective good is sold (warranty /
+//     6 months); 14 replacement in 7 days (20 with a check), 1% a day;
+//     16 price cut or refund; 19 services — defects fixed within 20 days, 1%
+//     a day; 21 unfair terms void; 22 moral damage; 29 no state fee in court
+module.exports = function problemDocs(h) {
+  const { T, v, ymd, money, groupDigits, uzWords, person, PLACE, DATE, BLANK } = h;
+  const sum = (x) => { const a = money(x); return a ? groupDigits(a) : BLANK; };
+  const words = (x) => { const a = money(x); return a ? " (" + uzWords(a) + ")" : ""; };
+  const end = (x) => { const s = v(x); return /[.!?…»"]$/.test(s) ? s : s + "."; };
+  const cap = (x) => String(x).replace(/^./, (c) => c.toUpperCase());
+  const pick = (map, key, lang) => { const o = map[key] || map.other || {}; return lang === "ru" ? o.ru || o.uz || "" : o.uz || ""; };
+  const sign = (x, name, lang) => `${lang === "ru" ? "Дата" : "Sana"}: ${ymd(x.date) || BLANK}          ${v(name)}          ${lang === "ru" ? "подпись" : "imzo"}: ${BLANK}`;
+
+  const ORDER_REASONS = {
+    paid: { uz: "qarz men tomonimdan to‘langan", ru: "задолженность мной погашена" },
+    wrong_amount: { uz: "undirilayotgan summa noto‘g‘ri hisoblangan", ru: "сумма рассчитана неверно" },
+    not_mine: { uz: "bu qarzdorlik menga tegishli emas (xizmatdan foydalanmaganman yoki shartnoma tuzmaganman)", ru: "задолженность ко мне не относится (услугой не пользовался(ась) или договор не заключал(а))" },
+    dispute: { uz: "talab bo‘yicha huquq to‘g‘risida nizo mavjud", ru: "по требованию имеется спор о праве" },
+    other: { uz: "talabga roziligim yo‘q", ru: "с требованием не согласен(на)" }
+  };
+  const ADM_REQUEST = {
+    cancel: { uz: "qarorni bekor qilib, ish yuritishni tugatishingizni", ru: "отменить постановление и прекратить производство по делу" },
+    change: { uz: "qarorni o‘zgartirib, yengilroq jazo tayinlashingizni", ru: "изменить постановление и назначить более мягкое взыскание" }
+  };
+  const CONSUMER_DEMAND = {
+    replace: { uz: "tovarni ayni shunday maqbul sifatli tovarga almashtirib berishingizni", ru: "заменить товар на аналогичный товар надлежащего качества" },
+    redo: { uz: "ishni (xizmatni) bepul qayta bajarishingizni", ru: "безвозмездно повторно выполнить работу (оказать услугу)" },
+    repair: { uz: "nuqsonlarni bepul bartaraf etishingizni", ru: "безвозмездно устранить недостатки" },
+    discount: { uz: "narxni nuqsonga mutanosib ravishda kamaytirib, farqni qaytarishingizni", ru: "соразмерно уменьшить цену и вернуть разницу" },
+    refund: { uz: "shartnomani bekor qilib, to‘langan pulni qaytarishingizni va ko‘rilgan zararni qoplashingizni", ru: "расторгнуть договор, вернуть уплаченную сумму и возместить убытки" }
+  };
+  const FRAUD_KIND = {
+    card: { uz: "bank kartamdan mening ruxsatimsiz pul yechib olindi", ru: "с моей банковской карты без моего согласия списаны деньги" },
+    online: { uz: "internet orqali tovar yoki xizmat uchun oldindan pul to‘ladim, biroq tovar berilmadi (xizmat ko‘rsatilmadi)", ru: "я оплатил(а) товар или услугу через интернет, но товар не передан (услуга не оказана)" },
+    call: { uz: "o‘zini bank yoki boshqa tashkilot xodimi deb tanishtirgan shaxs meni aldab, pulimni qo‘lga kiritdi", ru: "лицо, представившееся сотрудником банка или иной организации, обманом завладело моими деньгами" },
+    loan: { uz: "mening nomimga ruxsatimsiz kredit (qarz) rasmiylashtirildi", ru: "на моё имя без моего согласия оформлен кредит (заём)" },
+    other: { uz: "meni aldab, pulimni (mol-mulkimni) qo‘lga kiritishdi", ru: "обманом завладели моими деньгами (имуществом)" }
+  };
+
+  return {
+    "sud-buyrugiga-etiroz": {
+      title: T("Sud buyrug‘iga e’tiroz", "Возражение на судебный приказ", "Objection to a court order"),
+      seo: T("Sud buyrug‘iga e’tiroz namunasi — kommunal qarz, qarz, ish haqi bo‘yicha buyruqni bekor qilish", "Возражение на судебный приказ — образец, отмена приказа (Узбекистан)", "Objection to a court order template (Uzbekistan)"),
+      intro: T("Sud buyrug‘i sizni chaqirmasdan chiqariladi: kommunal va aloqa qarzlari, yozma bitim bo‘yicha qarz, ish haqi, aliment, ijara to‘lovi va boshqalar (FPK 171-modda). Agar talabga rozi bo‘lmasangiz, buyruq nusxasini olgan kundan 10 kun ichida buyruqni bergan sudga e’tiroz yuboring — sudya buyruqni bekor qiladi (FPK 181-modda).",
+        "Судебный приказ выносится без вызова сторон: коммунальные долги и связь, долг по письменной сделке, зарплата, алименты, аренда и др. (ст. 171 ГПК). Если вы не согласны, в течение 10 дней со дня получения копии направьте возражение в суд, вынесший приказ, — судья отменит приказ (ст. 181 ГПК).",
+        "A court order is issued without hearing you (utility debts, written-deal debts, wages, alimony, rent — CPC art. 171). If you disagree, send an objection to the court within 10 days of receiving the copy and the judge cancels the order (art. 181)."),
+      tips: [T("Muddat — buyruq nusxasini olgan kundan 10 kun. O‘tib ketsa, buyruq kuchga kiradi va ijroga yuboriladi (FPK 180-modda).", "Срок — 10 дней со дня получения копии приказа. Иначе приказ вступает в силу и направляется на исполнение (ст. 180 ГПК)."),
+        T("E’tirozni sud devonxonasiga topshiring va nusxangizga qabul belgisini qo‘ydiring yoki xabarnomali buyurtma xat bilan yuboring.", "Сдайте возражение в канцелярию суда с отметкой о принятии на вашем экземпляре или отправьте заказным письмом с уведомлением."),
+        T("Buyruq bekor qilingach, undiruvchi oddiy da’vo bilan sudga murojaat qilishi mumkin — to‘lov kvitansiyalari va boshqa dalillarni saqlang.", "После отмены приказа взыскатель может подать обычный иск — сохраните квитанции и другие доказательства.")],
+      law: [["fpk", "181"], ["fpk", "180"], ["fpk", "171"]],
+      fields: [
+        { name: "court", kind: "input", required: true, label: T("Buyruqni bergan sud nomi", "Суд, вынесший приказ", "Court that issued the order"), hint: T("Buyruq nusxasida yozilgan, masalan: Yunusobod tumanlararo fuqarolik ishlari bo‘yicha sudi", "Указан в копии приказа") },
+        { name: "case_no", kind: "input", required: true, label: T("Ish (buyruq) raqami", "Номер дела (приказа)", "Case number") },
+        { name: "order_date", kind: "date", required: true, label: T("Buyruq chiqarilgan sana", "Дата вынесения приказа", "Date of the order") },
+        { name: "received", kind: "date", required: true, label: T("Buyruq nusxasini olgan sanangiz", "Дата получения вами копии приказа", "Date you received the copy"), today: true },
+        ...person("debtor", T("Siz (qarzdor)", "Вы (должник)", "You (debtor)")),
+        { name: "debtor_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "claimant", kind: "input", required: true, label: T("Undiruvchi (kim talab qilyapti: tashkilot yoki shaxs)", "Взыскатель (организация или лицо)", "Claimant") },
+        { name: "amount", kind: "money", required: false, label: T("Buyruqdagi summa (so‘mda)", "Сумма по приказу (в сумах)", "Amount in the order (UZS)") },
+        { name: "reason", kind: "select", required: true, label: T("Nega rozi emassiz?", "Почему вы не согласны?", "Why do you disagree?"), options: [["paid", T("Qarzni to‘laganman", "Долг уже оплачен")], ["wrong_amount", T("Summa noto‘g‘ri hisoblangan", "Сумма рассчитана неверно")], ["not_mine", T("Bu qarz menga tegishli emas", "Это не мой долг")], ["dispute", T("Talab bo‘yicha nizo bor", "Есть спор по требованию")], ["other", T("Boshqa sabab", "Другая причина")]] },
+        { name: "facts", kind: "area", required: true, check: "detail", label: T("Qisqacha tushuntirish (nima bo‘lgan, qachon to‘lagansiz va h.k.)", "Кратко поясните обстоятельства", "Explain briefly") },
+        { name: "evidence", kind: "input", required: false, label: T("Ilova qilinadigan dalillar (kvitansiya, ma’lumotnoma, shartnoma)", "Прилагаемые доказательства (квитанции, справки, договор)", "Evidence attached") },
+        PLACE, DATE],
+      build(x, lang) {
+        if (lang === "ru") return [`${v(x.court)}`, `Дело № ${v(x.case_no)}`, "", `Должник: ${v(x.debtor_name)}`, `адрес: ${v(x.debtor_address)}${x.debtor_phone ? ", тел.: " + x.debtor_phone : ""}`, `Взыскатель: ${v(x.claimant)}`, "", "ВОЗРАЖЕНИЕ", "относительно исполнения судебного приказа", "",
+          `Судебным приказом от ${ymd(x.order_date) || BLANK} по делу № ${v(x.case_no)} с меня в пользу ${v(x.claimant)} взыскано ${sum(x.amount)} сум. Копию приказа я получил(а) ${ymd(x.received) || BLANK}.`,
+          `С заявленным требованием я не согласен(на), поскольку ${pick(ORDER_REASONS, x.reason, "ru")}. ${x.facts ? end(x.facts) : ""}`.trim(),
+          "Согласно статье 181 Гражданского процессуального кодекса Республики Узбекистан должник вправе в десятидневный срок со дня получения копии судебного приказа направить в суд возражения, и в этом случае судья отменяет судебный приказ.", "",
+          "На основании изложенного ПРОШУ:", `1. Отменить судебный приказ от ${ymd(x.order_date) || BLANK} по делу № ${v(x.case_no)}.`, "2. Направить мне копию определения об отмене судебного приказа.", "",
+          "Приложение:", "1. Копия судебного приказа.", x.evidence ? `2. ${cap(end(x.evidence))}` : "2. ________________________", "", sign(x, x.debtor_name, "ru")];
+        return [`${v(x.court)}ga`, `Ish № ${v(x.case_no)}`, "", `Qarzdor: ${v(x.debtor_name)}`, `manzil: ${v(x.debtor_address)}${x.debtor_phone ? ", tel.: " + x.debtor_phone : ""}`, `Undiruvchi: ${v(x.claimant)}`, "", "E’TIROZ", "sud buyrug‘iga nisbatan", "",
+          `${ymd(x.order_date) || BLANK} dagi ${v(x.case_no)}-sonli sud buyrug‘i bilan mendan ${v(x.claimant)} foydasiga ${sum(x.amount)}${words(x.amount)} so‘m undirish belgilangan. Buyruq nusxasini ${ymd(x.received) || BLANK} da oldim.`,
+          `Ushbu talabga roziligim yo‘q, chunki ${pick(ORDER_REASONS, x.reason, "uz")}. ${x.facts ? end(x.facts) : ""}`.trim(),
+          "O‘zbekiston Respublikasi Fuqarolik protsessual kodeksining 181-moddasiga ko‘ra qarzdor sud buyrug‘ining ko‘chirma nusxasini olgan kundan e’tiboran o‘n kunlik muddatda e’tirozlarini sudga yuborishga haqli; bunday holda sudya sud buyrug‘ini bekor qiladi.", "",
+          "Yuqoridagilarga asosan SO‘RAYMAN:", `1. ${ymd(x.order_date) || BLANK} dagi ${v(x.case_no)}-sonli sud buyrug‘ini bekor qilishingizni.`, "2. Sud buyrug‘ini bekor qilish to‘g‘risidagi ajrim nusxasini menga yuborishingizni.", "",
+          "Ilova:", "1. Sud buyrug‘i nusxasi.", x.evidence ? `2. ${cap(end(x.evidence))}` : "2. ________________________", "", sign(x, x.debtor_name, "uz")];
+      }
+    },
+
+    "jarimaga-shikoyat": {
+      title: T("Jarimaga (ma’muriy qarorga) shikoyat", "Жалоба на штраф (постановление по административному делу)", "Complaint against a fine"),
+      seo: T("Jarimaga shikoyat namunasi — YHXX, ma’muriy jarima qarori ustidan shikoyat", "Жалоба на штраф — образец, обжалование постановления (Узбекистан)", "Complaint against an administrative fine (Uzbekistan)"),
+      intro: T("Jarima (ma’muriy jazo) haqidagi qaror ustidan yuqori turuvchi organga yoki jinoyat ishlari bo‘yicha tuman (shahar) sudiga shikoyat qilish mumkin (MJtK 315-modda). Muddat — qaror nusxasini olgan kundan 10 kun (MJtK 316-modda). Shikoyat uchun davlat boji to‘lanmaydi.",
+        "Постановление о штрафе (административном взыскании) можно обжаловать в вышестоящий орган или в районный (городской) суд по уголовным делам (ст. 315 КоАО). Срок — 10 дней со дня получения копии постановления (ст. 316 КоАО). Госпошлина не уплачивается.",
+        "A fine decision can be appealed to the higher body or the district criminal court (Administrative Code art. 315) within 10 days of receiving the copy (art. 316). No state fee."),
+      tips: [T("Shikoyatni qarorni chiqargan organ orqali yoki to‘g‘ridan-to‘g‘ri sudga berish mumkin; organ uni 3 sutkada ish bilan birga yuboradi (MJtK 315-modda).", "Жалобу можно подать через орган, вынесший постановление, или прямо в суд; орган направляет её с делом в течение 3 суток (ст. 315 КоАО)."),
+        T("Agar qarorni sud (tergov sudyasi) chiqargan bo‘lsa, bu tartib emas — apellyatsiya shikoyati beriladi. VERIUS’dagi “Sud qarori keldi” bo‘limidan foydalaning.", "Если постановление вынес суд (следственный судья), подаётся апелляционная жалоба — воспользуйтесь разделом «Пришло решение суда»."),
+        T("Uzrli sabab bilan muddat o‘tkazilgan bo‘lsa, shikoyatda muddatni tiklashni so‘rang va sababini yozing (MJtK 316-modda).", "Если срок пропущен по уважительной причине, попросите в жалобе его восстановить (ст. 316 КоАО).")],
+      law: [["mjtk", "314"], ["mjtk", "315"], ["mjtk", "316"]],
+      fields: [
+        { name: "to_mode", kind: "select", required: true, label: T("Shikoyat kimga?", "Куда подаёте жалобу?", "Where to?"), options: [["higher", T("Yuqori turuvchi organga (mansabdor shaxsga)", "В вышестоящий орган")], ["court", T("Jinoyat ishlari bo‘yicha tuman (shahar) sudiga", "В районный (городской) суд по уголовным делам")]] },
+        { name: "addressee", kind: "input", required: true, label: T("Organ yoki sud nomi", "Название органа или суда", "Body or court"), hint: T("Masalan: Toshkent shahar IIBB YHXB boshlig‘i yoki Mirzo Ulug‘bek tumani jinoyat ishlari bo‘yicha sudi", "Например: начальник УБДД ГУВД г. Ташкента") },
+        { name: "authority", kind: "input", required: true, label: T("Qarorni kim chiqargan (organ, lavozim, F.I.Sh.)", "Кто вынес постановление (орган, должность, Ф.И.О.)", "Who issued it") },
+        { name: "decision_no", kind: "input", required: true, label: T("Qaror raqami", "Номер постановления", "Decision number") },
+        { name: "decision_date", kind: "date", required: true, label: T("Qaror sanasi", "Дата постановления", "Decision date") },
+        { name: "received", kind: "date", required: true, today: true, label: T("Qaror nusxasini olgan sanangiz", "Дата получения копии", "Date you received the copy") },
+        { name: "article", kind: "input", required: false, label: T("MJtK moddasi (qarorda yozilgan)", "Статья КоАО (из постановления)", "Article of the Code") },
+        { name: "fine", kind: "money", required: false, label: T("Jarima summasi (so‘mda)", "Сумма штрафа (в сумах)", "Fine (UZS)") },
+        ...person("applicant", T("Siz", "Вы", "You")),
+        { name: "applicant_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "facts", kind: "area", required: true, check: "detail", label: T("Nega qaror noto‘g‘ri? (aslida nima bo‘lgan, qanday dalil bor)", "Почему постановление неправильное? (что было на самом деле, какие доказательства)", "Why is it wrong?") },
+        { name: "evidence", kind: "input", required: false, label: T("Dalillar (video, foto, guvohlar, hujjatlar)", "Доказательства (видео, фото, свидетели, документы)", "Evidence") },
+        { name: "request", kind: "select", required: true, label: T("Nimani so‘raysiz?", "Что вы просите?", "What do you ask?"), options: [["cancel", T("Qarorni bekor qilib, ishni tugatish", "Отменить постановление и прекратить дело")], ["change", T("Jazoni yengillashtirish", "Смягчить взыскание")]] },
+        PLACE, DATE],
+      build(x, lang) {
+        const art = x.article ? (lang === "ru" ? `, ст. ${x.article} КоАО` : `, MJtK ${x.article}-moddasi`) : "";
+        if (lang === "ru") return [`${v(x.addressee)}`, "", `от ${v(x.applicant_name)}`, `адрес: ${v(x.applicant_address)}${x.applicant_phone ? ", тел.: " + x.applicant_phone : ""}`, "", "ЖАЛОБА", "на постановление по делу об административном правонарушении", "",
+          `Постановлением ${v(x.authority)} № ${v(x.decision_no)} от ${ymd(x.decision_date) || BLANK}${art} на меня наложено административное взыскание${x.fine ? " в виде штрафа в размере " + sum(x.fine) + " сум" : ""}. Копию постановления я получил(а) ${ymd(x.received) || BLANK}.`,
+          `С постановлением не согласен(на) по следующим основаниям: ${end(x.facts)}`, x.evidence ? `Это подтверждается: ${x.evidence}.` : null,
+          "Согласно статьям 314–316 Кодекса Республики Узбекистан об административной ответственности лицо, в отношении которого вынесено постановление, вправе обжаловать его в течение десяти дней со дня получения копии; лицо, подавшее жалобу, освобождается от уплаты государственной пошлины.", "",
+          "На основании изложенного ПРОШУ:", `1. ${pick(ADM_REQUEST, x.request, "ru").replace(/^./, c => c.toUpperCase())} (постановление № ${v(x.decision_no)} от ${ymd(x.decision_date) || BLANK}).`, "2. Уведомить меня о месте и времени рассмотрения жалобы и направить копию принятого решения.", "",
+          "Приложение:", "1. Копия постановления.", x.evidence ? `2. ${cap(end(x.evidence))}` : "2. ________________________", "", sign(x, x.applicant_name, "ru")];
+        return [`${v(x.addressee)}ga`, "", `${v(x.applicant_name)}dan`, `manzil: ${v(x.applicant_address)}${x.applicant_phone ? ", tel.: " + x.applicant_phone : ""}`, "", "SHIKOYAT", "ma’muriy huquqbuzarlik to‘g‘risidagi ish bo‘yicha qaror ustidan", "",
+          `${v(x.authority)}ning ${ymd(x.decision_date) || BLANK} dagi ${v(x.decision_no)}-sonli qarori bilan${art ? " (" + art.slice(2) + ")" : ""} menga nisbatan ma’muriy jazo${x.fine ? " — " + sum(x.fine) + words(x.fine) + " so‘m jarima" : ""} qo‘llangan. Qaror nusxasini ${ymd(x.received) || BLANK} da oldim.`,
+          `Qaror bilan quyidagi sabablarga ko‘ra rozi emasman: ${end(x.facts)}`, x.evidence ? `Bu quyidagilar bilan tasdiqlanadi: ${x.evidence}.` : null,
+          "O‘zbekiston Respublikasi Ma’muriy javobgarlik to‘g‘risidagi kodeksining 314–316-moddalariga ko‘ra o‘ziga nisbatan qaror chiqarilgan shaxs qaror nusxasini olgan kundan e’tiboran o‘n kun ichida shikoyat berishga haqli; shikoyat bergan shaxs davlat boji to‘lashdan ozod etiladi.", "",
+          "Yuqoridagilarga asosan SO‘RAYMAN:", `1. ${v(x.decision_no)}-sonli ${ymd(x.decision_date) || BLANK} dagi ${pick(ADM_REQUEST, x.request, "uz")}.`, "2. Shikoyat ko‘riladigan joy va vaqt haqida meni xabardor qilishingizni hamda qabul qilingan qaror nusxasini yuborishingizni.", "",
+          "Ilova:", "1. Qaror nusxasi.", x.evidence ? `2. ${cap(end(x.evidence))}` : "2. ________________________", "", sign(x, x.applicant_name, "uz")];
+      }
+    },
+
+    "ish-haqi-talabnomasi": {
+      title: T("Ish haqini to‘lash to‘g‘risida talabnoma", "Требование о выплате заработной платы", "Demand for unpaid wages"),
+      seo: T("Ish haqi berilmayapti — ish beruvchiga talabnoma namunasi (MK 333-modda kompensatsiya bilan)", "Не выплачивают зарплату — требование работодателю (ст. 333 ТК)", "Unpaid wages demand letter (Uzbekistan)"),
+      intro: T("Ish haqi har yarim oyda kamida bir marta to‘lanishi shart (MK 253-modda). Kechiktirilgan har bir kun uchun ish beruvchi — aybi bor-yo‘qligidan qat’i nazar — pulli kompensatsiya to‘laydi (MK 333-modda). Talabnoma ish beruvchiga yoziladi; natija bo‘lmasa, Davlat mehnat inspeksiyasi, mehnat nizolari komissiyasi yoki sud.",
+        "Зарплата выплачивается не реже двух раз в месяц (ст. 253 ТК). За каждый день задержки работодатель независимо от вины выплачивает денежную компенсацию (ст. 333 ТК). Требование адресуется работодателю; если не поможет — Государственная инспекция труда, комиссия по трудовым спорам или суд.",
+        "Wages are paid at least twice a month (Labour Code art. 253). For each day of delay the employer pays compensation regardless of fault (art. 333)."),
+      tips: [T("Talabnomani ikki nusxada tayyorlang: biri ish beruvchiga, ikkinchisiga qabul qilinganini yozdirib oling.", "Подготовьте два экземпляра: один работодателю, на втором — отметка о получении."),
+        T("Muddat: mehnat nizolari komissiyasiga ham, sudga ham — huquq buzilganini bilgan kundan 6 oy (MK 554, 560-moddalar).", "Срок: в комиссию по трудовым спорам и в суд — 6 месяцев со дня, когда узнали о нарушении (ст. 554, 560 ТК)."),
+        T("Hisoblangan, lekin to‘lanmagan ish haqi uchun sudga sud buyrug‘i berish to‘g‘risida ariza bilan ham murojaat qilish mumkin (FPK 171-modda 5-band); mehnat nizolarida xodim davlat boji to‘lamaydi.", "По начисленной, но невыплаченной зарплате можно обратиться в суд с заявлением о выдаче судебного приказа (п. 5 ст. 171 ГПК); работник госпошлину не платит.")],
+      law: [["mehnat", "253"], ["mehnat", "333"], ["mehnat", "560"], ["fpk", "171"]],
+      fields: [
+        { name: "employer", kind: "input", required: true, label: T("Ish beruvchi (tashkilot nomi)", "Работодатель (наименование)", "Employer") },
+        { name: "director", kind: "input", required: false, label: T("Rahbar lavozimi va F.I.Sh.", "Должность и Ф.И.О. руководителя", "Head’s title and name") },
+        ...person("employee", T("Siz (xodim)", "Вы (работник)", "You (employee)")),
+        { name: "position", kind: "input", required: true, label: T("Lavozimingiz", "Ваша должность", "Your position") },
+        { name: "status", kind: "select", required: true, label: T("Hozir ishlayapsizmi?", "Вы сейчас работаете?", "Still employed?"), options: [["working", T("Ha, ishlayapman", "Да, работаю")], ["left", T("Ishdan bo‘shaganman, hisob-kitob qilinmagan", "Уволился(ась), расчёт не произведён")]] },
+        { name: "period", kind: "input", required: true, label: T("Qaysi davr uchun to‘lanmagan", "За какой период не выплачено", "Unpaid period"), hint: T("Masalan: 2026-yil sentabr–noyabr", "Например: сентябрь–ноябрь 2026 г.") },
+        { name: "amount", kind: "money", required: true, label: T("To‘lanmagan summa (so‘mda)", "Невыплаченная сумма (в сумах)", "Unpaid amount (UZS)") },
+        { name: "due", kind: "date", required: true, label: T("Birinchi kechiktirilgan to‘lov kuni", "Дата первой задержанной выплаты", "First missed payday") },
+        { name: "payment_details", kind: "input", required: false, label: T("Qayerga to‘lash (karta yoki hisob raqami)", "Куда перечислить (карта или счёт)", "Where to pay") },
+        PLACE, DATE],
+      build(x, lang) {
+        const left = x.status === "left";
+        if (lang === "ru") return [`${v(x.employer)}`, x.director ? `${x.director}` : null, `от ${v(x.position)} ${v(x.employee_name)}`, `адрес: ${v(x.employee_address)}`, "", "ТРЕБОВАНИЕ", "о выплате заработной платы", "",
+          `${left ? "Со мной расторгнут трудовой договор, однако окончательный расчёт не произведён. " : ""}Мне не выплачена заработная плата за ${v(x.period)} в сумме ${sum(x.amount)} сум. Выплата задерживается с ${ymd(x.due) || BLANK}.`,
+          "Согласно статье 253 Трудового кодекса Республики Узбекистан заработная плата выплачивается не реже чем раз в полмесяца, а согласно статье 333 Трудового кодекса при нарушении срока выплаты работодатель обязан выплатить её с денежной компенсацией за каждый день задержки, независимо от наличия своей вины.", "",
+          "ТРЕБУЮ:", `1. Выплатить задолженность по заработной плате в сумме ${sum(x.amount)} сум в течение 5 рабочих дней с момента получения настоящего требования${x.payment_details ? " на: " + x.payment_details : ""}.`,
+          `2. Выплатить денежную компенсацию за задержку с ${ymd(x.due) || BLANK} по день фактического расчёта (ст. 333 ТК).`, "3. Выдать расчётный лист с расшифровкой начислений и удержаний (ст. 253 ТК).", "",
+          "В случае невыполнения требования я обращусь в Государственную инспекцию труда, комиссию по трудовым спорам или в суд.", "", sign(x, x.employee_name, "ru"), "", "Требование получено: «___» ________ 20__ г., ______________ (подпись, Ф.И.О.)"];
+        return [`${v(x.employer)}`, x.director ? `${x.director}ga` : null, `${v(x.position)} ${v(x.employee_name)}dan`, `manzil: ${v(x.employee_address)}`, "", "TALABNOMA", "ish haqini to‘lash to‘g‘risida", "",
+          `${left ? "Men bilan mehnat shartnomasi bekor qilingan, biroq to‘liq hisob-kitob qilinmagan. " : ""}Menga ${v(x.period)} uchun ${sum(x.amount)}${words(x.amount)} so‘m ish haqi to‘lanmagan. To‘lov ${ymd(x.due) || BLANK} dan beri kechiktirilmoqda.`,
+          "O‘zbekiston Respublikasi Mehnat kodeksining 253-moddasiga ko‘ra ish haqi har yarim oyda bir martadan kam bo‘lmagan muddatda to‘lanadi, 333-moddasiga ko‘ra esa to‘lov muddati buzilganda ish beruvchi uni kechiktirilgan har bir kun uchun pulli kompensatsiya bilan birga to‘lashi shart; bu majburiyat ish beruvchining aybi bor-yo‘qligidan qat’i nazar yuzaga keladi.", "",
+          "TALAB QILAMAN:", `1. ${sum(x.amount)} so‘m ish haqi qarzini ushbu talabnoma olingan kundan boshlab 5 ish kuni ichida to‘lashingizni${x.payment_details ? " (rekvizitlar: " + x.payment_details + ")" : ""}.`,
+          `2. ${ymd(x.due) || BLANK} dan haqiqiy hisob-kitob kunigacha kechiktirilgan har bir kun uchun pulli kompensatsiya to‘lashingizni (MK 333-modda).`, "3. Hisoblashlar va ushlab qolishlar ko‘rsatilgan hisob varaqasini berishingizni (MK 253-modda).", "",
+          "Talabim bajarilmasa, Davlat mehnat inspeksiyasiga, mehnat nizolari bo‘yicha komissiyaga yoki sudga murojaat qilaman.", "", sign(x, x.employee_name, "uz"), "", "Talabnoma qabul qilindi: «___» ________ 20__ y., ______________ (imzo, F.I.Sh.)"];
+      }
+    },
+
+    "aliment-mib-ariza": {
+      title: T("Aliment qarzi bo‘yicha MIBga ariza", "Заявление в Бюро принудительного исполнения о долге по алиментам", "Alimony debt application to the enforcement bureau"),
+      seo: T("Aliment to‘lanmayapti — Majburiy ijro byurosiga ariza namunasi (qarzni hisoblash va undirish)", "Не платят алименты — заявление в БПИ (расчёт и взыскание долга)", "Alimony not paid — application to the enforcement bureau (Uzbekistan)"),
+      intro: T("Aliment sud qarori, sud buyrug‘i yoki notarial kelishuvga qaramay to‘lanmayotgan bo‘lsa, Majburiy ijro byurosiga (davlat ijrochisiga) ariza bering. Qarz miqdorini davlat ijrochisi belgilaydi; qarzdor ishlamagan bo‘lsa — O‘zbekistondagi o‘rtacha oylik ish haqi bo‘yicha (OK 140-modda). Qarz ish haqi, bankdagi mablag‘ va mol-mulkdan undiriladi (OK 139-modda).",
+        "Если алименты не платятся по решению суда, судебному приказу или нотариальному соглашению, подайте заявление в Бюро принудительного исполнения. Размер долга определяет государственный исполнитель; если должник не работал — по средней зарплате в Узбекистане (ст. 140 СК). Долг взыскивается с заработка, счетов и имущества (ст. 139 СК).",
+        "If alimony is not paid, apply to the enforcement bureau. The officer fixes the debt — at the national average wage if the payer had no income (Family Code art. 140) — and collects it from pay, accounts and property (art. 139)."),
+      tips: [T("Sud qarori bo‘yicha aliment qarzdorning aybi bilan kechiksa, har bir kun uchun to‘lanmagan summaning 0,1 foizi miqdorida neustoyka undiriladi (OK 142-modda) — bu talab sud orqali qo‘yiladi.", "Если по решению суда алименты задержаны по вине плательщика, взыскивается неустойка 0,1% от неуплаченной суммы за каждый день (ст. 142 СК) — через суд."),
+        T("O‘tgan davr uchun qarz odatda 3 yil bilan cheklanadi, lekin qarzdorning aybi bilan undirilmagan bo‘lsa — butun davr uchun (OK 139-modda).", "Долг за прошлое время обычно ограничен 3 годами, но при вине должника взыскивается за весь период (ст. 139 СК)."),
+        T("Ma’muriy jazodan keyin ham jami 2 oydan ortiq to‘lanmasa, jinoiy javobgarlik bor (JK 122-modda); qarz to‘liq to‘lansa, javobgarlikdan ozod qilinadi.", "Неуплата свыше 2 месяцев после административного взыскания влечёт уголовную ответственность (ст. 122 УК); при полном погашении долга лицо освобождается от ответственности.")],
+      law: [["oila", "139"], ["oila", "140"], ["oila", "142"], ["jinoyat", "122"]],
+      fields: [
+        { name: "mib", kind: "input", required: true, label: T("Majburiy ijro byurosining qaysi bo‘limi", "Отдел Бюро принудительного исполнения", "Enforcement bureau office"), hint: T("Odatda qarzdor yashaydigan yoki ishlaydigan tuman (shahar) bo‘limi", "Обычно по месту жительства или работы должника") },
+        ...person("claimant", T("Siz (undiruvchi)", "Вы (взыскатель)", "You (claimant)")),
+        { name: "claimant_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "debtor_name", kind: "input", required: true, label: T("Aliment to‘lovchi — F.I.Sh.", "Плательщик алиментов — Ф.И.О.", "Payer’s full name") },
+        { name: "debtor_address", kind: "input", required: false, label: T("Aliment to‘lovchining manzili (ma’lum bo‘lsa)", "Адрес плательщика (если известен)", "Payer’s address") },
+        { name: "doc_kind", kind: "select", required: true, label: T("Aliment nima asosida belgilangan?", "На основании чего назначены алименты?", "Basis"), options: [["order", T("Sud buyrug‘i", "Судебный приказ")], ["decision", T("Sud hal qiluv qarori", "Решение суда")], ["agreement", T("Notarial kelishuv", "Нотариальное соглашение")]] },
+        { name: "doc_details", kind: "input", required: true, label: T("Hujjat ma’lumotlari (sud yoki notarius, sana, raqam)", "Реквизиты документа (суд или нотариус, дата, номер)", "Document details") },
+        { name: "children", kind: "input", required: false, label: T("Bolalar (ism, tug‘ilgan sana)", "Дети (имя, дата рождения)", "Children") },
+        { name: "unpaid", kind: "input", required: true, label: T("Qaysi davr uchun to‘lanmagan", "За какой период не уплачено", "Unpaid period"), hint: T("Masalan: 2026-yil mart oyidan beri to‘lanmaydi", "Например: не платит с марта 2026 г.") },
+        { name: "debtor_info", kind: "input", required: false, label: T("Qarzdorning ish joyi, daromadi yoki mol-mulki haqida bilganingiz", "Что известно о работе, доходах или имуществе должника", "Payer’s job, income or property") },
+        PLACE, DATE],
+      build(x, lang) {
+        const kindRu = { order: "судебному приказу", decision: "решению суда", agreement: "нотариально удостоверенному соглашению" }[x.doc_kind] || "исполнительному документу";
+        const kindUz = { order: "sud buyrug‘i", decision: "sudning hal qiluv qarori", agreement: "notarial tasdiqlangan kelishuv" }[x.doc_kind] || "ijro hujjati";
+        if (lang === "ru") return [`В ${v(x.mib)} Бюро принудительного исполнения`, "", `от ${v(x.claimant_name)}`, `адрес: ${v(x.claimant_address)}${x.claimant_phone ? ", тел.: " + x.claimant_phone : ""}`, "", "ЗАЯВЛЕНИЕ", "о взыскании задолженности по алиментам", "",
+          `По ${kindRu} (${v(x.doc_details)}) с ${v(x.debtor_name)}${x.debtor_address ? ", проживающего(ей) по адресу: " + x.debtor_address : ""}, взыскиваются алименты на содержание ${x.children ? "детей: " + x.children : "несовершеннолетних детей"}.`,
+          `Алименты не уплачиваются: ${v(x.unpaid)}.${x.debtor_info ? " Известно о должнике: " + x.debtor_info + "." : ""}`,
+          "Согласно статьям 139 и 140 Семейного кодекса Республики Узбекистан размер задолженности по алиментам определяется государственным исполнителем, а если должник в этот период не работал или не представил документы о доходах — исходя из средней месячной заработной платы в Республике Узбекистан; задолженность взыскивается из заработной платы и иных доходов, денежных средств на счетах и иного имущества должника.", "",
+          "ПРОШУ:", "1. Определить размер задолженности по алиментам и выдать мне копию соответствующего постановления.", "2. Принять меры к взысканию задолженности и текущих алиментов из заработка, иных доходов, денежных средств на счетах и имущества должника.", "3. Рассмотреть вопрос о привлечении должника к ответственности, предусмотренной законодательством.", "4. Письменно сообщить мне о принятых мерах.", "",
+          "Приложение:", "1. Копия исполнительного документа (судебного приказа, решения или соглашения).", "2. Копии свидетельств о рождении детей.", "", sign(x, x.claimant_name, "ru")];
+        return [`Majburiy ijro byurosining ${v(x.mib)}ga`, "", `${v(x.claimant_name)}dan`, `manzil: ${v(x.claimant_address)}${x.claimant_phone ? ", tel.: " + x.claimant_phone : ""}`, "", "ARIZA", "aliment qarzini undirish to‘g‘risida", "",
+          `${kindUz.replace(/^./, c => c.toUpperCase())} (${v(x.doc_details)}) asosida ${v(x.debtor_name)}dan${x.debtor_address ? " (manzil: " + x.debtor_address + ")" : ""} ${x.children ? "farzandlarim — " + x.children + " ta’minoti" : "voyaga yetmagan farzandlarim ta’minoti"} uchun aliment undiriladi.`,
+          `Aliment to‘lanmayapti: ${v(x.unpaid)}.${x.debtor_info ? " Qarzdor haqida ma’lumot: " + x.debtor_info + "." : ""}`,
+          "O‘zbekiston Respublikasi Oila kodeksining 139 va 140-moddalariga ko‘ra aliment qarzining miqdori davlat ijrochisi tomonidan aniqlanadi; qarzdor shu davrda ishlamagan yoki daromadini tasdiqlovchi hujjat taqdim etmagan bo‘lsa — O‘zbekistondagi o‘rtacha oylik ish haqi miqdori bo‘yicha hisoblanadi. Qarz qarzdorning ish haqi va boshqa daromadidan, hisobvaraqlaridagi mablag‘dan va boshqa mol-mulkidan undiriladi.", "",
+          "SO‘RAYMAN:", "1. Aliment qarzining miqdorini aniqlab, tegishli qaror nusxasini menga berishingizni.", "2. Qarz va joriy aliment to‘lovlarini qarzdorning ish haqi, boshqa daromadlari, hisobvaraqlaridagi mablag‘lari va mol-mulkidan undirish choralarini ko‘rishingizni.", "3. Qarzdorni qonunchilikda belgilangan javobgarlikka tortish masalasini ko‘rib chiqishingizni.", "4. Ko‘rilgan choralar haqida menga yozma ravishda ma’lum qilishingizni.", "",
+          "Ilova:", "1. Ijro hujjati (sud buyrug‘i, qaror yoki kelishuv) nusxasi.", "2. Bolalarning tug‘ilganlik haqidagi guvohnomalari nusxalari.", "", sign(x, x.claimant_name, "uz")];
+      }
+    },
+
+    "istemolchi-talabnomasi": {
+      title: T("Iste’molchi talabnomasi (sifatsiz tovar yoki xizmat)", "Претензия потребителя (некачественный товар или услуга)", "Consumer claim (defective goods or service)"),
+      seo: T("Sifatsiz tovar qaytarish — iste’molchi talabnomasi namunasi (pulni qaytarish, almashtirish)", "Претензия продавцу — возврат некачественного товара, образец (Узбекистан)", "Consumer claim letter — refund or replacement (Uzbekistan)"),
+      intro: T("Nuqsonli tovar sotilsa, siz o‘z xohishingizga ko‘ra almashtirish, bepul tuzatish, narxni kamaytirish yoki pulni qaytarishni talab qilishingiz mumkin (Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun 13-modda). Xizmat sifatsiz bo‘lsa — 19-modda. Talabnoma sotuvchiga (ijrochiga) yoziladi.",
+        "При продаже товара с недостатками вы вправе по своему выбору потребовать замену, бесплатный ремонт, уменьшение цены или возврат денег (ст. 13 Закона о защите прав потребителей). Для услуг — ст. 19. Претензия направляется продавцу (исполнителю).",
+        "If you were sold a defective item, you may choose replacement, free repair, a price cut or a refund (Consumer Protection Law art. 13); for services — art. 19."),
+      tips: [T("Talab chek yoki xaridni tasdiqlovchi boshqa dalil bilan ko‘riladi (13-modda); kafolatli tovarda — kafolat hujjati bilan.", "Требование рассматривается при наличии чека или иного доказательства покупки (ст. 13); для гарантийного товара — с гарантийным документом."),
+        T("Almashtirish muddati — 7 kun (sifat qo‘shimcha tekshirilsa 20 kun); kechiktirilgan har bir kun uchun tovar narxining 1 foizi neustoyka (14-modda). Xizmatdagi nuqson 20 kunda tuzatiladi, kechiksa — kuniga 1 foiz (19-modda).", "Срок замены — 7 дней (20 при проверке качества); за просрочку — 1% цены в день (ст. 14). Недостатки услуги устраняются за 20 дней, за просрочку — 1% в день (ст. 19)."),
+        T("Javob bo‘lmasa, Raqobat qo‘mitasiga murojaat qilishingiz yoki sudga borishingiz mumkin; iste’molchi davlat boji to‘lamaydi (29-modda).", "Если ответа нет — обратитесь в Комитет по конкуренции или в суд; потребитель освобождён от госпошлины (ст. 29).")],
+      law: [["istemolchi", "13"], ["istemolchi", "14"], ["istemolchi", "16"], ["istemolchi", "19"], ["istemolchi", "22"], ["istemolchi", "29"]],
+      fields: [
+        { name: "seller", kind: "input", required: true, label: T("Sotuvchi yoki xizmat ko‘rsatuvchi (do‘kon, kompaniya, onlayn platforma)", "Продавец или исполнитель (магазин, компания, онлайн-площадка)", "Seller or provider") },
+        { name: "seller_address", kind: "input", required: false, label: T("Sotuvchining manzili", "Адрес продавца", "Seller’s address") },
+        ...person("buyer", T("Siz (xaridor)", "Вы (покупатель)", "You (buyer)")),
+        { name: "buyer_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "kind", kind: "select", required: true, label: T("Nima sotib olgansiz?", "Что вы приобрели?", "What did you buy?"), options: [["goods", T("Tovar", "Товар")], ["service", T("Xizmat yoki ish (ta’mirlash, tikish va h.k.)", "Услугу или работу (ремонт, пошив и т.п.)")]] },
+        { name: "item", kind: "input", required: true, label: T("Tovar yoki xizmat nomi (model)", "Наименование товара или услуги (модель)", "Item or service") },
+        { name: "bought", kind: "date", required: true, label: T("Xarid (buyurtma) sanasi", "Дата покупки (заказа)", "Purchase date") },
+        { name: "price", kind: "money", required: true, label: T("Narxi (so‘mda)", "Цена (в сумах)", "Price (UZS)") },
+        { name: "receipt", kind: "input", required: false, label: T("Xaridni tasdiqlovchi hujjat (chek, buyurtma raqami, kafolat taloni)", "Документ о покупке (чек, номер заказа, гарантийный талон)", "Proof of purchase") },
+        { name: "defect", kind: "area", required: true, check: "detail", label: T("Qanday nuqson yoki muammo aniqlandi va qachon", "Какой недостаток выявлен и когда", "What is wrong") },
+        { name: "demand", kind: "select", required: true, label: T("Nimani talab qilasiz?", "Что вы требуете?", "Your demand"), options: [["replace", T("Almashtirib berish (xizmat — qayta bajarish)", "Замена (для услуги — повторное выполнение)")], ["repair", T("Nuqsonni bepul tuzatish", "Бесплатное устранение недостатков")], ["discount", T("Narxni kamaytirish", "Уменьшение цены")], ["refund", T("Pulni qaytarish (shartnomani bekor qilish)", "Возврат денег (расторжение договора)")]] },
+        PLACE, DATE],
+      build(x, lang) {
+        const service = x.kind === "service";
+        const base = service ? (lang === "ru" ? "со статьёй 19" : "19-moddasi") : (lang === "ru" ? "со статьями 13, 14 и 16" : "13, 14 va 16-moddalari");
+        if (lang === "ru") return [`${v(x.seller)}`, x.seller_address ? `адрес: ${x.seller_address}` : null, "", `от ${v(x.buyer_name)}`, `адрес: ${v(x.buyer_address)}${x.buyer_phone ? ", тел.: " + x.buyer_phone : ""}`, "", "ПРЕТЕНЗИЯ", service ? "о недостатках оказанной услуги (выполненной работы)" : "о продаже товара ненадлежащего качества", "",
+          `${ymd(x.bought) || BLANK} я ${service ? "заказал(а) у Вас" : "приобрёл(а) у Вас"} ${v(x.item)} стоимостью ${sum(x.price)} сум${x.receipt ? ", что подтверждается: " + x.receipt : ""}.`,
+          `Выявлены следующие недостатки: ${end(x.defect)} При заключении договора о них мне не сообщалось.`,
+          `В соответствии ${base} Закона Республики Узбекистан «О защите прав потребителей» потребитель вправе по своему выбору предъявить продавцу (исполнителю) соответствующие требования; условия договора, ограничивающие права потребителя, недействительны (ст. 21), а моральный вред подлежит возмещению (ст. 22).`, "",
+          `ТРЕБУЮ ${pick(CONSUMER_DEMAND, service && x.demand === "replace" ? "redo" : x.demand, "ru")} в сроки, установленные Законом${x.demand === "replace" && !service ? " (7 дней, а при необходимости проверки качества — 20 дней, ст. 14)" : service && x.demand === "repair" ? " (20 дней, ст. 19)" : ""}.`,
+          "При неудовлетворении требования я обращусь в Комитет по развитию конкуренции и защите прав потребителей и в суд с требованием о взыскании неустойки, убытков и компенсации морального вреда; потребитель освобождён от уплаты госпошлины (ст. 29 Закона).", "",
+          "Приложение: копия чека (документа о покупке).", "", sign(x, x.buyer_name, "ru"), "", "Претензия получена: «___» ________ 20__ г., ______________ (подпись, Ф.И.О.)"];
+        return [`${v(x.seller)}ga`, x.seller_address ? `manzil: ${x.seller_address}` : null, "", `${v(x.buyer_name)}dan`, `manzil: ${v(x.buyer_address)}${x.buyer_phone ? ", tel.: " + x.buyer_phone : ""}`, "", "TALABNOMA", service ? "ko‘rsatilgan xizmat (bajarilgan ish)dagi nuqsonlar to‘g‘risida" : "sifatsiz tovar sotilganligi to‘g‘risida", "",
+          `${ymd(x.bought) || BLANK} da sizdan ${v(x.item)}ni ${sum(x.price)}${words(x.price)} so‘mga ${service ? "buyurtma qildim" : "sotib oldim"}${x.receipt ? "; bu " + x.receipt + " bilan tasdiqlanadi" : ""}.`,
+          `Quyidagi nuqsonlar aniqlandi: ${end(x.defect)} Shartnoma tuzilayotganda bu nuqsonlar haqida menga aytilmagan.`,
+          `“Iste’molchilarning huquqlarini himoya qilish to‘g‘risida”gi O‘zbekiston Respublikasi Qonunining ${base}ga ko‘ra iste’molchi o‘z xohishiga qarab sotuvchiga (ijrochiga) tegishli talablarni qo‘yishga haqli; iste’molchi huquqlarini cheklovchi shartnoma shartlari haqiqiy emas (21-modda), ma’naviy zarar qoplanadi (22-modda).`, "",
+          `Sizdan ${pick(CONSUMER_DEMAND, service && x.demand === "replace" ? "redo" : x.demand, "uz")} qonunda belgilangan muddatda${x.demand === "replace" && !service ? " (7 kun, sifat qo‘shimcha tekshirilsa — 20 kun, 14-modda)" : service && x.demand === "repair" ? " (20 kun, 19-modda)" : ""} TALAB QILAMAN.`,
+          "Talabim qondirilmasa, Raqobatni rivojlantirish va iste’molchilar huquqlarini himoya qilish qo‘mitasiga hamda neustoyka, zarar va ma’naviy zararni undirish to‘g‘risida sudga murojaat qilaman; iste’molchi davlat boji to‘lashdan ozod (Qonunning 29-moddasi).", "",
+          "Ilova: chek (xaridni tasdiqlovchi hujjat) nusxasi.", "", sign(x, x.buyer_name, "uz"), "", "Talabnoma qabul qilindi: «___» ________ 20__ y., ______________ (imzo, F.I.Sh.)"];
+      }
+    },
+
+    "firibgarlik-ariza": {
+      title: T("Firibgarlik yoki kartadan pul o‘g‘irlangani haqida IIBga ariza", "Заявление в ОВД о мошенничестве или краже денег с карты", "Police report: fraud or card theft"),
+      seo: T("Kartadan pul yechildi, firibgarlik — IIBga ariza namunasi va birinchi qadamlar", "Сняли деньги с карты, мошенничество — заявление в ОВД, образец", "Card fraud police report template (Uzbekistan)"),
+      intro: T("2025-yilda barcha jinoyatlarning deyarli yarmi kiberjinoyatlar bo‘lgan, ularning asosiy qismi bank kartalari orqali. Pul yechilgani yoki aldanganingizni bilishingiz bilan bankka qo‘ng‘iroq qilib kartani bloklang, so‘ng ichki ishlar organiga yozma ariza bering. Ariza darhol yoki 10 sutka ichida ko‘rib chiqilishi shart (JPK 329-modda).",
+        "Почти половина преступлений в 2025 году — киберпреступления, большинство — с банковскими картами. Сразу позвоните в банк и заблокируйте карту, затем подайте письменное заявление в органы внутренних дел. Заявление рассматривается немедленно или в течение 10 суток (ст. 329 УПК).",
+        "Block your card with the bank at once, then file a written report with the police; it must be decided immediately or within 10 days (Criminal Procedure Code art. 329)."),
+      tips: [T("Avval bankning ishonch telefoniga qo‘ng‘iroq qilib kartani bloklang va o‘tkazmalarni to‘xtatishni so‘rang; qo‘ng‘iroq vaqtini yozib qo‘ying. Kechiksangiz, pul boshqa davlatlarga o‘tib ketishi mumkin.", "Сначала позвоните в банк, заблокируйте карту и попросите остановить переводы; запишите время звонка."),
+        T("Yozishmalar, qo‘ng‘iroqlar ro‘yxati, SMS va to‘lov cheklarining skrinshotlarini saqlang — arizaga ilova qiling. Hech kimga SMS kodni aytmang.", "Сохраните скриншоты переписки, звонков, SMS и платежей — приложите к заявлению. Никому не сообщайте SMS-коды."),
+        T("Shoshilinch holatda 102 raqamiga qo‘ng‘iroq qiling. Ariza bo‘yicha jinoyat ishi qo‘zg‘atish, rad etish yoki boshqa organga yuborish haqida qaror qabul qilinadi (JPK 330-modda) — qaror nusxasini so‘rang.", "В срочном случае звоните 102. По заявлению принимается решение о возбуждении дела, отказе или передаче (ст. 330 УПК) — запросите копию.")],
+      law: [["jinoyat", "168"], ["jinoyat", "169"], ["jpk", "329"], ["jpk", "330"]],
+      fields: [
+        { name: "organ", kind: "input", required: true, label: T("Qaysi ichki ishlar organiga", "В какой орган внутренних дел", "Police office"), hint: T("Masalan: Chilonzor tumani ichki ishlar organi boshlig‘i", "Например: начальнику ОВД Чиланзарского района") },
+        ...person("victim", T("Siz (jabrlanuvchi)", "Вы (потерпевший)", "You (victim)")),
+        { name: "victim_phone", kind: "input", required: true, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "kind", kind: "select", required: true, label: T("Nima bo‘ldi?", "Что произошло?", "What happened?"), options: [["card", T("Kartamdan ruxsatsiz pul yechildi", "С карты без согласия сняли деньги")], ["online", T("Onlayn to‘ladim, tovar berilmadi", "Оплатил(а) онлайн, товар не получил(а)")], ["call", T("“Bank xodimi” deb qo‘ng‘iroq qilib aldashdi", "Обманули по телефону «сотрудники банка»")], ["loan", T("Nomimga ruxsatsiz kredit olindi", "Без согласия оформили кредит на моё имя")], ["other", T("Boshqa aldov", "Другой обман")]] },
+        { name: "when", kind: "date", required: true, label: T("Qachon sodir bo‘ldi", "Когда это произошло", "When") },
+        { name: "amount", kind: "money", required: true, label: T("Yo‘qotilgan summa (so‘mda)", "Сумма ущерба (в сумах)", "Loss (UZS)") },
+        { name: "how", kind: "area", required: true, check: "detail", label: T("Batafsil: qanday bo‘ldi (kim, qayerda, qanday aldadi)", "Подробно: как это произошло", "Details") },
+        { name: "card_last4", kind: "input", required: false, check: "last4", label: T("Kartangizning oxirgi 4 raqami (bo‘lsa)", "Последние 4 цифры вашей карты (если есть)", "Last 4 digits of your card") },
+        { name: "suspect", kind: "input", required: false, label: T("Firibgar haqida ma’lumot: telefon, karta raqami, Telegram akkaunt, sayt", "Данные о мошеннике: телефон, номер карты, Telegram, сайт", "About the fraudster") },
+        { name: "bank_notified", kind: "input", required: false, label: T("Bankka qachon xabar berdingiz (bank nomi, vaqt)", "Когда сообщили в банк (банк, время)", "When you told the bank") },
+        PLACE, DATE],
+      build(x, lang) {
+        const card = x.card_last4 ? (lang === "ru" ? ` (карта, оканчивающаяся на ${x.card_last4})` : ` (oxirgi raqamlari ${x.card_last4} bo‘lgan karta)`) : "";
+        if (lang === "ru") return [`${v(x.organ)}`, "", `от ${v(x.victim_name)}`, `адрес: ${v(x.victim_address)}, тел.: ${v(x.victim_phone)}`, "", "ЗАЯВЛЕНИЕ", "о преступлении", "",
+          `${ymd(x.when) || BLANK} ${pick(FRAUD_KIND, x.kind, "ru")}${card}. Сумма ущерба — ${sum(x.amount)} сум.`,
+          `Обстоятельства: ${end(x.how)}`, x.suspect ? `Сведения о лице, совершившем деяние: ${x.suspect}.` : null, x.bank_notified ? `О случившемся я сообщил(а) в банк: ${x.bank_notified}.` : null,
+          "Считаю, что в отношении меня совершено деяние, содержащее признаки преступления (мошенничество — ст. 168 УК или кража — ст. 169 УК Республики Узбекистан).", "",
+          "ПРОШУ:", "1. Зарегистрировать настоящее заявление и рассмотреть его в срок, установленный статьёй 329 Уголовно-процессуального кодекса.", "2. Установить лиц, совершивших деяние, и привлечь их к ответственности.", "3. Принять меры к розыску и возврату похищенных денежных средств.", "4. Письменно уведомить меня о принятом решении (ст. 330 УПК).", "",
+          "Об уголовной ответственности за заведомо ложный донос предупреждён(а).", "",
+          "Приложение: скриншоты переписки и платежей, выписка по карте.", "", sign(x, x.victim_name, "ru")];
+        return [`${v(x.organ)}ga`, "", `${v(x.victim_name)}dan`, `manzil: ${v(x.victim_address)}, tel.: ${v(x.victim_phone)}`, "", "ARIZA", "jinoyat to‘g‘risida", "",
+          `${ymd(x.when) || BLANK} da ${pick(FRAUD_KIND, x.kind, "uz")}${card}. Yetkazilgan zarar — ${sum(x.amount)}${words(x.amount)} so‘m.`,
+          `Holat: ${end(x.how)}`, x.suspect ? `Qilmishni sodir etgan shaxs haqida ma’lumot: ${x.suspect}.` : null, x.bank_notified ? `Bu haqda bankka xabar berganman: ${x.bank_notified}.` : null,
+          "Menga nisbatan jinoyat alomatlariga ega qilmish (O‘zbekiston Respublikasi Jinoyat kodeksining 168-moddasi — firibgarlik yoki 169-moddasi — o‘g‘rilik) sodir etilgan deb hisoblayman.", "",
+          "SO‘RAYMAN:", "1. Ushbu arizani ro‘yxatga olib, Jinoyat-protsessual kodeksining 329-moddasida belgilangan muddatda ko‘rib chiqishingizni.", "2. Qilmishni sodir etgan shaxslarni aniqlab, javobgarlikka tortishingizni.", "3. O‘g‘irlangan mablag‘ni aniqlash va qaytarish choralarini ko‘rishingizni.", "4. Qabul qilingan qaror haqida menga yozma ravishda ma’lum qilishingizni (JPK 330-modda).", "",
+          "Bila turib yolg‘on xabar berganlik uchun jinoiy javobgarlik haqida ogohlantirildim.", "",
+          "Ilova: yozishma va to‘lovlarning skrinshotlari, karta bo‘yicha ko‘chirma.", "", sign(x, x.victim_name, "uz")];
+      }
+    }
+  };
+};

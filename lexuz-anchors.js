@@ -13,7 +13,8 @@ const BASE = {
   jinoyat: "https://lex.uz/docs/-111453",
   jpk: "https://lex.uz/docs/-111460",
   mjtk: "https://lex.uz/docs/-97664",
-  fpk: "https://lex.uz/docs/-3517337"
+  fpk: "https://lex.uz/docs/-3517337",
+  istemolchi: "https://lex.uz/docs/-4704"
 };
 
 // Exact article URL, or null when the article is unknown.

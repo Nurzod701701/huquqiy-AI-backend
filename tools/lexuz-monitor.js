@@ -24,7 +24,7 @@ const WATCH_FILE = path.join(ROOT, "data", "lexuz-watch.json");
 // law id -> LexUZ document ids (the Civil Code has two parts)
 const DOCS = {
   oila: ["104720"], mehnat: ["6257288"], fuqarolik: ["111189", "180552"],
-  iqtisodiy: ["3523891"], jinoyat: ["111453"], fpk: ["3517337"], jpk: ["111460"], mjtk: ["97664"]
+  iqtisodiy: ["3523891"], jinoyat: ["111453"], fpk: ["3517337"], jpk: ["111460"], mjtk: ["97664"], istemolchi: ["4704"]
 };
 
 const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference monitor; +https://verius.uz)" };
@@ -103,7 +103,7 @@ async function baselineFor(cited) {
 
 const LAW_NAMES = {
   oila: "Oila kodeksi", mehnat: "Mehnat kodeksi", fuqarolik: "Fuqarolik kodeksi", iqtisodiy: "Iqtisodiy protsessual kodeks",
-  jinoyat: "Jinoyat kodeksi", fpk: "Fuqarolik protsessual kodeksi", jpk: "Jinoyat-protsessual kodeksi", mjtk: "Ma’muriy javobgarlik to‘g‘risidagi kodeks"
+  jinoyat: "Jinoyat kodeksi", fpk: "Fuqarolik protsessual kodeksi", jpk: "Jinoyat-protsessual kodeksi", mjtk: "Ma’muriy javobgarlik to‘g‘risidagi kodeks", istemolchi: "Iste’molchilarning huquqlarini himoya qilish to‘g‘risidagi Qonun"
 };
 
 function compare(oldB, newB, where) {

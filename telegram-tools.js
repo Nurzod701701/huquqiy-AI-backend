@@ -16,7 +16,7 @@ const metrics = require("./admin-metrics");
 const L = (lang, uz, ru, en) => lang === "ru" ? ru : lang === "en" ? en : uz;
 const tr = (v, lang) => (v && (v[lang] || v.uz)) || "";
 const SLUGS = Object.keys(docs.DOCS);
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳" };
 const AI_PER_HOUR = 5;
 const MAX_FILE = 8 * 1024 * 1024;
 const pad = n => String(n).padStart(2, "0");
@@ -74,6 +74,8 @@ function create(deps) {
     metrics.bump("tg:docs_ready:" + t.slug);
     let shown = esc(text); if (shown.length > 3600) shown = shown.slice(0, 3600).replace(/&[a-z]*$/, "") + "\n…";
     await send(chatId, "<pre>" + shown + "</pre>");
+    const notes = docs.notes(t.slug, t.values, lang === "ru" ? "ru" : "uz");
+    if (notes.length) await send(chatId, notes.map(esc).join("\n\n"));
     return send(chatId, L(lang, "✅ Tayyor. Qaysi formatda yuboray?", "✅ Готово. В каком формате прислать?", "✅ Ready. Which format?"), { reply_markup: { inline_keyboard: [[{ text: "📄 Word", callback_data: "tdw" }, { text: "📕 PDF", callback_data: "tdp" }], [{ text: L(lang, "🔁 Qaytadan", "🔁 Заново", "🔁 Start over"), callback_data: "td:" + SLUGS.indexOf(t.slug) }]] } });
   }
 

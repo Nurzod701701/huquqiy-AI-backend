@@ -8,17 +8,17 @@ const { refLink } = require("./deadline-page");
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const UI = {
-  uz: { home: "Bosh sahifa", list: "Kundalik hujjatlar", lead: "Qarz tilxati, ijara shartnomasi, ishonchnoma va boshqa hujjatlar — savollarga javob bering va tayyor Word yoki PDF faylni oling. Bepul, ro‘yxatdan o‘tmasdan. Har bir hujjat O‘zbekiston qonunchiligiga (LexUZ) tayangan.", open: "To‘ldirish →",
+  uz: { home: "Bosh sahifa", list: "Kundalik hujjatlar", lead: "Qarz tilxati, ijara shartnomasi, ishonchnoma, sud buyrug‘iga e’tiroz, jarimaga shikoyat, iste’molchi talabnomasi, firibgarlik haqida ariza va boshqa hujjatlar — savollarga javob bering va tayyor Word yoki PDF faylni oling. Bepul, ro‘yxatdan o‘tmasdan. Har bir hujjat O‘zbekiston qonunchiligiga (LexUZ) tayangan.", open: "To‘ldirish →",
     law: "Qonuniy asos", tips: "Bilish muhim", form: "Ma’lumotlarni kiriting", preview: "Ko‘rib chiqish", word: "Word yuklab olish", pdf: "PDF yuklab olish", req: "majburiy", opt: "ixtiyoriy",
     privacy: "Ma’lumotlaringiz faqat faylni yaratish uchun ishlatiladi va saqlanmaydi.", fix: "Quyidagilarni to‘g‘rilang:", edit: "← Tahrirlash", ready: "Hujjat tayyor. Tekshirib, yuklab oling va imzolang.", choose: "Tanlang", disclaimer: "Namuna hujjat. Murakkab yoki katta summali holatlarda advokat yoki notariusga murojaat qiling.", claim: "Qarz qaytarilmadimi? Da’vo arizasini tayyorlash →" },
-  ru: { home: "Главная", list: "Повседневные документы", lead: "Расписка о займе, договор найма, доверенность и другие документы — ответьте на вопросы и получите готовый Word или PDF. Бесплатно, без регистрации. Каждый документ основан на законодательстве Узбекистана (LexUZ).", open: "Заполнить →",
+  ru: { home: "Главная", list: "Повседневные документы", lead: "Расписка о займе, договор найма, доверенность, возражение на судебный приказ, жалоба на штраф, претензия потребителя, заявление о мошенничестве и другие документы — ответьте на вопросы и получите готовый Word или PDF. Бесплатно, без регистрации. Каждый документ основан на законодательстве Узбекистана (LexUZ).", open: "Заполнить →",
     law: "Правовое основание", tips: "Важно знать", form: "Введите данные", preview: "Просмотр", word: "Скачать Word", pdf: "Скачать PDF", req: "обязательно", opt: "необязательно",
     privacy: "Данные используются только для создания файла и не сохраняются.", fix: "Исправьте:", edit: "← Редактировать", ready: "Документ готов. Проверьте, скачайте и подпишите.", choose: "Выберите", disclaimer: "Образец документа. В сложных случаях и при крупных суммах обратитесь к адвокату или нотариусу.", claim: "Долг не вернули? Подготовить иск →" },
-  en: { home: "Home", list: "Everyday documents", lead: "Loan receipt, lease, power of attorney and more — answer the questions and get a ready Word or PDF file. Free, no sign-up. Each document follows Uzbek law (LexUZ).", open: "Fill in →",
+  en: { home: "Home", list: "Everyday documents", lead: "Loan receipt, lease, power of attorney, objection to a court order, fine complaint, consumer claim, fraud report and more — answer the questions and get a ready Word or PDF file. Free, no sign-up. Each document follows Uzbek law (LexUZ).", open: "Fill in →",
     law: "Legal basis", tips: "Good to know", form: "Enter the details", preview: "Preview", word: "Download Word", pdf: "Download PDF", req: "required", opt: "optional",
     privacy: "Your data is used only to build the file and is not stored.", fix: "Please fix:", edit: "← Edit", ready: "The document is ready. Check it, download and sign.", choose: "Choose", disclaimer: "Template document. For complex cases or large sums, consult a lawyer or notary.", claim: "Loan not repaid? Prepare a claim →" }
 };
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳" };
 const LANGS = ["uz", "ru", "en"];
 
 const css = `*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#14263a;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:#1763aa}
@@ -34,7 +34,7 @@ button,.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-wei
 .primary{background:#1763aa;color:#fff}.ghost{background:#eef3f8;color:#14263a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .err{background:#fff1ef;border-left:4px solid #b42318;padding:10px 14px;border-radius:8px}.ok{background:#eefaf2;border-left:4px solid #1f8a4c;padding:10px 14px;border-radius:8px}
 .paper{background:#fff;border:1px solid #dfe6ee;border-radius:6px;padding:28px 30px;font-family:"Times New Roman",Georgia,serif;font-size:16px;line-height:1.55}.paper p{margin:0 0 6px;text-align:justify}.paper .title{text-align:center;font-weight:700;font-size:18px;margin:8px 0 2px}.paper .subtitle{text-align:center}.paper .addressee{text-align:right;margin:0}.paper .heading{font-weight:700;text-align:left;margin-top:10px}.paper .sign{text-align:left;margin-top:14px}.paper .gap{height:8px}
-.law a{display:inline-block;margin:0 10px 6px 0;font-weight:700}ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.muted{color:#516579;font-size:14px}`;
+.law a{display:inline-block;margin:0 10px 6px 0;font-weight:700}ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.muted{color:#516579;font-size:14px}.note{background:#fff7e6;border:1px solid #f3d08a;border-radius:10px;padding:10px 12px;margin:8px 0}`;
 
 function shell(lang, title, desc, body, path) {
   const t = UI[lang], q = "?lang=" + lang;
@@ -86,7 +86,8 @@ f.addEventListener("change",sync);sync();})();</script>`;
 function previewPage(slug, lang, values, text) {
   const t = UI[lang], d = docs.DOCS[slug];
   const hidden = d.fields.map(f => '<input type="hidden" name="' + f.name + '" value="' + esc(values[f.name] || "") + '">').join("");
-  const body = "<h1>" + esc(docs.tr(d.title, lang)) + '</h1><p class="ok">' + esc(t.ready) + '</p><div class="paper">' + render.layout(text).map(p => p.kind === "gap" ? '<div class="gap"></div>' : '<p class="' + p.kind + '">' + esc(p.text) + "</p>").join("") + "</div>" +
+  const notes = docs.notes(slug, values, lang === "ru" ? "ru" : "uz");
+  const body = "<h1>" + esc(docs.tr(d.title, lang)) + '</h1><p class="ok">' + esc(t.ready) + "</p>" + notes.map(n => '<p class="note">' + esc(n) + "</p>").join("") + '<div class="paper">' + render.layout(text).map(p => p.kind === "gap" ? '<div class="gap"></div>' : '<p class="' + p.kind + '">' + esc(p.text) + "</p>").join("") + "</div>" +
     '<form method="post" action="/hujjatlar/' + slug + "?lang=" + lang + '" class="actions">' + hidden + '<button class="primary" name="action" value="docx">⬇ ' + esc(t.word) + '</button><button class="primary" name="action" value="pdf">⬇ ' + esc(t.pdf) + '</button><button class="ghost" name="action" value="edit">' + esc(t.edit) + "</button></form>";
   return shell(lang, docs.tr(d.title, lang), "", body, "/hujjatlar/" + slug);
 }

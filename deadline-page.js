@@ -6,9 +6,9 @@ const { RULES, GROUPS, computeDeadline, addCalendar, isNonWorking, FIXED_HOLIDAY
 const lex = require("./lexuz-anchors");
 
 const LAW_LABEL = {
-  uz: { jpk: "JPK", jinoyat: "JK", fpk: "FPK", iqtisodiy: "IPK", mehnat: "Mehnat kodeksi", mjtk: "MJtK", fuqarolik: "Fuqarolik kodeksi", oila: "Oila kodeksi" },
-  ru: { jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс" },
-  en: { jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code" }
+  uz: { jpk: "JPK", jinoyat: "JK", fpk: "FPK", iqtisodiy: "IPK", mehnat: "Mehnat kodeksi", mjtk: "MJtK", fuqarolik: "Fuqarolik kodeksi", oila: "Oila kodeksi", istemolchi: "Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun" },
+  ru: { jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс", istemolchi: "Закона о защите прав потребителей" },
+  en: { jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code", istemolchi: "Consumer Protection Law" }
 };
 function refLink(law, n, lang) {
   const url = lex.articleUrl(law, n) || lex.BASE[law];
