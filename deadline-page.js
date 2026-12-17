@@ -10,8 +10,9 @@ const LAW_LABEL = {
   ru: { jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс", istemolchi: "Закона о защите прав потребителей" },
   en: { jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code", istemolchi: "Consumer Protection Law" }
 };
-function refLink(law, n, lang) {
-  const url = lex.articleUrl(law, n) || lex.BASE[law];
+// Default: our article page (full text, LexUZ link, AI button). official: the LexUZ article itself.
+function refLink(law, n, lang, opts = {}) {
+  const url = (!opts.official && require("./law-base").pageUrl(law, n, lang)) || lex.articleUrl(law, n) || lex.BASE[law];
   const num = String(n).replace(/-(\d+)$/, (_, s) => [...s].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join(""));
   const label = lang === "ru" ? "ст. " + num + " " + LAW_LABEL.ru[law] : lang === "en" ? LAW_LABEL.en[law] + " art. " + num : LAW_LABEL.uz[law] + " " + num + "-modda";
   return { url, label };

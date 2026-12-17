@@ -415,9 +415,10 @@ function renderLegalAnswer(text) {
       const law = nearestArticleLaw(nearby);
       if (law) {
         const number = (label.match(/^\d+[¹²³⁴⁵⁶⁷⁸⁹]?/) || [])[0];
+        const ownUrl = require("./law-base").pageUrl(law.id, number);
         const exactUrl = require("./lexuz-anchors").articleUrl(law.id, number);
-        const url = exactUrl || law.url;
-        output += `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${exactUrl ? 'LexUZ: aynan ' + number + '-modda' : 'LexUZ: kodeks sahifasi'}" style="color:#1763aa;text-decoration:underline;font-weight:600">${esc(label)}</a>`;
+        const url = ownUrl || exactUrl || law.url;
+        output += `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${ownUrl ? number + '-modda matni (LexUZ rasmiy matni)' : exactUrl ? 'LexUZ: aynan ' + number + '-modda' : 'LexUZ: kodeks sahifasi'}" style="color:#1763aa;text-decoration:underline;font-weight:600">${esc(label)}</a>`;
       } else output += esc(label);
     }
     last = token.lastIndex;

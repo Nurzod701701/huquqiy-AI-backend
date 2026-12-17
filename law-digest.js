@@ -84,7 +84,7 @@ async function run({ now = Date.now(), summarizer = summarize } = {}) {
 
 // Text for subscribers (plain text: the broadcast sends without markup).
 function publicText(c) {
-  const ref = require("./deadline-page").refLink(c.law, c.article, "uz");
+  const ref = require("./deadline-page").refLink(c.law, c.article, "uz", { official: true });
   return `📰 Qonunda o‘zgarish\n\n${NAMES[c.law] || c.law}, ${c.article}-modda — ${c.title}\n\n${c.summary}\n\nRasmiy matn: ${ref.url}`;
 }
 function adminText(c) {

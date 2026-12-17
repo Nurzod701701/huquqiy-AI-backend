@@ -49,7 +49,9 @@ function loadRenderLegalAnswer() {
 
 test("AI answers link every supported code to the exact article", () => {
   const render = loadRenderLegalAnswer();
-  const href = html => (html.match(/href="([^"]+)"/) || [])[1];
+  // links open our article page; that page carries the exact LexUZ anchor
+  const own = h => { const m = /^https:\/\/verius\.uz\/qonunlar\/(\w+)\/([\d-]+)\?lang=uz$/.exec(h || ""); assert.ok(m, "own page link: " + h); return require("../law-base").articleUrl(m[1], m[2]); };
+  const href = html => own((html.match(/href="([^"]+)"/) || [])[1]);
   assert.equal(href(render("JPK 221-moddasi bo‘yicha ushlab turiladi")), "https://lex.uz/docs/-111460#-254609");
   assert.equal(href(render("Jinoyat-protsessual kodeksining 95¹-moddasi")), "https://lex.uz/docs/-111460#-3644484");
   assert.equal(href(render("Jinoyat kodeksining 168-moddasi")), "https://lex.uz/docs/-111453#-310589");
