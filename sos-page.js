@@ -109,8 +109,8 @@ $("docForm").addEventListener("submit",()=>{$("nowText").value=fmt(Date.now());}
 $("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);$("share").textContent=UI.copied;}catch(e){}});
 if(START)begin(START);
 })();`;
-  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7a1111"><title>VERIUS — ' + esc(t.title) + '</title><meta name="description" content="' + esc(t.lead) + '"><style>' + css + "</style></head><body>" +
-    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">🚨 VERIUS · ' + esc(t.brand) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.back) + "</a>" + langs + "</nav></div></header>" +
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7a1111"><title>VERIUS — ' + esc(t.title) + '</title><meta name="description" content="' + esc(t.lead) + '"><style>' + css + require("./site-theme").CSS + "</style></head><body>" +
+    '<header class="top sos"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + require("./site-theme").brand("🚨 " + esc(t.brand)) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.back) + "</a>" + langs + "</nav></div></header>" +
     "<main><h1>" + esc(t.title) + '</h1><p class="lead">' + esc(t.lead) + "</p>" +
     '<form class="card" id="form" novalidate><label>' + esc(t.when) + '</label><div class="row"><div><label for="date">' + esc(t.date) + '</label><input id="date" type="date" required></div><div><label for="time">' + esc(t.time) + '</label><input id="time" type="time" required></div></div>' +
     '<div class="actions"><button class="primary" type="submit">' + esc(t.start) + '</button><button class="ghost" type="button" id="nowBtn">' + esc(t.nowBtn) + '</button></div><p class="err" id="err" role="alert"></p><p class="muted">' + esc(t.privacy) + "</p></form>" +
