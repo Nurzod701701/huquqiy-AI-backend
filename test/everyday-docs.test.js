@@ -69,7 +69,39 @@ test("pages, preview, Word/PDF download, sitemap and home card", { timeout: 6000
     assert.equal(Buffer.from(await pdf.arrayBuffer()).slice(0, 5).toString(), "%PDF-");
     const docx = await post("qarz-tilxati", { ...good, action: "docx" });
     assert.match(docx.headers.get("content-type"), /wordprocessingml/);
+    const fine = await (await post("jarimaga-shikoyat", { to_mode: "higher", addressee: "Toshkent shahar YHXB boshlig‘i", authority: "YHXB inspektori", decision_no: "AB1", decision_date: "2026-01-05", received: "2026-01-06", applicant_name: "Aliyev Bobur", applicant_address: "Toshkent, Chilonzor 5-uy", facts: "Men qoidani buzmaganman, videoregistrator yozuvi bor", request: "cancel", date: "2026-12-14", action: "preview" })).text();
+    assert.match(fine, /<p class="note">⚠️ Shikoyat muddati 16\.01\.2026/, "deadline note on the preview");
     assert.match(await (await fetch(host + "/sitemap.xml")).text(), /hujjatlar\/uy-ijarasi-shartnomasi\?lang=uz/);
     assert.match(await (await fetch(host + "/fuqarolar?lang=uz")).text(), /\/hujjatlar/);
   } finally { child.kill(); }
+});
+
+// The most common problems (court orders, fines, wages, alimony, consumers,
+// fraud): templates, deadlines and exact LexUZ links.
+test("problem documents cite verified articles and warn about deadlines", () => {
+  const lex = require("../lexuz-anchors");
+  const slugs = ["sud-buyrugiga-etiroz", "jarimaga-shikoyat", "ish-haqi-talabnomasi", "aliment-mib-ariza", "istemolchi-talabnomasi", "firibgarlik-ariza"];
+  for (const slug of slugs) {
+    assert.ok(docs.DOCS[slug], slug);
+    for (const [law, n] of docs.DOCS[slug].law) assert.match(lex.articleUrl(law, n) || "", /^https:\/\/lex\.uz\/docs\/-\d+#-\d+$/, slug + " " + law + " " + n);
+    for (const lang of ["uz", "ru"]) assert.ok(!/undefined|null|\$\{/.test(docs.documentText(slug, {}, lang)), slug + " " + lang);
+  }
+  const obj = docs.documentText("sud-buyrugiga-etiroz", { court: "Yunusobod sudi", case_no: "2-1/5", order_date: "2026-12-05", received: "2026-12-12", reason: "paid", facts: "Qarzni noyabrda to‘laganman" });
+  assert.match(obj, /181-moddasiga/);
+  assert.match(obj, /qarz men tomonimdan to‘langan\. Qarzni noyabrda to‘laganman\./);
+  assert.deepEqual(docs.notes("sud-buyrugiga-etiroz", { received: "2026-12-12" }, "uz", "2026-12-17"), ["⏰ E’tirozni sudga 22.12.2026 gacha topshiring (FPK 181-modda) — 5 kun qoldi."]);
+  assert.match(docs.notes("jarimaga-shikoyat", { received: "2026-11-01" }, "uz", "2026-12-17")[0], /tugagan.*tiklash/);
+  assert.match(docs.documentText("jarimaga-shikoyat", { request: "cancel", fine: "750000" }), /davlat boji to‘lashdan ozod/);
+  const svc = docs.documentText("istemolchi-talabnomasi", { kind: "service", demand: "replace" }, "ru");
+  assert.match(svc, /повторно выполнить работу/);
+  assert.match(svc, /со статьёй 19/);
+  assert.doesNotMatch(docs.documentText("istemolchi-talabnomasi", { kind: "goods", demand: "replace" }), /xizmat bo‘lsa/);
+  assert.equal(docs.notes("istemolchi-talabnomasi", { bought: "2026-01-01" }, "uz", "2026-12-17").length, 1, "6 months without warranty (art. 13)");
+  assert.equal(docs.notes("istemolchi-talabnomasi", { bought: "2026-11-01" }, "uz", "2026-12-17").length, 0);
+  assert.match(docs.documentText("ish-haqi-talabnomasi", { amount: "9000000", due: "2026-10-05" }), /333-moddasiga.*aybi bor-yo‘qligidan/);
+  assert.match(docs.documentText("aliment-mib-ariza", { doc_kind: "order" }), /o‘rtacha oylik ish haqi/);
+  const card = docs.problems("firibgarlik-ariza", { card_last4: "8600 1234 5678 9012" }).find(x => x.field === "card_last4");
+  assert.ok(card, "never the full card number");
+  assert.ok(!docs.problems("firibgarlik-ariza", { card_last4: "9012" }).some(x => x.field === "card_last4"));
+  assert.equal(docs.notes("firibgarlik-ariza", {}, "uz").length, 1, "block the card first");
 });

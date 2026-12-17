@@ -248,6 +248,8 @@ const DOCS = {
   }
 };
 
+Object.assign(DOCS, require("./problem-docs")({ T, v, ymd, money, groupDigits, uzWords, person, PLACE, DATE, BLANK }));
+
 // One non-empty answer -> error message or null (website and Telegram bot).
 function checkField(f, x, lang = "uz") {
   x = String(x || "").trim();
@@ -256,6 +258,7 @@ function checkField(f, x, lang = "uz") {
   if (f.kind === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(x)) return tr(T("sana noto‘g‘ri", "неверная дата", "invalid date"), lang);
   if (f.kind === "select" && !(f.options || []).some(o => o[0] === x)) return tr(T("ro‘yxatdan tanlang", "выберите из списка", "choose an option"), lang);
   if (f.check === "address" && !(x.length >= 15 && /\d/.test(x))) return tr(T("ko‘cha (mahalla) va uy raqami bilan to‘liq yozing", "полный адрес с улицей и номером дома", "full address with street and house number"), lang);
+  if (f.check === "last4" && !/^\d{4}$/.test(x)) return tr(T("faqat 4 ta raqam (to‘liq karta raqamini yozmang)", "только 4 цифры (не пишите полный номер карты)", "exactly 4 digits (never the full card number)"), lang);
   if (f.check === "detail" && x.length < 25) return tr(T("aniqroq yozing", "опишите точнее", "be more specific"), lang);
   return null;
 }
@@ -280,12 +283,45 @@ function problems(slug, form, lang = "uz") {
   return out;
 }
 
+// Short warnings shown next to a finished document (deadlines, next steps).
+function notes(slug, form, lang = "uz", today) {
+  const val = n => String((form && form[n]) || "").trim();
+  const L = (uz, ru) => (lang === "ru" ? ru : uz);
+  const now = today || new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  const out = [];
+  const deadline = (ruleId, start) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
+    const dl = require("./deadline-rules"), r = dl.RULES.find(x => x.id === ruleId), c = r && dl.computeDeadline(r, start);
+    if (!c || !c.ok) return null;
+    const iso = `${c.legal.y}-${String(c.legal.m).padStart(2, "0")}-${String(c.legal.d).padStart(2, "0")}`;
+    return { iso, text: ymd(iso), past: iso < now, left: Math.round((Date.parse(iso) - Date.parse(now)) / 864e5) };
+  };
+  if (slug === "sud-buyrugiga-etiroz") {
+    const d = deadline("civ-order-objection", val("received"));
+    if (d) out.push(d.past ? L(`⚠️ E’tiroz muddati ${d.text} da tugagan ko‘rinadi (FPK 181-modda: nusxa olingandan 10 kun). Buyruq kuchga kirgan bo‘lishi mumkin — e’tirozni baribir topshiring va advokat bilan maslahatlashing.`, `⚠️ Срок возражения, по-видимому, истёк ${d.text} (ст. 181 ГПК: 10 дней с получения копии). Приказ мог вступить в силу — всё равно подайте возражение и проконсультируйтесь с адвокатом.`)
+      : L(`⏰ E’tirozni sudga ${d.text} gacha topshiring (FPK 181-modda) — ${d.left} kun qoldi.`, `⏰ Подайте возражение в суд до ${d.text} (ст. 181 ГПК) — осталось дней: ${d.left}.`));
+  }
+  if (slug === "jarimaga-shikoyat") {
+    const d = deadline("adm-complaint", val("received"));
+    if (d) out.push(d.past ? L(`⚠️ Shikoyat muddati ${d.text} da tugagan ko‘rinadi (MJtK 316-modda). Uzrli sabab bo‘lsa, shikoyatga muddatni tiklash iltimosini va sababini qo‘shing.`, `⚠️ Срок жалобы, по-видимому, истёк ${d.text} (ст. 316 КоАО). При уважительной причине добавьте просьбу о восстановлении срока.`)
+      : L(`⏰ Shikoyatni ${d.text} gacha bering (MJtK 316-modda) — ${d.left} kun qoldi. Davlat boji to‘lanmaydi.`, `⏰ Подайте жалобу до ${d.text} (ст. 316 КоАО) — осталось дней: ${d.left}. Госпошлина не уплачивается.`));
+  }
+  if (slug === "istemolchi-talabnomasi" && /^\d{4}-\d{2}-\d{2}$/.test(val("bought"))) {
+    const b = new Date(val("bought") + "T00:00:00Z"); b.setUTCMonth(b.getUTCMonth() + 6);
+    if (b.toISOString().slice(0, 10) < now) out.push(L("⚠️ Xariddan 6 oydan ko‘p o‘tgan. Kafolat muddati bo‘lmasa, nuqson bo‘yicha talab 6 oy ichida qo‘yiladi (13-modda) — kafolat taloningizni tekshiring.", "⚠️ С покупки прошло более 6 месяцев. Без гарантийного срока требования по недостаткам предъявляются в течение 6 месяцев (ст. 13) — проверьте гарантийный талон."));
+  }
+  if (slug === "ish-haqi-talabnomasi") out.push(L("📌 Natija bo‘lmasa: Davlat mehnat inspeksiyasi, mehnat nizolari komissiyasi yoki sud (6 oy ichida, MK 560-modda). Sudda xodim davlat boji to‘lamaydi.", "📌 Если не поможет: инспекция труда, комиссия по трудовым спорам или суд (в течение 6 месяцев, ст. 560 ТК). Работник госпошлину не платит."));
+  if (slug === "aliment-mib-ariza") out.push(L("📌 Sud qarori bo‘yicha aliment kechiksa, har bir kun uchun to‘lanmagan summaning 0,1% neustoykasini sud orqali talab qilish mumkin (OK 142-modda).", "📌 При просрочке алиментов по решению суда можно через суд взыскать неустойку 0,1% за каждый день (ст. 142 СК)."));
+  if (slug === "firibgarlik-ariza" && !val("bank_notified")) out.push(L("🚨 Hali bankka xabar bermagan bo‘lsangiz — hoziroq bankning ishonch telefoniga qo‘ng‘iroq qilib kartani bloklang. Shoshilinch holatda: 102.", "🚨 Если ещё не сообщили в банк — немедленно позвоните и заблокируйте карту. Срочно: 102."));
+  return out;
+}
+
 function documentText(slug, form, lang = "uz") {
   const d = DOCS[slug];
   if (!d) return null;
   const clean = {};
   for (const f of d.fields) clean[f.name] = String((form && form[f.name]) || "").replace(/[\r\n]+/g, " ").trim().slice(0, 600);
-  return d.build(clean, lang === "ru" ? "ru" : "uz").filter(s => s !== "" || true).join("\n").replace(/\n{3,}/g, "\n\n");
+  return d.build(clean, lang === "ru" ? "ru" : "uz").filter(s => s !== null && s !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-module.exports = { DOCS, problems, checkField, documentText, uzWords, tr, T };
+module.exports = { DOCS, problems, checkField, documentText, notes, uzWords, tr, T };
