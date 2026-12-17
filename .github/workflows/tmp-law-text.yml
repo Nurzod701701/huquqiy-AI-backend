@@ -1,0 +1,19 @@
+name: tmp-law-text
+on:
+  push:
+    branches: [tmp/law-dump-2]
+permissions:
+  contents: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/lexuz-monitor.js --find istemolchi " "
+      - run: node tools/lexuz-monitor.js --find oila aliment
+      - run: node tools/lexuz-monitor.js --find mehnat nizo
+      - run: node tools/lexuz-monitor.js --find fpk buyrug
+      - run: node tools/lexuz-monitor.js --find mjtk shikoyat
+      - run: node tools/lexuz-monitor.js --show fpk:175,176,177,178,179,180,181,182 mjtk:314,315,316,317 mehnat:253,333 jinoyat:122,168,169 jpk:329,330
