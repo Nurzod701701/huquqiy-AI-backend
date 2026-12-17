@@ -1,0 +1,300 @@
+{
+ "advokatura": {
+  "title": "349-I-сон 27.12.1996. Advokatura toʻgʻrisida",
+  "docs": [
+   "54503"
+  ],
+  "articles": 30,
+  "chars": 52875,
+  "hash": "63877c218155b45d",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "bojxona": {
+  "title": "20.01.2016. Oʻzbekiston Respublikasining Bojxona kodeksi",
+  "docs": [
+   "2876354"
+  ],
+  "articles": 419,
+  "chars": 601253,
+  "hash": "b0846794d0ee9551",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "bola": {
+  "title": "O‘RQ-139-сон 07.01.2008. Bola huquqlarining kafolatlari toʻgʻrisida",
+  "docs": [
+   "1297315"
+  ],
+  "articles": 34,
+  "chars": 40644,
+  "hash": "9c8a538ff3436101",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "fpk": {
+  "title": "22.01.2018. Oʻzbekiston Respublikasining Fuqarolik protsessual kodeksi",
+  "docs": [
+   "3517337"
+  ],
+  "articles": 513,
+  "chars": 537410,
+  "hash": "ce6c2448b4d3c690",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "fuqarolik": {
+  "title": "21.12.1995. Oʻzbekiston Respublikasining Fuqarolik kodeksi (birinchi qism)",
+  "docs": [
+   "111189",
+   "180552"
+  ],
+  "articles": 1196,
+  "chars": 1110373,
+  "hash": "7a0fdd00b8239750",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "ijro": {
+  "title": "258-II-сон 29.08.2001. Sud hujjatlari va boshqa organlar hujjatlarini ijro etish toʻgʻrisida",
+  "docs": [
+   "26477"
+  ],
+  "articles": 118,
+  "chars": 201731,
+  "hash": "9f76070a8ed5c384",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "iqtisodiy": {
+  "title": "24.01.2018. Oʻzbekiston Respublikasining Iqtisodiy protsessual kodeksi",
+  "docs": [
+   "3523891"
+  ],
+  "articles": 390,
+  "chars": 491946,
+  "hash": "5fe62aac1fc6e8a4",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "istemolchi": {
+  "title": "221-I-сон 26.04.1996. Isteʼmolchilarning huquqlarini himoya qilish toʻgʻrisida",
+  "docs": [
+   "4704"
+  ],
+  "articles": 33,
+  "chars": 58712,
+  "hash": "04b247a2a89eab88",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "jik": {
+  "title": "25.04.1997. Oʻzbekiston Respublikasining Jinoyat-ijroiya kodeksi",
+  "docs": [
+   "163629"
+  ],
+  "articles": 200,
+  "chars": 206081,
+  "hash": "f4cf71c28bf559ff",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "jinoyat": {
+  "title": "22.09.1994. Oʻzbekiston Respublikasining Jinoyat kodeksi",
+  "docs": [
+   "111453"
+  ],
+  "articles": 406,
+  "chars": 529702,
+  "hash": "0ac0ff293b4d3e68",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "jpk": {
+  "title": "22.09.1994. Oʻzbekiston Respublikasining Jinoyat-protsessual kodeksi",
+  "docs": [
+   "111460"
+  ],
+  "articles": 773,
+  "chars": 1059660,
+  "hash": "2b844d0f1f55ccb4",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "konstitutsiya": {
+  "title": "30.04.2023. Oʻzbekiston Respublikasi Konstitutsiyasi",
+  "docs": [
+   "6445145"
+  ],
+  "articles": 155,
+  "chars": 115502,
+  "hash": "241c9386a00e4547",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "mamuriy_tartib": {
+  "title": "O‘RQ-457-сон 08.01.2018. Maʼmuriy tartib-taomillar toʻgʻrisida",
+  "docs": [
+   "3492199"
+  ],
+  "articles": 88,
+  "chars": 79443,
+  "hash": "62c1ce17ed4547a7",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "mehnat": {
+  "title": "28.10.2022. Oʻzbekiston Respublikasining Mehnat kodeksi",
+  "docs": [
+   "6257288"
+  ],
+  "articles": 594,
+  "chars": 797478,
+  "hash": "14eb006ffb1af974",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "mjtk": {
+  "title": "22.09.1994. Oʻzbekiston Respublikasining Maʼmuriy javobgarlik toʻgʻrisidagi kodeksi",
+  "docs": [
+   "97664"
+  ],
+  "articles": 671,
+  "chars": 850170,
+  "hash": "184bb937a37b6ca5",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "msiyuk": {
+  "title": "25.01.2018. Oʻzbekiston Respublikasining Maʼmuriy sud ishlarini yuritish toʻgʻrisidagi kodeksi",
+  "docs": [
+   "3527353"
+  ],
+  "articles": 309,
+  "chars": 346599,
+  "hash": "874b789d9d0f88b3",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "murojaat": {
+  "title": "O‘RQ-378-сон 03.12.2014. Jismoniy va yuridik shaxslarning murojaatlari toʻgʻrisida",
+  "docs": [
+   "2509996"
+  ],
+  "articles": 31,
+  "chars": 28288,
+  "hash": "cce9aa9094b6c327",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "notariat": {
+  "title": "343-I-сон 26.12.1996. Notariat toʻgʻrisida",
+  "docs": [
+   "54458"
+  ],
+  "articles": 113,
+  "chars": 121026,
+  "hash": "4dcb3d585516840d",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "oila": {
+  "title": "30.04.1998. Oʻzbekiston Respublikasining Oila kodeksi",
+  "docs": [
+   "104720"
+  ],
+  "articles": 220,
+  "chars": 181610,
+  "hash": "0a35e493dd96f97b",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "pensiya": {
+  "title": "938-XII-сон 03.09.1993. Fuqarolarning davlat pensiya taʼminoti toʻgʻrisida",
+  "docs": [
+   "112314"
+  ],
+  "articles": 68,
+  "chars": 69744,
+  "hash": "b6d658b4828dbfa6",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "shaharsozlik": {
+  "title": "22.02.2021. Oʻzbekiston Respublikasining Shaharsozlik kodeksi",
+  "docs": [
+   "5307951"
+  ],
+  "articles": 84,
+  "chars": 149478,
+  "hash": "9963fa7258b83cf3",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "shaxsiy_malumot": {
+  "title": "O‘RQ-547-сон 02.07.2019. Shaxsga doir maʼlumotlar toʻgʻrisida",
+  "docs": [
+   "4396419"
+  ],
+  "articles": 37,
+  "chars": 44405,
+  "hash": "4926e54f7a11671e",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "soliq": {
+  "title": "30.12.2019. Oʻzbekiston Respublikasining Soliq kodeksi",
+  "docs": [
+   "4674902"
+  ],
+  "articles": 500,
+  "chars": 1411184,
+  "hash": "4d5c1701089a020e",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "uyjoy": {
+  "title": "24.12.1998. Oʻzbekiston Respublikasining Uy-joy kodeksi",
+  "docs": [
+   "106136"
+  ],
+  "articles": 141,
+  "chars": 157359,
+  "hash": "df600061adaf5459",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "yer": {
+  "title": "30.04.1998. Oʻzbekiston Respublikasining Yer kodeksi",
+  "docs": [
+   "152653"
+  ],
+  "articles": 110,
+  "chars": 189488,
+  "hash": "876d656bd871c954",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "yol_harakati": {
+  "title": "O‘RQ-900-сон 19.01.2024. Yoʻl harakati toʻgʻrisida",
+  "docs": [
+   "6764454"
+  ],
+  "articles": 58,
+  "chars": 90840,
+  "hash": "6f6708d9596e795f",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "zoravonlik": {
+  "title": "O‘RQ-561-сон 02.09.2019. Xotin-qizlarni tazyiq va zoʻravonlikdan himoya qilish toʻgʻrisida",
+  "docs": [
+   "4494709"
+  ],
+  "articles": 37,
+  "chars": 50057,
+  "hash": "335f7c5fdf8e9ee8",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ }
+}

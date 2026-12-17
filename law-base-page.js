@@ -1,0 +1,107 @@
+"use strict";
+// /qonunlar — the VERIUS law base on the site: search across all laws, one
+// page per law (contents by chapter) and one page per article with the
+// official LexUZ link. Texts are LexUZ’s official Uzbek texts, synced weekly.
+const lb = require("./law-base");
+const { BY_KEY, GROUPS } = require("./law-registry");
+const theme = require("./site-theme");
+
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const L = (lang, uz, ru, en) => (lang === "ru" ? ru : lang === "en" ? en : uz);
+const dmy = iso => (/^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? iso.split("-").reverse().join(".") : "");
+const CSS = `*{box-sizing:border-box}body{margin:0}.topin{max-width:1010px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px}.brand{text-decoration:none}.links{display:flex;flex-wrap:wrap}.links a{text-decoration:none}main{max-width:1010px;margin:auto;padding:20px 18px 40px}
+.search{display:flex;gap:8px;margin:14px 0 6px}.search input{flex:1;min-height:50px;padding:0 14px;font-size:16px}.search button{padding:0 20px;border:0;cursor:pointer}
+.res{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #dce5eb;border-radius:14px;padding:14px 16px;margin:10px 0}.res:hover{border-color:#c9a86a}.res b{font:normal 19px/1.3 Georgia,serif;color:#06111f}.res .law{font-size:12px;font-weight:800;letter-spacing:.08em;color:#8a6a33;text-transform:uppercase}.res p{margin:6px 0 0;color:#425466;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.lawcard{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #dce5eb;border-radius:14px;padding:15px 16px}.lawcard:hover{border-color:#c9a86a}.lawcard b{font:normal 18px/1.3 Georgia,serif;color:#06111f;display:block}.lawcard span{font-size:13px;color:#5f7385}
+.group{margin:26px 0 10px}.toc details{background:#fff;border:1px solid #dce5eb;border-radius:12px;margin:8px 0;padding:10px 14px}.toc summary{cursor:pointer;font-weight:800}.toc a{display:block;padding:5px 0;text-decoration:none;color:#0d4f86}.toc a:hover{text-decoration:underline}
+.art{background:#fff;border:1px solid #dce5eb;border-radius:16px;padding:22px 24px;font-size:17px;line-height:1.75}.art p{margin:0 0 12px}.meta{color:#5f7385;font-size:14px}.nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0}.btn{display:inline-flex;align-items:center;padding:10px 16px;text-decoration:none;font-weight:800}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}mark{background:#fff1c7}
+@media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.grid{grid-template-columns:1fr}.art{padding:18px;font-size:16px}}`;
+
+function shell(lang, title, desc, body, canon) {
+  const q = "?lang=" + lang;
+  const langs = ["uz", "ru", "en"].map(l => '<a href="' + canon + (canon.includes("?") ? "&amp;" : "?") + "lang=" + l + '"' + (l === lang ? ' aria-current="true"' : "") + ">" + l.toUpperCase() + "</a>").join("");
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06111f"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="https://verius.uz' + esc(canon) + (canon.includes("?") ? "&amp;" : "?") + "lang=" + lang + '"><style>' + CSS + theme.CSS + "</style></head><body>" +
+    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + theme.brand(L(lang, "QONUNLAR BAZASI", "БАЗА ЗАКОНОВ", "LAW BASE")) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + L(lang, "Bosh sahifa", "Главная", "Home") + '</a><a href="/qonunlar' + q + '">' + L(lang, "Qonunlar", "Законы", "Laws") + "</a>" + langs + "</nav></div></header><main>" + body + "</main>" + theme.footer(lang) + "</body></html>";
+}
+
+const searchBox = (lang, q, law) => '<form class="search" method="get" action="' + (law ? "/qonunlar/" + law : "/qonunlar") + '"><input type="hidden" name="lang" value="' + lang + '"><input type="search" name="q" value="' + esc(q || "") + '" maxlength="200" placeholder="' +
+  esc(L(lang, "Masalan: aliment miqdori, ishdan bo‘shatish, FK 386-modda", "Например: размер алиментов, увольнение, FK 386-modda", "E.g. alimony amount, dismissal, FK 386-modda")) + '" aria-label="' + L(lang, "Qidirish", "Поиск", "Search") + '"><button class="primary">' + L(lang, "Qidirish", "Найти", "Search") + "</button></form>";
+
+function highlight(text, q) {
+  const qt = new Set(lb.tokens(q));
+  return esc(text).split(/(\s+)/).map(w => (qt.has(lb.tokens(w)[0]) ? "<mark>" + w + "</mark>" : w)).join("");
+}
+function results(lang, q, law) {
+  const r = lb.search(q, { limit: 20, laws: law ? [law] : undefined }).filter(x => x.score >= 3);
+  if (!r.length) return '<p class="note">' + L(lang, "Hech narsa topilmadi. Boshqa so‘zlar bilan qidirib ko‘ring (o‘zbek tilida, lotin yozuvida).", "Ничего не найдено. Попробуйте другие слова (тексты законов — на узбекском).", "Nothing found. Try other words (the texts are in Uzbek).") + "</p>";
+  return r.map(x => '<a class="res" href="/qonunlar/' + x.law + "/" + encodeURIComponent(x.n) + "?lang=" + lang + "&amp;q=" + encodeURIComponent(q) + '"><span class="law">' + esc(lb.label(x, lang)) + " · " + esc(lb.lawName(x.law, lang)) + "</span><br><b>" + esc(x.title) + "</b><p>" + highlight(x.snippet, q) + "</p></a>").join("");
+}
+
+function indexPage(lang, q) {
+  const laws = lb.laws();
+  const total = laws.reduce((s, l) => s + l.articles, 0);
+  const checked = laws.map(l => l.meta.checked || "").sort().pop();
+  const title = L(lang, "Qonunlar bazasi", "База законов", "Law base");
+  const lead = L(lang, `${laws.length} ta asosiy kodeks va qonun, ${total.toLocaleString("ru-RU")} ta modda — LexUZ’dagi rasmiy matnlar har hafta yangilanadi. Savolingizni oddiy so‘zlar bilan yozing yoki modda raqamini kiriting.`,
+    `${laws.length} основных кодексов и законов, ${total.toLocaleString("ru-RU")} статей — официальные тексты LexUZ, обновляются еженедельно. Тексты на узбекском языке.`,
+    `${laws.length} main codes and laws, ${total.toLocaleString("ru-RU")} articles — official LexUZ texts, updated weekly. Texts are in Uzbek.`);
+  const groups = {};
+  for (const l of laws) (groups[l.group] = groups[l.group] || []).push(l);
+  const list = Object.keys(GROUPS).filter(g => groups[g]).map(g => '<h2 class="group">' + esc(GROUPS[g][lang] || GROUPS[g].uz) + '</h2><div class="grid">' +
+    groups[g].map(l => '<a class="lawcard" href="/qonunlar/' + l.key + "?lang=" + lang + '"><b>' + esc(l.name[lang] || l.name.uz) + "</b><span>" + l.articles + " " + L(lang, "ta modda", "статей", "articles") + " · " + esc(l.short) + "</span></a>").join("") + "</div>").join("");
+  const body = "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + searchBox(lang, q) +
+    (checked ? '<p class="meta">' + L(lang, "Oxirgi tekshiruv: ", "Последняя проверка: ", "Last checked: ") + dmy(checked) + "</p>" : "") +
+    (q ? '<h2 class="group">' + L(lang, "Natijalar", "Результаты", "Results") + "</h2>" + results(lang, q) : list);
+  return shell(lang, q ? q + " — " + title : title, lead, body, "/qonunlar");
+}
+
+function lawPage(lang, key, q) {
+  const l = BY_KEY[key], arts = lb.lawArticles(key);
+  if (!l || !arts.length) return null;
+  const meta = lb.laws().find(x => x.key === key).meta;
+  const name = l.name[lang] || l.name.uz;
+  let toc = "", cur = null, buf = [];
+  const flush = () => { if (buf.length) toc += "<details" + (toc ? "" : " open") + "><summary>" + esc(cur || L(lang, "Moddalar", "Статьи", "Articles")) + " <span class=\"meta\">(" + buf.length + ")</span></summary>" + buf.join("") + "</details>"; buf = []; };
+  for (const a of arts) {
+    if (a.chapter !== cur) { flush(); cur = a.chapter; }
+    buf.push('<a href="/qonunlar/' + key + "/" + encodeURIComponent(a.n) + "?lang=" + lang + '">' + esc(a.n) + "-modda. " + esc(a.title) + "</a>");
+  }
+  flush();
+  const body = '<p class="meta"><a href="/qonunlar?lang=' + lang + '">← ' + L(lang, "Barcha qonunlar", "Все законы", "All laws") + "</a></p><h1>" + esc(name) + '</h1><p class="meta">' + esc(meta.title || "") + "<br>" + arts.length + " " + L(lang, "ta modda", "статей", "articles") +
+    (meta.checked ? " · " + L(lang, "tekshirilgan: ", "проверено: ", "checked: ") + dmy(meta.checked) : "") + ' · <a href="https://lex.uz/docs/-' + l.docs[0] + '" target="_blank" rel="noopener">LexUZ ↗</a></p>' + searchBox(lang, q, key) +
+    (q ? results(lang, q, key) : '<div class="toc">' + toc + "</div>");
+  return shell(lang, name, name + " — " + L(lang, "moddalar matni, LexUZ havolalari", "тексты статей и ссылки LexUZ", "article texts and LexUZ links"), body, "/qonunlar/" + key);
+}
+
+function articlePage(lang, key, n, q) {
+  const a = lb.article(key, n), l = BY_KEY[key];
+  if (!a || !l) return null;
+  const arts = lb.lawArticles(key), i = arts.findIndex(x => x.n === a.n);
+  const prev = arts[i - 1], next = arts[i + 1];
+  const name = l.name[lang] || l.name.uz;
+  const paras = a.body.split("\n").map(p => "<p>" + (q ? highlight(p, q) : esc(p)) + "</p>").join("");
+  const ask = encodeURIComponent(L(lang, `${l.short} ${a.n}-modda (${a.title}) — buni oddiy tilda tushuntiring va qanday holatda qo‘llanadi?`, `${l.short} статья ${a.n} (${a.title}) — объясните простыми словами, когда она применяется?`, `${l.short} art. ${a.n} (${a.title}) — explain in plain words and when it applies.`));
+  const body = '<p class="meta"><a href="/qonunlar/' + key + "?lang=" + lang + '">← ' + esc(name) + "</a>" + (a.chapter ? " · " + esc(a.chapter) : "") + "</p><h1>" + esc(a.n) + "-modda. " + esc(a.title) + "</h1>" +
+    '<div class="art">' + paras + "</div>" +
+    '<div class="actions"><a class="btn primary" href="' + esc(lb.url(a)) + '" target="_blank" rel="noopener">LexUZ’da ochish ↗</a><a class="btn ghost" href="/ai?lang=' + lang + "&amp;q=" + ask + '">🤖 ' + L(lang, "AI tushuntirsin", "Объяснить с AI", "Explain with AI") + "</a></div>" +
+    '<p class="meta">' + L(lang, "Matn LexUZ’dagi rasmiy matndan olingan; muharrir izohlari olib tashlangan. Muhim qarordan oldin LexUZ’dagi amaldagi tahrirni tekshiring.", "Текст взят с официального LexUZ без редакционных примечаний. Перед важным решением проверьте действующую редакцию на LexUZ.", "Text from the official LexUZ page without editorial notes. Check the current version on LexUZ before important decisions.") + "</p>" +
+    '<div class="nav">' + (prev ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(prev.n) + "?lang=" + lang + '">← ' + esc(prev.n) + "-modda</a>" : "<span></span>") + (next ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(next.n) + "?lang=" + lang + '">' + esc(next.n) + "-modda →</a>" : "") + "</div>";
+  return shell(lang, `${l.short} ${a.n}-modda. ${a.title}`, (a.body.split("\n")[0] || "").slice(0, 160), body, "/qonunlar/" + key + "/" + encodeURIComponent(a.n));
+}
+
+async function handle(req, res, pathname, lang, url) {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  const m = /^\/qonunlar(?:\/([a-z_]+)(?:\/(\d{1,4}(?:-\d{1,2})?))?)?\/?$/.exec(pathname);
+  if (!m) return false;
+  const q = String(url.searchParams.get("q") || "").slice(0, 200).trim();
+  let html;
+  try { html = m[2] ? articlePage(lang, m[1], m[2], q) : m[1] ? lawPage(lang, m[1], q) : indexPage(lang, q); }
+  catch (e) { console.error("LAW_BASE_PAGE", e && e.message); html = null; }
+  if (!html) return false;
+  require("./admin-metrics").bump(m[2] ? "laws:article" : m[1] ? "laws:law" : q ? "laws:search" : "laws:index");
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": q ? "no-store" : "public, max-age=3600" });
+  res.end(req.method === "HEAD" ? "" : require("./pwa").inject(html));
+  return true;
+}
+
+module.exports = { handle, indexPage, lawPage, articlePage };

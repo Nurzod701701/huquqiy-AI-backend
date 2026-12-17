@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+"use strict";
+// VERIUS law base sync. Runs in GitHub Actions (lex.uz is reachable there).
+//   node tools/lexuz-sync.js [key ...]
+// For every law in law-registry.js: download the LexUZ page(s), split into
+// articles and write data/laws/<key>.jsonl — one article per line, in the
+// law's own order, so a pull request shows exactly which article changed.
+// data/laws/index.json keeps per-law counts, a content hash and the sync
+// date. A law whose download fails keeps its previous file.
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { LAWS } = require("../law-registry");
+
+const ROOT = path.join(__dirname, "..");
+const DIR = path.join(ROOT, "data", "laws");
+const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference sync; +https://verius.uz)" };
+// LexUZ editorial notes, classifier tags and amendment references are not the law.
+const SKIP = /^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[(OKOZ|TSZ|SPiT|SPT)\b|\d\.\d\d\.00\.00\.00 |\d+\.\d\d\.\d\d\.\d\d\.\d\d |Извините|\(.{0,400}(tahririda|bilan (toʻ|to‘|to')ldirilgan|kuchini yoʻqotgan|kuchini yo‘qotgan|chiqarilgan)\b.{0,300}\)$)/i;
+const keep = s => s && !SKIP.test(s) && !/Извините, отсутствует описание|^\d+\.\s*\d\d\.\d\d\.\d\d\.\d\d|^\d+\.(Odil sudlov|Iqtisodiyot|Ijtimoiy|Davlat va jamiyat|Fuqarolik qonunchiligi)\b.*\]?;?$/.test(s);
+
+async function fetchDoc(doc) {
+  const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    for (const u of [`${base}/mact/-${doc}`, `${base}/acts/-${doc}`, `${base}/docs/-${doc}`]) {
+      try {
+        const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(60000) });
+        const html = await r.text();
+        if (r.ok && /CLAUSE_DEFAULT/.test(html)) return html;
+        last = new Error(u + " -> " + r.status);
+      } catch (e) { last = e; }
+    }
+    await new Promise(r => setTimeout(r, 3000 * (attempt + 1)));
+  }
+  throw last;
+}
+
+const text = h => h
+  .replace(/<sup>(\d+)<\/sup>/g, "-$1")
+  .replace(/<br\s*\/?>|<\/div>|<\/p>|<\/tr>/gi, "\n")
+  .replace(/<[^>]+>/g, "")
+  .replace(/&nbsp;/g, " ").replace(/&quot;/g, "\"").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+
+// Ordered articles of one LexUZ page: [{n, id, title, chapter, body}]
+function parse(html, doc) {
+  const docTitle = (/<title>([\s\S]*?)<\/title>/.exec(html) || [])[1] || "";
+  const blocks = [];
+  const re = /<div class="(CLAUSE_DEFAULT|TEXT_HEADER_DEFAULT)"><div name="-?\d+" id="(-?\d+)">([\s\S]{0,600}?)<\/div>/g;
+  let m;
+  while ((m = re.exec(html))) blocks.push({ kind: m[1], at: m.index, id: m[2], head: text(m[3]).replace(/\s+/g, " ").trim() });
+  const out = [], seen = new Set();
+  let chapter = "";
+  const clauses = blocks.filter(b => b.kind === "CLAUSE_DEFAULT");
+  for (const b of blocks) {
+    if (b.kind === "TEXT_HEADER_DEFAULT") { chapter = b.head.slice(0, 200); continue; }
+    const nm = /^(\d{1,4}(?:-\d{1,2})?)-modda\.?\s*(.*)$/.exec(b.head);
+    if (!nm || seen.has(nm[1])) continue;
+    seen.add(nm[1]);
+    const next = clauses.find(c => c.at > b.at);
+    const raw = html.slice(b.at, next ? next.at : b.at + 60000);
+    const body = text(raw).split("\n").map(s => s.replace(/\s+/g, " ").trim()).filter(keep);
+    if (body.length && /^\d{1,4}(?:-\d{1,2})?-modda/.test(body[0])) body.shift();
+    out.push({ n: nm[1], id: b.id, doc, title: nm[2].slice(0, 300), chapter, body: body.join("\n").slice(0, 60000) });
+  }
+  return { docTitle: docTitle.replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(), articles: out };
+}
+
+async function main(keys) {
+  fs.mkdirSync(DIR, { recursive: true });
+  const indexFile = path.join(DIR, "index.json");
+  const index = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, "utf8")) : {};
+  const todo = keys.length ? LAWS.filter(l => keys.includes(l.key)) : LAWS;
+  let failed = 0;
+  for (const law of todo) {
+    try {
+      const parts = [];
+      let title = "";
+      for (const doc of law.docs) { const p = parse(await fetchDoc(doc), doc); parts.push(...p.articles); title = title || p.docTitle; }
+      if (parts.length < 3) throw new Error("only " + parts.length + " articles parsed");
+      const lines = parts.map(a => JSON.stringify(a)).join("\n") + "\n";
+      const hash = crypto.createHash("sha256").update(lines).digest("hex").slice(0, 16);
+      const prev = index[law.key];
+      if (!prev || prev.hash !== hash) fs.writeFileSync(path.join(DIR, law.key + ".jsonl"), lines);
+      index[law.key] = { title, docs: law.docs, articles: parts.length, chars: lines.length, hash, synced: prev && prev.hash === hash ? prev.synced : new Date().toISOString().slice(0, 10), checked: new Date().toISOString().slice(0, 10) };
+      console.log(`${law.key}: ${parts.length} articles, ${(lines.length / 1024).toFixed(0)} KB${prev && prev.hash !== hash ? " — CHANGED" : !prev ? " — new" : ""} | ${title}`);
+    } catch (e) { failed++; console.log(`${law.key}: FAILED ${e.message}`); }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  fs.writeFileSync(indexFile, JSON.stringify(Object.fromEntries(Object.entries(index).sort()), null, 1) + "\n");
+  if (failed === todo.length) process.exit(1);
+}
+
+if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e); process.exit(1); });
+module.exports = { parse, keep };

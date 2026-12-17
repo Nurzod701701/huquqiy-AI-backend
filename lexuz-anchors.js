@@ -26,7 +26,7 @@ function articleUrl(law, number) {
   if (!m) return null;
   const key = m[2] ? `${m[1]}-${m[2]}` : m[1];
   const ref = DATA.laws[String(law)] && DATA.laws[String(law)][key];
-  if (!ref) return null;
+  if (!ref) { try { return require("./law-base").articleUrl(String(law), key); } catch { return null; } }
   const [doc, anchor] = ref.split("#");
   return `https://lex.uz/docs/-${doc}#${anchor}`;
 }
