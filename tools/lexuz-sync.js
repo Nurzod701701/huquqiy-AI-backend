@@ -39,11 +39,12 @@ async function ruDocId(doc) {
   return null;
 }
 
-async function fetchDoc(doc) {
+async function fetchDoc(doc, lang = "uz") {
   const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
-    for (const u of [`${base}/mact/-${doc}`, `${base}/acts/-${doc}`, `${base}/docs/-${doc}`, `${base}/ru/mact/-${doc}`, `${base}/ru/docs/-${doc}`, `${base}/docs/${doc}`, `${base}/ru/docs/${doc}`]) {
+    const urls = lang === "ru" ? [`${base}/ru/docs/${doc}`, `${base}/docs/${doc}`] : [`${base}/mact/-${doc}`, `${base}/acts/-${doc}`, `${base}/docs/-${doc}`];
+    for (const u of urls) {
       try {
         const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(60000) });
         const html = await r.text();
@@ -64,7 +65,13 @@ const text = h => h
   .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
 
 // Ordered articles of one LexUZ page: [{n, id, title, chapter, body}]
+// The newer LexUZ markup (Russian editions): "CLAUSE_DEFAULT lx_elem" blocks with a toolbar inside.
+const plain = html => html
+  .replace(/<div class="lx_elem2"><div class="lx_elem3">[\s\S]*?<\/div><\/div>/g, "")
+  .replace(/class="([A-Z_]+) lx_elem"[^>]*>/g, 'class="$1">');
+
 function parse(html, doc, lang = "uz") {
+  html = plain(html);
   const HEAD = lang === "ru" ? /^Статья\s+(\d{1,4}(?:-\d{1,2})?)\.?\s*(.*)$/ : /^(\d{1,4}(?:-\d{1,2})?)-modda\.?\s*(.*)$/;
   const FIRST = lang === "ru" ? /^Статья\s+\d{1,4}(?:-\d{1,2})?/ : /^\d{1,4}(?:-\d{1,2})?-modda/;
   const ok = lang === "ru" ? keepRu : keep;
@@ -109,7 +116,7 @@ async function main(args) {
         if (!id) throw new Error("no Russian edition of " + doc);
         docs.push(id);
       }
-      for (const doc of docs) { const p = parse(await fetchDoc(doc), doc, ru ? "ru" : "uz"); parts.push(...p.articles); title = title || p.docTitle; }
+      for (const doc of docs) { const p = parse(await fetchDoc(doc, ru ? "ru" : "uz"), doc, ru ? "ru" : "uz"); parts.push(...p.articles); title = title || p.docTitle; }
       if (parts.length < 3) throw new Error("only " + parts.length + " articles parsed");
       const lines = parts.map(a => JSON.stringify(a)).join("\n") + "\n";
       const hash = crypto.createHash("sha256").update(lines).digest("hex").slice(0, 16);

@@ -77,7 +77,7 @@ function load() {
   return state;
 }
 
-function url(a) { return `https://lex.uz/docs/-${a.doc}#${a.id}`; }
+function url(a) { return a.lang === "ru" ? `https://lex.uz/ru/docs/${a.doc}#${a.id}` : `https://lex.uz/docs/-${a.doc}#${a.id}`; }
 function lawName(key, lang = "uz") { const l = BY_KEY[key]; return l ? (l.name[lang] || l.name.uz) : key; }
 function label(a, lang = "uz") {
   const l = BY_KEY[a.law];

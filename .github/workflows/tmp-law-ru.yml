@@ -2,7 +2,7 @@ name: tmp-law-ru
 on:
   push:
     branches: [feat/law-ru]
-    paths: [".github/workflows/tmp-law-ru.yml", "tools/tmp-ru-probe.js"]
+    paths: [".github/workflows/tmp-law-ru.yml", "tools/lexuz-sync.js"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: node tools/tmp-ru-probe.js
       - run: node tools/lexuz-sync.js --ru oila && node tools/lexuz-sync.js --ru
       - run: |
           git config user.name "verius-bot"; git config user.email "bot@verius.uz"
