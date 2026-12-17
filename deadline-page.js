@@ -163,8 +163,8 @@ $("rule").addEventListener("change",()=>{syncTime();$("result").hidden=true;});
 $("form").addEventListener("submit",ev=>{ev.preventDefault();render();});
 syncTime();
 })();`;
-  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06111f"><title>VERIUS — ' + esc(t.title) + '</title><meta name="description" content="' + esc(t.lead) + '"><style>' + css + '</style></head><body>' +
-    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">§ VERIUS · ' + esc(t.brand) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.back) + '</a>' + langs + '</nav></div></header>' +
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06111f"><title>VERIUS — ' + esc(t.title) + '</title><meta name="description" content="' + esc(t.lead) + '"><style>' + css + require("./site-theme").CSS + '</style></head><body>' +
+    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + require("./site-theme").brand(esc(t.brand)) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.back) + '</a>' + langs + '</nav></div></header>' +
     '<main><h1>' + esc(t.title) + '</h1><p class="lead">' + esc(t.lead) + '</p>' +
     '<form class="card" id="form" novalidate><label for="rule">' + esc(t.type) + '</label><select id="rule" name="rule">' + options + '</select><p class="hint" id="startHint"></p>' +
     '<div class="row"><div><label for="date">' + esc(t.date) + '</label><input id="date" name="date" type="date" required></div><div id="timeBox"><label for="time">' + esc(t.time) + '</label><input id="time" name="time" type="time"></div></div>' +

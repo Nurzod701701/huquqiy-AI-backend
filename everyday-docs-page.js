@@ -34,20 +34,30 @@ button,.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-wei
 .primary{background:#1763aa;color:#fff}.ghost{background:#eef3f8;color:#14263a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .err{background:#fff1ef;border-left:4px solid #b42318;padding:10px 14px;border-radius:8px}.ok{background:#eefaf2;border-left:4px solid #1f8a4c;padding:10px 14px;border-radius:8px}
 .paper{background:#fff;border:1px solid #dfe6ee;border-radius:6px;padding:28px 30px;font-family:"Times New Roman",Georgia,serif;font-size:16px;line-height:1.55}.paper p{margin:0 0 6px;text-align:justify}.paper .title{text-align:center;font-weight:700;font-size:18px;margin:8px 0 2px}.paper .subtitle{text-align:center}.paper .addressee{text-align:right;margin:0}.paper .heading{font-weight:700;text-align:left;margin-top:10px}.paper .sign{text-align:left;margin-top:14px}.paper .gap{height:8px}
-.law a{display:inline-block;margin:0 10px 6px 0;font-weight:700}ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.muted{color:#516579;font-size:14px}.note{background:#fff7e6;border:1px solid #f3d08a;border-radius:10px;padding:10px 12px;margin:8px 0}`;
+.law a{display:inline-block;margin:0 10px 6px 0;font-weight:700}ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.muted{color:#516579;font-size:14px}.group{margin:26px 0 12px}.grid .card b{font:normal 20px/1.25 Georgia,serif;color:#06111f}.grid .card .muted{font-size:14px}.grid .card:hover{border-color:#c9a86a;transform:translateY(-2px)}.grid .card{transition:transform .2s,border-color .2s}.incoming{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:16px;text-decoration:none;color:#fff;background:radial-gradient(circle at 92% 8%,rgba(201,168,106,.18),transparent 40%),linear-gradient(140deg,#103b60,#0a223a 64%,#06111f);border:1px solid rgba(230,201,142,.4);margin:6px 0 8px}.incoming b{display:block;font:normal 20px Georgia,serif;color:#e6c98e}.incoming .muted{color:#cfdbe6!important}.incoming .go{margin-left:auto;font-size:24px;color:#e6c98e}.incoming .ico{flex:none}.note{background:#fff7e6;border:1px solid #f3d08a;border-radius:10px;padding:10px 12px;margin:8px 0}`;
 
 function shell(lang, title, desc, body, path) {
   const t = UI[lang], q = "?lang=" + lang;
   const langs = LANGS.map(l => '<a href="' + path + "?lang=" + l + '"' + (l === lang ? ' aria-current="page"' : "") + ">" + l.toUpperCase() + "</a>").join("");
   return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '">' +
-    LANGS.map(l => '<link rel="alternate" hreflang="' + l + '" href="https://verius.uz' + path + "?lang=" + l + '">').join("") + '<link rel="canonical" href="https://verius.uz' + path + q + '"><style>' + css + "</style></head><body>" +
-    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">⚖️ VERIUS</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.home) + '</a><a href="/hujjatlar' + q + '">' + esc(t.list) + "</a>" + langs + "</nav></div></header><main>" + body + '<p class="muted">' + esc(t.disclaimer) + "</p></main></body></html>";
+    LANGS.map(l => '<link rel="alternate" hreflang="' + l + '" href="https://verius.uz' + path + "?lang=" + l + '">').join("") + '<link rel="canonical" href="https://verius.uz' + path + q + '"><meta name="theme-color" content="#06111f"><style>' + css + require("./site-theme").CSS + "</style></head><body>" +
+    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + require("./site-theme").brand(lang === "ru" ? "ДЛЯ ГРАЖДАН" : lang === "en" ? "FOR CITIZENS" : "FUQAROLAR UCHUN") + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.home) + '</a><a href="/hujjatlar' + q + '">' + esc(t.list) + "</a>" + langs + "</nav></div></header><main>" + body + '<p class="muted">' + esc(t.disclaimer) + "</p></main>" + require("./site-theme").footer(lang) + "</body></html>";
 }
 
+const GROUPS = [
+  [["Sizga hujjat keldimi? Javob yozing", "Пришёл документ? Ответьте", "Got a document? Reply"], ["sud-buyrugiga-etiroz", "jarimaga-shikoyat", "davoga-etiroz", "sud-iltimosnoma", "mamuriy-tushuntirish"]],
+  [["Talab va arizalar", "Требования и заявления", "Demands and applications"], ["qarz-talabnomasi", "ish-haqi-talabnomasi", "istemolchi-talabnomasi", "aliment-mib-ariza", "firibgarlik-ariza", "ishdan-boshash-arizasi"]],
+  [["Shartnoma, tilxat va ishonchnoma", "Договоры, расписки, доверенности", "Contracts, receipts, powers of attorney"], ["qarz-tilxati", "uy-ijarasi-shartnomasi", "ishonchnoma"]]
+];
+const short = (txt, n = 120) => { const x = String(txt).split(/(?<=\.)\s/)[0]; return x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + "…" : x; };
 function listPage(lang) {
-  const t = UI[lang];
-  const cards = Object.entries(docs.DOCS).map(([slug, d]) => '<a class="card" href="/hujjatlar/' + slug + "?lang=" + lang + '"><span class="ico">' + (ICON[slug] || "📄") + "</span><b>" + esc(docs.tr(d.title, lang)) + '</b><span class="muted">' + esc(docs.tr(d.intro, lang).split(". ")[0]) + '.</span><span class="go">' + esc(t.open) + "</span></a>").join("");
-  return shell(lang, t.list, t.lead, "<h1>" + esc(t.list) + '</h1><p class="lead">' + esc(t.lead) + '</p><div class="grid">' + cards + "</div>", "/hujjatlar");
+  const t = UI[lang], k = lang === "ru" ? 1 : lang === "en" ? 2 : 0;
+  const card = slug => { const d = docs.DOCS[slug]; return '<a class="card" href="/hujjatlar/' + slug + "?lang=" + lang + '"><span class="ico">' + (ICON[slug] || "📄") + "</span><b>" + esc(docs.tr(d.title, lang)) + '</b><span class="muted">' + esc(short(docs.tr(d.intro, lang))) + '</span><span class="go">' + esc(t.open) + "</span></a>"; };
+  const listed = new Set(GROUPS.flatMap(g => g[1]));
+  const rest = Object.keys(docs.DOCS).filter(x => !listed.has(x));
+  const groups = GROUPS.map(([title, slugs]) => [title[k], slugs.filter(x => docs.DOCS[x])]).concat(rest.length ? [[lang === "ru" ? "Другие" : lang === "en" ? "Other" : "Boshqalar", rest]] : []);
+  const banner = '<a class="incoming" href="/hujjat-keldi?lang=' + lang + '"><span class="ico">📩</span><span><b>' + esc(lang === "ru" ? "Пришёл документ, а какой ответ нужен — не знаете?" : lang === "en" ? "Got a document but not sure how to reply?" : "Hujjat keldi-yu, qanday javob kerakligini bilmaysizmi?") + '</b><span class="muted">' + esc(lang === "ru" ? "Сфотографируйте его — объясним, рассчитаем срок и сами выберем нужный ответ." : lang === "en" ? "Photograph it — we explain it, compute the deadline and pick the right reply." : "Suratini yuklang — tushuntiramiz, muddatni hisoblaymiz va kerakli javobni o‘zimiz tanlaymiz.") + '</span></span><span class="go">→</span></a>';
+  return shell(lang, t.list, t.lead, "<h1>" + esc(t.list) + '</h1><p class="lead">' + esc(t.lead) + "</p>" + banner + groups.map(([title, slugs]) => '<h2 class="group">' + esc(title) + '</h2><div class="grid">' + slugs.map(card).join("") + "</div>").join(""), "/hujjatlar");
 }
 
 function lawLinks(d, lang) {

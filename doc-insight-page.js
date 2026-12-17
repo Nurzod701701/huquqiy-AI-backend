@@ -23,14 +23,14 @@ button,.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-wei
 .muted{color:#516579;font-size:14px}.err{background:#fff1ef;border-left:4px solid #b42318;padding:12px 14px;border-radius:8px}.due{background:#0f2a44;color:#fff;border-radius:14px;padding:18px}.due b.big{display:block;font-size:30px;color:#f0c770}.due a{color:#cfe0f2}.due a.btn{color:#14263a;background:#eef3f8}
 .risk{border-left:5px solid #c9d4e0;padding:10px 14px;margin:0 0 10px;border-radius:0 10px 10px 0;background:#fafcfe}.risk.red{border-color:#b42318;background:#fff5f3}.risk.yellow{border-color:#c98a00;background:#fffaf0}.risk.green{border-color:#1f8a4c;background:#f1fbf5}
 .tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:6px}.tag.red{background:#b42318;color:#fff}.tag.yellow{background:#c98a00;color:#fff}.tag.green{background:#1f8a4c;color:#fff}
-ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.wait{display:none;margin-top:10px;color:#516579}form.busy .wait{display:block}form.busy button{opacity:.6;pointer-events:none}`;
+ul{margin:6px 0 0;padding-left:20px}li{margin:5px 0}.kick{margin:8px 0 0;font-size:12px;font-weight:850;letter-spacing:.12em;color:#8a6a33;text-transform:uppercase}.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice{border:1px solid #e3e9ee;border-radius:14px;padding:16px;background:#fbfcfd;margin:0}.choice h3{margin:0 0 6px;font:normal 20px Georgia,serif;color:#06111f}@media(max-width:760px){.choices{grid-template-columns:1fr}}.wait{display:none;margin-top:10px;color:#516579}form.busy .wait{display:block}form.busy button{opacity:.6;pointer-events:none}`;
 
 function shell(lang, path, title, desc, body) {
   const q = "?lang=" + lang;
   const langs = LANGS.map(l => '<a href="' + path + "?lang=" + l + '"' + (l === lang ? ' aria-current="page"' : "") + ">" + l.toUpperCase() + "</a>").join("");
-  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="https://verius.uz' + path + q + '"><style>' + css + "</style></head><body>" +
-    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">⚖️ VERIUS</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + L(lang, "Bosh sahifa", "Главная", "Home") + "</a>" + langs + "</nav></div></header><main>" + body +
-    '<p class="muted">' + L(lang, "Bu AI tahlili huquqiy maslahat o‘rnini bosmaydi. Muhim qarorlardan oldin advokat bilan maslahatlashing.", "Этот AI-анализ не заменяет юридическую консультацию. Перед важными решениями посоветуйтесь с адвокатом.", "This AI analysis is not legal advice. Consult a lawyer before important decisions.") + "</p></main></body></html>";
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="https://verius.uz' + path + q + '"><meta name="theme-color" content="#06111f"><style>' + css + require("./site-theme").CSS + "</style></head><body>" +
+    '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + require("./site-theme").brand(L(lang, "FUQAROLAR UCHUN", "ДЛЯ ГРАЖДАН", "FOR CITIZENS")) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + L(lang, "Bosh sahifa", "Главная", "Home") + "</a>" + langs + "</nav></div></header><main>" + body +
+    '<p class="muted">' + L(lang, "Bu AI tahlili huquqiy maslahat o‘rnini bosmaydi. Muhim qarorlardan oldin advokat bilan maslahatlashing.", "Этот AI-анализ не заменяет юридическую консультацию. Перед важными решениями посоветуйтесь с адвокатом.", "This AI analysis is not legal advice. Consult a lawyer before important decisions.") + "</p></main>" + require("./site-theme").footer(lang) + require("./site-theme").fileScript + "</body></html>";
 }
 
 const consentText = lang => L(lang, "Hujjat tahlil uchun Google Gemini AI’ga yuborilishiga roziman. Matndagi telefon, manzil, pasport, JShShIR va karta raqamlari yashiriladi (ismlar yashirilmaydi); rasm yuklansa, rasm o‘zi yuboriladi. Hech narsa saqlanmaydi.",
@@ -39,8 +39,7 @@ const consentText = lang => L(lang, "Hujjat tahlil uchun Google Gemini AI’ga y
 
 function uploadForm(lang, action, opts) {
   return '<form class="card" method="post" enctype="multipart/form-data" action="' + action + "?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')">' +
-    "<h2>" + esc(opts.heading) + '</h2><label for="file">' + L(lang, "Fayl yoki rasm: PDF, Word, JPG, PNG (8 MB gacha)", "Файл или фото: PDF, Word, JPG, PNG (до 8 МБ)", "File or photo: PDF, Word, JPG, PNG (up to 8 MB)") + '</label><input id="file" type="file" name="file" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf">' +
-    '<p class="muted">' + L(lang, "Qog‘oz hujjatni telefonda yaxshi yorug‘likda, to‘liq sahifa ko‘rinadigan qilib suratga oling.", "Сфотографируйте бумажный документ при хорошем свете, целой страницей.", "Photograph the paper document in good light, the whole page.") + "</p>" +
+    "<h2>" + esc(opts.heading) + '</h2><label class="drop" for="file"><span class="big">📷 ' + L(lang, "Suratga olish yoki fayl tanlash", "Сфотографировать или выбрать файл", "Take a photo or choose a file") + '</span><span class="muted">' + L(lang, "PDF, Word, JPG, PNG — 8 MB gacha. Qog‘ozni yaxshi yorug‘likda, to‘liq sahifa bilan suratga oling.", "PDF, Word, JPG, PNG — до 8 МБ. Снимайте при хорошем свете, всю страницу.", "PDF, Word, JPG, PNG — up to 8 MB. Good light, the whole page.") + '</span><span class="fname" id="file-name"></span></label><input id="file" class="vh" type="file" name="file" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf">' +
     '<details><summary>' + L(lang, "Yoki matnni joylashtiring", "Или вставьте текст", "Or paste the text") + '</summary><textarea name="text" maxlength="45000"></textarea></details>' + (opts.extra || "") +
     '<label class="check"><input type="checkbox" name="consent" value="1" required> <span>' + esc(consentText(lang)) + "</span></label>" +
     '<div class="actions"><button class="primary" type="submit">' + esc(opts.button) + '</button></div><p class="wait">⏳ ' + L(lang, "Tahlil qilinmoqda, 20–60 soniya…", "Анализ, 20–60 секунд…", "Analysing, 20–60 seconds…") + "</p></form>";
@@ -125,38 +124,49 @@ const STORY_HINT = (lang) => L(lang, "Masalan: “Onamni shoshilinch kasalxonaga
 function storyField(lang, value) {
   return '<label for="story">' + L(lang, "Nima bo‘lgan edi? O‘z holatingizni yozing (ixtiyoriy, lekin javob ancha aniqroq bo‘ladi)", "Что произошло? Опишите свою ситуацию (необязательно, но ответ будет точнее)", "What happened? Describe your situation (optional, but the answer gets much better)") + '</label><textarea id="story" name="story" maxlength="4000" placeholder="' + esc(STORY_HINT(lang)) + '">' + esc(value || "") + "</textarea>";
 }
-function situationCard(lang, r, token, story) {
+function situationBlock(lang, r) {
   const inc = require("./incoming-docs");
   const badge = { strong: ["#1f8a4c", L(lang, "Imkoniyat yaxshi", "Хорошие шансы", "Good chances")], possible: ["#c98a00", L(lang, "Imkoniyat bor", "Шансы есть", "Some chances")], weak: ["#b42318", L(lang, "Imkoniyat past", "Шансы низкие", "Low chances")] }[r.strength];
   const link = ref => { const x = refLink(ref[0], ref[1], lang); return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>"; };
-  const grounds = r.grounds.map(g => inc.groundView(g, lang)).map(g => '<div class="risk green"><b>' + esc(g.text) + "</b>" + (g.why ? "<p>👉 " + esc(g.why) + "</p>" : "") + '<p class="muted">' + g.refs.map(link).join(" · ") + "</p></div>").join("");
+  const grounds = r.grounds.map(g => inc.groundView(g, lang)).map(g => '<div class="risk green"><b>' + esc(g.title) + "</b>" + (g.why ? "<p>👉 " + esc(g.why) + "</p>" : "") + '<p class="muted">' + esc(g.text) + " " + g.refs.map(link).join(" · ") + "</p></div>").join("");
   const checks = r.checks.map(c => '<div class="risk yellow">' + esc(c.text) + "</div>").join("");
   const li = xs => "<ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
   return '<section class="card"><h2>🧭 ' + L(lang, "Sizning holatingiz bo‘yicha", "По вашей ситуации", "Your situation") + ' <span class="tag" style="background:' + badge[0] + ';color:#fff">' + esc(badge[1]) + "</span></h2><p>" + esc(r.assessment) + "</p>" + checks + grounds +
-    (r.evidence.length ? "<h2 style=\"margin-top:14px\">" + L(lang, "Qaysi dalillarni to‘plang", "Какие доказательства собрать", "Evidence to collect") + "</h2>" + li(r.evidence) : "") +
-    (r.questions.length ? "<h2 style=\"margin-top:14px\">" + L(lang, "Holatni oydinlashtirish uchun", "Чтобы прояснить ситуацию", "To clarify") + "</h2>" + li(r.questions) : "") + "</section>" +
-    '<form class="card" method="post" action="' + INC.path + "/javob?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')"><h2>' + L(lang, "Holatingizga mos javob hujjati (Word)", "Ответ под вашу ситуацию (Word)", "A reply built on your situation (Word)") + '</h2><input type="hidden" name="token" value="' + esc(token) + '"><label for="extra">' +
-    L(lang, "Savollarga javoblar yoki qo‘shimcha ma’lumot (ixtiyoriy)", "Ответы на вопросы или дополнения (необязательно)", "Answers or additions (optional)") + '</label><textarea id="extra" name="extra" maxlength="3000"></textarea><div class="actions"><button class="primary">📝 ' + L(lang, "Javob loyihasini tayyorlash", "Подготовить проект ответа", "Prepare the draft") + '</button></div><p class="wait">⏳ ' + L(lang, "Tayyorlanmoqda, 30–60 soniya…", "Готовлю, 30–60 секунд…", "Preparing, 30–60 seconds…") + '</p><p class="muted">' +
-    L(lang, "Loyihada faqat VERIUS tekshirgan moddalar qoldiriladi. Tekshiring, ____ joylarni to‘ldiring va imzolang.", "В проекте остаются только проверенные VERIUS статьи. Проверьте, заполните ____ и подпишите.", "Only articles verified by VERIUS stay in the draft. Check it, fill in ____ and sign.") + "</p></form>";
+    (r.evidence.length ? '<h2 style="margin-top:16px">' + L(lang, "Qaysi dalillarni to‘plang", "Какие доказательства собрать", "Evidence to collect") + "</h2>" + li(r.evidence) : "") + "</section>";
 }
-function storyForm(lang, token) {
-  return '<form class="card" method="post" action="' + INC.path + "/holat?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')"><h2>🧭 ' + L(lang, "Holatingizni yozing — aniqroq baholaymiz", "Опишите ситуацию — оценим точнее", "Describe what happened — we’ll assess it") + '</h2><input type="hidden" name="token" value="' + esc(token) + '">' + storyField(lang, "") +
-    '<div class="actions"><button class="primary">' + L(lang, "Baholash", "Оценить", "Assess") + '</button></div><p class="wait">⏳ ' + L(lang, "Tahlil qilinmoqda…", "Анализ…", "Analysing…") + "</p></form>";
+// One “prepare the reply” card with two clear choices.
+function replyCard(lang, p, token, sit) {
+  const docs = require("./everyday-docs");
+  const wait = '<p class="wait">⏳ ' + L(lang, "Tayyorlanmoqda, 30–60 soniya…", "Готовлю, 30–60 секунд…", "Preparing, 30–60 seconds…") + "</p>";
+  let ai = "";
+  if (sit && sit.token && sit.r) {
+    ai = '<form method="post" action="' + INC.path + "/javob?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')" class="choice"><h3>🤖 ' + L(lang, "Holatingizga moslab yozib beramiz", "Напишем под вашу ситуацию", "We write it for your situation") + "</h3><p class=\"muted\">" +
+      L(lang, "Hujjat va siz yozgan voqea asosida to‘liq javob xati (Word). Faqat VERIUS tekshirgan moddalar qoldiriladi.", "Полный ответ на основе документа и вашего рассказа (Word). Остаются только проверенные статьи.", "A full reply from the document and your story (Word). Only verified articles stay.") +
+      '</p><input type="hidden" name="token" value="' + esc(sit.token) + '">' + (sit.r.questions.length ? '<label for="extra">' + L(lang, "Aniqlashtiring (ixtiyoriy):", "Уточните (необязательно):", "Clarify (optional):") + "</label><ul>" + sit.r.questions.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul>" : '<label for="extra">' + L(lang, "Qo‘shimcha ma’lumot (ixtiyoriy)", "Дополнения (необязательно)", "Anything to add (optional)") + "</label>") +
+      '<textarea id="extra" name="extra" maxlength="3000"></textarea><div class="actions"><button class="primary">📝 ' + L(lang, "Javob xatini tayyorlash", "Подготовить ответ", "Prepare the reply") + "</button></div>" + wait + "</form>";
+  } else if (sit && sit.token) {
+    ai = '<form method="post" action="' + INC.path + "/holat?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')" class="choice"><h3>🤖 ' + L(lang, "Holatingizga moslab yozib beramiz", "Напишем под вашу ситуацию", "We write it for your situation") + '</h3><p class="muted">' +
+      L(lang, "Avval nima bo‘lganini yozing — holatingizni baholaymiz, qonuniy asoslarni topamiz va javob xatini shunga moslab tayyorlaymiz.", "Сначала опишите, что произошло — оценим ситуацию, найдём основания и подготовим ответ.", "First tell us what happened — we assess it, find the grounds and tailor the reply.") +
+      '</p><input type="hidden" name="token" value="' + esc(sit.token) + '">' + storyField(lang, "") + '<div class="actions"><button class="primary">' + L(lang, "Holatimni baholash", "Оценить ситуацию", "Assess my situation") + "</button></div>" + wait + "</form>";
+  }
+  const tpl = p.reply ? '<div class="choice"><h3>✍️ ' + L(lang, "Namuna bo‘yicha o‘zingiz to‘ldirasiz", "Заполните по образцу сами", "Fill in the template yourself") + '</h3><p class="muted"><b>' + esc(docs.tr(docs.DOCS[p.reply.slug].title, lang)) + "</b> — " +
+    L(lang, "hujjatdagi ma’lumotlar oldindan yozilgan, qolganini kiritasiz. AI ishlatilmaydi.", "данные из документа уже вписаны, остальное — вы. Без AI.", "details from the document are pre-filled; you add the rest. No AI.") + '</p><div class="actions"><a class="btn ghost" href="/hujjatlar/' + p.reply.slug + "?lang=" + lang + "&amp;from=" + esc(token) + '">' + L(lang, "Namunani ochish", "Открыть образец", "Open the template") + " →</a></div></div>" : "";
+  if (!ai && !tpl) return "";
+  return '<section class="card reply"><h2>' + L(lang, "Javob tayyorlash", "Подготовить ответ", "Prepare a reply") + '</h2><div class="choices">' + ai + tpl + "</div></section>";
 }
 function incomingResult(lang, a, p, token, sit) {
+  const inc = require("./incoming-docs");
   const meta = [a.court || a.from, a.caseNumber && "№ " + a.caseNumber, a.number && !a.caseNumber && "№ " + a.number, a.docDate && a.docDate.split("-").reverse().join(".")].filter(Boolean).map(esc).join(" · ");
   const li = xs => "<ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+  const act = inc.action(a, lang);
+  const actBox = act ? '<section class="due"><h2>⏰ ' + L(lang, "Eng muhimi", "Самое важное", "Most important") + "</h2><p>" + esc(act.text) + "</p>" + (act.big ? '<b class="big">' + esc(act.big) + "</b>" : "") + (act.hint ? "<p>" + esc(act.hint) + "</p>" : "") + '<p class="muted" style="color:#cfe0f2">' + (r => '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a>")(refLink(act.ref[0], act.ref[1], lang)) + "</p></section>" : "";
   const facts = p.facts.length ? '<section class="card"><h2>' + L(lang, "Qonun nima deydi", "Что говорит закон", "What the law says") + "</h2><ul>" + p.facts.map(f => { const r = refLink(f.ref[0], f.ref[1], lang); return "<li>" + esc(f.text) + ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a></li>"; }).join("") + "</ul></section>" : "";
-  const hearing = p.hearing ? '<section class="due"><h2 style="color:#cfe0f2">' + L(lang, "Sud majlisi", "Судебное заседание", "Court hearing") + '</h2><b class="big">' + esc(p.hearing) + "</b><p>" + L(lang, "Albatta boring. Kela olmasangiz — sababini dalil bilan oldindan sudga xabar qiling.", "Обязательно явитесь. Если не можете — заранее сообщите суду причину с доказательствами.", "Attend. If you cannot, tell the court why in advance, with proof.") + "</p></section>" : "";
-  const reply = p.reply ? '<section class="card"><h2>' + L(lang, "Javob hujjati", "Ответный документ", "Your reply") + "</h2><p><b>" + esc(require("./everyday-docs").tr(require("./everyday-docs").DOCS[p.reply.slug].title, lang)) + "</b> — " +
-    L(lang, "hujjatdan olingan ma’lumotlar oldindan to‘ldirilgan; qolganini kiritib, tekshirib, Word yoki PDF qilib olasiz.", "данные из документа уже заполнены; дополните, проверьте и скачайте Word или PDF.", "details from the document are pre-filled; complete, check and download Word or PDF.") +
-    '</p><div class="actions"><a class="btn primary" href="/hujjatlar/' + p.reply.slug + "?lang=" + lang + "&amp;from=" + esc(token) + '">✍️ ' + L(lang, "Javobni tayyorlash", "Подготовить ответ", "Prepare the reply") + " →</a></div></section>" : "";
-  return shell(lang, INC.path, p.title, "", "<h1>📩 " + esc(p.title) + '</h1><p class="lead">' + meta + "</p>" + hearing +
-    '<section class="card"><h2>' + L(lang, "Qisqacha", "Кратко", "In short") + "</h2><p>" + esc(a.summary) + "</p>" + (a.role ? '<p class="muted">' + esc(a.role) + "</p>" : "") + "</section>" +
-    (a.demands.length ? '<section class="card"><h2>' + L(lang, "Sizdan nima talab qilinmoqda", "Что от вас требуют", "What is demanded") + "</h2>" + li(a.demands) + (a.amount ? "<p><b>" + esc(a.amount.replace(/\B(?=(\d{3})+(?!\d))/g, " ")) + " " + L(lang, "so‘m", "сум", "UZS") + "</b></p>" : "") + "</section>" : "") +
-    (a.risks.length ? '<section class="card"><h2>' + L(lang, "Hech narsa qilmasangiz", "Если ничего не делать", "If you do nothing") + "</h2>" + li(a.risks) + "</section>" : "") +
-    (sit && sit.token ? (sit.r ? situationCard(lang, sit.r, sit.token) : storyForm(lang, sit.token)) : "") +
-    reply + facts + (a.nextSteps.length ? '<section class="card"><h2>' + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</h2>" + li(a.nextSteps) + "</section>" : "") +
+  const demands = a.demands.length ? '<h2 style="margin-top:16px">' + L(lang, "Sizdan nima talab qilinmoqda", "Что от вас требуют", "What is demanded") + "</h2>" + li(a.demands) : (a.amount ? "<p><b>" + esc(a.amount.replace(/\B(?=(\d{3})+(?!\d))/g, " ")) + " " + L(lang, "so‘m", "сум", "UZS") + "</b></p>" : "");
+  const risks = a.risks.length ? '<h2 style="margin-top:16px">' + L(lang, "Hech narsa qilmasangiz", "Если ничего не делать", "If you do nothing") + "</h2>" + li(a.risks) : "";
+  return shell(lang, INC.path, p.title, "", '<p class="kick">📩 ' + L(lang, "Menga hujjat keldi", "Мне пришёл документ", "I received a document") + "</p><h1>" + esc(p.title) + '</h1><p class="lead">' + meta + "</p>" + actBox +
+    '<section class="card"><h2>' + L(lang, "Qisqacha", "Кратко", "In short") + "</h2><p>" + esc(a.summary) + "</p>" + (a.role ? '<p class="muted">' + esc(a.role) + "</p>" : "") + demands + risks + "</section>" +
+    (sit && sit.r ? situationBlock(lang, sit.r) : "") + replyCard(lang, p, token, sit) + facts +
+    (a.nextSteps.length ? '<section class="card"><h2>' + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</h2>" + li(a.nextSteps) + "</section>" : "") +
     '<p><a href="' + INC.path + "?lang=" + lang + '">' + L(lang, "← Boshqa hujjat yuklash", "← Загрузить другой документ", "← Upload another document") + "</a></p>");
 }
 

@@ -93,7 +93,9 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     assert.match(page, /Menga hujjat keldi/);
     const fd = new FormData(); fd.append("text", TEXT); fd.append("consent", "1");
     const out = await (await fetch(host + "/hujjat-keldi?lang=uz", { method: "POST", body: fd, headers: { origin: host } })).text();
-    assert.match(out, /📩 Sud buyrug‘i/);
+    assert.match(out, /<h1>Sud buyrug‘i<\/h1>/);
+    assert.match(out, /Eng muhimi/);
+    assert.match(out, /Namuna bo‘yicha o‘zingiz to‘ldirasiz/);
     assert.match(out, /Buyruq kuchga kirib/);
     assert.match(out, /FPK 181-modda/);
     assert.ok(!/\+998901234567/.test(JSON.stringify(prompts)), "phone masked before AI");
@@ -126,7 +128,7 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     assert.match(String(draftPrompt.messages[0].content), /17-1-modda/);
     assert.match(String(draftPrompt.messages[1].content), /mayoqcha yoniq edi/);
     const noStory = new FormData(); noStory.append("text", FINE); noStory.append("consent", "1");
-    assert.match(await (await fetch(host + "/hujjat-keldi?lang=uz", { method: "POST", body: noStory, headers: { origin: host } })).text(), /Holatingizni yozing — aniqroq baholaymiz/);
+    assert.match(await (await fetch(host + "/hujjat-keldi?lang=uz", { method: "POST", body: noStory, headers: { origin: host } })).text(), /Holatimni baholash/);
 
     // bot
     await waitFor(x => x.method === "setWebhook");

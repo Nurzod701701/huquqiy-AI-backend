@@ -140,16 +140,16 @@ function plan(a, lang) {
 
 // ---- “what happened” — the citizen’s own account ----
 const ADM_GROUNDS = {
-  necessity: { ref: ["mjtk", "19"], also: ["mjtk", "271"], uz: "Oxirgi zarurat: o‘zingiz yoki boshqa odam (masalan bemor) uchun xavfni boshqacha yo‘l bilan bartaraf etib bo‘lmagan va yetkazilgan zarar oldi olingan zarardan kam bo‘lsa — bu huquqbuzarlik hisoblanmaydi, ish tugatiladi.", ru: "Крайняя необходимость: опасность для вас или другого (например, больного) нельзя было устранить иначе, а причинённый вред меньше предотвращённого — это не правонарушение, дело прекращается.", en: "Extreme necessity: a danger that could not be avoided otherwise, with less harm caused than prevented — not an offence." },
-  emergency_yield: { ref: ["mjtk", "17-1"], uz: "Yoniq mayoqcha va tovushli signal bilan kelayotgan tez yordam, yong‘in yoki boshqa tezkor xizmat mashinasiga yo‘l berish uchun qoida buzilgan va bu kamera orqali qayd etilgan bo‘lsa — oxirgi zarurat deb topiladi va ish tugatiladi.", ru: "Если нарушение зафиксировано камерой, когда вы уступали дорогу машине экстренной службы с проблесковым маячком и сиреной, — это крайняя необходимость, дело прекращается.", en: "Yielding to an emergency vehicle with lights and siren, caught on camera, counts as necessity." },
-  not_driver: { ref: ["mjtk", "17-1"], uz: "Kamera qayd etgan paytda mashinani boshqa shaxs (ishonchnoma, ijara asosida) boshqargan yoki mashina g‘ayriqonuniy olib qo‘yilgan bo‘lsa — egasi javobgarlikdan ozod etiladi.", ru: "Если в момент фиксации камерой автомобилем владело другое лицо (по доверенности, аренде) или он выбыл незаконно — собственник освобождается.", en: "If someone else had the car (proxy, lease) or it was taken unlawfully, the owner is freed." },
-  defence: { ref: ["mjtk", "18"], also: ["mjtk", "271"], uz: "Zaruriy mudofaa: o‘zingizni yoki boshqani g‘ayriqonuniy tajovuzdan himoya qilgan bo‘lsangiz (chegaradan chiqmay) — huquqbuzarlik emas.", ru: "Необходимая оборона от противоправного посягательства (без превышения) — не правонарушение.", en: "Necessary defence against an unlawful attack — not an offence." },
-  coercion: { ref: ["mjtk", "271"], uz: "Harakat jismoniy yoki ruhiy majburlash, qo‘rqitish natijasida qilingan bo‘lsa — ish tugatiladi (271-modda 4-1-band).", ru: "Действие под физическим или психическим принуждением, угрозой — дело прекращается (п. 4-1 ст. 271).", en: "Acting under coercion or threat ends the case." },
-  no_offence: { ref: ["mjtk", "271"], uz: "Huquqbuzarlik hodisasi yoki alomati yo‘q bo‘lsa (aslida qoida buzilmagan) — ish tugatilishi shart (271-modda 1-band).", ru: "Нет события или состава правонарушения — дело подлежит прекращению (п. 1 ст. 271).", en: "No offence actually happened — the case must end." },
-  time_limit: { ref: ["mjtk", "36"], also: ["mjtk", "271"], uz: "Jazo huquqbuzarlikdan keyin 1 yil ichida, kamera qayd etgan ishlarda — 1 oy ichida qo‘llanishi mumkin; muddat o‘tgan bo‘lsa, ish tugatiladi.", ru: "Взыскание налагается в течение 1 года, по камерным делам — 1 месяца; если срок истёк — дело прекращается.", en: "A penalty must be imposed within 1 year (camera cases: 1 month)." },
-  minor: { ref: ["mjtk", "21"], uz: "Huquqbuzarlik kam ahamiyatli bo‘lsa, sud jazo o‘rniga og‘zaki ogohlantirish bilan cheklanishi mumkin.", ru: "При малозначительности суд может ограничиться предупреждением.", en: "If the offence is minor, the court may only warn." },
-  mitigating: { ref: ["mjtk", "31"], uz: "Yengillashtiruvchi holatlar: chin ko‘ngildan pushaymonlik, zararni qoplash, kuchli ruhiy hayajon, og‘ir shaxsiy yoki oilaviy sharoit, homiladorlik, 14 yoshgacha bolani yolg‘iz tarbiyalash va boshqalar.", ru: "Смягчающие обстоятельства: раскаяние, возмещение вреда, сильное душевное волнение, тяжёлые личные или семейные обстоятельства, беременность, одинокий родитель ребёнка до 14 лет и др.", en: "Mitigating circumstances: remorse, making good the harm, strong emotion, hard personal or family circumstances, pregnancy, single parent of a child under 14." },
-  procedure: { ref: ["mjtk", "294"], also: ["mjtk", "281"], uz: "Tartib buzilgan: huquqlaringiz tushuntirilmagan, tushuntirishingiz bayonnomaga yozilmagan yoki ish sizni xabardor qilmasdan ko‘rilgan.", ru: "Нарушена процедура: не разъяснены права, не записано объяснение или дело рассмотрено без извещения.", en: "Procedure was broken: rights not explained, explanation not recorded or case heard without notice." }
+  necessity: { title: ["Oxirgi zarurat", "Крайняя необходимость", "Extreme necessity"], ref: ["mjtk", "19"], also: ["mjtk", "271"], uz: "O‘zingiz yoki boshqa odam (masalan bemor) uchun xavfni boshqacha yo‘l bilan bartaraf etib bo‘lmagan va yetkazilgan zarar oldi olingan zarardan kam bo‘lsa — bu huquqbuzarlik hisoblanmaydi, ish tugatiladi.", ru: "Опасность для вас или другого (например, больного) нельзя было устранить иначе, а причинённый вред меньше предотвращённого — это не правонарушение, дело прекращается.", en: "Extreme necessity: a danger that could not be avoided otherwise, with less harm caused than prevented — not an offence." },
+  emergency_yield: { title: ["Tez yordam yoki tezkor xizmatga yo‘l berish", "Вы уступали дорогу экстренной службе", "Yielding to an emergency vehicle"], ref: ["mjtk", "17-1"], uz: "Yoniq mayoqcha va tovushli signal bilan kelayotgan tez yordam, yong‘in yoki boshqa tezkor xizmat mashinasiga yo‘l berish uchun qoida buzilgan va bu kamera orqali qayd etilgan bo‘lsa — oxirgi zarurat deb topiladi va ish tugatiladi.", ru: "Если нарушение зафиксировано камерой, когда вы уступали дорогу машине экстренной службы с проблесковым маячком и сиреной, — это крайняя необходимость, дело прекращается.", en: "Yielding to an emergency vehicle with lights and siren, caught on camera, counts as necessity." },
+  not_driver: { title: ["Mashinani boshqa odam boshqargan", "Автомобилем управлял другой человек", "Someone else was driving"], ref: ["mjtk", "17-1"], uz: "Kamera qayd etgan paytda mashinani boshqa shaxs (ishonchnoma, ijara asosida) boshqargan yoki mashina g‘ayriqonuniy olib qo‘yilgan bo‘lsa — egasi javobgarlikdan ozod etiladi.", ru: "Если в момент фиксации камерой автомобилем владело другое лицо (по доверенности, аренде) или он выбыл незаконно — собственник освобождается.", en: "If someone else had the car (proxy, lease) or it was taken unlawfully, the owner is freed." },
+  defence: { title: ["Zaruriy mudofaa", "Необходимая оборона", "Necessary defence"], ref: ["mjtk", "18"], also: ["mjtk", "271"], uz: "O‘zingizni yoki boshqani g‘ayriqonuniy tajovuzdan himoya qilgan bo‘lsangiz (chegaradan chiqmay) — huquqbuzarlik emas.", ru: "Защита от противоправного посягательства (без превышения) — не правонарушение.", en: "Necessary defence against an unlawful attack — not an offence." },
+  coercion: { title: ["Majburlash yoki qo‘rqitish", "Принуждение или угроза", "Coercion or threat"], ref: ["mjtk", "271"], uz: "Harakat jismoniy yoki ruhiy majburlash, qo‘rqitish natijasida qilingan bo‘lsa — ish tugatiladi (271-modda 4-1-band).", ru: "Действие под физическим или психическим принуждением, угрозой — дело прекращается (п. 4-1 ст. 271).", en: "Acting under coercion or threat ends the case." },
+  no_offence: { title: ["Huquqbuzarlik bo‘lmagan", "Правонарушения не было", "No offence happened"], ref: ["mjtk", "271"], uz: "Huquqbuzarlik hodisasi yoki alomati yo‘q bo‘lsa (aslida qoida buzilmagan) — ish tugatilishi shart (271-modda 1-band).", ru: "Нет события или состава правонарушения — дело подлежит прекращению (п. 1 ст. 271).", en: "No offence actually happened — the case must end." },
+  time_limit: { title: ["Jazo muddati o‘tgan", "Истёк срок наложения взыскания", "Time limit passed"], ref: ["mjtk", "36"], also: ["mjtk", "271"], uz: "Jazo huquqbuzarlikdan keyin 1 yil ichida, kamera qayd etgan ishlarda — 1 oy ichida qo‘llanishi mumkin; muddat o‘tgan bo‘lsa, ish tugatiladi.", ru: "Взыскание налагается в течение 1 года, по камерным делам — 1 месяца; если срок истёк — дело прекращается.", en: "A penalty must be imposed within 1 year (camera cases: 1 month)." },
+  minor: { title: ["Kam ahamiyatli huquqbuzarlik", "Малозначительность", "Minor offence"], ref: ["mjtk", "21"], uz: "Huquqbuzarlik kam ahamiyatli bo‘lsa, sud jazo o‘rniga og‘zaki ogohlantirish bilan cheklanishi mumkin.", ru: "При малозначительности суд может ограничиться предупреждением.", en: "If the offence is minor, the court may only warn." },
+  mitigating: { title: ["Yengillashtiruvchi holatlar", "Смягчающие обстоятельства", "Mitigating circumstances"], ref: ["mjtk", "31"], uz: "Chin ko‘ngildan pushaymonlik, zararni qoplash, kuchli ruhiy hayajon, og‘ir shaxsiy yoki oilaviy sharoit, homiladorlik, 14 yoshgacha bolani yolg‘iz tarbiyalash va boshqalar.", ru: "Раскаяние, возмещение вреда, сильное душевное волнение, тяжёлые личные или семейные обстоятельства, беременность, одинокий родитель ребёнка до 14 лет и др.", en: "Mitigating circumstances: remorse, making good the harm, strong emotion, hard personal or family circumstances, pregnancy, single parent of a child under 14." },
+  procedure: { title: ["Tartib buzilgan", "Нарушена процедура", "Procedure broken"], ref: ["mjtk", "294"], also: ["mjtk", "281"], uz: "Huquqlaringiz tushuntirilmagan, tushuntirishingiz bayonnomaga yozilmagan yoki ish sizni xabardor qilmasdan ko‘rilgan.", ru: "Не разъяснены права, не записано объяснение или дело рассмотрено без извещения.", en: "Procedure was broken: rights not explained, explanation not recorded or case heard without notice." }
 };
 const ADM_TYPES = ["adm_protocol", "adm_decision"];
 const STORY_TYPES = ["claim", "summons", "court_order", "adm_protocol", "adm_decision", "demand"];
@@ -157,7 +157,7 @@ const STORY_TYPES = ["claim", "summons", "court_order", "adm_protocol", "adm_dec
 function assessPrompt(a, lang) {
   const out = lang === "ru" ? "русском" : lang === "en" ? "English" : "o‘zbek (lotin)";
   const adm = ADM_TYPES.includes(a.type);
-  const list = adm ? Object.entries(ADM_GROUNDS).map(([id, g]) => `- ${id}: ${g.uz}`).join("\n") : "";
+  const list = adm ? Object.entries(ADM_GROUNDS).map(([id, g]) => `- ${id}: ${g.title[0]} — ${g.uz}`).join("\n") : "";
   return `Siz O‘zbekiston huquqshunosisiz. Fuqaroga kelgan hujjat (${a.type}) va uning o‘zi yozgan voqea bayoni berilgan. Vaziyatni baholang va FAQAT JSON qaytaring.
 QOIDALAR: faqat hujjatdagi va fuqaro yozgan faktlarga tayaning, o‘ylab topmang; modda raqamlarini YOZMANG; [TELEFON_1] kabi belgilarni o‘zgartirmang; va’da bermang ("albatta bekor qilinadi" demang).
 ${adm ? "Quyidagi ro‘yxatdan fuqaroning holatiga MOS KELADIGAN asoslarni tanlang (mos kelmasa — tanlamang):\n" + list : "Bu fuqarolik ishi: huquqiy asoslar ro‘yxati yo‘q, \"grounds\" bo‘sh qoldiring."}
@@ -207,7 +207,7 @@ async function assess(entry, story, lang) {
 
 function groundView(g, lang) {
   const d = ADM_GROUNDS[g.id];
-  return { id: g.id, why: g.why, text: lang === "ru" ? d.ru : lang === "en" ? d.en : d.uz, refs: [d.ref, d.also].filter(Boolean) };
+  return { id: g.id, why: g.why, title: d.title[lang === "ru" ? 1 : lang === "en" ? 2 : 0], text: lang === "ru" ? d.ru : lang === "en" ? d.en : d.uz, refs: [d.ref, d.also].filter(Boolean) };
 }
 
 // Draft built on the document + the story + the chosen grounds. Only the
@@ -234,7 +234,7 @@ async function draftReply(entry, story, grounds, lang) {
   const redStory = privacy.redactReversible(String(story || "").slice(0, 6000), restore).text;
   const title = DRAFT_TITLE[a.type] || "ARIZA";
   const law = refs.map(r => `${CODE_NAME[r[0]]} ${r[1]}-modda`).join("; ") || "(modda keltirmang)";
-  const gtext = (grounds || []).map(g => `- ${ADM_GROUNDS[g.id] ? ADM_GROUNDS[g.id].uz : g.id}${g.why ? " — " + g.why : ""}`).join("\n");
+  const gtext = (grounds || []).map(g => `- ${ADM_GROUNDS[g.id] ? ADM_GROUNDS[g.id].title[0] + ": " + ADM_GROUNDS[g.id].uz : g.id}${g.why ? " — " + g.why : ""}`).join("\n");
   const task = `Siz O‘zbekiston advokatisiz. Fuqaroga kelgan hujjat va uning voqea bayoni asosida "${title}" hujjatini ${lang === "ru" ? "rus" : "o‘zbek (lotin)"} tilida, fuqaro nomidan yozing.
 QOIDALAR: faqat hujjatdagi va fuqaro yozgan faktlardan foydalaning, yangi fakt, sana yoki summa o‘ylab topmang; noma’lum ma’lumot uchun "____" qoldiring; [TELEFON_1] kabi belgilarni o‘zgartirmang.
 FAQAT shu moddalarni keltirishingiz mumkin: ${law}. Boshqa hech qanday modda raqamini yozmang.
@@ -244,4 +244,28 @@ TUZILISH: yuqorida o‘ng tomonda — kimga (hujjatdagi organ yoki sud), kimdan 
   return privacy.restoreText(stripUnverified(text.replace(/\*\*|^#+\s*/gm, ""), refs.concat(a.article ? [["mjtk", a.article]] : [])), restore.map);
 }
 
-module.exports = { TYPES, prompt, clean, analyzeIncoming, plan, prefill, titleOf, TEMPLATE, ADM_GROUNDS, STORY_TYPES, assess, cleanAssessment, codeChecks, groundView, draftReply, stripUnverified, allowedRefs };
+// The first thing to do, shown on top of the result (site and bot).
+const ACTION_RULE = { court_order: "civ-order-objection", adm_decision: "adm-complaint" };
+function action(a, lang, today) {
+  const now = today || new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  const id = ACTION_RULE[a.type];
+  if (id) {
+    const dl = require("./deadline-rules"), r = dl.RULES.find(x => x.id === id), c = dl.computeDeadline(r, now);
+    const d = c.ok ? `${String(c.legal.d).padStart(2, "0")}.${String(c.legal.m).padStart(2, "0")}.${c.legal.y}` : "";
+    return { kind: "deadline", ref: r.refs[0], big: d,
+      text: L(lang, a.type === "court_order" ? "E’tiroz — buyruq nusxasini olgan kundan 10 kun ichida. Nusxani bugun olgan bo‘lsangiz, oxirgi kun:" : "Shikoyat — qaror nusxasini olgan kundan 10 kun ichida. Nusxani bugun olgan bo‘lsangiz, oxirgi kun:",
+        a.type === "court_order" ? "Возражение — 10 дней со дня получения копии приказа. Если получили сегодня, последний день:" : "Жалоба — 10 дней со дня получения копии. Если получили сегодня, последний день:",
+        a.type === "court_order" ? "Objection within 10 days of receiving the copy. If you got it today, the last day is:" : "Complaint within 10 days of receiving the copy. If you got it today, the last day is:"),
+      hint: L(lang, "Nusxani avvalroq olgan bo‘lsangiz, muddat shuncha erta tugaydi — kechiktirmang.", "Если копию получили раньше, срок истекает раньше — не откладывайте.", "If you got the copy earlier, the deadline is earlier — don’t wait.") };
+  }
+  if (a.type === "summons" || (a.type === "claim" && a.hearingDate)) {
+    const h = a.hearingDate ? a.hearingDate.split("-").reverse().join(".") + (a.hearingTime ? " " + a.hearingTime : "") : "";
+    return { kind: "hearing", ref: ["fpk", "220"], big: h, text: L(lang, "Sud majlisi:", "Судебное заседание:", "Court hearing:"),
+      hint: L(lang, "Albatta boring. Kela olmasangiz — sababini dalil bilan oldindan sudga xabar qiling, aks holda ish sizsiz ko‘rilishi mumkin.", "Обязательно явитесь. Если не можете — заранее сообщите суду причину с доказательствами, иначе дело рассмотрят без вас.", "Attend. If you cannot, tell the court why in advance, with proof, or it may decide without you.") };
+  }
+  if (a.type === "claim") return { kind: "todo", ref: ["fpk", "203"], big: "", text: L(lang, "Da’voga yozma e’tiroz va dalillaringizni tayyorlang hamda sud majlisiga boring.", "Подготовьте письменные возражения и доказательства и явитесь в суд.", "Prepare written objections and evidence, and attend the hearing."), hint: "" };
+  if (a.type === "adm_protocol") return { kind: "todo", ref: ["mjtk", "305"], big: "", text: L(lang, "Bu hali jazo emas. Ish odatda 15 kun ichida ko‘riladi — tushuntirishingizni hozir tayyorlang.", "Это ещё не наказание. Дело обычно рассматривается в течение 15 дней — подготовьте объяснение сейчас.", "Not yet a penalty. The case is usually decided within 15 days — prepare your explanation now."), hint: "" };
+  return null;
+}
+
+module.exports = { action, TYPES, prompt, clean, analyzeIncoming, plan, prefill, titleOf, TEMPLATE, ADM_GROUNDS, STORY_TYPES, assess, cleanAssessment, codeChecks, groundView, draftReply, stripUnverified, allowedRefs };
