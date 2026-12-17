@@ -100,6 +100,7 @@ function begin(ms){
   start=ms;$("result").hidden=false;$("detainedText").value=fmt(ms);$("nowText").value="";
   const u=new URL(location.href);u.searchParams.set("t",String(Math.floor(ms/1000)));history.replaceState(null,"",u);
   $("tgLink").href="https://t.me/verius_uz_bot?start=sos_"+Math.floor(ms/1000);
+  {const d=new Date(ms+5*H),dd=d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()),tt=pad(d.getUTCHours())+":"+pad(d.getUTCMinutes());["calIcs","calG"].forEach(id=>{const a=$(id);if(a)a.href=a.href.replace(/date=[^&]*/,"date="+dd).replace(/time=[^&]*/,"time="+encodeURIComponent(tt));});}
   clearInterval(timer);tick();timer=setInterval(tick,1000);$("result").scrollIntoView({behavior:"smooth"});
 }
 const n=nowTk();$("date").value=n.date;$("time").value=n.time;
@@ -115,7 +116,7 @@ if(START)begin(START);
     '<form class="card" id="form" novalidate><label>' + esc(t.when) + '</label><div class="row"><div><label for="date">' + esc(t.date) + '</label><input id="date" type="date" required></div><div><label for="time">' + esc(t.time) + '</label><input id="time" type="time" required></div></div>' +
     '<div class="actions"><button class="primary" type="submit">' + esc(t.start) + '</button><button class="ghost" type="button" id="nowBtn">' + esc(t.nowBtn) + '</button></div><p class="err" id="err" role="alert"></p><p class="muted">' + esc(t.privacy) + "</p></form>" +
     '<div id="result" hidden><section class="card" aria-live="polite"><h2 id="mainLabel">' + esc(t.main) + '</h2><h2 id="ended" hidden>' + esc(t.ended) + '</h2><div class="count" id="count">48:00:00</div><p class="muted">' + esc(t.until) + ': <b id="endAt"></b></p>' +
-    '<div class="actions"><a class="btn primary" id="tgLink" href="https://t.me/verius_uz_bot" target="_blank" rel="noopener">' + esc(t.tg) + '</a><button class="ghost" type="button" id="share">🔗 ' + esc(t.share) + '</button></div><p class="muted">' + esc(t.tgHint) + "</p></section>" +
+    '<div class="actions"><a class="btn primary" id="tgLink" href="https://t.me/verius_uz_bot" target="_blank" rel="noopener">' + esc(t.tg) + '</a><button class="ghost" type="button" id="share">🔗 ' + esc(t.share) + '</button></div><div class="actions"><a class="btn ghost" id="calIcs" href="/deadlines/ics?lang=' + lang + '&amp;rule=crim-detention&amp;date=&amp;time=">📅 ' + esc(lang === "ru" ? "В календарь телефона (48 ч)" : lang === "en" ? "Phone calendar (48 h)" : "Telefon kalendariga (48 soat)") + '</a><a class="btn ghost" id="calG" target="_blank" rel="noopener" href="/deadlines/gcal?lang=' + lang + '&amp;rule=crim-detention&amp;date=&amp;time=">Google Calendar ↗</a></div><p class="muted">' + esc(t.tgHint) + "</p></section>" +
     '<section class="card"><h2>' + esc(t.steps) + '</h2><div id="steps"></div></section>' +
     '<section class="card"><h2>' + esc(t.advice) + "</h2><ul>" + sos.ADVICE.map(a => "<li>" + esc(sos.tr(a, lang)) + "</li>").join("") + "</ul></section>" +
     '<section class="card"><h2>' + esc(t.mandatory) + "</h2><ul>" + sos.MANDATORY_DEFENCE.map(a => "<li>" + esc(sos.tr(a, lang)) + "</li>").join("") + '</ul><p class="muted">' + esc(t.mandatoryHint) + " " + lawLinks("JPK 51, 52", lang) + "</p></section>" +

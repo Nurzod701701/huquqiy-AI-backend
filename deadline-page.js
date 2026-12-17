@@ -177,60 +177,113 @@ syncTime();
 // served text/calendar response in the "Add to calendar" sheet; a file
 // generated in the page (blob download) is ignored by iPhone Safari,
 // Telegram's in-app browser and several Android browsers.
-function icsFor(lang, ruleId, date, time) {
+// One calendar event, for a deadline rule or a court hearing. Nothing
+// personal goes into the URL or the event: only the rule (or "hearing"),
+// date and time.
+const pad2 = n => String(n).padStart(2, "0");
+const tkStamp = o => { const d = new Date(Date.UTC(o.y, o.m - 1, o.d, o.hh, o.mm) - 5 * 3600000); return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + "00Z"; };
+const plusMin = (o, min) => { const s = new Date(Date.UTC(o.y, o.m - 1, o.d, o.hh, o.mm) + min * 60000); return { y: s.getUTCFullYear(), m: s.getUTCMonth() + 1, d: s.getUTCDate(), hh: s.getUTCHours(), mm: s.getUTCMinutes() }; };
+const HEARING = {
+  uz: { title: "Sud majlisi", note: "Albatta boring. Kela olmasangiz — sababini dalil bilan oldindan sudga xabar qiling (FPK 220-modda), aks holda ish sizsiz ko‘rilishi mumkin. Hujjatlar va dalillarni olib boring." },
+  ru: { title: "Судебное заседание", note: "Обязательно явитесь. Если не можете — заранее сообщите суду причину с доказательствами (ст. 220 ГПК), иначе дело могут рассмотреть без вас. Возьмите документы и доказательства." },
+  en: { title: "Court hearing", note: "Attend. If you cannot, tell the court why in advance with proof (CPC art. 220), or it may decide without you. Bring documents and evidence." }
+};
+function calEvent(lang, q) {
   lang = Object.prototype.hasOwnProperty.call(UI, lang) ? lang : "uz";
-  const t = UI[lang];
-  const r = RULES.find(x => x.id === ruleId);
+  const t = UI[lang], fmt = o => pad2(o.d) + "." + pad2(o.m) + "." + o.y;
+  const date = String(q.date || "").slice(0, 10), time = String(q.time || "").slice(0, 5);
+  if (q.kind === "hearing") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date); if (!m) return null;
+    const tm = /^(\d{1,2}):(\d{2})$/.exec(time);
+    const start = { y: +m[1], m: +m[2], d: +m[3], hh: tm ? +tm[1] : 9, mm: tm ? +tm[2] : 0 };
+    if (start.m < 1 || start.m > 12 || start.d < 1 || start.d > 31 || start.hh > 23 || start.mm > 59) return null;
+    const h = HEARING[lang], ref = refLink("fpk", "220", lang);
+    return { id: "hearing", summary: "VERIUS: " + h.title, start, end: plusMin(start, 60), alarms: ["-P1D", "-PT2H"],
+      desc: [h.title + ": " + fmt(start) + (tm ? " " + time : ""), h.note, ref.label + " " + ref.url].join("\n"), url: "https://verius.uz/hujjat-keldi?lang=" + lang };
+  }
+  const r = RULES.find(x => x.id === String(q.rule || "").slice(0, 40));
   if (!r) return null;
   const res = computeDeadline(r, date, time);
   if (!res.ok) return null;
-  const pad = n => String(n).padStart(2, "0");
-  const fmt = o => pad(o.d) + "." + pad(o.m) + "." + o.y;
-  // Tashkent wall time (UTC+5, no DST) -> UTC stamp
-  const stamp = o => { const d = new Date(Date.UTC(o.y, o.m - 1, o.d, o.hh, o.mm) - 5 * 3600000); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + "00Z"; };
   let start, end, alarms;
-  if (r.unit === "hours") {
-    end = res.legal;
-    const s = new Date(Date.UTC(end.y, end.m - 1, end.d, end.hh, end.mm) - 30 * 60000);
-    start = { y: s.getUTCFullYear(), m: s.getUTCMonth() + 1, d: s.getUTCDate(), hh: s.getUTCHours(), mm: s.getUTCMinutes() };
-    alarms = ["-PT12H", "-PT2H"];
-  } else {
-    start = { y: res.safe.y, m: res.safe.m, d: res.safe.d, hh: 9, mm: 0 };
-    end = { y: res.safe.y, m: res.safe.m, d: res.safe.d, hh: 9, mm: 30 };
-    alarms = ["-P3D", "-P1D", "-PT0M"];
-  }
+  if (r.unit === "hours") { end = res.legal; start = plusMin(end, -30); alarms = ["-PT12H", "-PT2H"]; }
+  else { start = { y: res.safe.y, m: res.safe.m, d: res.safe.d, hh: 9, mm: 0 }; end = plusMin(start, 30); alarms = ["-P3D", "-P1D", "-PT0M"]; }
   const title = r.title[lang];
-  const due = fmt(res.safe) + (r.unit === "hours" ? " " + pad(res.legal.hh) + ":" + pad(res.legal.mm) : " (" + t.until + ")");
+  const due = fmt(res.safe) + (r.unit === "hours" ? " " + pad2(res.legal.hh) + ":" + pad2(res.legal.mm) : " (" + t.until + ")");
   const refs = r.refs.map(([law, n]) => { const x = refLink(law, n, lang); return x.label + " " + x.url; }).join("; ");
-  const desc = [title, t.resTitle + ": " + due, res.shifted ? t.shifted(fmt(res.safe), fmt(res.legal)) : "", r.note[lang], t.law + ": " + refs, "https://verius.uz/deadlines?lang=" + lang].filter(Boolean).join("\n");
+  return { id: r.id, summary: t.ev + ": " + title, start, end, alarms,
+    desc: [title, t.resTitle + ": " + due, res.shifted ? t.shifted(fmt(res.safe), fmt(res.legal)) : "", r.note[lang], t.law + ": " + refs, "https://verius.uz/deadlines?lang=" + lang].filter(Boolean).join("\n"),
+    url: "https://verius.uz/deadlines?lang=" + lang };
+}
+function icsBody(ev) {
   const text = v => String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   // RFC 5545: fold lines longer than 75 octets
   const fold = line => { const b = Buffer.from(line, "utf8"); if (b.length <= 75) return line; const out = []; let cur = ""; for (const ch of line) { if (Buffer.byteLength(cur + ch) > (out.length ? 74 : 75)) { out.push(cur); cur = ""; } cur += ch; } out.push(cur); return out.join("\r\n "); };
   const now = new Date();
-  const dtstamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + "Z";
-  const uid = "verius-" + r.id + "-" + stamp(end) + "-" + require("node:crypto").randomBytes(6).toString("hex") + "@verius.uz";
+  const dtstamp = now.getUTCFullYear() + pad2(now.getUTCMonth() + 1) + pad2(now.getUTCDate()) + "T" + pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + "Z";
+  const uid = "verius-" + ev.id + "-" + tkStamp(ev.end) + "-" + require("node:crypto").randomBytes(6).toString("hex") + "@verius.uz";
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VERIUS//Deadline calculator//UZ", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + dtstamp, "DTSTART:" + stamp(start), "DTEND:" + stamp(end),
-    "SUMMARY:" + text(t.ev + ": " + title), "DESCRIPTION:" + text(desc), "URL:https://verius.uz/deadlines?lang=" + lang];
-  for (const a of alarms) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + text(t.ev + ": " + title), "TRIGGER:" + a, "END:VALARM");
+    "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + dtstamp, "DTSTART:" + tkStamp(ev.start), "DTEND:" + tkStamp(ev.end),
+    "SUMMARY:" + text(ev.summary), "DESCRIPTION:" + text(ev.desc), "URL:" + ev.url];
+  for (const a of ev.alarms) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + text(ev.summary), "TRIGGER:" + a, "END:VALARM");
   lines.push("END:VEVENT", "END:VCALENDAR");
-  return { filename: "verius-muddat-" + r.id + ".ics", body: lines.map(fold).join("\r\n") + "\r\n" };
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+function gcalUrl(ev) {
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(ev.summary) + "&dates=" + tkStamp(ev.start) + "/" + tkStamp(ev.end) + "&details=" + encodeURIComponent(ev.desc) + "&ctz=Asia/Tashkent";
+}
+function icsFor(lang, ruleId, date, time) {
+  const ev = calEvent(lang, { rule: ruleId, date, time });
+  return ev ? { filename: "verius-muddat-" + ev.id + ".ics", body: icsBody(ev) } : null;
+}
+// Links for any page or the bot: .ics (iPhone, most calendars) and Google (Android).
+function calLinks(lang, q, base = "") {
+  const qs = ["lang=" + encodeURIComponent(lang)].concat(q.kind === "hearing" ? ["kind=hearing"] : ["rule=" + encodeURIComponent(q.rule)], ["date=" + encodeURIComponent(q.date || "")], q.time ? ["time=" + encodeURIComponent(q.time)] : []).join("&");
+  return { ics: base + "/deadlines/ics?" + qs, gcal: base + "/deadlines/gcal?" + qs };
+}
+// HTML buttons with an optional "when did you get it?" date field; a tiny
+// script keeps both links in step with the date (pages work without it too).
+function calButtons(lang, q, opts = {}) {
+  const L3 = (uz, ru, en) => (lang === "ru" ? ru : lang === "en" ? en : uz);
+  const l = calLinks(lang, q);
+  const id = "cal" + require("node:crypto").randomBytes(3).toString("hex");
+  const e = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const pick = opts.pickDate ? '<label class="calpick" for="' + id + '">' + e(opts.pickLabel || L3("Nusxani qachon oldingiz?", "Когда получили копию?", "When did you receive it?")) + ' <input type="date" id="' + id + '" value="' + e(q.date) + '" data-cal="' + id + '"></label>' : "";
+  return '<div class="cal" data-cal-box="' + id + '">' + pick + '<div class="actions"><a class="btn primary" data-cal-ics href="' + e(l.ics) + '">📅 ' + L3("Telefon kalendariga qo‘shish", "Добавить в календарь телефона", "Add to phone calendar") + '</a><a class="btn ghost" data-cal-g target="_blank" rel="noopener" href="' + e(l.gcal) + '">Google Calendar ↗</a></div><p class="muted calhint">' +
+    e(L3("Kalendar muddatdan 3 kun va 1 kun oldin, hamda o‘sha kuni eslatadi. iPhone — birinchi tugma; Android — Google Calendar.", "Календарь напомнит за 3 дня, за 1 день и в сам день. iPhone — первая кнопка; Android — Google Calendar.", "Your calendar reminds you 3 days and 1 day before and on the day. iPhone — first button; Android — Google Calendar.")) + "</p></div>" +
+    (opts.pickDate ? '<script>(function(){var i=document.getElementById("' + id + '");if(!i)return;var M=' + JSON.stringify(opts.bigId && q.rule ? lastDays(q.rule, q.date) : {}) + ',big=' + (opts.bigId ? 'document.getElementById(' + JSON.stringify(opts.bigId) + ')' : "null") + ';var b=document.querySelector(\'[data-cal-box="' + id + '"]\');i.addEventListener("change",function(){b.querySelectorAll("a[data-cal-ics],a[data-cal-g]").forEach(function(a){a.href=a.href.replace(/date=[^&]*/,"date="+encodeURIComponent(i.value));});if(big&&M[i.value])big.textContent=M[i.value];});})();</script>' : "");
+}
+// last legal day for each start date in the 60 days up to `upTo` (for the date picker)
+function lastDays(ruleId, upTo) {
+  const r = RULES.find(x => x.id === ruleId), out = {};
+  if (!r || r.unit === "hours" || !/^\d{4}-\d{2}-\d{2}$/.test(upTo || "")) return out;
+  const end = Date.parse(upTo + "T00:00:00Z");
+  for (let k = 0; k <= 60; k++) {
+    const iso = new Date(end - k * 864e5).toISOString().slice(0, 10), c = computeDeadline(r, iso);
+    if (c.ok) out[iso] = pad2(c.legal.d) + "." + pad2(c.legal.m) + "." + c.legal.y;
+  }
+  return out;
 }
 
 function handleIcs(req, res, pathname, lang, url) {
-  if (pathname !== "/deadlines/ics" || req.method !== "GET") return false;
+  if ((pathname !== "/deadlines/ics" && pathname !== "/deadlines/gcal") || req.method !== "GET") return false;
   const p = url.searchParams;
-  const out = icsFor(lang, String(p.get("rule") || "").slice(0, 40), String(p.get("date") || "").slice(0, 10), String(p.get("time") || "").slice(0, 5));
-  if (!out) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); res.end("Bad request"); return true; }
+  const ev = calEvent(lang, { kind: p.get("kind") === "hearing" ? "hearing" : "", rule: p.get("rule") || "", date: p.get("date") || "", time: p.get("time") || "" });
+  if (!ev) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); res.end("Bad request"); return true; }
+  if (pathname === "/deadlines/gcal") {
+    require("./admin-metrics").bump("deadline:gcal");
+    res.writeHead(302, { Location: gcalUrl(ev), "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" });
+    res.end(); return true;
+  }
   require("./admin-metrics").bump("deadline:ics");
   res.writeHead(200, {
     "Content-Type": "text/calendar; charset=utf-8",
-    "Content-Disposition": 'inline; filename="' + out.filename + '"',
+    "Content-Disposition": 'inline; filename="verius-' + (ev.id === "hearing" ? "sud-majlisi" : "muddat-" + ev.id) + '.ics"',
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex"
   });
-  res.end(out.body);
+  res.end(icsBody(ev));
   return true;
 }
 
-module.exports = { deadlinePage, UI, refLink, icsFor, handleIcs };
+module.exports = { deadlinePage, UI, refLink, icsFor, handleIcs, calEvent, calLinks, calButtons, gcalUrl, icsBody };

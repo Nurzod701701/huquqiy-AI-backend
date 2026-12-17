@@ -75,7 +75,8 @@ function create(deps) {
     let shown = esc(text); if (shown.length > 3600) shown = shown.slice(0, 3600).replace(/&[a-z]*$/, "") + "\n…";
     await send(chatId, "<pre>" + shown + "</pre>");
     const notes = docs.notes(t.slug, t.values, lang === "ru" ? "ru" : "uz");
-    if (notes.length) await send(chatId, notes.map(esc).join("\n\n"));
+    const cal = docs.calendarFor(t.slug, t.values);
+    if (notes.length || cal) await send(chatId, (notes.length ? notes.map(esc).join("\n\n") : "📅") + (cal ? "\n\n" + L(lang, "Telefon kalendariga qo‘shing — muddatdan oldin eslatadi:", "Добавьте в календарь телефона — он напомнит заранее:", "Add it to your phone calendar — it will remind you:") : ""), cal ? { reply_markup: { inline_keyboard: [calRow(lang, cal)] } } : undefined);
     return send(chatId, L(lang, "✅ Tayyor. Qaysi formatda yuboray?", "✅ Готово. В каком формате прислать?", "✅ Ready. Which format?"), { reply_markup: { inline_keyboard: [[{ text: "📄 Word", callback_data: "tdw" }, { text: "📕 PDF", callback_data: "tdp" }], [{ text: L(lang, "🔁 Qaytadan", "🔁 Заново", "🔁 Start over"), callback_data: "td:" + SLUGS.indexOf(t.slug) }]] } });
   }
 
@@ -157,10 +158,15 @@ function create(deps) {
       const c = deadlines.computeDeadline(a.rule, a.decisionDate), R = require("./telegram-reminders");
       const b = c.ok && R.dueMs(c.safe.y, c.safe.m, c.safe.d) > Date.now() && R.button(lang, R.buttonData(a.rule.id, c.safe.y, c.safe.m, c.safe.d));
       if (b) rows.push(b);
-      rows.push([{ text: L(lang, "📅 Kalendarga qo‘shish", "📅 В календарь", "📅 Add to calendar"), url: ics }]);
+      rows.push(calRow(lang, { rule: a.rule.id, date: a.decisionDate }));
     }
     rows.push([{ text: L(lang, "⚖️ Boshqa qaror", "⚖️ Другое решение", "⚖️ Another decision"), callback_data: "tl:decision" }]);
     return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
+  }
+  // 📅 phone calendar: .ics (iPhone and most calendars) + Google Calendar (Android)
+  function calRow(lang, q) {
+    const l = require("./deadline-page").calLinks(lang, q, siteBase());
+    return [{ text: L(lang, "📅 Kalendarga (iPhone)", "📅 В календарь (iPhone)", "📅 Calendar (iPhone)"), url: l.ics }, { text: L(lang, "📅 Google Calendar (Android)", "📅 Google Calendar (Android)", "📅 Google Calendar (Android)"), url: l.gcal }];
   }
   async function incomingOut(chatId, s, text, story) {
     const lang = s.lang, inc = require("./incoming-docs"), { refLink } = require("./deadline-page");
@@ -180,6 +186,9 @@ function create(deps) {
     const token = withStory ? ins.stash({ incoming: true, analysis: a, redacted: out.redacted, restoreMap: out.restoreMap, lang, story: "" }) : null;
     s.tool = { kind: "incoming", await: withStory ? "story" : null, reply: p.reply, token };
     const rows = [];
+    const act = inc.action(a, lang);
+    if (act && act.kind === "deadline") { lines.splice(2, 0, "⏰ <b>" + esc(act.text) + " " + act.big + "</b>", "<i>" + esc(act.hint) + "</i>", ""); rows.push(calRow(lang, { rule: act.rule, date: act.date })); }
+    if (act && act.kind === "hearing" && act.date) rows.push(calRow(lang, { kind: "hearing", date: act.date, time: act.time }));
     if (p.reply) rows.push([{ text: "✍️ " + L(lang, "Javobni tayyorlash", "Подготовить ответ", "Prepare the reply") + ": " + tr(docs.DOCS[p.reply.slug].title, lang).slice(0, 40), callback_data: "tl:reply" }]);
     rows.push([{ text: L(lang, "📩 Boshqa hujjat", "📩 Другой документ", "📩 Another document"), callback_data: "tl:incoming" }]);
     await send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });

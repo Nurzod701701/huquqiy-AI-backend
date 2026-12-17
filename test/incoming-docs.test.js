@@ -33,6 +33,24 @@ test("types map to reply documents; facts cite exact LexUZ articles; prefill is 
   assert.match(docs.notes("sud-iltimosnoma", { hearing_date: "2026-12-01" }, "uz", "2026-12-17")[0], /o‘tib ketgan/);
 });
 
+test("phone calendar: deadline rules and court hearings, no personal data in links", () => {
+  const dp = require("../deadline-page");
+  const h = dp.calEvent("uz", { kind: "hearing", date: "2026-12-25", time: "10:00" });
+  assert.equal(h.summary, "VERIUS: Sud majlisi");
+  const ics = dp.icsBody(h);
+  assert.match(ics, /DTSTART:20261225T050000Z/);
+  assert.match(ics, /TRIGGER:-P1D[\s\S]*TRIGGER:-PT2H/);
+  assert.match(dp.gcalUrl(h), /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=VERIUS%3A%20Sud%20majlisi&dates=20261225T050000Z\/20261225T060000Z/);
+  assert.equal(dp.calEvent("uz", { kind: "hearing", date: "2026-13-40" }), null);
+  const d = dp.calEvent("ru", { rule: "adm-complaint", date: "2026-12-17" });
+  assert.match(dp.icsBody(d), /TRIGGER:-P3D/);
+  assert.deepEqual(dp.calLinks("uz", { rule: "adm-complaint", date: "2026-12-17" }, "https://verius.uz"), { ics: "https://verius.uz/deadlines/ics?lang=uz&rule=adm-complaint&date=2026-12-17", gcal: "https://verius.uz/deadlines/gcal?lang=uz&rule=adm-complaint&date=2026-12-17" });
+  assert.deepEqual(docs.calendarFor("jarimaga-shikoyat", { received: "2026-12-12", applicant_name: "Aliyev" }), { rule: "adm-complaint", date: "2026-12-12" });
+  assert.deepEqual(docs.calendarFor("sud-iltimosnoma", { hearing_date: "2026-12-25", hearing_time: "10:00" }, "2026-12-17"), { kind: "hearing", date: "2026-12-25", time: "10:00" });
+  assert.equal(docs.calendarFor("sud-iltimosnoma", { hearing_date: "2026-12-01" }, "2026-12-17"), null, "past hearing");
+  assert.equal(docs.calendarFor("qarz-tilxati", {}), null);
+});
+
 test("the citizen’s story: grounds only from the verified list, code checks, unverified articles cut", () => {
   const r = inc.cleanAssessment({ assessment: "Tez yordamga yo‘l bergansiz.", strength: "strong", grounds: [{ id: "emergency_yield", why: "signal bilan kelgan" }, { id: "made_up", why: "x" }, { id: "emergency_yield", why: "dup" }], evidence: ["videoregistrator"], questions: ["Mayoqcha yoniqmidi?"] });
   assert.deepEqual(r.grounds.map(g => g.id), ["emergency_yield"]);
@@ -107,6 +125,16 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     assert.match(form, /value="Aliyev Bobur"/);
     assert.doesNotMatch(await (await fetch(host + "/hujjatlar/sud-buyrugiga-etiroz?lang=uz&from=bogus")).text(), /2-1001\/55/);
     assert.match(await (await fetch(host + "/sitemap.xml")).text(), /hujjat-keldi/);
+    assert.match(out, /href="\/deadlines\/ics\?lang=uz&amp;rule=civ-order-objection&amp;date=\d{4}-\d{2}-\d{2}"/, "calendar on the result");
+    assert.match(out, /Nusxani qachon oldingiz\?/);
+    const hics = await fetch(host + "/deadlines/ics?lang=uz&kind=hearing&date=2026-12-25&time=10:00");
+    assert.match(hics.headers.get("content-type"), /text\/calendar/);
+    assert.match(await hics.text(), /SUMMARY:VERIUS: Sud majlisi/);
+    const g = await fetch(host + "/deadlines/gcal?lang=uz&rule=adm-complaint&date=2026-12-17", { redirect: "manual" });
+    assert.equal(g.status, 302);
+    assert.match(g.headers.get("location"), /^https:\/\/calendar\.google\.com\//);
+    assert.equal((await fetch(host + "/deadlines/gcal?lang=uz&rule=nope&date=2026-12-17", { redirect: "manual" })).status, 400);
+    assert.match(await (await fetch(host + "/sos?lang=uz")).text(), /rule=crim-detention/);
     assert.match(await (await fetch(host + "/fuqarolar?lang=uz")).text(), /\/hujjat-keldi/);
 
     // fine + the citizen’s story -> assessment -> tailored draft
@@ -148,6 +176,7 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     const res = await waitFor(x => /📩 <b>Sud buyrug‘i<\/b>/.test(x.body.text || ""), 30000);
     assert.ok(res, "explanation sent");
     assert.match(res.body.text, /FPK 181-modda/);
+    assert.ok(res.body.reply_markup.inline_keyboard.flat().some(b => /^https:\/\/verius\.uz\/deadlines\/gcal\?lang=uz&rule=civ-order-objection&date=/.test(b.url || "")), "Google Calendar button");
     const btn = res.body.reply_markup.inline_keyboard.flat().find(b => b.callback_data === "tl:reply");
     assert.ok(btn && /Sud buyrug‘iga e’tiroz/.test(btn.text));
     sent.length = 0;
