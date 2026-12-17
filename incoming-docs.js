@@ -15,6 +15,13 @@
 //     protocol, you may state why you refuse to sign; 294 rights (case file,
 //     evidence, lawyer, presence); 305 case decided within 15 days of receipt
 //     (shorter for some articles); 316 complaint within 10 days of the copy
+// Grounds the AI may pick from when the citizen tells what happened (MJtK,
+// read 2026-12-17): 17-1 camera fines — the owner is freed if someone else
+// had the car; yielding to emergency vehicles with lights and siren counts
+// as necessity; 18 necessary defence; 19 extreme necessity; 21 minor
+// offence — warning instead; 31 mitigating circumstances; 36 time limits
+// (1 year; camera cases 1 month); 271 grounds to end the case; 318 a timely
+// complaint suspends the fine (not for on-the-spot fines).
 const ins = require("./doc-insight");
 const privacy = require("./ai-privacy");
 const docs = require("./everyday-docs");
@@ -42,6 +49,7 @@ Matndagi [TELEFON_1], [MANZIL_1] kabi belgilarni o‘zgartirmang. Matnda yo‘q 
  "court": "sud yoki organ nomi", "case_number": "ish raqami", "number": "qaror yoki bayonnoma raqami",
  "doc_date": "hujjat sanasi YYYY-MM-DD yoki null", "hearing_date": "sud majlisi sanasi YYYY-MM-DD yoki null", "hearing_time": "HH:MM yoki null",
  "from": "kim talab qilyapti yoki hujjatni kim chiqargan (da’vogar, undiruvchi, organ, inspektor)", "person_name": "hujjat kimga qaratilgan — F.I.Sh. (javobgar, qarzdor, huquqbuzar)", "role": "${out} tilida: hujjat egasi kim sifatida (javobgar, guvoh, huquqbuzar...)",
+ "offence_date": "ma’muriy ishda huquqbuzarlik sodir etilgan sana YYYY-MM-DD yoki null", "camera": true|false (qoidabuzarlik avtomatik foto-video kamera orqali qayd etilgan bo‘lsa true),
  "amount": "talab qilinayotgan yoki jarima summasi — faqat raqamlar, so‘mda, yoki null", "article": "ma’muriy ishda MJtK moddasi raqami (masalan 128-3) yoki null",
  "summary": "${out} tilida 3–5 oddiy gap: bu qanday hujjat, kim nima qilyapti",
  "demands": ["${out} tilida: hujjat egasidan nima talab qilinmoqda (har biri alohida)"],
@@ -57,7 +65,7 @@ function clean(j) {
   return {
     type: TYPES.includes(j.type) ? j.type : "other",
     court: s(j.court, 200), caseNumber: s(j.case_number, 80), number: s(j.number, 80),
-    docDate: date(j.doc_date), hearingDate: date(j.hearing_date), hearingTime: /^\d{1,2}:\d{2}$/.test(String(j.hearing_time || "")) ? String(j.hearing_time) : "",
+    docDate: date(j.doc_date), offenceDate: date(j.offence_date), camera: j.camera === true, hearingDate: date(j.hearing_date), hearingTime: /^\d{1,2}:\d{2}$/.test(String(j.hearing_time || "")) ? String(j.hearing_time) : "",
     from: s(j.from, 200), personName: s(j.person_name, 120), role: s(j.role, 120),
     amount: String(j.amount == null ? "" : j.amount).replace(/[^\d]/g, "").slice(0, 15),
     article: s(j.article, 20).replace(/[^\dA-Za-z\-–.]/g, ""),
@@ -101,7 +109,8 @@ const FACTS = {
     [["mjtk", "316"], "Qaror chiqsa, nusxasini olgan kundan 10 kun ichida shikoyat qilish mumkin.", "На постановление можно пожаловаться в течение 10 дней с получения копии.", "A decision can be appealed within 10 days of receiving the copy."]],
   adm_decision: [
     [["mjtk", "315"], "Shikoyat yuqori turuvchi organga yoki jinoyat ishlari bo‘yicha tuman sudiga beriladi; davlat boji to‘lanmaydi.", "Жалоба подаётся в вышестоящий орган или районный суд по уголовным делам; госпошлина не уплачивается.", "Appeal to the higher body or district criminal court; no state fee."],
-    [["mjtk", "316"], "Muddat — qaror nusxasini olgan kundan 10 kun.", "Срок — 10 дней с получения копии.", "Deadline: 10 days from receiving the copy."]]
+    [["mjtk", "316"], "Muddat — qaror nusxasini olgan kundan 10 kun.", "Срок — 10 дней с получения копии.", "Deadline: 10 days from receiving the copy."],
+    [["mjtk", "318"], "Muddatida berilgan shikoyat ko‘rib chiqilguncha jarima ijrosini to‘xtatadi (joyida undiriladigan jarima bundan mustasno).", "Своевременная жалоба приостанавливает исполнение до её рассмотрения (кроме штрафа на месте).", "A timely complaint suspends the fine until decided (not on-the-spot fines)."]]
 };
 
 function prefill(a) {
@@ -128,4 +137,111 @@ function plan(a, lang) {
   return { title: titleOf(a.type, lang), facts, hearing, reply: prefill(a), decision: a.type === "court_decision" };
 }
 
-module.exports = { TYPES, prompt, clean, analyzeIncoming, plan, prefill, titleOf, TEMPLATE };
+
+// ---- “what happened” — the citizen’s own account ----
+const ADM_GROUNDS = {
+  necessity: { ref: ["mjtk", "19"], also: ["mjtk", "271"], uz: "Oxirgi zarurat: o‘zingiz yoki boshqa odam (masalan bemor) uchun xavfni boshqacha yo‘l bilan bartaraf etib bo‘lmagan va yetkazilgan zarar oldi olingan zarardan kam bo‘lsa — bu huquqbuzarlik hisoblanmaydi, ish tugatiladi.", ru: "Крайняя необходимость: опасность для вас или другого (например, больного) нельзя было устранить иначе, а причинённый вред меньше предотвращённого — это не правонарушение, дело прекращается.", en: "Extreme necessity: a danger that could not be avoided otherwise, with less harm caused than prevented — not an offence." },
+  emergency_yield: { ref: ["mjtk", "17-1"], uz: "Yoniq mayoqcha va tovushli signal bilan kelayotgan tez yordam, yong‘in yoki boshqa tezkor xizmat mashinasiga yo‘l berish uchun qoida buzilgan va bu kamera orqali qayd etilgan bo‘lsa — oxirgi zarurat deb topiladi va ish tugatiladi.", ru: "Если нарушение зафиксировано камерой, когда вы уступали дорогу машине экстренной службы с проблесковым маячком и сиреной, — это крайняя необходимость, дело прекращается.", en: "Yielding to an emergency vehicle with lights and siren, caught on camera, counts as necessity." },
+  not_driver: { ref: ["mjtk", "17-1"], uz: "Kamera qayd etgan paytda mashinani boshqa shaxs (ishonchnoma, ijara asosida) boshqargan yoki mashina g‘ayriqonuniy olib qo‘yilgan bo‘lsa — egasi javobgarlikdan ozod etiladi.", ru: "Если в момент фиксации камерой автомобилем владело другое лицо (по доверенности, аренде) или он выбыл незаконно — собственник освобождается.", en: "If someone else had the car (proxy, lease) or it was taken unlawfully, the owner is freed." },
+  defence: { ref: ["mjtk", "18"], also: ["mjtk", "271"], uz: "Zaruriy mudofaa: o‘zingizni yoki boshqani g‘ayriqonuniy tajovuzdan himoya qilgan bo‘lsangiz (chegaradan chiqmay) — huquqbuzarlik emas.", ru: "Необходимая оборона от противоправного посягательства (без превышения) — не правонарушение.", en: "Necessary defence against an unlawful attack — not an offence." },
+  coercion: { ref: ["mjtk", "271"], uz: "Harakat jismoniy yoki ruhiy majburlash, qo‘rqitish natijasida qilingan bo‘lsa — ish tugatiladi (271-modda 4-1-band).", ru: "Действие под физическим или психическим принуждением, угрозой — дело прекращается (п. 4-1 ст. 271).", en: "Acting under coercion or threat ends the case." },
+  no_offence: { ref: ["mjtk", "271"], uz: "Huquqbuzarlik hodisasi yoki alomati yo‘q bo‘lsa (aslida qoida buzilmagan) — ish tugatilishi shart (271-modda 1-band).", ru: "Нет события или состава правонарушения — дело подлежит прекращению (п. 1 ст. 271).", en: "No offence actually happened — the case must end." },
+  time_limit: { ref: ["mjtk", "36"], also: ["mjtk", "271"], uz: "Jazo huquqbuzarlikdan keyin 1 yil ichida, kamera qayd etgan ishlarda — 1 oy ichida qo‘llanishi mumkin; muddat o‘tgan bo‘lsa, ish tugatiladi.", ru: "Взыскание налагается в течение 1 года, по камерным делам — 1 месяца; если срок истёк — дело прекращается.", en: "A penalty must be imposed within 1 year (camera cases: 1 month)." },
+  minor: { ref: ["mjtk", "21"], uz: "Huquqbuzarlik kam ahamiyatli bo‘lsa, sud jazo o‘rniga og‘zaki ogohlantirish bilan cheklanishi mumkin.", ru: "При малозначительности суд может ограничиться предупреждением.", en: "If the offence is minor, the court may only warn." },
+  mitigating: { ref: ["mjtk", "31"], uz: "Yengillashtiruvchi holatlar: chin ko‘ngildan pushaymonlik, zararni qoplash, kuchli ruhiy hayajon, og‘ir shaxsiy yoki oilaviy sharoit, homiladorlik, 14 yoshgacha bolani yolg‘iz tarbiyalash va boshqalar.", ru: "Смягчающие обстоятельства: раскаяние, возмещение вреда, сильное душевное волнение, тяжёлые личные или семейные обстоятельства, беременность, одинокий родитель ребёнка до 14 лет и др.", en: "Mitigating circumstances: remorse, making good the harm, strong emotion, hard personal or family circumstances, pregnancy, single parent of a child under 14." },
+  procedure: { ref: ["mjtk", "294"], also: ["mjtk", "281"], uz: "Tartib buzilgan: huquqlaringiz tushuntirilmagan, tushuntirishingiz bayonnomaga yozilmagan yoki ish sizni xabardor qilmasdan ko‘rilgan.", ru: "Нарушена процедура: не разъяснены права, не записано объяснение или дело рассмотрено без извещения.", en: "Procedure was broken: rights not explained, explanation not recorded or case heard without notice." }
+};
+const ADM_TYPES = ["adm_protocol", "adm_decision"];
+const STORY_TYPES = ["claim", "summons", "court_order", "adm_protocol", "adm_decision", "demand"];
+
+function assessPrompt(a, lang) {
+  const out = lang === "ru" ? "русском" : lang === "en" ? "English" : "o‘zbek (lotin)";
+  const adm = ADM_TYPES.includes(a.type);
+  const list = adm ? Object.entries(ADM_GROUNDS).map(([id, g]) => `- ${id}: ${g.uz}`).join("\n") : "";
+  return `Siz O‘zbekiston huquqshunosisiz. Fuqaroga kelgan hujjat (${a.type}) va uning o‘zi yozgan voqea bayoni berilgan. Vaziyatni baholang va FAQAT JSON qaytaring.
+QOIDALAR: faqat hujjatdagi va fuqaro yozgan faktlarga tayaning, o‘ylab topmang; modda raqamlarini YOZMANG; [TELEFON_1] kabi belgilarni o‘zgartirmang; va’da bermang ("albatta bekor qilinadi" demang).
+${adm ? "Quyidagi ro‘yxatdan fuqaroning holatiga MOS KELADIGAN asoslarni tanlang (mos kelmasa — tanlamang):\n" + list : "Bu fuqarolik ishi: huquqiy asoslar ro‘yxati yo‘q, \"grounds\" bo‘sh qoldiring."}
+{"assessment": "${out} tilida 3–6 gap: fuqaroning holatida nima muhim, uning bayoni hujjatga qanday ta’sir qiladi",
+ "strength": "strong"|"possible"|"weak" (javob/shikoyat muvaffaqiyat ehtimoli),
+ "grounds": [{"id": "ro‘yxatdagi id", "why": "${out} tilida: nega bu asos aynan shu holatga mos"}],
+ "evidence": ["${out} tilida: qaysi dalilni to‘plash kerak (masalan, kasalxona ma’lumotnomasi, videoregistrator yozuvi)"],
+ "questions": ["${out} tilida: holatni oydinlashtirish uchun fuqarodan so‘rash kerak bo‘lgan 0–3 savol"]}`;
+}
+function cleanAssessment(j) {
+  if (!j || typeof j !== "object") return null;
+  const s = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, n);
+  const seen = new Set();
+  return {
+    assessment: s(j.assessment, 1800),
+    strength: ["strong", "possible", "weak"].includes(j.strength) ? j.strength : "possible",
+    grounds: (Array.isArray(j.grounds) ? j.grounds : []).filter(g => g && ADM_GROUNDS[g.id] && !seen.has(g.id) && seen.add(g.id)).slice(0, 4).map(g => ({ id: g.id, why: s(g.why, 500) })),
+    evidence: (Array.isArray(j.evidence) ? j.evidence : []).slice(0, 6).map(x => s(x, 300)).filter(Boolean),
+    questions: (Array.isArray(j.questions) ? j.questions : []).slice(0, 3).map(x => s(x, 300)).filter(Boolean)
+  };
+}
+
+// Checks done in code, not by the AI.
+function codeChecks(a, lang) {
+  const out = [];
+  if (ADM_TYPES.includes(a.type) && a.offenceDate && a.docDate) {
+    const lim = new Date(a.offenceDate + "T00:00:00Z");
+    if (a.camera) lim.setUTCMonth(lim.getUTCMonth() + 1); else lim.setUTCFullYear(lim.getUTCFullYear() + 1);
+    if (a.docDate > lim.toISOString().slice(0, 10)) out.push({ id: "time_limit", text: L(lang, `Qaror ${a.docDate.split("-").reverse().join(".")} da chiqqan — huquqbuzarlikdan (${a.offenceDate.split("-").reverse().join(".")}) ${a.camera ? "1 oy" : "1 yil"}dan ko‘p o‘tgan. Jazo qo‘llash muddati o‘tgan bo‘lishi mumkin (MJtK 36-modda).`, `Постановление вынесено ${a.docDate.split("-").reverse().join(".")} — позже ${a.camera ? "1 месяца" : "1 года"} после нарушения (${a.offenceDate.split("-").reverse().join(".")}). Срок наложения взыскания мог истечь (ст. 36 КоАО).`, "The decision came after the time limit for a penalty (art. 36).") });
+  }
+  return out;
+}
+
+async function assess(entry, story, lang) {
+  const a = entry.analysis;
+  const restore = { map: { ...entry.restoreMap }, count: {} };
+  const redStory = privacy.redactReversible(String(story || "").slice(0, 4000), restore).text;
+  const raw = await ins.gemini([{ role: "system", content: assessPrompt(a, lang) }, { role: "user", content: "HUJJAT:\n" + entry.redacted.slice(0, 25000) + "\n\nFUQARONING BAYONI:\n" + redStory }], { json: true, maxTokens: 2000 });
+  const r = cleanAssessment(ins.parseJson(raw));
+  if (!r) throw new Error("AI_FORMAT");
+  const R = v => privacy.restoreText(v, restore.map);
+  r.assessment = R(r.assessment); r.grounds.forEach(g => (g.why = R(g.why))); r.evidence = r.evidence.map(R); r.questions = r.questions.map(R);
+  if (!ADM_TYPES.includes(a.type)) r.grounds = [];
+  r.checks = codeChecks(a, lang);
+  return r;
+}
+
+function groundView(g, lang) {
+  const d = ADM_GROUNDS[g.id];
+  return { id: g.id, why: g.why, text: lang === "ru" ? d.ru : lang === "en" ? d.en : d.uz, refs: [d.ref, d.also].filter(Boolean) };
+}
+
+// Draft built on the document + the story + the chosen grounds. Only the
+// articles we verified for this type may appear; other references are cut.
+const BASE_REFS = { adm_decision: [["mjtk", "314"], ["mjtk", "315"], ["mjtk", "316"], ["mjtk", "318"]], adm_protocol: [["mjtk", "281"], ["mjtk", "294"]], court_order: [["fpk", "181"]], claim: [["fpk", "40"], ["fpk", "203"]], summons: [["fpk", "220"]], demand: [] };
+const DRAFT_TITLE = { adm_decision: "SHIKOYAT", adm_protocol: "TUSHUNTIRISH", court_order: "E’TIROZ", claim: "YOZMA TUSHUNTIRISH (E’TIROZ)", summons: "ILTIMOSNOMA", demand: "JAVOB XATI" };
+const CODE_NAME = { mjtk: "Ma’muriy javobgarlik to‘g‘risidagi kodeks", fpk: "Fuqarolik protsessual kodeksi" };
+function allowedRefs(type, grounds) {
+  const refs = [...(BASE_REFS[type] || [])];
+  for (const g of grounds || []) { const d = ADM_GROUNDS[g.id]; if (d) { refs.push(d.ref); if (d.also) refs.push(d.also); } }
+  const seen = new Set();
+  return refs.filter(r => { const k = r.join(":"); return !seen.has(k) && seen.add(k); });
+}
+function stripUnverified(text, refs) {
+  const ok = new Set(refs.map(r => r[1]));
+  return text.split("\n").map(line => line.split(/(?<=[.;!?])\s+/).filter(sen => {
+    const nums = [...sen.matchAll(/(\d+(?:-\d+)?)\s*-?\s*(?:modda|moddasi|moddalari|моддаси|ст\.|стать)/gi)].map(m => m[1]).concat([...sen.matchAll(/(?:ст\.|статья|статьи|статьёй|статьей)\s*(\d+(?:-\d+)?)/gi)].map(m => m[1]));
+    return nums.every(n => ok.has(n));
+  }).join(" ")).join("\n");
+}
+async function draftReply(entry, story, grounds, lang) {
+  const a = entry.analysis, refs = allowedRefs(a.type, grounds);
+  const restore = { map: { ...entry.restoreMap }, count: {} };
+  const redStory = privacy.redactReversible(String(story || "").slice(0, 6000), restore).text;
+  const title = DRAFT_TITLE[a.type] || "ARIZA";
+  const law = refs.map(r => `${CODE_NAME[r[0]]} ${r[1]}-modda`).join("; ") || "(modda keltirmang)";
+  const gtext = (grounds || []).map(g => `- ${ADM_GROUNDS[g.id] ? ADM_GROUNDS[g.id].uz : g.id}${g.why ? " — " + g.why : ""}`).join("\n");
+  const task = `Siz O‘zbekiston advokatisiz. Fuqaroga kelgan hujjat va uning voqea bayoni asosida "${title}" hujjatini ${lang === "ru" ? "rus" : "o‘zbek (lotin)"} tilida, fuqaro nomidan yozing.
+QOIDALAR: faqat hujjatdagi va fuqaro yozgan faktlardan foydalaning, yangi fakt, sana yoki summa o‘ylab topmang; noma’lum ma’lumot uchun "____" qoldiring; [TELEFON_1] kabi belgilarni o‘zgartirmang.
+FAQAT shu moddalarni keltirishingiz mumkin: ${law}. Boshqa hech qanday modda raqamini yozmang.
+${gtext ? "Asoslar (fuqaroning holatiga mos):\n" + gtext : ""}
+TUZILISH: yuqorida o‘ng tomonda — kimga (hujjatdagi organ yoki sud), kimdan (fuqaro F.I.Sh., manzil uchun "____"), ish yoki qaror raqami; o‘rtada bosh harflarda "${title}"; keyingi qatorda kichik izoh (nima ustidan yoki nima yuzasidan); keyin: 1) hujjat qisqacha; 2) aslida nima bo‘lgan — fuqaroning bayoni aniq va izchil, rasmiy uslubda; 3) huquqiy asoslar; 4) "SO‘RAYMAN:" — raqamlangan talablar; 5) "ILOVA:" — fuqaro to‘plashi kerak bo‘lgan dalillar; oxirida "Sana: ____  Imzo: ____". Markdown ishlatmang.`;
+  const text = await ins.gemini([{ role: "system", content: task }, { role: "user", content: "HUJJAT:\n" + entry.redacted.slice(0, 25000) + "\n\nFUQARONING BAYONI:\n" + redStory }], { maxTokens: 6000 });
+  return privacy.restoreText(stripUnverified(text.replace(/\*\*|^#+\s*/gm, ""), refs.concat(a.article ? [["mjtk", a.article]] : [])), restore.map);
+}
+
+module.exports = { TYPES, prompt, clean, analyzeIncoming, plan, prefill, titleOf, TEMPLATE, ADM_GROUNDS, STORY_TYPES, assess, cleanAssessment, codeChecks, groundView, draftReply, stripUnverified, allowedRefs };

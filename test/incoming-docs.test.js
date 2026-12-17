@@ -33,6 +33,19 @@ test("types map to reply documents; facts cite exact LexUZ articles; prefill is 
   assert.match(docs.notes("sud-iltimosnoma", { hearing_date: "2026-12-01" }, "uz", "2026-12-17")[0], /o‘tib ketgan/);
 });
 
+test("the citizen’s story: grounds only from the verified list, code checks, unverified articles cut", () => {
+  const r = inc.cleanAssessment({ assessment: "Tez yordamga yo‘l bergansiz.", strength: "strong", grounds: [{ id: "emergency_yield", why: "signal bilan kelgan" }, { id: "made_up", why: "x" }, { id: "emergency_yield", why: "dup" }], evidence: ["videoregistrator"], questions: ["Mayoqcha yoniqmidi?"] });
+  assert.deepEqual(r.grounds.map(g => g.id), ["emergency_yield"]);
+  for (const id of Object.keys(inc.ADM_GROUNDS)) for (const ref of inc.groundView({ id }, "uz").refs) assert.match(lex.articleUrl(ref[0], ref[1]) || "", /#-\d+$/, id + " " + ref.join(" "));
+  const late = inc.codeChecks(inc.clean({ type: "adm_decision", offence_date: "2026-01-01", doc_date: "2026-03-01", camera: true }), "uz");
+  assert.equal(late[0].id, "time_limit");
+  assert.equal(inc.codeChecks(inc.clean({ type: "adm_decision", offence_date: "2026-01-01", doc_date: "2026-01-20", camera: true }), "uz").length, 0);
+  assert.equal(inc.codeChecks(inc.clean({ type: "adm_decision", offence_date: "2026-01-01", doc_date: "2026-03-01", camera: false }), "uz").length, 0, "1 year without camera");
+  const refs = inc.allowedRefs("adm_decision", [{ id: "necessity" }]);
+  assert.ok(refs.some(r => r[1] === "19") && refs.some(r => r[1] === "271") && refs.some(r => r[1] === "316"));
+  assert.equal(inc.stripUnverified("MJtK 19-moddasiga ko‘ra huquqbuzarlik emas. JK 999-moddasi bo‘yicha jinoyat. Ст. 316 КоАО.", refs), "MJtK 19-moddasiga ko‘ra huquqbuzarlik emas. Ст. 316 КоАО.");
+});
+
 test("site and bot: summons/court order in, explanation and pre-filled reply out", { timeout: 150000 }, async () => {
   const TOKEN = "555777222:" + "G".repeat(35);
   const sent = [];
@@ -49,7 +62,11 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     let b = ""; req.on("data", c => (b += c)); req.on("end", () => {
       const body = JSON.parse(b), sys = String(body.messages[0].content || "");
       prompts.push(body);
-      const content = /unga kelgan rasmiy hujjatni/.test(sys) ? JSON.stringify({ type: "court_order", court: "Yunusobod tumanlararo fuqarolik ishlari bo‘yicha sudi", case_number: "2-1001/55", doc_date: "2026-12-05", from: "Hududgaztaminot AJ", person_name: "Aliyev Bobur", role: "qarzdor", amount: "1250000", summary: "Sud gaz uchun qarzni undirish haqida buyruq chiqargan.", demands: ["1 250 000 so‘m to‘lash"], risks: ["Buyruq kuchga kirib, ijroga yuboriladi"], next_steps: ["E’tiroz yuborish"] }) : "{}";
+      const user = String((body.messages[1] || {}).content || "");
+      const content = /voqea bayoni berilgan/.test(sys) ? JSON.stringify({ assessment: "Siz tez yordam mashinasiga yo‘l bergansiz.", strength: "strong", grounds: [{ id: "emergency_yield", why: "tez yordam signal bilan kelgan" }, { id: "bogus", why: "x" }], evidence: ["Videoregistrator yozuvi"], questions: ["Mashinada mayoqcha yoniqmidi?"] })
+        : /fuqaro nomidan/.test(sys) ? "Toshkent shahar YHXB boshlig‘iga\n\nSHIKOYAT\njarima qarori ustidan\n\nMenga MJtK 128-3-moddasi bo‘yicha jarima solingan. Tez yordamga yo‘l berdim, bu MJtK 17-1-moddasiga ko‘ra oxirgi zarurat. JK 999-moddasi bo‘yicha javobgarlik yo‘q.\n\nSO‘RAYMAN:\n1. Qarorni bekor qilish.\n\nSana: ____  Imzo: ____"
+        : /unga kelgan rasmiy hujjatni/.test(sys) && /JARIMA/.test(user) ? JSON.stringify({ type: "adm_decision", court: "", from: "Toshkent shahar IIBB YHXB", number: "TX123", doc_date: "2026-12-10", offence_date: "2026-12-08", camera: true, article: "128-3", person_name: "Aliyev Bobur", amount: "750000", summary: "Kamera chiziqni kesib o‘tganingizni qayd etgan, 750 ming so‘m jarima.", demands: ["750 000 so‘m jarima to‘lash"], risks: ["Jarima majburiy undiriladi"], next_steps: ["Shikoyat berish"] })
+        : /unga kelgan rasmiy hujjatni/.test(sys) ? JSON.stringify({ type: "court_order", court: "Yunusobod tumanlararo fuqarolik ishlari bo‘yicha sudi", case_number: "2-1001/55", doc_date: "2026-12-05", from: "Hududgaztaminot AJ", person_name: "Aliyev Bobur", role: "qarzdor", amount: "1250000", summary: "Sud gaz uchun qarzni undirish haqida buyruq chiqargan.", demands: ["1 250 000 so‘m to‘lash"], risks: ["Buyruq kuchga kirib, ijroga yuboriladi"], next_steps: ["E’tiroz yuborish"] }) : "{}";
       res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ choices: [{ message: { content } }] }));
     });
   });
@@ -90,6 +107,27 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     assert.match(await (await fetch(host + "/sitemap.xml")).text(), /hujjat-keldi/);
     assert.match(await (await fetch(host + "/fuqarolar?lang=uz")).text(), /\/hujjat-keldi/);
 
+    // fine + the citizen’s story -> assessment -> tailored draft
+    const FINE = "JARIMA SOLISH TO‘G‘RISIDA QAROR № TX123, 10.12.2026. Avtomatik kamera 08.12.2026 da Aliyev Bobur boshqargan avtomobil chiziqni kesib o‘tganini qayd etdi. MJtK 128-3-moddasi, 750 000 so‘m.";
+    const fd2 = new FormData(); fd2.append("text", FINE); fd2.append("consent", "1"); fd2.append("story", "Onamni kasalxonaga olib ketayotgan edim, orqadan tez yordam signal berib keldi, yo‘l berish uchun chiziqni kesdim.");
+    const fineOut = await (await fetch(host + "/hujjat-keldi?lang=uz", { method: "POST", body: fd2, headers: { origin: host } })).text();
+    assert.match(fineOut, /Sizning holatingiz bo‘yicha/);
+    assert.match(fineOut, /Imkoniyat yaxshi/);
+    assert.match(fineOut, /tez yordam, yong‘in yoki boshqa tezkor xizmat/);
+    assert.match(fineOut, /MJtK 17¹-modda/);
+    assert.match(fineOut, /Mashinada mayoqcha yoniqmidi/);
+    assert.match(fineOut, /MJtK 318-modda/, "complaint suspends the fine");
+    const tok = /name="token" value="([\w-]+)"/.exec(fineOut)[1];
+    const draft = await fetch(host + "/hujjat-keldi/javob?lang=uz", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", origin: host }, body: new URLSearchParams({ token: tok, extra: "Ha, mayoqcha yoniq edi" }) });
+    assert.match(draft.headers.get("content-type") || "", /wordprocessingml/);
+    const xml = Buffer.from(await draft.arrayBuffer());
+    assert.equal(xml.slice(0, 2).toString(), "PK");
+    const draftPrompt = prompts.find(p => /fuqaro nomidan/.test(String(p.messages[0].content)));
+    assert.match(String(draftPrompt.messages[0].content), /17-1-modda/);
+    assert.match(String(draftPrompt.messages[1].content), /mayoqcha yoniq edi/);
+    const noStory = new FormData(); noStory.append("text", FINE); noStory.append("consent", "1");
+    assert.match(await (await fetch(host + "/hujjat-keldi?lang=uz", { method: "POST", body: noStory, headers: { origin: host } })).text(), /Holatingizni yozing — aniqroq baholaymiz/);
+
     // bot
     await waitFor(x => x.method === "setWebhook");
     await msg("/start"); await waitFor(x => /Assalomu/.test(x.body.text || ""));
@@ -116,5 +154,25 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     assert.match(head.body.text, /2-1001\/55/);
     const q = await waitFor(x => /<b>Buyruq nusxasini olgan sanangiz<\/b>/.test(x.body.text || ""));
     assert.ok(q, "asks only what the document did not give (first: received date)");
+
+    // bot: fine -> story prompt -> assessment -> Word draft
+    sent.length = 0;
+    await cb("tl:x"); await waitFor(x => /Bekor qilindi/.test(x.body.text || ""));
+    sent.length = 0;
+    await msg("📩 Menga hujjat keldi");
+    await waitFor(x => /javob hujjatini/.test(x.body.text || ""));
+    await cb("tl:ok"); await waitFor(x => /Endi hujjatni yuboring/.test(x.body.text || ""));
+    sent.length = 0;
+    await msg(FINE);
+    const askStory = await waitFor(x => /Endi nima bo‘lganini o‘z so‘zingiz bilan yozing/.test(x.body.text || ""), 30000);
+    assert.ok(askStory, "asks for the story");
+    sent.length = 0;
+    await msg("Onamni kasalxonaga olib ketayotgan edim, tez yordamga yo‘l berdim.");
+    const sit = await waitFor(x => /Sizning holatingiz bo‘yicha/.test(x.body.text || ""), 30000);
+    assert.match(sit.body.text, /MJtK 17¹-modda/);
+    assert.ok(sit.body.reply_markup.inline_keyboard.flat().some(b => b.callback_data === "tl:draft"));
+    sent.length = 0;
+    await cb("tl:draft");
+    assert.ok(await waitFor(x => x.method === "sendDocument", 30000), "Word draft sent");
   } finally { child.kill(); tgMock.close(); gemini.close(); }
 });

@@ -14948,7 +14948,7 @@ const server =
         }
 
         // Procedural deadline calculator (computed in the browser; nothing stored).
-        if((pathname==="/qaror"||pathname==="/qaror/shikoyat"||pathname==="/shartnoma-tekshirish"||pathname==="/hujjat-keldi")&&await require("./doc-insight-page").handle(req,res,pathname,lang,url,{readForm})) return;
+        if((pathname==="/qaror"||pathname==="/qaror/shikoyat"||pathname==="/shartnoma-tekshirish"||pathname==="/hujjat-keldi"||pathname==="/hujjat-keldi/holat"||pathname==="/hujjat-keldi/javob")&&await require("./doc-insight-page").handle(req,res,pathname,lang,url,{readForm})) return;
         if((pathname==="/hujjatlar"||pathname.startsWith("/hujjatlar/"))&&await require("./everyday-docs-page").handle(req,res,pathname,lang,url,{readForm})) return;
         if((pathname==="/sos"||pathname==="/sos/doc")&&await require("./sos-page").handle(req,res,pathname,lang,url,{readForm,claimDocxBuffer})) return;
         if(require("./deadline-page").handleIcs(req,res,pathname,lang,url)) return;
