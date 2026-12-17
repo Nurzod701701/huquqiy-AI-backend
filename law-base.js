@@ -93,6 +93,31 @@ function directRefs(q) {
   return out;
 }
 
+// Short queries like "FK 386", "386 JK", "УК 168", "Mehnat kodeksi 161", "Konstitutsiya 28".
+const ABBR = { fk: "fuqarolik", fpk: "fpk", ipk: "iqtisodiy", msiyuk: "msiyuk", msk: "msiyuk", jk: "jinoyat", jpk: "jpk", jik: "jik", mjtk: "mjtk", mjk: "mjtk", majk: "mjtk", ok: "oila", mk: "mehnat", sk: "soliq", ujk: "uyjoy", yek: "yer", yk: "yer", bk: "bojxona", shk: "shaharsozlik",
+  "гк": "fuqarolik", "гпк": "fpk", "эпк": "iqtisodiy", "ук": "jinoyat", "упк": "jpk", "уик": "jik", "коао": "mjtk", "кодекс об административной ответственности": "mjtk", "ск": "oila", "тк": "mehnat", "нк": "soliq", "жк": "uyjoy", "зк": "yer", "тк ру": "mehnat", "тамк": "bojxona", "тамож": "bojxona", "градк": "shaharsozlik" };
+function quickRef(q) {
+  const text = String(q || "").trim().replace(/[‘’ʼ`]/g, "'").replace(/\s+/g, " ");
+  if (text.length > 80) return null;
+  const NUM = "(\\d{1,4}(?:-\\d{1,2})?)", WORD = "(?:-?\\s*(?:modda(?:si)?|m\\.|стать[яи]|ст\\.?))?";
+  let m = new RegExp("^(.+?)\\s*,?\\s*" + NUM + "\\s*" + WORD + "\\s*\\.?$", "iu").exec(text), name, n;
+  if (m) { name = m[1]; n = m[2]; }
+  else if ((m = new RegExp("^" + NUM + "\\s*" + WORD + "\\s*,?\\s*(.+?)\\.?$", "iu").exec(text))) { n = m[1]; name = m[2]; }
+  else return null;
+  const raw = name.toLowerCase().replace(/[.\s]+$/, "").trim();
+  let key = ABBR[raw] || null;
+  if (!key) {
+    const nn = norm(raw);
+    if (nn.length < 2) return null;
+    for (const l of LAWS) {
+      if (norm(l.short) === nn) { key = l.key; break; }
+      const names = [l.name.uz, l.name.ru, l.name.en].map(norm);
+      if (nn.length >= 4 && names.some(x => x.startsWith(nn) || nn.startsWith(x.split(" ").slice(0, 2).join(" ")))) { key = l.key; break; }
+    }
+  }
+  return key ? article(key, n.replace(/^0+/, "")) : null;
+}
+
 // BM25 over articles; laws whose topic words appear in the question get a boost.
 function search(q, opts = {}) {
   const s = load();
@@ -121,6 +146,7 @@ function search(q, opts = {}) {
     return [i, sc * (0.6 + cover) * (routed.has(a.law) ? 1.6 : 1)];
   }).sort((x, y) => y[1] - x[1]);
   const direct = directRefs(q);
+  if (!direct.length) { const qa = quickRef(q); if (qa && (!only || only.has(qa.law))) direct.push(qa); }
   const seen = new Set(direct.map(a => a.law + ":" + a.n));
   const res = direct.map(a => view(a, qt, 99));
   for (const [i, sc] of ranked) {
@@ -157,6 +183,15 @@ function lawArticles(key) {
   const s = load(), m = s.byLaw[key];
   return m ? [...m.values()].map(i => s.arts[i]) : [];
 }
+// Our own article page (full text + LexUZ link + AI button), when the article is in the base.
+function pageUrl(key, n, lang) {
+  const num = String(n || "").replace(/[¹²³⁴⁵⁶⁷⁸⁹⁰]+/g, m => "-" + [...m].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join(""));
+  let a = null;
+  try { a = article(key, num); } catch { return null; }
+  if (!a) return null;
+  const base = String(process.env.PUBLIC_BASE_URL || "https://verius.uz").replace(/\/+$/, "");
+  return `${base}/qonunlar/${key}/${encodeURIComponent(a.n)}?lang=${["uz", "ru", "en"].includes(lang) ? lang : "uz"}`;
+}
 function warm() { setImmediate(() => { try { load(); } catch (e) { console.error("LAW_BASE_LOAD", e && e.message); } }); }
 
-module.exports = { load, search, evidence, article, articleUrl, laws, lawArticles, lawName, label, url, tokens, norm, directRefs, warm };
+module.exports = { load, search, evidence, article, articleUrl, laws, lawArticles, lawName, label, url, tokens, norm, directRefs, quickRef, pageUrl, warm };

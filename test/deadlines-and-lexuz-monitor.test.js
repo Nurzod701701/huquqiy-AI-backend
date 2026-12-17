@@ -47,7 +47,10 @@ test("hours: exact moment, never shifted (JPK 226, 241)", () => {
 
 test("every rule links to the exact article on LexUZ", () => {
   for (const r of RULES) for (const [law, n] of r.refs) {
-    for (const lang of ["uz", "ru", "en"]) assert.match(refLink(law, n, lang).url, /^https:\/\/lex\.uz\/docs\/-\d+#-\d+$/, `${r.id} ${law} ${n}`);
+    for (const lang of ["uz", "ru", "en"]) {
+      assert.match(refLink(law, n, lang, { official: true }).url, /^https:\/\/lex\.uz\/docs\/-\d+#-\d+$/, `${r.id} ${law} ${n}`);
+      assert.equal(refLink(law, n, lang).url, `https://verius.uz/qonunlar/${law}/${n}?lang=${lang}`, `own page ${r.id} ${law} ${n}`);
+    }
   }
 });
 

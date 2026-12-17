@@ -55,7 +55,7 @@ test("pages, preview, Word/PDF download, sitemap and home card", { timeout: 6000
     const page = await (await fetch(host + "/hujjatlar/qarz-tilxati?lang=ru")).text();
     assert.match(page, /<link rel="canonical" href="https:\/\/verius\.uz\/hujjatlar\/qarz-tilxati\?lang=ru">/);
     assert.match(page, /hreflang="uz"/);
-    assert.match(page, /lex\.uz/);
+    assert.match(page, /lex\.uz|verius\.uz\/qonunlar\//);
     assert.equal((await fetch(host + "/hujjatlar/nope")).status, 404);
     const good = { borrower_name: "Aliyev Bobur", borrower_address: "Toshkent, Chilonzor 5-uy", lender_name: "Karimov Aziz", lender_address: "Toshkent, Yunusobod 7-uy", amount: "15 000 000", date: "2026-12-14" };
     const bad = await (await post("qarz-tilxati", { ...good, amount: "", action: "pdf" })).text();

@@ -117,7 +117,7 @@ test("bot end to end: secret, consent, AI answer with links, deadline wizard", {
     const answer = await waitFor(x => x.method === "sendMessage" && /48 soat/.test(x.body.text), 30000);
     assert.ok(answer, "AI answer delivered");
     assert.equal(answer.body.parse_mode, "HTML");
-    assert.match(answer.body.text, /<a href="https:\/\/lex\.uz\/docs\/-111460#-254609">/, "article linked to the exact LexUZ anchor");
+    assert.match(answer.body.text, /<a href="https:\/\/verius\.uz\/qonunlar\/jpk\/221\?lang=uz">/, "article linked to its page in the law base");
     assert.match(answer.body.text, /verius\.uz/);
     assert.ok(prompts.length >= 1);
     assert.doesNotMatch(prompts.join(""), /AA1234567/, "passport number redacted before Gemini");
@@ -205,6 +205,34 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     const al = await waitFor(x => x.method === "sendMessage" && /Taxminiy oylik aliment/.test(x.body.text));
     assert.match(al.body.text, /2 000 000 so‘m/, "1/3 of 6 000 000");
     assert.match(al.body.reply_markup.inline_keyboard[0][0].url, /lex\.uz\/docs\/-104720#-/);
+
+    // 📖 law base: menu -> article number -> article text with LexUZ + site + navigation; topic search -> list
+    assert.equal(done.body.reply_markup.keyboard[7][0].text, "📖 Qonunlar");
+    sent.length = 0;
+    await post(msg("📖 Qonunlar"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /Qonunlar bazasi/.test(x.body.text)));
+    await post(msg("FK 386"));
+    const art = await waitFor(x => x.method === "sendMessage" && /386-modda\. Oldi-sotdi shartnomasi/.test(x.body.text));
+    assert.ok(art, "article shown");
+    const kb = art.body.reply_markup.inline_keyboard.flat();
+    assert.ok(kb.some(b => /^https:\/\/lex\.uz\/docs\/-180552#-\d+$/.test(b.url || "")));
+    assert.ok(kb.some(b => b.url === "https://verius.uz/qonunlar/fuqarolik/386?lang=uz"));
+    assert.ok(kb.some(b => b.callback_data === "lw:a:fuqarolik:387"));
+    sent.length = 0;
+    await post(msg("aliment miqdori bitta bola uchun"));
+    const list = await waitFor(x => x.method === "sendMessage" && /Topilgan moddalar/.test(x.body.text));
+    assert.ok(list.body.reply_markup.inline_keyboard.some(r => r[0].callback_data === "lw:a:oila:99"));
+    sent.length = 0;
+    await post(cb("lw:a:oila:99"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /99-modda\./.test(x.body.text)));
+    sent.length = 0;
+    await post(msg("/modda JK 168"));
+    const jk = await waitFor(x => x.method === "sendMessage" && /168-modda\. Firibgarlik/.test(x.body.text), 5000);
+    assert.ok(jk);
+    sent.length = 0;
+    await post(cb("lw:x:jinoyat:168"));
+    const after = await waitFor(x => x.method === "sendChatAction" || x.method === "sendMessage", 8000);
+    assert.ok(after, "the article question goes to the AI");
 
     // court fee: divorce and property claim
     sent.length = 0;
