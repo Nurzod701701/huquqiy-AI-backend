@@ -304,6 +304,127 @@ module.exports = function problemDocs(h) {
           "Bila turib yolg‘on xabar berganlik uchun jinoiy javobgarlik haqida ogohlantirildim.", "",
           "Ilova: yozishma va to‘lovlarning skrinshotlari, karta bo‘yicha ko‘chirma.", "", sign(x, x.victim_name, "uz")];
       }
+    },
+    "davoga-etiroz": {
+      title: T("Da’voga qarshi yozma tushuntirish (e’tiroz)", "Письменные возражения на иск", "Written objections to a claim"),
+      seo: T("Da’voga e’tiroz namunasi — javobgarning yozma tushuntirishi (FPK 40, 203)", "Возражение на исковое заявление — образец (Узбекистан)", "Objection to a claim — template (Uzbekistan)"),
+      intro: T("Sizga qarshi sudga da’vo berilgan bo‘lsa, sudga yozma tushuntirish va e’tirozlaringizni dalillar bilan topshiring. Javobgar dalil taqdim etish, yozma tushuntirish berish va da’vogar vajlariga e’tiroz bildirish huquqiga ega (FPK 40-modda); sudya ham javobgardan e’tirozlar va dalillarni so‘raydi (FPK 203-modda).",
+        "Если против вас подан иск, представьте суду письменные объяснения и возражения с доказательствами. Ответчик вправе представлять доказательства, давать письменные объяснения и возражать (ст. 40 ГПК); судья выясняет возражения ответчика (ст. 203 ГПК).",
+        "If a claim was filed against you, give the court written objections with evidence (Civil Procedure Code arts. 40, 203)."),
+      tips: [T("Sud majlisiga albatta boring. Kela olmasangiz, sababini dalil bilan sudga xabar qiling — aks holda ish sizsiz yoki sirtdan ko‘rilishi mumkin (FPK 220, 280-moddalar).", "Обязательно явитесь в суд. Если не можете — сообщите причину с доказательствами, иначе дело рассмотрят без вас или заочно (ст. 220, 280 ГПК)."),
+        T("Tushuntirishni ikki nusxada tayyorlang: biri sudga, ikkinchisiga qabul belgisi qo‘ydiring; nusxasini da’vogarga ham bering.", "Подготовьте два экземпляра — один в суд, на втором отметка о принятии; копию — истцу."),
+        T("Da’vogarga nisbatan o‘z talabingiz bo‘lsa, qaror chiqquncha qarshi da’vo berishingiz mumkin (FPK 199-modda).", "Если у вас есть встречные требования, до решения можно подать встречный иск (ст. 199 ГПК).")],
+      law: [["fpk", "40"], ["fpk", "203"], ["fpk", "199"], ["fpk", "220"]],
+      fields: [
+        { name: "court", kind: "input", required: true, label: T("Sud nomi", "Наименование суда", "Court") },
+        { name: "case_no", kind: "input", required: true, label: T("Ish raqami", "Номер дела", "Case number") },
+        { name: "plaintiff", kind: "input", required: true, label: T("Da’vogar (kim da’vo bergan)", "Истец", "Plaintiff") },
+        { name: "claim_subject", kind: "input", required: true, label: T("Da’vogar nimani talab qilyapti", "Чего требует истец", "What the plaintiff demands") },
+        ...person("defendant", T("Siz (javobgar)", "Вы (ответчик)", "You (defendant)")),
+        { name: "defendant_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "position", kind: "select", required: true, label: T("Da’voga munosabatingiz", "Ваша позиция по иску", "Your position"), options: [["reject", T("To‘liq rozi emasman", "Не согласен(на) полностью")], ["partly", T("Qisman roziman", "Согласен(на) частично")]] },
+        { name: "agree_part", kind: "input", required: true, showIf: ["position", "partly"], label: T("Qaysi qismiga roziman", "С какой частью согласен(на)", "Which part you accept") },
+        { name: "facts", kind: "area", required: true, check: "detail", label: T("Nega rozi emassiz (haqiqatda nima bo‘lgan)", "Почему вы не согласны (как было на самом деле)", "Why you disagree") },
+        { name: "evidence", kind: "input", required: false, label: T("Dalillar (kvitansiya, shartnoma, yozishma, guvohlar)", "Доказательства (квитанции, договор, переписка, свидетели)", "Evidence") },
+        PLACE, DATE],
+      build(x, lang) {
+        const part = x.position === "partly";
+        if (lang === "ru") return [`${v(x.court)}`, `Дело № ${v(x.case_no)}`, "", `Ответчик: ${v(x.defendant_name)}`, `адрес: ${v(x.defendant_address)}${x.defendant_phone ? ", тел.: " + x.defendant_phone : ""}`, `Истец: ${v(x.plaintiff)}`, "", "ПИСЬМЕННЫЕ ВОЗРАЖЕНИЯ", "ответчика на исковое заявление", "",
+          `${v(x.plaintiff)} обратился(ась) в суд с иском ко мне, требуя: ${v(x.claim_subject)}.`,
+          part ? `С иском я согласен(на) лишь частично — в части: ${v(x.agree_part)}. В остальной части не согласен(на) по следующим основаниям: ${end(x.facts)}` : `С иском я не согласен(на) по следующим основаниям: ${end(x.facts)}`,
+          x.evidence ? `Мои доводы подтверждаются: ${end(x.evidence)}` : null,
+          "Согласно статье 40 Гражданского процессуального кодекса Республики Узбекистан лица, участвующие в деле, вправе представлять доказательства, давать суду письменные объяснения и возражать против доводов других лиц.", "",
+          "На основании изложенного ПРОШУ:", part ? `1. Удовлетворить иск лишь в части: ${v(x.agree_part)}; в остальной части в иске отказать.` : "1. В удовлетворении исковых требований отказать полностью.", "2. Приобщить к материалам дела настоящие возражения и прилагаемые доказательства.", "",
+          "Приложение:", x.evidence ? `1. ${cap(end(x.evidence))}` : "1. ________________________", "2. Копия возражений для истца.", "", sign(x, x.defendant_name, "ru")];
+        return [`${v(x.court)}ga`, `Ish № ${v(x.case_no)}`, "", `Javobgar: ${v(x.defendant_name)}`, `manzil: ${v(x.defendant_address)}${x.defendant_phone ? ", tel.: " + x.defendant_phone : ""}`, `Da’vogar: ${v(x.plaintiff)}`, "", "YOZMA TUSHUNTIRISH (E’TIROZ)", "javobgarning da’vo arizasiga", "",
+          `${v(x.plaintiff)} menga nisbatan sudga da’vo arizasi bilan murojaat qilib, quyidagini talab qilgan: ${v(x.claim_subject)}.`,
+          part ? `Da’vo talablariga faqat qisman — ${v(x.agree_part)} qismida roziman. Qolgan qismiga quyidagi sabablarga ko‘ra rozi emasman: ${end(x.facts)}` : `Da’vo talablariga quyidagi sabablarga ko‘ra rozi emasman: ${end(x.facts)}`,
+          x.evidence ? `Vajlarim quyidagilar bilan tasdiqlanadi: ${end(x.evidence)}` : null,
+          "O‘zbekiston Respublikasi Fuqarolik protsessual kodeksining 40-moddasiga ko‘ra ishda ishtirok etuvchi shaxslar dalillar taqdim etish, sudga yozma tushuntirishlar berish va boshqa shaxslarning vajlariga qarshi e’tirozlar bildirish huquqiga ega.", "",
+          "Yuqoridagilarga asosan SO‘RAYMAN:", part ? `1. Da’voni faqat ${v(x.agree_part)} qismida qanoatlantirib, qolgan qismida rad etishingizni.` : "1. Da’vo talablarini to‘liq rad etishingizni.", "2. Ushbu tushuntirish va ilova qilingan dalillarni ish materiallariga qo‘shishingizni.", "",
+          "Ilova:", x.evidence ? `1. ${cap(end(x.evidence))}` : "1. ________________________", "2. Tushuntirishning da’vogar uchun nusxasi.", "", sign(x, x.defendant_name, "uz")];
+      }
+    },
+
+    "sud-iltimosnoma": {
+      title: T("Sud majlisi bo‘yicha iltimosnoma (keyinga qoldirish yoki ishtirokimsiz ko‘rish)", "Ходатайство об отложении заседания или рассмотрении дела без меня", "Request to postpone or hear the case without me"),
+      seo: T("Sudga kela olmasam nima qilaman — majlisni keyinga qoldirish iltimosnomasi namunasi", "Ходатайство об отложении судебного заседания — образец (Узбекистан)", "Request to postpone a court hearing (Uzbekistan)"),
+      intro: T("Sudga chaqirilgan bo‘lsangiz-u, kela olmasangiz, sababini sudga xabar qilib, uzrli ekanini dalil bilan ko‘rsatishingiz shart — shunda sud majlisni keyinga qoldiradi. Ishni ishtirokingizsiz ko‘rib, qaror nusxasini yuborishni so‘rash ham mumkin (FPK 220-modda).",
+        "Если вас вызвали в суд, а вы не можете явиться, сообщите суду причину и подтвердите её уважительность — суд отложит заседание. Можно также попросить рассмотреть дело без вас и прислать копию решения (ст. 220 ГПК).",
+        "If you cannot attend, tell the court why with proof and it will postpone; or ask it to hear the case without you (Civil Procedure Code art. 220)."),
+      tips: [T("Iltimosnomani majlisdan oldin topshiring yoki yuboring va sababni tasdiqlovchi hujjatni (kasallik varaqasi, xizmat safari buyrug‘i, chipta) ilova qiling.", "Подайте ходатайство до заседания и приложите подтверждение (больничный, приказ о командировке, билет)."),
+        T("Sababsiz kelmaslik ishni sizsiz yoki sirtdan ko‘rishga olib kelishi mumkin (FPK 220, 280-moddalar).", "Неявка без причины может привести к рассмотрению дела без вас или заочно (ст. 220, 280 ГПК).")],
+      law: [["fpk", "220"], ["fpk", "157"], ["fpk", "280"]],
+      fields: [
+        { name: "court", kind: "input", required: true, label: T("Sud nomi", "Наименование суда", "Court") },
+        { name: "case_no", kind: "input", required: true, label: T("Ish raqami", "Номер дела", "Case number") },
+        { name: "hearing_date", kind: "date", required: true, label: T("Sud majlisi sanasi", "Дата заседания", "Hearing date") },
+        { name: "hearing_time", kind: "input", required: false, label: T("Majlis vaqti (masalan 10:00)", "Время заседания (например 10:00)", "Hearing time") },
+        ...person("applicant", T("Siz", "Вы", "You")),
+        { name: "applicant_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "role", kind: "select", required: true, label: T("Ishdagi holatingiz", "Ваш статус в деле", "Your role"), options: [["defendant", T("Javobgar", "Ответчик")], ["plaintiff", T("Da’vogar", "Истец")], ["third", T("Uchinchi shaxs", "Третье лицо")]] },
+        { name: "request", kind: "select", required: true, label: T("Nimani so‘raysiz?", "О чём просите?", "Your request"), options: [["postpone", T("Majlisni keyinga qoldirish (uzrli sabab bor)", "Отложить заседание (уважительная причина)")], ["absent", T("Ishni mening ishtirokimsiz ko‘rish", "Рассмотреть дело без меня")]] },
+        { name: "reason", kind: "area", required: true, check: "detail", showIf: ["request", "postpone"], label: T("Nega kela olmaysiz (sabab va uni tasdiqlovchi hujjat)", "Почему не можете явиться (причина и подтверждение)", "Why you cannot attend") },
+        { name: "position", kind: "area", required: false, showIf: ["request", "absent"], label: T("Ish bo‘yicha qisqacha fikringiz (ixtiyoriy)", "Кратко ваша позиция (необязательно)", "Your position (optional)") },
+        PLACE, DATE],
+      build(x, lang) {
+        const roleRu = { defendant: "ответчиком", plaintiff: "истцом", third: "третьим лицом" }[x.role] || "лицом, участвующим в деле";
+        const roleUz = { defendant: "javobgar", plaintiff: "da’vogar", third: "uchinchi shaxs" }[x.role] || "ishda ishtirok etuvchi shaxs";
+        const when = `${ymd(x.hearing_date) || BLANK}${x.hearing_time ? " " + x.hearing_time : ""}`;
+        const absent = x.request === "absent";
+        if (lang === "ru") return [`${v(x.court)}`, `Дело № ${v(x.case_no)}`, "", `от ${v(x.applicant_name)}`, `адрес: ${v(x.applicant_address)}${x.applicant_phone ? ", тел.: " + x.applicant_phone : ""}`, "", "ХОДАТАЙСТВО", absent ? "о рассмотрении дела в моё отсутствие" : "об отложении судебного заседания", "",
+          `Я являюсь ${roleRu} по делу № ${v(x.case_no)}. Судебное заседание назначено на ${when}.`,
+          absent ? "Согласно части четвёртой статьи 220 Гражданского процессуального кодекса Республики Узбекистан стороны вправе просить о рассмотрении дела в их отсутствие и направлении им копии решения суда." : `Явиться в заседание я не могу по уважительной причине: ${end(x.reason)} Согласно статье 220 Гражданского процессуального кодекса Республики Узбекистан стороны обязаны известить суд о причинах неявки и представить доказательства их уважительности; при уважительной причине суд откладывает разбирательство.`,
+          absent && x.position ? `Моя позиция по делу: ${end(x.position)}` : null, "",
+          "ПРОШУ:", absent ? "1. Рассмотреть дело в моё отсутствие." : "1. Отложить судебное заседание.", absent ? "2. Направить мне копию решения суда." : "2. Известить меня о новой дате и времени заседания.", "",
+          "Приложение:", absent ? "—" : "1. Документ, подтверждающий причину неявки.", "", sign(x, x.applicant_name, "ru")];
+        return [`${v(x.court)}ga`, `Ish № ${v(x.case_no)}`, "", `${v(x.applicant_name)}dan`, `manzil: ${v(x.applicant_address)}${x.applicant_phone ? ", tel.: " + x.applicant_phone : ""}`, "", "ILTIMOSNOMA", absent ? "ishni ishtirokimsiz ko‘rish to‘g‘risida" : "sud majlisini keyinga qoldirish to‘g‘risida", "",
+          `Men ${v(x.case_no)}-sonli ish bo‘yicha ${roleUz}man. Sud majlisi ${when} ga belgilangan.`,
+          absent ? "O‘zbekiston Respublikasi Fuqarolik protsessual kodeksi 220-moddasining to‘rtinchi qismiga ko‘ra taraflar ishni o‘z ishtirokisiz ko‘rishni va o‘zlariga sud hal qiluv qarorining ko‘chirma nusxasini yuborishni iltimos qilishga haqli." : `Sud majlisiga uzrli sabab bilan kela olmayman: ${end(x.reason)} O‘zbekiston Respublikasi Fuqarolik protsessual kodeksining 220-moddasiga ko‘ra taraflar kelmaslik sabablari to‘g‘risida sudni xabardor qilishi va uzrliligiga dalil taqdim etishi shart; sabab uzrli bo‘lsa, sud ish muhokamasini keyinga qoldiradi.`,
+          absent && x.position ? `Ish bo‘yicha fikrim: ${end(x.position)}` : null, "",
+          "SO‘RAYMAN:", absent ? "1. Ishni mening ishtirokimsiz ko‘rishingizni." : "1. Sud majlisini keyinga qoldirishingizni.", absent ? "2. Hal qiluv qarorining nusxasini menga yuborishingizni." : "2. Yangi majlis sanasi va vaqti haqida meni xabardor qilishingizni.", "",
+          "Ilova:", absent ? "—" : "1. Kela olmaslik sababini tasdiqlovchi hujjat.", "", sign(x, x.applicant_name, "uz")];
+      }
+    },
+
+    "mamuriy-tushuntirish": {
+      title: T("Ma’muriy bayonnoma bo‘yicha tushuntirish", "Объяснение по протоколу об административном правонарушении", "Explanation on an administrative offence report"),
+      seo: T("Bayonnomaga e’tiroz va tushuntirish namunasi — ma’muriy ish (MJtK 281, 294)", "Объяснение по административному протоколу — образец (Узбекистан)", "Explanation on an administrative report (Uzbekistan)"),
+      intro: T("Bayonnoma hali jazo emas — ishni vakolatli organ yoki sud keyin ko‘radi. Bayonnomaga o‘z tushuntirishingizni ilova qilishga (MJtK 281-modda), ish materiallari bilan tanishishga, dalil berishga va advokatdan foydalanishga haqlisiz (MJtK 294-modda).",
+        "Протокол — ещё не наказание: дело затем рассматривает орган или суд. Вы вправе приложить объяснение (ст. 281 КоАО), знакомиться с делом, представлять доказательства и пользоваться помощью адвоката (ст. 294 КоАО).",
+        "A report is not yet a penalty. You may attach an explanation (Administrative Code art. 281), read the file, give evidence and have a lawyer (art. 294)."),
+      tips: [T("Ish odatda materiallar kelgan kundan 15 kun ichida ko‘riladi, ayrim moddalar bo‘yicha — 1–5 sutkada (MJtK 305-modda). Tushuntirishni kechiktirmang.", "Дело обычно рассматривается в течение 15 дней, по некоторым статьям — за 1–5 суток (ст. 305 КоАО). Не откладывайте."),
+        T("Qaror chiqsa, nusxasini oling: shikoyat muddati — 10 kun (MJtK 316-modda). VERIUS’dagi “Jarimaga shikoyat” hujjatidan foydalaning.", "Получите копию постановления: срок жалобы — 10 дней (ст. 316 КоАО). Используйте документ «Жалоба на штраф»."),
+        T("Ish sizning ishtirokingizda ko‘riladi; ko‘rib chiqish joyi va vaqti haqida xabar berilishini so‘rang (MJtK 294-modda).", "Дело рассматривается с вашим участием; попросите известить о месте и времени (ст. 294 КоАО).")],
+      law: [["mjtk", "281"], ["mjtk", "294"], ["mjtk", "305"]],
+      fields: [
+        { name: "addressee", kind: "input", required: true, label: T("Ishni ko‘radigan organ yoki sud", "Орган или суд, рассматривающий дело", "Body or court"), hint: T("Bayonnomada ko‘rsatilgan bo‘ladi, masalan: Yunusobod tumani jinoyat ishlari bo‘yicha sudi", "Обычно указано в протоколе") },
+        { name: "protocol_no", kind: "input", required: true, label: T("Bayonnoma raqami", "Номер протокола", "Report number") },
+        { name: "protocol_date", kind: "date", required: true, label: T("Bayonnoma sanasi", "Дата протокола", "Report date") },
+        { name: "protocol_by", kind: "input", required: false, label: T("Bayonnomani kim tuzgan (organ, lavozim)", "Кто составил протокол (орган, должность)", "Who drew it up") },
+        { name: "article", kind: "input", required: false, label: T("MJtK moddasi (bayonnomada yozilgan)", "Статья КоАО (из протокола)", "Article") },
+        ...person("applicant", T("Siz", "Вы", "You")),
+        { name: "applicant_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "explanation", kind: "area", required: true, check: "detail", label: T("Aslida nima bo‘lgan (sizning tushuntirishingiz)", "Как было на самом деле (ваше объяснение)", "What actually happened") },
+        { name: "evidence", kind: "input", required: false, label: T("Dalillar (video, foto, guvohlar, hujjatlar)", "Доказательства (видео, фото, свидетели)", "Evidence") },
+        { name: "request", kind: "select", required: true, label: T("Nimani so‘raysiz?", "О чём просите?", "Your request"), options: [["dismiss", T("Ishni tugatish — huquqbuzarlik sodir etmaganman", "Прекратить дело — правонарушения не было")], ["mild", T("Holatimni inobatga olib, eng yengil chorani qo‘llash", "Учесть обстоятельства и применить самую мягкую меру")]] },
+        PLACE, DATE],
+      build(x, lang) {
+        const dismiss = x.request === "dismiss";
+        const art = x.article ? (lang === "ru" ? ` по ст. ${x.article} КоАО` : ` (MJtK ${x.article}-moddasi)`) : "";
+        if (lang === "ru") return [`${v(x.addressee)}`, "", `от ${v(x.applicant_name)}`, `адрес: ${v(x.applicant_address)}${x.applicant_phone ? ", тел.: " + x.applicant_phone : ""}`, "", "ОБЪЯСНЕНИЕ", "по протоколу об административном правонарушении", "",
+          `${ymd(x.protocol_date) || BLANK}${x.protocol_by ? " " + x.protocol_by : ""} в отношении меня составлен протокол № ${v(x.protocol_no)}${art}.`,
+          `${dismiss ? "С протоколом не согласен(на). " : ""}Обстоятельства были следующими: ${end(x.explanation)}`, x.evidence ? `Это подтверждается: ${end(x.evidence)}` : null,
+          "Согласно статьям 281 и 294 Кодекса Республики Узбекистан об административной ответственности я вправе давать объяснения, прилагаемые к протоколу, знакомиться с материалами дела, представлять доказательства и пользоваться помощью адвоката; дело рассматривается с моим участием.", "",
+          "ПРОШУ:", dismiss ? "1. Прекратить производство по делу в связи с отсутствием административного правонарушения." : "1. При рассмотрении дела учесть изложенные обстоятельства и применить самую мягкую меру.", "2. Приобщить настоящее объяснение и доказательства к материалам дела.", "3. Ознакомить меня с материалами дела и известить о месте и времени его рассмотрения.", "",
+          "Приложение:", x.evidence ? `1. ${cap(end(x.evidence))}` : "—", "", sign(x, x.applicant_name, "ru")];
+        return [`${v(x.addressee)}ga`, "", `${v(x.applicant_name)}dan`, `manzil: ${v(x.applicant_address)}${x.applicant_phone ? ", tel.: " + x.applicant_phone : ""}`, "", "TUSHUNTIRISH", "ma’muriy huquqbuzarlik to‘g‘risidagi bayonnoma yuzasidan", "",
+          `${ymd(x.protocol_date) || BLANK} da${x.protocol_by ? " " + x.protocol_by + " tomonidan" : ""} menga nisbatan ${v(x.protocol_no)}-sonli bayonnoma tuzilgan${art}.`,
+          `${dismiss ? "Bayonnoma bilan rozi emasman. " : ""}Holat quyidagicha bo‘lgan: ${end(x.explanation)}`, x.evidence ? `Bu quyidagilar bilan tasdiqlanadi: ${end(x.evidence)}` : null,
+          "O‘zbekiston Respublikasi Ma’muriy javobgarlik to‘g‘risidagi kodeksining 281 va 294-moddalariga ko‘ra men bayonnomaga ilova qilinadigan tushuntirish berish, ish materiallari bilan tanishish, dalillar keltirish va advokat yordamidan foydalanish huquqiga egaman; ish mening ishtirokimda ko‘rib chiqiladi.", "",
+          "SO‘RAYMAN:", dismiss ? "1. Ma’muriy huquqbuzarlik mavjud emasligi sababli ish yuritishni tugatishingizni." : "1. Ishni ko‘rishda yuqoridagi holatlarni inobatga olib, eng yengil chorani qo‘llashingizni.", "2. Ushbu tushuntirish va dalillarni ish materiallariga qo‘shishingizni.", "3. Meni ish materiallari bilan tanishtirishingizni hamda ish ko‘riladigan joy va vaqt haqida xabardor qilishingizni.", "",
+          "Ilova:", x.evidence ? `1. ${cap(end(x.evidence))}` : "—", "", sign(x, x.applicant_name, "uz")];
+      }
     }
   };
 };

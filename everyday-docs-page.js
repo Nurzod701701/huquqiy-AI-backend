@@ -18,7 +18,7 @@ const UI = {
     law: "Legal basis", tips: "Good to know", form: "Enter the details", preview: "Preview", word: "Download Word", pdf: "Download PDF", req: "required", opt: "optional",
     privacy: "Your data is used only to build the file and is not stored.", fix: "Please fix:", edit: "← Edit", ready: "The document is ready. Check it, download and sign.", choose: "Choose", disclaimer: "Template document. For complex cases or large sums, consult a lawyer or notary.", claim: "Loan not repaid? Prepare a claim →" }
 };
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
 const LANGS = ["uz", "ru", "en"];
 
 const css = `*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#14263a;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:#1763aa}
@@ -99,7 +99,14 @@ async function handle(req, res, pathname, lang, url, deps) {
   const m = /^\/hujjatlar\/([a-z-]+)$/.exec(pathname);
   if (!m || !docs.DOCS[m[1]]) return false;
   const slug = m[1];
-  if (req.method === "GET") { require("./admin-metrics").bump("docs:open:" + slug); return html(200, docPage(slug, lang)); }
+  if (req.method === "GET") {
+    require("./admin-metrics").bump("docs:open:" + slug);
+    // prefilled from “📩 Menga hujjat keldi” (token kept 1 hour in memory)
+    const from = url && url.searchParams && url.searchParams.get("from");
+    const entry = from ? require("./doc-insight").unstash(from) : null;
+    if (entry && entry.prefill && entry.prefill.slug === slug) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(require("./pwa").inject(docPage(slug, lang, entry.prefill.values))); return true; }
+    return html(200, docPage(slug, lang));
+  }
   if (req.method !== "POST") return false;
   const form = await deps.readForm(req);
   const values = {};
