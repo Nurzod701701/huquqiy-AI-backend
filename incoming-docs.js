@@ -252,7 +252,7 @@ function action(a, lang, today) {
   if (id) {
     const dl = require("./deadline-rules"), r = dl.RULES.find(x => x.id === id), c = dl.computeDeadline(r, now);
     const d = c.ok ? `${String(c.legal.d).padStart(2, "0")}.${String(c.legal.m).padStart(2, "0")}.${c.legal.y}` : "";
-    return { kind: "deadline", ref: r.refs[0], big: d,
+    return { kind: "deadline", rule: id, date: now, ref: r.refs[0], big: d,
       text: L(lang, a.type === "court_order" ? "E’tiroz — buyruq nusxasini olgan kundan 10 kun ichida. Nusxani bugun olgan bo‘lsangiz, oxirgi kun:" : "Shikoyat — qaror nusxasini olgan kundan 10 kun ichida. Nusxani bugun olgan bo‘lsangiz, oxirgi kun:",
         a.type === "court_order" ? "Возражение — 10 дней со дня получения копии приказа. Если получили сегодня, последний день:" : "Жалоба — 10 дней со дня получения копии. Если получили сегодня, последний день:",
         a.type === "court_order" ? "Objection within 10 days of receiving the copy. If you got it today, the last day is:" : "Complaint within 10 days of receiving the copy. If you got it today, the last day is:"),
@@ -260,7 +260,7 @@ function action(a, lang, today) {
   }
   if (a.type === "summons" || (a.type === "claim" && a.hearingDate)) {
     const h = a.hearingDate ? a.hearingDate.split("-").reverse().join(".") + (a.hearingTime ? " " + a.hearingTime : "") : "";
-    return { kind: "hearing", ref: ["fpk", "220"], big: h, text: L(lang, "Sud majlisi:", "Судебное заседание:", "Court hearing:"),
+    return { kind: "hearing", date: a.hearingDate, time: a.hearingTime, ref: ["fpk", "220"], big: h, text: L(lang, "Sud majlisi:", "Судебное заседание:", "Court hearing:"),
       hint: L(lang, "Albatta boring. Kela olmasangiz — sababini dalil bilan oldindan sudga xabar qiling, aks holda ish sizsiz ko‘rilishi mumkin.", "Обязательно явитесь. Если не можете — заранее сообщите суду причину с доказательствами, иначе дело рассмотрят без вас.", "Attend. If you cannot, tell the court why in advance, with proof, or it may decide without you.") };
   }
   if (a.type === "claim") return { kind: "todo", ref: ["fpk", "203"], big: "", text: L(lang, "Da’voga yozma e’tiroz va dalillaringizni tayyorlang hamda sud majlisiga boring.", "Подготовьте письменные возражения и доказательства и явитесь в суд.", "Prepare written objections and evidence, and attend the hearing."), hint: "" };

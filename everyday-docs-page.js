@@ -97,7 +97,7 @@ function previewPage(slug, lang, values, text) {
   const t = UI[lang], d = docs.DOCS[slug];
   const hidden = d.fields.map(f => '<input type="hidden" name="' + f.name + '" value="' + esc(values[f.name] || "") + '">').join("");
   const notes = docs.notes(slug, values, lang === "ru" ? "ru" : "uz");
-  const body = "<h1>" + esc(docs.tr(d.title, lang)) + '</h1><p class="ok">' + esc(t.ready) + "</p>" + notes.map(n => '<p class="note">' + esc(n) + "</p>").join("") + '<div class="paper">' + render.layout(text).map(p => p.kind === "gap" ? '<div class="gap"></div>' : '<p class="' + p.kind + '">' + esc(p.text) + "</p>").join("") + "</div>" +
+  const body = "<h1>" + esc(docs.tr(d.title, lang)) + '</h1><p class="ok">' + esc(t.ready) + "</p>" + notes.map(n => '<p class="note">' + esc(n) + "</p>").join("") + (c => c ? '<section class="card calcard"><h2>' + esc(lang === "ru" ? "Напоминание в календаре" : lang === "en" ? "Calendar reminder" : "Kalendarda eslatma") + "</h2>" + require("./deadline-page").calButtons(lang, c) + "</section>" : "")(docs.calendarFor(slug, values)) + '<div class="paper">' + render.layout(text).map(p => p.kind === "gap" ? '<div class="gap"></div>' : '<p class="' + p.kind + '">' + esc(p.text) + "</p>").join("") + "</div>" +
     '<form method="post" action="/hujjatlar/' + slug + "?lang=" + lang + '" class="actions">' + hidden + '<button class="primary" name="action" value="docx">⬇ ' + esc(t.word) + '</button><button class="primary" name="action" value="pdf">⬇ ' + esc(t.pdf) + '</button><button class="ghost" name="action" value="edit">' + esc(t.edit) + "</button></form>";
   return shell(lang, docs.tr(d.title, lang), "", body, "/hujjatlar/" + slug);
 }

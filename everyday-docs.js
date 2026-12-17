@@ -321,6 +321,17 @@ function notes(slug, form, lang = "uz", today) {
   return out;
 }
 
+// Calendar event for a filled document (deadline or hearing), or null.
+function calendarFor(slug, form, today) {
+  const val = n => String((form && form[n]) || "").trim();
+  const now = today || new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (slug === "sud-buyrugiga-etiroz" && ok(val("received"))) return { rule: "civ-order-objection", date: val("received") };
+  if (slug === "jarimaga-shikoyat" && ok(val("received"))) return { rule: "adm-complaint", date: val("received") };
+  if (slug === "sud-iltimosnoma" && ok(val("hearing_date")) && val("hearing_date") >= now) return { kind: "hearing", date: val("hearing_date"), time: /^\d{1,2}:\d{2}$/.test(val("hearing_time")) ? val("hearing_time") : "" };
+  return null;
+}
+
 function documentText(slug, form, lang = "uz") {
   const d = DOCS[slug];
   if (!d) return null;
@@ -329,4 +340,4 @@ function documentText(slug, form, lang = "uz") {
   return d.build(clean, lang === "ru" ? "ru" : "uz").filter(s => s !== null && s !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-module.exports = { DOCS, problems, checkField, documentText, notes, uzWords, tr, T };
+module.exports = { DOCS, problems, checkField, documentText, notes, calendarFor, uzWords, tr, T };

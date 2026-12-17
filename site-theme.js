@@ -45,7 +45,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .drop:hover,.drop:focus-within{border-color:var(--gold);background:#fff8ea}
 .drop .fname{font-weight:700;color:#1f6b3d}
 .vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden}
-.foot{margin-top:28px;padding:22px;text-align:center;background:var(--navy);color:#9db3c1;font-size:12px}.foot a{color:#cfe0f2}
+.cal{margin-top:12px}.calpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700;margin:0 0 4px}.calpick input{width:auto;min-height:42px;color:#142e43}.due .calhint{color:#cfe0f2}.due .btn.ghost{background:rgba(255,255,255,.12)!important;color:#fff!important}.foot{margin-top:28px;padding:22px;text-align:center;background:var(--navy);color:#9db3c1;font-size:12px}.foot a{color:#cfe0f2}
 @media(max-width:640px){.topin{padding:10px 14px}.brand{font-size:17px}.brand .mark{width:34px;height:34px}h1{font-size:28px}.card{padding:18px}.due{padding:20px}.due b.big{font-size:26px}}
 `;
 
