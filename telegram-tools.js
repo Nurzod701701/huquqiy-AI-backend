@@ -121,7 +121,7 @@ function create(deps) {
     try {
       const text = (await ins.extract(input)).text;
       if (String(text || "").trim().length < 80) { s.tool.await = "file"; return send(chatId, input.upload && input.upload.ext === "pdf" ? L(lang, "PDF’dan matn olinmadi (skanerlangan bo‘lishi mumkin). Sahifani suratga olib yuboring.", "Из PDF не извлечён текст (возможно, скан). Пришлите фото страницы.", "No text in the PDF (maybe a scan). Send a photo of the page.") : L(lang, "Matn o‘qilmadi yoki juda qisqa. Rasmni aniqroq, to‘liq sahifa bilan qayta yuboring.", "Текст не прочитан или слишком короткий. Пришлите более чёткое фото всей страницы.", "The text is unreadable or too short. Send a clearer photo of the whole page.")); }
-      if (kind === "incoming") return await incomingOut(chatId, s, text);
+      if (kind === "incoming") return await incomingOut(chatId, s, text, input.story);
       if (kind === "decision") return await decisionOut(chatId, s, await ins.analyzeDecision(text, lang));
       return await contractOut(chatId, s, await ins.analyzeContract(text, lang));
     } catch (e) {
@@ -162,7 +162,7 @@ function create(deps) {
     rows.push([{ text: L(lang, "⚖️ Boshqa qaror", "⚖️ Другое решение", "⚖️ Another decision"), callback_data: "tl:decision" }]);
     return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
   }
-  async function incomingOut(chatId, s, text) {
+  async function incomingOut(chatId, s, text, story) {
     const lang = s.lang, inc = require("./incoming-docs"), { refLink } = require("./deadline-page");
     const out = await inc.analyzeIncoming(text, lang), a = out.analysis, p = inc.plan(a, lang);
     metrics.bump("tg:incoming_done:" + a.type);
@@ -176,11 +176,48 @@ function create(deps) {
     if (p.facts.length) lines.push("⚖️ <b>" + L(lang, "Qonun nima deydi", "Что говорит закон", "What the law says") + "</b>", ...p.facts.map(f => "• " + esc(f.text) + " <i>(" + esc(refLink(f.ref[0], f.ref[1], lang).label) + ")</i>"), "");
     if (a.nextSteps.length) lines.push("➡️ <b>" + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</b>", ...a.nextSteps.map(x => "• " + esc(x)), "");
     lines.push("<i>" + L(lang, "AI tahlili — huquqiy maslahat o‘rnini bosmaydi.", "AI-анализ — не заменяет консультацию.", "AI analysis — not legal advice.") + "</i>");
-    s.tool = { kind: "incoming", await: null, reply: p.reply };
+    const withStory = inc.STORY_TYPES.includes(a.type);
+    const token = withStory ? ins.stash({ incoming: true, analysis: a, redacted: out.redacted, restoreMap: out.restoreMap, lang, story: "" }) : null;
+    s.tool = { kind: "incoming", await: withStory ? "story" : null, reply: p.reply, token };
     const rows = [];
     if (p.reply) rows.push([{ text: "✍️ " + L(lang, "Javobni tayyorlash", "Подготовить ответ", "Prepare the reply") + ": " + tr(docs.DOCS[p.reply.slug].title, lang).slice(0, 40), callback_data: "tl:reply" }]);
     rows.push([{ text: L(lang, "📩 Boshqa hujjat", "📩 Другой документ", "📩 Another document"), callback_data: "tl:incoming" }]);
-    return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
+    await send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
+    if (!withStory) return;
+    if (story && story.trim().length >= 15) return situation(chatId, s, story);
+    return send(chatId, L(lang, "🧭 <b>Endi nima bo‘lganini o‘z so‘zingiz bilan yozing</b> — qayerga shoshilayotgan edingiz, nima sababdan shunday bo‘ldi, qanday dalil bor. Shunda holatingizni baholab, javobni aynan sizning vaziyatingizga moslab tayyorlayman.\n\n<i>Masalan: “Onamni shoshilinch kasalxonaga olib ketayotgan edim, orqadan tez yordam mashinasi signal berib keldi, unga yo‘l berish uchun chiziqni kesib o‘tdim. Videoregistratorda yozuv bor.”</i>",
+      "🧭 <b>Теперь опишите своими словами, что произошло</b> — куда спешили, почему так вышло, какие есть доказательства. Я оценю ситуацию и подготовлю ответ именно под неё.\n\n<i>Например: «Вёз маму в больницу, сзади с сиреной ехала скорая, чтобы уступить ей дорогу, пересёк линию. Есть запись видеорегистратора.»</i>",
+      "🧭 <b>Now tell me in your own words what happened</b> — where you were rushing, why, what proof you have. I’ll assess it and tailor the reply.\n\n<i>E.g. “I was rushing my mother to hospital; an ambulance came up with a siren and I crossed the line to let it pass. My dashcam recorded it.”</i>"));
+  }
+  async function situation(chatId, s, story) {
+    const lang = s.lang, inc = require("./incoming-docs"), { refLink } = require("./deadline-page");
+    const entry = ins.unstash(s.tool && s.tool.token);
+    if (!entry) { s.tool = null; return send(chatId, L(lang, "Sessiya muddati tugadi (1 soat). Hujjatni qayta yuboring.", "Сессия истекла (1 час). Пришлите документ снова.", "Session expired (1 hour). Send the document again.")); }
+    if (!aiAllowed(s)) return send(chatId, L(lang, "Bir soatda 5 tagacha tahlil mumkin. Birozdan so‘ng qayta urinib ko‘ring.", "Не более 5 анализов в час. Попробуйте позже.", "Up to 5 analyses per hour. Please try later."));
+    s.aiRuns.push(Date.now());
+    s.tool.await = "busy";
+    entry.story = [entry.story, String(story).trim().slice(0, 4000)].filter(Boolean).join("\n\n").slice(-8000);
+    await send(chatId, L(lang, "⏳ Holatingizni baholayapman…", "⏳ Оцениваю ситуацию…", "⏳ Assessing your situation…"));
+    deps.typing(chatId);
+    try {
+      const r = await inc.assess(entry, entry.story, lang);
+      entry.assessment = r;
+      metrics.bump("tg:incoming_story");
+      const badge = { strong: L(lang, "🟢 Imkoniyat yaxshi", "🟢 Хорошие шансы", "🟢 Good chances"), possible: L(lang, "🟡 Imkoniyat bor", "🟡 Шансы есть", "🟡 Some chances"), weak: L(lang, "🔴 Imkoniyat past", "🔴 Шансы низкие", "🔴 Low chances") }[r.strength];
+      const lines = ["🧭 <b>" + L(lang, "Sizning holatingiz bo‘yicha", "По вашей ситуации", "Your situation") + "</b>  " + badge, "", esc(r.assessment)];
+      for (const c of r.checks) lines.push("", "⚠️ " + esc(c.text));
+      if (r.grounds.length) lines.push("", "⚖️ <b>" + L(lang, "Qonuniy asoslar", "Правовые основания", "Legal grounds") + "</b>", ...r.grounds.map(g => inc.groundView(g, lang)).map(g => "• " + esc(g.text) + (g.why ? "\n   👉 " + esc(g.why) : "") + " <i>(" + g.refs.map(x => esc(refLink(x[0], x[1], lang).label)).join(", ") + ")</i>"));
+      if (r.evidence.length) lines.push("", "📎 <b>" + L(lang, "Qaysi dalillarni to‘plang", "Какие доказательства собрать", "Evidence to collect") + "</b>", ...r.evidence.map(x => "• " + esc(x)));
+      if (r.questions.length) lines.push("", "❓ <b>" + L(lang, "Holatni oydinlashtirish uchun yozing", "Чтобы прояснить, ответьте", "To clarify, answer") + "</b>", ...r.questions.map(x => "• " + esc(x)));
+      lines.push("", "<i>" + L(lang, "Yana ma’lumot qo‘shmoqchi bo‘lsangiz — shunchaki yozing, qayta baholayman.", "Хотите дополнить — просто напишите, я переоценю.", "To add more, just write — I’ll reassess.") + "</i>");
+      s.tool.await = "story";
+      const rows = [[{ text: L(lang, "📝 Holatimga mos javob (Word)", "📝 Ответ под мою ситуацию (Word)", "📝 Reply for my situation (Word)"), callback_data: "tl:draft" }]];
+      if (s.tool.reply) rows.push([{ text: L(lang, "✍️ Namuna bo‘yicha to‘ldirish", "✍️ Заполнить по образцу", "✍️ Fill in the template"), callback_data: "tl:reply" }]);
+      return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
+    } catch (e) {
+      s.tool.await = "story";
+      return send(chatId, L(lang, "Hozir baholab bo‘lmadi. Bir daqiqadan so‘ng qayta yozing.", "Сейчас не получилось. Напишите ещё раз через минуту.", "It failed. Write again in a minute."));
+    }
   }
   async function contractOut(chatId, s, c) {
     const lang = s.lang;
@@ -214,7 +251,7 @@ function create(deps) {
     const buffer = await tgFile(fileId).catch(() => null);
     if (!buffer || buffer.length > MAX_FILE) return send(chatId, L(lang, "Faylni yuklab bo‘lmadi. Qayta yuboring.", "Не удалось получить файл. Пришлите снова.", "Could not download the file. Send it again."));
     if (!ins.magicOk(ext, buffer)) return send(chatId, L(lang, "Fayl buzilgan yoki turi mos emas.", "Файл повреждён или формат не тот.", "The file is damaged or of the wrong type."));
-    return analyze(chatId, s, { fields: {}, upload: { buffer, ext } });
+    return analyze(chatId, s, { fields: {}, upload: { buffer, ext }, story: String(msg.caption || "").slice(0, 4000) });
   }
 
   // ---------- routing ----------
@@ -223,6 +260,7 @@ function create(deps) {
     if (!t) return;
     if (t.slug && !t.ready) return docText(chatId, s, input);
     if (t.await === "file") return analyze(chatId, s, { fields: { text: input }, upload: null });
+    if (t.await === "story" && t.token) return situation(chatId, s, input);
     if (t.await === "reasons") {
       const entry = ins.unstash(t.token);
       if (!entry) { s.tool = null; return send(chatId, L(s.lang, "Sessiya muddati tugadi (1 soat). Qarorni qayta yuboring.", "Сессия истекла (1 час). Пришлите решение снова.", "Session expired (1 hour). Send the decision again.")); }
@@ -251,6 +289,20 @@ function create(deps) {
     const t = s.tool;
     if (!t) return send(chatId, L(lang, "Jarayon topilmadi. Menyudan qayta tanlang.", "Процесс не найден. Выберите в меню снова.", "Nothing in progress. Choose from the menu again."), { reply_markup: mainKeyboard(lang) });
     if (data === "tl:ok" && t.await === "consent") return askFile(chatId, s);
+    if (data === "tl:draft" && t.token) {
+      const entry = ins.unstash(t.token);
+      if (!entry) { s.tool = null; return send(chatId, L(lang, "Sessiya muddati tugadi (1 soat). Hujjatni qayta yuboring.", "Сессия истекла (1 час). Пришлите документ снова.", "Session expired (1 hour). Send the document again.")); }
+      if (!aiAllowed(s)) return send(chatId, L(lang, "Bir soatda 5 tagacha tahlil mumkin. Birozdan so‘ng qayta urinib ko‘ring.", "Не более 5 анализов в час. Попробуйте позже.", "Up to 5 analyses per hour. Please try later."));
+      s.aiRuns.push(Date.now());
+      await send(chatId, L(lang, "⏳ Javob loyihasi tayyorlanmoqda… 30–60 soniya.", "⏳ Готовлю проект ответа… 30–60 секунд.", "⏳ Preparing the draft… 30–60 seconds."));
+      deps.typing(chatId);
+      try {
+        const draft = await require("./incoming-docs").draftReply(entry, entry.story, entry.assessment ? entry.assessment.grounds : [], lang);
+        metrics.bump("tg:incoming_draft:" + entry.analysis.type);
+        return upload(chatId, await render.docx(draft), "VERIUS_javob_loyihasi.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          L(lang, "📎 Javob loyihasi sizning holatingizga moslab tayyorlandi. Tekshiring, ____ joylarni to‘ldiring, dalillarni ilova qiling va imzolang.", "📎 Проект ответа под вашу ситуацию. Проверьте, заполните ____, приложите доказательства и подпишите.", "📎 Draft tailored to your situation. Check it, fill in ____, attach evidence and sign."));
+      } catch (e) { return send(chatId, L(lang, "Hozir tayyorlab bo‘lmadi. Bir daqiqadan so‘ng qayta bosing.", "Сейчас не получилось. Нажмите снова через минуту.", "It failed. Tap again in a minute.")); }
+    }
     if (data === "tl:reply" && t.reply && docs.DOCS[t.reply.slug]) {
       const { slug, values } = t.reply;
       s.tool = { slug, values: { ...values }, i: 0 };
@@ -277,7 +329,7 @@ function create(deps) {
     }
   }
 
-  return { docsMenu, aiStart, text, file, callback, isCallback: d => /^(tl:|td:|tdo:|tds$|tdt$|tdw$|tdp$)/.test(d), active: s => !!(s.tool && (s.tool.slug && !s.tool.ready || ["file", "reasons", "consent"].includes(s.tool.await))), wantsFile: s => !!(s.tool && s.tool.await === "file") };
+  return { docsMenu, aiStart, text, file, callback, isCallback: d => /^(tl:|td:|tdo:|tds$|tdt$|tdw$|tdp$)/.test(d), active: s => !!(s.tool && (s.tool.slug && !s.tool.ready || ["file", "reasons", "consent", "story"].includes(s.tool.await))), wantsFile: s => !!(s.tool && s.tool.await === "file") };
 }
 
 module.exports = { create };

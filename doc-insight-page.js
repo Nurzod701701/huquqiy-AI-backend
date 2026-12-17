@@ -118,9 +118,32 @@ function incomingForm(lang, error) {
     "Повестка, иск против вас, судебный приказ, штраф или протокол, решение суда, претензия — сфотографируйте и загрузите. VERIUS объяснит документ простыми словами, рассчитает срок по закону и подготовит ответный документ с уже заполненными данными.",
     "A summons, a claim against you, a court order, a fine or report, a court decision, a demand — photograph and upload it. VERIUS explains it in plain words, computes the deadline by law and prepares a pre-filled reply.");
   return shell(lang, INC.path, title, lead, "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "") +
-    uploadForm(lang, INC.path, { heading: L(lang, "Hujjatni yuklang", "Загрузите документ", "Upload the document"), button: L(lang, "Tushuntirib bering", "Объяснить", "Explain it") }));
+    uploadForm(lang, INC.path, { heading: L(lang, "Hujjatni yuklang", "Загрузите документ", "Upload the document"), button: L(lang, "Tushuntirib bering", "Объяснить", "Explain it"), extra: storyField(lang, "") }));
 }
-function incomingResult(lang, a, p, token) {
+const STORY_HINT = (lang) => L(lang, "Masalan: “Onamni shoshilinch kasalxonaga olib ketayotgan edim, orqadan tez yordam mashinasi signal berib keldi, unga yo‘l berish uchun chiziqni kesib o‘tdim. Videoregistratorda yozuv bor.”",
+  "Например: «Вёз маму в больницу, сзади с сиреной ехала скорая, чтобы уступить ей дорогу, пересёк линию. Есть запись видеорегистратора.»", "E.g. “I was rushing my mother to hospital; an ambulance came up behind with a siren and I crossed the line to let it pass. My dashcam recorded it.”");
+function storyField(lang, value) {
+  return '<label for="story">' + L(lang, "Nima bo‘lgan edi? O‘z holatingizni yozing (ixtiyoriy, lekin javob ancha aniqroq bo‘ladi)", "Что произошло? Опишите свою ситуацию (необязательно, но ответ будет точнее)", "What happened? Describe your situation (optional, but the answer gets much better)") + '</label><textarea id="story" name="story" maxlength="4000" placeholder="' + esc(STORY_HINT(lang)) + '">' + esc(value || "") + "</textarea>";
+}
+function situationCard(lang, r, token, story) {
+  const inc = require("./incoming-docs");
+  const badge = { strong: ["#1f8a4c", L(lang, "Imkoniyat yaxshi", "Хорошие шансы", "Good chances")], possible: ["#c98a00", L(lang, "Imkoniyat bor", "Шансы есть", "Some chances")], weak: ["#b42318", L(lang, "Imkoniyat past", "Шансы низкие", "Low chances")] }[r.strength];
+  const link = ref => { const x = refLink(ref[0], ref[1], lang); return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>"; };
+  const grounds = r.grounds.map(g => inc.groundView(g, lang)).map(g => '<div class="risk green"><b>' + esc(g.text) + "</b>" + (g.why ? "<p>👉 " + esc(g.why) + "</p>" : "") + '<p class="muted">' + g.refs.map(link).join(" · ") + "</p></div>").join("");
+  const checks = r.checks.map(c => '<div class="risk yellow">' + esc(c.text) + "</div>").join("");
+  const li = xs => "<ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+  return '<section class="card"><h2>🧭 ' + L(lang, "Sizning holatingiz bo‘yicha", "По вашей ситуации", "Your situation") + ' <span class="tag" style="background:' + badge[0] + ';color:#fff">' + esc(badge[1]) + "</span></h2><p>" + esc(r.assessment) + "</p>" + checks + grounds +
+    (r.evidence.length ? "<h2 style=\"margin-top:14px\">" + L(lang, "Qaysi dalillarni to‘plang", "Какие доказательства собрать", "Evidence to collect") + "</h2>" + li(r.evidence) : "") +
+    (r.questions.length ? "<h2 style=\"margin-top:14px\">" + L(lang, "Holatni oydinlashtirish uchun", "Чтобы прояснить ситуацию", "To clarify") + "</h2>" + li(r.questions) : "") + "</section>" +
+    '<form class="card" method="post" action="' + INC.path + "/javob?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')"><h2>' + L(lang, "Holatingizga mos javob hujjati (Word)", "Ответ под вашу ситуацию (Word)", "A reply built on your situation (Word)") + '</h2><input type="hidden" name="token" value="' + esc(token) + '"><label for="extra">' +
+    L(lang, "Savollarga javoblar yoki qo‘shimcha ma’lumot (ixtiyoriy)", "Ответы на вопросы или дополнения (необязательно)", "Answers or additions (optional)") + '</label><textarea id="extra" name="extra" maxlength="3000"></textarea><div class="actions"><button class="primary">📝 ' + L(lang, "Javob loyihasini tayyorlash", "Подготовить проект ответа", "Prepare the draft") + '</button></div><p class="wait">⏳ ' + L(lang, "Tayyorlanmoqda, 30–60 soniya…", "Готовлю, 30–60 секунд…", "Preparing, 30–60 seconds…") + '</p><p class="muted">' +
+    L(lang, "Loyihada faqat VERIUS tekshirgan moddalar qoldiriladi. Tekshiring, ____ joylarni to‘ldiring va imzolang.", "В проекте остаются только проверенные VERIUS статьи. Проверьте, заполните ____ и подпишите.", "Only articles verified by VERIUS stay in the draft. Check it, fill in ____ and sign.") + "</p></form>";
+}
+function storyForm(lang, token) {
+  return '<form class="card" method="post" action="' + INC.path + "/holat?lang=" + lang + '" onsubmit="this.classList.add(\'busy\')"><h2>🧭 ' + L(lang, "Holatingizni yozing — aniqroq baholaymiz", "Опишите ситуацию — оценим точнее", "Describe what happened — we’ll assess it") + '</h2><input type="hidden" name="token" value="' + esc(token) + '">' + storyField(lang, "") +
+    '<div class="actions"><button class="primary">' + L(lang, "Baholash", "Оценить", "Assess") + '</button></div><p class="wait">⏳ ' + L(lang, "Tahlil qilinmoqda…", "Анализ…", "Analysing…") + "</p></form>";
+}
+function incomingResult(lang, a, p, token, sit) {
   const meta = [a.court || a.from, a.caseNumber && "№ " + a.caseNumber, a.number && !a.caseNumber && "№ " + a.number, a.docDate && a.docDate.split("-").reverse().join(".")].filter(Boolean).map(esc).join(" · ");
   const li = xs => "<ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
   const facts = p.facts.length ? '<section class="card"><h2>' + L(lang, "Qonun nima deydi", "Что говорит закон", "What the law says") + "</h2><ul>" + p.facts.map(f => { const r = refLink(f.ref[0], f.ref[1], lang); return "<li>" + esc(f.text) + ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a></li>"; }).join("") + "</ul></section>" : "";
@@ -132,6 +155,7 @@ function incomingResult(lang, a, p, token) {
     '<section class="card"><h2>' + L(lang, "Qisqacha", "Кратко", "In short") + "</h2><p>" + esc(a.summary) + "</p>" + (a.role ? '<p class="muted">' + esc(a.role) + "</p>" : "") + "</section>" +
     (a.demands.length ? '<section class="card"><h2>' + L(lang, "Sizdan nima talab qilinmoqda", "Что от вас требуют", "What is demanded") + "</h2>" + li(a.demands) + (a.amount ? "<p><b>" + esc(a.amount.replace(/\B(?=(\d{3})+(?!\d))/g, " ")) + " " + L(lang, "so‘m", "сум", "UZS") + "</b></p>" : "") + "</section>" : "") +
     (a.risks.length ? '<section class="card"><h2>' + L(lang, "Hech narsa qilmasangiz", "Если ничего не делать", "If you do nothing") + "</h2>" + li(a.risks) + "</section>" : "") +
+    (sit && sit.token ? (sit.r ? situationCard(lang, sit.r, sit.token) : storyForm(lang, sit.token)) : "") +
     reply + facts + (a.nextSteps.length ? '<section class="card"><h2>' + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</h2>" + li(a.nextSteps) + "</section>" : "") +
     '<p><a href="' + INC.path + "?lang=" + lang + '">' + L(lang, "← Boshqa hujjat yuklash", "← Загрузить другой документ", "← Upload another document") + "</a></p>");
 }
@@ -155,7 +179,7 @@ async function handle(req, res, pathname, lang, url, deps) {
     if (req.method !== "POST") return false;
     if (require("./request-limits").limited(req, "upload")) { res.setHeader("Retry-After", "600"); return html(429, incomingForm(lang, L(lang, "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.", "Слишком много запросов. Попробуйте через 10 минут.", "Too many requests. Try again in 10 minutes."))); }
     let input, text;
-    try { input = await ins.readUpload(req, ["text", "consent"]); } catch (e) { return html(400, incomingForm(lang, errorMessage(lang, e))); }
+    try { input = await ins.readUpload(req, ["text", "consent", "story"]); } catch (e) { return html(400, incomingForm(lang, errorMessage(lang, e))); }
     if (input.fields.consent !== "1") return html(400, incomingForm(lang, L(lang, "Davom etish uchun roziligingizni belgilang.", "Отметьте согласие, чтобы продолжить.", "Please tick the consent box.")));
     try { text = (await ins.extract(input)).text; } catch (e) { return html(400, incomingForm(lang, errorMessage(lang, e))); }
     if (String(text || "").trim().length < 80) return html(400, incomingForm(lang, L(lang, "Hujjat matni o‘qilmadi yoki juda qisqa. Sahifani yaxshi yorug‘likda, to‘liq suratga olib qayta yuklang.", "Текст не прочитан или слишком короткий. Сфотографируйте всю страницу при хорошем свете.", "The text is unreadable or too short. Photograph the whole page in good light.")));
@@ -169,8 +193,37 @@ async function handle(req, res, pathname, lang, url, deps) {
         return html(200, decisionResult(lang, d.analysis, token, ""));
       }
       const token = p.reply ? ins.stash({ prefill: p.reply }) : "";
-      return html(200, incomingResult(lang, a, p, token));
+      const story = String(input.fields.story || "").trim().slice(0, 4000);
+      const entry = { incoming: true, analysis: a, redacted: out.redacted, restoreMap: out.restoreMap, lang, story, replyToken: token };
+      let sit = null;
+      if (inc.STORY_TYPES.includes(a.type)) {
+        if (story.length >= 15) { entry.assessment = await inc.assess(entry, story, lang); metrics.bump("insight:incoming_story"); }
+        sit = { token: ins.stash(entry), r: entry.assessment || null };
+      }
+      return html(200, incomingResult(lang, a, p, token, sit));
     } catch (e) { console.error("INCOMING", e && e.message); return html(502, incomingForm(lang, errorMessage(lang, e))); }
+  }
+  if ((pathname === INC.path + "/holat" || pathname === INC.path + "/javob") && req.method === "POST") {
+    const inc = require("./incoming-docs");
+    const f = await deps.readForm(req);
+    const entry = ins.unstash(f.token);
+    if (!entry || !entry.incoming) return html(410, incomingForm(lang, L(lang, "Sessiya muddati tugadi (1 soat). Hujjatni qayta yuklang.", "Сессия истекла (1 час). Загрузите документ снова.", "The session expired (1 hour). Upload the document again.")));
+    if (require("./request-limits").limited(req, "upload")) { res.setHeader("Retry-After", "600"); return html(429, incomingForm(lang, L(lang, "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.", "Слишком много запросов. Попробуйте через 10 минут.", "Too many requests. Try again in 10 minutes."))); }
+    try {
+      if (pathname.endsWith("/holat")) {
+        const story = String(f.story || "").trim().slice(0, 4000);
+        if (story.length < 15) return html(400, incomingForm(lang, L(lang, "Holatingizni batafsilroq yozing.", "Опишите ситуацию подробнее.", "Please describe it in more detail.")));
+        entry.story = story; entry.assessment = await inc.assess(entry, story, lang);
+        metrics.bump("insight:incoming_story");
+        return html(200, incomingResult(lang, entry.analysis, inc.plan(entry.analysis, lang), entry.replyToken, { token: f.token, r: entry.assessment }));
+      }
+      const story = [entry.story, String(f.extra || "").trim().slice(0, 3000)].filter(Boolean).join("\n\n");
+      const text = await inc.draftReply(entry, story, entry.assessment ? entry.assessment.grounds : [], lang);
+      metrics.bump("insight:incoming_draft:" + entry.analysis.type);
+      res.writeHead(200, { "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Content-Disposition": 'attachment; filename="VERIUS_javob_loyihasi.docx"', "Cache-Control": "no-store" });
+      res.end(await render.docx(text));
+      return true;
+    } catch (e) { console.error("INCOMING2", e && e.message); return html(502, incomingForm(lang, errorMessage(lang, e))); }
   }
   const isDec = pathname === DEC.path, isCon = pathname === CON.path;
   if ((isDec || isCon) && req.method === "GET") { metrics.bump(isDec ? "insight:decision_page" : "insight:contract_page"); return html(200, isDec ? decisionForm(lang) : contractForm(lang)); }
