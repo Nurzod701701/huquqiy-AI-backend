@@ -10,6 +10,17 @@
   "synced": "2026-12-17",
   "checked": "2026-12-17"
  },
+ "bojxona": {
+  "title": "20.01.2016. Oʻzbekiston Respublikasining Bojxona kodeksi",
+  "docs": [
+   "2876354"
+  ],
+  "articles": 419,
+  "chars": 601253,
+  "hash": "b0846794d0ee9551",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
  "bola": {
   "title": "O‘RQ-139-сон 07.01.2008. Bola huquqlarining kafolatlari toʻgʻrisida",
   "docs": [
@@ -206,6 +217,17 @@
   "articles": 68,
   "chars": 69744,
   "hash": "b6d658b4828dbfa6",
+  "synced": "2026-12-17",
+  "checked": "2026-12-17"
+ },
+ "shaharsozlik": {
+  "title": "22.02.2021. Oʻzbekiston Respublikasining Shaharsozlik kodeksi",
+  "docs": [
+   "5307951"
+  ],
+  "articles": 84,
+  "chars": 149478,
+  "hash": "9963fa7258b83cf3",
   "synced": "2026-12-17",
   "checked": "2026-12-17"
  },
