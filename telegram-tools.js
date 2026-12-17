@@ -16,7 +16,7 @@ const metrics = require("./admin-metrics");
 const L = (lang, uz, ru, en) => lang === "ru" ? ru : lang === "en" ? en : uz;
 const tr = (v, lang) => (v && (v[lang] || v.uz)) || "";
 const SLUGS = Object.keys(docs.DOCS);
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
 const AI_PER_HOUR = 5;
 const MAX_FILE = 8 * 1024 * 1024;
 const pad = n => String(n).padStart(2, "0");
@@ -88,7 +88,11 @@ function create(deps) {
   async function aiStart(chatId, s, kind) {
     s.tool = { kind, await: "consent" };
     metrics.bump("tg:" + kind + "_open");
-    const intro = kind === "decision"
+    const intro = kind === "incoming"
+      ? L(s.lang, "📩 <b>Menga hujjat keldi</b>\n\nSudga chaqiruv, sizga qarshi da’vo arizasi, sud buyrug‘i, jarima yoki bayonnoma, sud qarori, talabnoma — suratga olib yuboring. Nima ekanini oddiy tilda tushuntiraman, muddatni qonun bo‘yicha hisoblayman va <b>javob hujjatini</b> ma’lumotlari to‘ldirilgan holda tayyorlab beraman.",
+        "📩 <b>Мне пришёл документ</b>\n\nПовестка, иск против вас, судебный приказ, штраф или протокол, решение суда, претензия — сфотографируйте и пришлите. Объясню простыми словами, рассчитаю срок по закону и подготовлю <b>ответный документ</b> с уже заполненными данными.",
+        "📩 <b>I received a document</b>\n\nA summons, a claim, a court order, a fine or report, a court decision, a demand — send a photo. I’ll explain it, compute the deadline and prepare a <b>pre-filled reply</b>.")
+      : kind === "decision"
       ? L(s.lang, "⚖️ <b>Sud qarori keldi</b>\n\nQaror, hukm yoki ajrimni yuboring — oddiy tilda tushuntiraman, kim nima qilishi kerakligini va <b>shikoyat muddatini</b> qonun bo‘yicha hisoblab beraman. Xohlasangiz, shikoyat loyihasini ham tayyorlayman.",
         "⚖️ <b>Пришло решение суда</b>\n\nПришлите решение, приговор или определение — объясню простыми словами, кто что должен сделать, и рассчитаю <b>срок обжалования</b>. По желанию подготовлю проект жалобы.",
         "⚖️ <b>Got a court decision</b>\n\nSend the judgment, verdict or ruling — I’ll explain it, show who must do what and compute the <b>appeal deadline</b>. I can also draft the appeal.")
@@ -117,6 +121,7 @@ function create(deps) {
     try {
       const text = (await ins.extract(input)).text;
       if (String(text || "").trim().length < 80) { s.tool.await = "file"; return send(chatId, input.upload && input.upload.ext === "pdf" ? L(lang, "PDF’dan matn olinmadi (skanerlangan bo‘lishi mumkin). Sahifani suratga olib yuboring.", "Из PDF не извлечён текст (возможно, скан). Пришлите фото страницы.", "No text in the PDF (maybe a scan). Send a photo of the page.") : L(lang, "Matn o‘qilmadi yoki juda qisqa. Rasmni aniqroq, to‘liq sahifa bilan qayta yuboring.", "Текст не прочитан или слишком короткий. Пришлите более чёткое фото всей страницы.", "The text is unreadable or too short. Send a clearer photo of the whole page.")); }
+      if (kind === "incoming") return await incomingOut(chatId, s, text);
       if (kind === "decision") return await decisionOut(chatId, s, await ins.analyzeDecision(text, lang));
       return await contractOut(chatId, s, await ins.analyzeContract(text, lang));
     } catch (e) {
@@ -155,6 +160,26 @@ function create(deps) {
       rows.push([{ text: L(lang, "📅 Kalendarga qo‘shish", "📅 В календарь", "📅 Add to calendar"), url: ics }]);
     }
     rows.push([{ text: L(lang, "⚖️ Boshqa qaror", "⚖️ Другое решение", "⚖️ Another decision"), callback_data: "tl:decision" }]);
+    return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
+  }
+  async function incomingOut(chatId, s, text) {
+    const lang = s.lang, inc = require("./incoming-docs"), { refLink } = require("./deadline-page");
+    const out = await inc.analyzeIncoming(text, lang), a = out.analysis, p = inc.plan(a, lang);
+    metrics.bump("tg:incoming_done:" + a.type);
+    if (p.decision) return decisionOut(chatId, s, await ins.analyzeDecision(text, lang));
+    const meta = [a.court || a.from, a.caseNumber && "№ " + a.caseNumber, a.number && !a.caseNumber && "№ " + a.number, a.docDate && a.docDate.split("-").reverse().join(".")].filter(Boolean).join(" · ");
+    const lines = ["📩 <b>" + esc(p.title) + "</b>" + (meta ? "\n<i>" + esc(meta) + "</i>" : ""), ""];
+    if (p.hearing) lines.push("📅 " + L(lang, "Sud majlisi: ", "Заседание: ", "Hearing: ") + "<b>" + esc(p.hearing) + "</b>", "");
+    if (a.summary) lines.push("📌 <b>" + L(lang, "Qisqacha", "Кратко", "In short") + "</b>", esc(a.summary), "");
+    if (a.demands.length) lines.push("📋 <b>" + L(lang, "Sizdan nima talab qilinmoqda", "Что от вас требуют", "What is demanded") + "</b>", ...a.demands.map(x => "• " + esc(x)), ...(a.amount ? ["💵 <b>" + a.amount.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + L(lang, " so‘m", " сум", " UZS") + "</b>"] : []), "");
+    if (a.risks.length) lines.push("⚠️ <b>" + L(lang, "Hech narsa qilmasangiz", "Если ничего не делать", "If you do nothing") + "</b>", ...a.risks.map(x => "• " + esc(x)), "");
+    if (p.facts.length) lines.push("⚖️ <b>" + L(lang, "Qonun nima deydi", "Что говорит закон", "What the law says") + "</b>", ...p.facts.map(f => "• " + esc(f.text) + " <i>(" + esc(refLink(f.ref[0], f.ref[1], lang).label) + ")</i>"), "");
+    if (a.nextSteps.length) lines.push("➡️ <b>" + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</b>", ...a.nextSteps.map(x => "• " + esc(x)), "");
+    lines.push("<i>" + L(lang, "AI tahlili — huquqiy maslahat o‘rnini bosmaydi.", "AI-анализ — не заменяет консультацию.", "AI analysis — not legal advice.") + "</i>");
+    s.tool = { kind: "incoming", await: null, reply: p.reply };
+    const rows = [];
+    if (p.reply) rows.push([{ text: "✍️ " + L(lang, "Javobni tayyorlash", "Подготовить ответ", "Prepare the reply") + ": " + tr(docs.DOCS[p.reply.slug].title, lang).slice(0, 40), callback_data: "tl:reply" }]);
+    rows.push([{ text: L(lang, "📩 Boshqa hujjat", "📩 Другой документ", "📩 Another document"), callback_data: "tl:incoming" }]);
     return send(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: rows } });
   }
   async function contractOut(chatId, s, c) {
@@ -219,13 +244,21 @@ function create(deps) {
     const lang = s.lang;
     if (data === "tl:x") { s.tool = null; return send(chatId, L(lang, "Bekor qilindi.", "Отменено.", "Cancelled."), { reply_markup: mainKeyboard(lang) }); }
     if (data === "tl:docs") return docsMenu(chatId, s);
-    if (data === "tl:decision" || data === "tl:contract") return aiStart(chatId, s, data.slice(3));
+    if (data === "tl:decision" || data === "tl:contract" || data === "tl:incoming") return aiStart(chatId, s, data.slice(3));
     if (data.startsWith("td:")) { const slug = SLUGS[Number(data.slice(3))]; if (!slug) return; s.tool = { slug, values: {}, i: 0 }; metrics.bump("tg:docs_start:" + slug);
       await send(chatId, ICON[slug] + " <b>" + esc(tr(docs.DOCS[slug].title, lang)) + "</b>\n\n" + esc(tr(docs.DOCS[slug].intro, lang)));
       return docAsk(chatId, s); }
     const t = s.tool;
     if (!t) return send(chatId, L(lang, "Jarayon topilmadi. Menyudan qayta tanlang.", "Процесс не найден. Выберите в меню снова.", "Nothing in progress. Choose from the menu again."), { reply_markup: mainKeyboard(lang) });
     if (data === "tl:ok" && t.await === "consent") return askFile(chatId, s);
+    if (data === "tl:reply" && t.reply && docs.DOCS[t.reply.slug]) {
+      const { slug, values } = t.reply;
+      s.tool = { slug, values: { ...values }, i: 0 };
+      metrics.bump("tg:incoming_reply:" + slug);
+      const filled = docs.DOCS[slug].fields.filter(f => values[f.name]).map(f => "• " + esc(tr(f.label, lang)) + ": <b>" + esc(f.kind === "date" ? values[f.name].split("-").reverse().join(".") : values[f.name]) + "</b>");
+      await send(chatId, ICON[slug] + " <b>" + esc(tr(docs.DOCS[slug].title, lang)) + "</b>" + (filled.length ? "\n\n" + L(lang, "Hujjatdan olindi (keyin tekshirasiz):", "Взято из документа (проверите в конце):", "Taken from the document (check at the end):") + "\n" + filled.join("\n") : "") + "\n\n" + L(lang, "Qolgan savollarga javob bering 👇", "Ответьте на остальные вопросы 👇", "Answer the remaining questions 👇"));
+      return docAsk(chatId, s);
+    }
     if (data === "tl:appeal" && t.token) {
       t.await = "reasons";
       return send(chatId, L(lang, "Qaror bilan nimaga rozi emassiz? Har bir e’tirozni alohida yozing (masalan: “qarzning yarmini qaytarganman, kvitansiya bor”).", "С чем вы не согласны? Каждое возражение отдельно.", "What do you disagree with? One point per line."), { reply_markup: { inline_keyboard: [cancelRow(lang)] } });

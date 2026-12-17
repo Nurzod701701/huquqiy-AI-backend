@@ -6,7 +6,7 @@ const BASE = "https://verius.uz";
 const PAGES = [
   "/", "/fuqarolar", "/ai", "/claim", "/documents", "/legal-review", "/family", "/business", "/employment",
   "/calculators", "/deadlines", "/pension", "/court", "/sources", "/criminal", "/advokat-pro", "/advokat-pro/check",
-  "/advokat-pro/court-practice", "/privacy", "/terms", "/sos", "/qaror", "/shartnoma-tekshirish",
+  "/advokat-pro/court-practice", "/privacy", "/terms", "/sos", "/hujjat-keldi", "/qaror", "/shartnoma-tekshirish",
   "/hujjatlar", ...Object.keys(require("./everyday-docs").DOCS).map(slug => "/hujjatlar/" + slug)
 ];
 const LANGS = ["uz", "ru", "en"];

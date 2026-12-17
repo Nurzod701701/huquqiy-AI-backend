@@ -110,6 +110,32 @@ function contractResult(lang, c) {
     '<p><a href="/hujjatlar?lang=' + lang + '">' + L(lang, "Tayyor shartnoma namunalari →", "Готовые образцы договоров →", "Ready templates →") + '</a> · <a href="/shartnoma-tekshirish?lang=' + lang + '">' + L(lang, "Boshqa shartnoma", "Другой договор", "Another contract") + "</a></p>");
 }
 
+// ---- 📩 /hujjat-keldi: any document the citizen received ----
+const INC = { path: "/hujjat-keldi" };
+function incomingForm(lang, error) {
+  const title = L(lang, "Menga hujjat keldi — bu nima va nima qilishim kerak?", "Мне пришёл документ — что это и что делать?", "I received a document — what is it and what do I do?");
+  const lead = L(lang, "Sudga chaqiruv, sizga qarshi da’vo arizasi, sud buyrug‘i, jarima yoki bayonnoma, sud qarori, talabnoma — suratga olib yuklang. VERIUS hujjatni oddiy tilda tushuntiradi, muddatni qonun bo‘yicha hisoblaydi va javob hujjatini ma’lumotlari to‘ldirilgan holda tayyorlab beradi.",
+    "Повестка, иск против вас, судебный приказ, штраф или протокол, решение суда, претензия — сфотографируйте и загрузите. VERIUS объяснит документ простыми словами, рассчитает срок по закону и подготовит ответный документ с уже заполненными данными.",
+    "A summons, a claim against you, a court order, a fine or report, a court decision, a demand — photograph and upload it. VERIUS explains it in plain words, computes the deadline by law and prepares a pre-filled reply.");
+  return shell(lang, INC.path, title, lead, "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "") +
+    uploadForm(lang, INC.path, { heading: L(lang, "Hujjatni yuklang", "Загрузите документ", "Upload the document"), button: L(lang, "Tushuntirib bering", "Объяснить", "Explain it") }));
+}
+function incomingResult(lang, a, p, token) {
+  const meta = [a.court || a.from, a.caseNumber && "№ " + a.caseNumber, a.number && !a.caseNumber && "№ " + a.number, a.docDate && a.docDate.split("-").reverse().join(".")].filter(Boolean).map(esc).join(" · ");
+  const li = xs => "<ul>" + xs.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+  const facts = p.facts.length ? '<section class="card"><h2>' + L(lang, "Qonun nima deydi", "Что говорит закон", "What the law says") + "</h2><ul>" + p.facts.map(f => { const r = refLink(f.ref[0], f.ref[1], lang); return "<li>" + esc(f.text) + ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a></li>"; }).join("") + "</ul></section>" : "";
+  const hearing = p.hearing ? '<section class="due"><h2 style="color:#cfe0f2">' + L(lang, "Sud majlisi", "Судебное заседание", "Court hearing") + '</h2><b class="big">' + esc(p.hearing) + "</b><p>" + L(lang, "Albatta boring. Kela olmasangiz — sababini dalil bilan oldindan sudga xabar qiling.", "Обязательно явитесь. Если не можете — заранее сообщите суду причину с доказательствами.", "Attend. If you cannot, tell the court why in advance, with proof.") + "</p></section>" : "";
+  const reply = p.reply ? '<section class="card"><h2>' + L(lang, "Javob hujjati", "Ответный документ", "Your reply") + "</h2><p><b>" + esc(require("./everyday-docs").tr(require("./everyday-docs").DOCS[p.reply.slug].title, lang)) + "</b> — " +
+    L(lang, "hujjatdan olingan ma’lumotlar oldindan to‘ldirilgan; qolganini kiritib, tekshirib, Word yoki PDF qilib olasiz.", "данные из документа уже заполнены; дополните, проверьте и скачайте Word или PDF.", "details from the document are pre-filled; complete, check and download Word or PDF.") +
+    '</p><div class="actions"><a class="btn primary" href="/hujjatlar/' + p.reply.slug + "?lang=" + lang + "&amp;from=" + esc(token) + '">✍️ ' + L(lang, "Javobni tayyorlash", "Подготовить ответ", "Prepare the reply") + " →</a></div></section>" : "";
+  return shell(lang, INC.path, p.title, "", "<h1>📩 " + esc(p.title) + '</h1><p class="lead">' + meta + "</p>" + hearing +
+    '<section class="card"><h2>' + L(lang, "Qisqacha", "Кратко", "In short") + "</h2><p>" + esc(a.summary) + "</p>" + (a.role ? '<p class="muted">' + esc(a.role) + "</p>" : "") + "</section>" +
+    (a.demands.length ? '<section class="card"><h2>' + L(lang, "Sizdan nima talab qilinmoqda", "Что от вас требуют", "What is demanded") + "</h2>" + li(a.demands) + (a.amount ? "<p><b>" + esc(a.amount.replace(/\B(?=(\d{3})+(?!\d))/g, " ")) + " " + L(lang, "so‘m", "сум", "UZS") + "</b></p>" : "") + "</section>" : "") +
+    (a.risks.length ? '<section class="card"><h2>' + L(lang, "Hech narsa qilmasangiz", "Если ничего не делать", "If you do nothing") + "</h2>" + li(a.risks) + "</section>" : "") +
+    reply + facts + (a.nextSteps.length ? '<section class="card"><h2>' + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</h2>" + li(a.nextSteps) + "</section>" : "") +
+    '<p><a href="' + INC.path + "?lang=" + lang + '">' + L(lang, "← Boshqa hujjat yuklash", "← Загрузить другой документ", "← Upload another document") + "</a></p>");
+}
+
 function errorMessage(lang, e) {
   const m = String(e && e.message || "");
   if (m === "UNSUPPORTED_FORMAT") return L(lang, "Fayl turi qo‘llanmaydi. PDF, Word (DOCX), JPG yoki PNG yuklang.", "Неподдерживаемый формат. Загрузите PDF, Word, JPG или PNG.", "Unsupported file. Upload PDF, Word, JPG or PNG.");
@@ -124,6 +150,28 @@ async function handle(req, res, pathname, lang, url, deps) {
   lang = LANGS.includes(lang) ? lang : "uz";
   const html = (code, body) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(require("./pwa").inject(body)); return true; };
   const metrics = require("./admin-metrics");
+  if (pathname === INC.path) {
+    if (req.method === "GET") { metrics.bump("insight:incoming_page"); return html(200, incomingForm(lang)); }
+    if (req.method !== "POST") return false;
+    if (require("./request-limits").limited(req, "upload")) { res.setHeader("Retry-After", "600"); return html(429, incomingForm(lang, L(lang, "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.", "Слишком много запросов. Попробуйте через 10 минут.", "Too many requests. Try again in 10 minutes."))); }
+    let input, text;
+    try { input = await ins.readUpload(req, ["text", "consent"]); } catch (e) { return html(400, incomingForm(lang, errorMessage(lang, e))); }
+    if (input.fields.consent !== "1") return html(400, incomingForm(lang, L(lang, "Davom etish uchun roziligingizni belgilang.", "Отметьте согласие, чтобы продолжить.", "Please tick the consent box.")));
+    try { text = (await ins.extract(input)).text; } catch (e) { return html(400, incomingForm(lang, errorMessage(lang, e))); }
+    if (String(text || "").trim().length < 80) return html(400, incomingForm(lang, L(lang, "Hujjat matni o‘qilmadi yoki juda qisqa. Sahifani yaxshi yorug‘likda, to‘liq suratga olib qayta yuklang.", "Текст не прочитан или слишком короткий. Сфотографируйте всю страницу при хорошем свете.", "The text is unreadable or too short. Photograph the whole page in good light.")));
+    try {
+      const inc = require("./incoming-docs");
+      const out = await inc.analyzeIncoming(text, lang), a = out.analysis, p = inc.plan(a, lang);
+      metrics.bump("insight:incoming_done:" + a.type);
+      if (p.decision) {
+        const d = await ins.analyzeDecision(text, lang);
+        const token = ins.stash({ analysis: d.analysis, redacted: d.redacted, restoreMap: d.restoreMap, lang });
+        return html(200, decisionResult(lang, d.analysis, token, ""));
+      }
+      const token = p.reply ? ins.stash({ prefill: p.reply }) : "";
+      return html(200, incomingResult(lang, a, p, token));
+    } catch (e) { console.error("INCOMING", e && e.message); return html(502, incomingForm(lang, errorMessage(lang, e))); }
+  }
   const isDec = pathname === DEC.path, isCon = pathname === CON.path;
   if ((isDec || isCon) && req.method === "GET") { metrics.bump(isDec ? "insight:decision_page" : "insight:contract_page"); return html(200, isDec ? decisionForm(lang) : contractForm(lang)); }
   const form = isDec ? decisionForm : contractForm;
@@ -166,4 +214,4 @@ async function handle(req, res, pathname, lang, url, deps) {
   return false;
 }
 
-module.exports = { handle, decisionResult, contractResult, deadlineCard };
+module.exports = { handle, decisionResult, contractResult, deadlineCard, incomingResult, incomingForm };
