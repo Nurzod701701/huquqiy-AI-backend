@@ -11,9 +11,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/lexuz-monitor.js --find mjtk zarurat
-      - run: node tools/lexuz-monitor.js --find mjtk mudofaa
-      - run: node tools/lexuz-monitor.js --find mjtk yengillash
-      - run: node tools/lexuz-monitor.js --find mjtk muddat
-      - run: node tools/lexuz-monitor.js --find mjtk foto
-      - run: node tools/lexuz-monitor.js --show mjtk:21,271,318
+      - run: node tools/lexuz-monitor.js --show mjtk:17-1,18,19,31,36,309-1
