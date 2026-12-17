@@ -21,7 +21,7 @@ const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference sync; +https://v
 const SKIP = /^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[(OKOZ|TSZ|SPiT|SPT)\b|\d\.\d\d\.00\.00\.00 |\d+\.\d\d\.\d\d\.\d\d\.\d\d |Извините|\(.{0,400}(tahririda|bilan (toʻ|to‘|to')ldirilgan|kuchini yoʻqotgan|kuchini yo‘qotgan|chiqarilgan)\b.{0,300}\)$)/i;
 const keep = s => s && !SKIP.test(s) && !/Извините, отсутствует описание|^\d+\.\s*\d\d\.\d\d\.\d\d\.\d\d|^\d+\.(Odil sudlov|Iqtisodiyot|Ijtimoiy|Davlat va jamiyat|Fuqarolik qonunchiligi)\b.*\]?;?$/.test(s);
 
-const SKIP_RU = /^(Комментарий LexUZ|См\.|Смотрите|См\. предыдущую редакцию|Предыдущая редакция|Извините|\((Стать|Част|Пункт|Абзац|Наименование|Текст|Глав|Раздел|Параграф|Приложение).{0,400}(в редакции|дополнен|утратил|исключен|изменен|признан).{0,400}\)$)/i;
+const SKIP_RU = /^(\[(СПиТ|ОКОЗ|ТСЗ|СПТ|OKOZ|TSZ|SPiT)|Комментарий LexUZ|См\.|Смотрите|Предыдущая редакция|Извините|Неофициальный перевод\.|Предложения по документу|Прослушать аудио|Получить ссылку|\(.{0,600}(в редакции|введен|дополнен|утратил|исключен|изменен|признан).{0,600}\)\.?;?$)/i;
 const keepRu = s => keep(s) && !SKIP_RU.test(s);
 
 // The Russian edition's document id, from the language switch of the Uzbek page.
