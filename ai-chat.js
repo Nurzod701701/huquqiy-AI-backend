@@ -98,6 +98,7 @@ const CSS = `
 // Runs in the browser (ES5-compatible).
 function clientMain(C) {
   var T = C.t, log = document.getElementById("vc-log"), input = document.getElementById("vc-input"), send = document.getElementById("vc-send");
+  try { var pre = new URLSearchParams(location.search).get("q"); if (pre && input && !input.value) input.value = pre.slice(0, 1500); } catch (e) {}
   var KEY = "verius-chat-v1", history = [], busy = false;
   try { history = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { history = []; }
   if (!Array.isArray(history)) history = [];

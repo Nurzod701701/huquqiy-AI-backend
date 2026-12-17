@@ -17,7 +17,7 @@ const DIR = path.join(ROOT, "data", "laws");
 const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference sync; +https://verius.uz)" };
 // LexUZ editorial notes, classifier tags and amendment references are not the law.
 const SKIP = /^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[(OKOZ|TSZ|SPiT|SPT)\b|\d\.\d\d\.00\.00\.00 |\d+\.\d\d\.\d\d\.\d\d\.\d\d |Извините|\(.{0,400}(tahririda|bilan (toʻ|to‘|to')ldirilgan|kuchini yoʻqotgan|kuchini yo‘qotgan|chiqarilgan)\b.{0,300}\)$)/i;
-const keep = s => s && !SKIP.test(s);
+const keep = s => s && !SKIP.test(s) && !/Извините, отсутствует описание|^\d+\.\s*\d\d\.\d\d\.\d\d\.\d\d|^\d+\.(Odil sudlov|Iqtisodiyot|Ijtimoiy|Davlat va jamiyat|Fuqarolik qonunchiligi)\b.*\]?;?$/.test(s);
 
 async function fetchDoc(doc) {
   const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
