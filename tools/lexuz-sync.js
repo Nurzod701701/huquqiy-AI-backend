@@ -15,7 +15,9 @@ const { LAWS } = require("../law-registry");
 const ROOT = path.join(__dirname, "..");
 const DIR = path.join(ROOT, "data", "laws");
 const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference sync; +https://verius.uz)" };
-const SKIP = /^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[OKOZ:|\[TSZ:|\d\.\d\d\.00\.00\.00 |\d+\.\d\d\.\d\d\.\d\d\.\d\d )/i;
+// LexUZ editorial notes, classifier tags and amendment references are not the law.
+const SKIP = /^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[(OKOZ|TSZ|SPiT|SPT)\b|\d\.\d\d\.00\.00\.00 |\d+\.\d\d\.\d\d\.\d\d\.\d\d |Извините|\(.{0,400}(tahririda|bilan (toʻ|to‘|to')ldirilgan|kuchini yoʻqotgan|kuchini yo‘qotgan|chiqarilgan)\b.{0,300}\)$)/i;
+const keep = s => s && !SKIP.test(s);
 
 async function fetchDoc(doc) {
   const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
@@ -58,7 +60,7 @@ function parse(html, doc) {
     seen.add(nm[1]);
     const next = clauses.find(c => c.at > b.at);
     const raw = html.slice(b.at, next ? next.at : b.at + 60000);
-    const body = text(raw).split("\n").map(s => s.replace(/\s+/g, " ").trim()).filter(s => s && !SKIP.test(s));
+    const body = text(raw).split("\n").map(s => s.replace(/\s+/g, " ").trim()).filter(keep);
     if (body.length && /^\d{1,4}(?:-\d{1,2})?-modda/.test(body[0])) body.shift();
     out.push({ n: nm[1], id: b.id, doc, title: nm[2].slice(0, 300), chapter, body: body.join("\n").slice(0, 60000) });
   }
@@ -91,4 +93,4 @@ async function main(keys) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e); process.exit(1); });
-module.exports = { parse };
+module.exports = { parse, keep };
