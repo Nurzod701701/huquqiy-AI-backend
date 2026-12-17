@@ -11,11 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/lexuz-monitor.js --find fpk fikr
-      - run: node tools/lexuz-monitor.js --find fpk qarshi
-      - run: node tools/lexuz-monitor.js --find fpk kelmaslig
-      - run: node tools/lexuz-monitor.js --find fpk chaqiruv
-      - run: node tools/lexuz-monitor.js --find fpk javobgar
-      - run: node tools/lexuz-monitor.js --find mjtk bayonnoma
-      - run: node tools/lexuz-monitor.js --find mjtk huquq
-      - run: node tools/lexuz-monitor.js --find mjtk ko‘rib
+      - run: node tools/lexuz-monitor.js --find fpk tayyorla
+      - run: node tools/lexuz-monitor.js --find fpk kelmasli
+      - run: node tools/lexuz-monitor.js --find fpk sirtdan
+      - run: node tools/lexuz-monitor.js --find fpk e’tiroz
+      - run: node tools/lexuz-monitor.js --find fpk ishtirok
+      - run: node tools/lexuz-monitor.js --show fpk:157,161,199 mjtk:279,281,294,305
