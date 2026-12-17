@@ -1,0 +1,46 @@
+name: lexuz-sync
+# Weekly copy of the main laws from LexUZ into data/laws (VERIUS law base).
+# Changes go to the branch auto/lexuz-sync and a pull request for review.
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      laws:
+        description: "Law keys (space separated), empty = all"
+        required: false
+        default: ""
+      commit_here:
+        description: "Commit to the dispatched branch instead of auto/lexuz-sync"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/lexuz-sync.js ${{ github.event.inputs.laws }}
+      - name: Commit changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HERE: ${{ github.event.inputs.commit_here }}
+        run: |
+          git config user.name "verius-lexuz-sync"
+          git config user.email "lexuz-sync@users.noreply.github.com"
+          git add data/laws
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          if [ "$HERE" = "true" ]; then
+            git commit -m "LexUZ law base sync ($(date -u +%F))"
+            git push origin HEAD:${GITHUB_REF_NAME}
+            exit 0
+          fi
+          git checkout -B auto/lexuz-sync
+          git commit -m "LexUZ law base sync ($(date -u +%F))"
+          git push -f origin auto/lexuz-sync
+          gh pr create --base main --head auto/lexuz-sync --title "LexUZ qonunlar bazasi yangilandi ($(date -u +%F))" --body "Haftalik LexUZ sinxronizatsiyasi: o‘zgargan qonunlar fayllari. Diffda aynan qaysi modda o‘zgargani ko‘rinadi. Ko‘rib chiqib, birlashtiring." || echo "PR exists or cannot be created; branch auto/lexuz-sync is updated."
