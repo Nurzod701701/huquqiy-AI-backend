@@ -43,7 +43,7 @@ async function fetchDoc(doc) {
   const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
-    for (const u of [`${base}/mact/-${doc}`, `${base}/acts/-${doc}`, `${base}/docs/-${doc}`]) {
+    for (const u of [`${base}/mact/-${doc}`, `${base}/acts/-${doc}`, `${base}/docs/-${doc}`, `${base}/ru/mact/-${doc}`, `${base}/ru/docs/-${doc}`, `${base}/docs/${doc}`, `${base}/ru/docs/${doc}`]) {
       try {
         const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(60000) });
         const html = await r.text();
