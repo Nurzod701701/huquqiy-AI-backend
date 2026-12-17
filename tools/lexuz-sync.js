@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 // VERIUS law base sync. Runs in GitHub Actions (lex.uz is reachable there).
-//   node tools/lexuz-sync.js [key ...]
+//   node tools/lexuz-sync.js [key ...]          Uzbek texts  -> data/laws/<key>.jsonl
+//   node tools/lexuz-sync.js --ru [key ...]     Russian texts -> data/laws/ru/<key>.jsonl
+//   (the Russian edition is a separate LexUZ document, linked from the Uzbek page)
 // For every law in law-registry.js: download the LexUZ page(s), split into
 // articles and write data/laws/<key>.jsonl — one article per line, in the
 // law's own order, so a pull request shows exactly which article changed.
@@ -18,6 +20,24 @@ const UA = { "user-agent": "Mozilla/5.0 (VERIUS legal-reference sync; +https://v
 // LexUZ editorial notes, classifier tags and amendment references are not the law.
 const SKIP = /^(LexUZ sharhi|Qarang:|Oldingi tahrirga qarang\.?|Qoʻshimcha maʼlumot uchun qarang|\[(OKOZ|TSZ|SPiT|SPT)\b|\d\.\d\d\.00\.00\.00 |\d+\.\d\d\.\d\d\.\d\d\.\d\d |Извините|\(.{0,400}(tahririda|bilan (toʻ|to‘|to')ldirilgan|kuchini yoʻqotgan|kuchini yo‘qotgan|chiqarilgan)\b.{0,300}\)$)/i;
 const keep = s => s && !SKIP.test(s) && !/Извините, отсутствует описание|^\d+\.\s*\d\d\.\d\d\.\d\d\.\d\d|^\d+\.(Odil sudlov|Iqtisodiyot|Ijtimoiy|Davlat va jamiyat|Fuqarolik qonunchiligi)\b.*\]?;?$/.test(s);
+
+const SKIP_RU = /^(Комментарий LexUZ|См\.|Смотрите|См\. предыдущую редакцию|Предыдущая редакция|Извините|\((Стать|Част|Пункт|Абзац|Наименование|Текст|Глав|Раздел|Параграф|Приложение).{0,400}(в редакции|дополнен|утратил|исключен|изменен|признан).{0,400}\)$)/i;
+const keepRu = s => keep(s) && !SKIP_RU.test(s);
+
+// The Russian edition's document id, from the language switch of the Uzbek page.
+async function ruDocId(doc) {
+  const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const html = await (await fetch(`${base}/docs/-${doc}`, { headers: UA, signal: AbortSignal.timeout(60000) })).text();
+      const m = /openUrl\('\/docs\/(\d+)'\)"\s+title="На русском"/.exec(html);
+      if (m) return m[1];
+      if (/CLAUSE_DEFAULT/.test(html)) return null;
+    } catch {}
+    await new Promise(r => setTimeout(r, 3000 * (attempt + 1)));
+  }
+  return null;
+}
 
 async function fetchDoc(doc) {
   const base = String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
@@ -44,7 +64,10 @@ const text = h => h
   .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
 
 // Ordered articles of one LexUZ page: [{n, id, title, chapter, body}]
-function parse(html, doc) {
+function parse(html, doc, lang = "uz") {
+  const HEAD = lang === "ru" ? /^Статья\s+(\d{1,4}(?:-\d{1,2})?)\.?\s*(.*)$/ : /^(\d{1,4}(?:-\d{1,2})?)-modda\.?\s*(.*)$/;
+  const FIRST = lang === "ru" ? /^Статья\s+\d{1,4}(?:-\d{1,2})?/ : /^\d{1,4}(?:-\d{1,2})?-modda/;
+  const ok = lang === "ru" ? keepRu : keep;
   const docTitle = (/<title>([\s\S]*?)<\/title>/.exec(html) || [])[1] || "";
   const blocks = [];
   const re = /<div class="(CLAUSE_DEFAULT|TEXT_HEADER_DEFAULT)"><div name="-?\d+" id="(-?\d+)">([\s\S]{0,600}?)<\/div>/g;
@@ -55,19 +78,21 @@ function parse(html, doc) {
   const clauses = blocks.filter(b => b.kind === "CLAUSE_DEFAULT");
   for (const b of blocks) {
     if (b.kind === "TEXT_HEADER_DEFAULT") { chapter = b.head.slice(0, 200); continue; }
-    const nm = /^(\d{1,4}(?:-\d{1,2})?)-modda\.?\s*(.*)$/.exec(b.head);
+    const nm = HEAD.exec(b.head);
     if (!nm || seen.has(nm[1])) continue;
     seen.add(nm[1]);
     const next = clauses.find(c => c.at > b.at);
     const raw = html.slice(b.at, next ? next.at : b.at + 60000);
-    const body = text(raw).split("\n").map(s => s.replace(/\s+/g, " ").trim()).filter(keep);
-    if (body.length && /^\d{1,4}(?:-\d{1,2})?-modda/.test(body[0])) body.shift();
+    const body = text(raw).split("\n").map(s => s.replace(/\s+/g, " ").trim()).filter(ok);
+    if (body.length && FIRST.test(body[0])) body.shift();
     out.push({ n: nm[1], id: b.id, doc, title: nm[2].slice(0, 300), chapter, body: body.join("\n").slice(0, 60000) });
   }
   return { docTitle: docTitle.replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(), articles: out };
 }
 
-async function main(keys) {
+async function main(args) {
+  const ru = args.includes("--ru"), keys = args.filter(a => a !== "--ru");
+  const DIR = ru ? path.join(ROOT, "data", "laws", "ru") : path.join(ROOT, "data", "laws");
   fs.mkdirSync(DIR, { recursive: true });
   const indexFile = path.join(DIR, "index.json");
   const index = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, "utf8")) : {};
@@ -77,13 +102,20 @@ async function main(keys) {
     try {
       const parts = [];
       let title = "";
-      for (const doc of law.docs) { const p = parse(await fetchDoc(doc), doc); parts.push(...p.articles); title = title || p.docTitle; }
+      const docs = [];
+      for (const doc of law.docs) {
+        if (!ru) { docs.push(doc); continue; }
+        const id = (index[law.key] && index[law.key].from && index[law.key].from[doc]) || await ruDocId(doc);
+        if (!id) throw new Error("no Russian edition of " + doc);
+        docs.push(id);
+      }
+      for (const doc of docs) { const p = parse(await fetchDoc(doc), doc, ru ? "ru" : "uz"); parts.push(...p.articles); title = title || p.docTitle; }
       if (parts.length < 3) throw new Error("only " + parts.length + " articles parsed");
       const lines = parts.map(a => JSON.stringify(a)).join("\n") + "\n";
       const hash = crypto.createHash("sha256").update(lines).digest("hex").slice(0, 16);
       const prev = index[law.key];
       if (!prev || prev.hash !== hash) fs.writeFileSync(path.join(DIR, law.key + ".jsonl"), lines);
-      index[law.key] = { title, docs: law.docs, articles: parts.length, chars: lines.length, hash, synced: prev && prev.hash === hash ? prev.synced : new Date().toISOString().slice(0, 10), checked: new Date().toISOString().slice(0, 10) };
+      index[law.key] = { title, docs, ...(ru ? { from: Object.fromEntries(law.docs.map((d, i) => [d, docs[i]])) } : {}), articles: parts.length, chars: lines.length, hash, synced: prev && prev.hash === hash ? prev.synced : new Date().toISOString().slice(0, 10), checked: new Date().toISOString().slice(0, 10) };
       console.log(`${law.key}: ${parts.length} articles, ${(lines.length / 1024).toFixed(0)} KB${prev && prev.hash !== hash ? " — CHANGED" : !prev ? " — new" : ""} | ${title}`);
     } catch (e) { failed++; console.log(`${law.key}: FAILED ${e.message}`); }
     await new Promise(r => setTimeout(r, 1500));
@@ -93,4 +125,4 @@ async function main(keys) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e); process.exit(1); });
-module.exports = { parse, keep };
+module.exports = { parse, keep, keepRu };

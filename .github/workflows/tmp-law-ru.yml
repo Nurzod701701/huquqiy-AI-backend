@@ -2,12 +2,19 @@ name: tmp-law-ru
 on:
   push:
     branches: [feat/law-ru]
-    paths: [".github/workflows/tmp-law-ru.yml", "tools/tmp-ru-probe.js"]
+    paths: [".github/workflows/tmp-law-ru.yml"]
+permissions:
+  contents: write
 jobs:
-  probe:
+  sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: node tools/tmp-ru-probe.js
+      - run: node tools/lexuz-sync.js --ru
+      - run: |
+          git config user.name "verius-bot"; git config user.email "bot@verius.uz"
+          git add data/laws/ru
+          git commit -m "LexUZ law base: Russian texts" && git push || echo "nothing to commit"
