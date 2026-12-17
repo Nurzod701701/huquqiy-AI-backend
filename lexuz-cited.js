@@ -41,6 +41,11 @@ function citedArticles() {
   for (const d of Object.values(require("./everyday-docs").DOCS)) for (const [law, n] of d.law) add(law, n, "Kundalik hujjatlar");
   for (const n of ["107", "108", "134", "135", "139", "140", "327", "600", "603", "605", "607", "612", "615", "732", "733", "734", "735", "736"]) add("fuqarolik", n, "Kundalik hujjatlar");
   add("mehnat", "160", "Kundalik hujjatlar");
+  // 📩 incoming documents: facts per type, grounds for the citizen’s story
+  { const inc = require("./incoming-docs");
+    for (const t of inc.TYPES) for (const f of inc.plan(inc.clean({ type: t }), "uz").facts) add(f.ref[0], f.ref[1], "Menga hujjat keldi");
+    for (const g of Object.values(inc.ADM_GROUNDS)) for (const r of [g.ref, g.also].filter(Boolean)) add(r[0], r[1], "Menga hujjat keldi");
+    add("fpk", "285", "Menga hujjat keldi"); }
   // 🆘 detention timeline (website /sos and the Telegram bot)
   for (const m of require("./detention-sos").MILESTONES) for (const n of m.law.replace(/^JPK\s*/, "").split(/\s*,\s*/)) add("jpk", n, "Yaqinim ushlandi (SOS)");
   for (const n of ["51", "52", "241", "358", "217", "224", "225", "230"]) add("jpk", n, "Yaqinim ushlandi (SOS)");
