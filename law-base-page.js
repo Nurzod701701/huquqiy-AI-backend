@@ -34,7 +34,7 @@ function highlight(text, q) {
 function results(lang, q, law) {
   const r = lb.search(q, { limit: 20, laws: law ? [law] : undefined }).filter(x => x.score >= 3);
   if (!r.length) return '<p class="note">' + L(lang, "Hech narsa topilmadi. Boshqa so‘zlar bilan qidirib ko‘ring (o‘zbek tilida, lotin yozuvida).", "Ничего не найдено. Попробуйте другие слова (тексты законов — на узбекском).", "Nothing found. Try other words (the texts are in Uzbek).") + "</p>";
-  return r.map(x => '<a class="res" href="/qonunlar/' + x.law + "/" + encodeURIComponent(x.n) + "?lang=" + lang + "&amp;q=" + encodeURIComponent(q) + '"><span class="law">' + esc(lb.label(x, lang)) + " · " + esc(lb.lawName(x.law, lang)) + "</span><br><b>" + esc(x.title) + "</b><p>" + highlight(x.snippet, q) + "</p></a>").join("");
+  return r.map(x => '<a class="res" href="/qonunlar/' + x.law + "/" + encodeURIComponent(x.n) + "?lang=" + lang + (x.lang === "ru" && lang !== "ru" ? "&amp;t=ru" : "") + "&amp;q=" + encodeURIComponent(q) + '"><span class="law">' + esc(lb.label(x, lang)) + " · " + esc(lb.lawName(x.law, lang)) + "</span><br><b>" + esc(x.title) + "</b><p>" + highlight(x.snippet, q) + "</p></a>").join("");
 }
 
 function indexPage(lang, q) {
@@ -55,8 +55,19 @@ function indexPage(lang, q) {
   return shell(lang, q ? q + " — " + title : title, lead, body, "/qonunlar");
 }
 
-function lawPage(lang, key, q) {
-  const l = BY_KEY[key], arts = lb.lawArticles(key);
+// Article heading in the text's own language: "99-modda." / "Статья 99."
+const head = (n, a) => a && a.lang === "ru" ? "Статья " + n + "." : n + "-modda.";
+// Text language: Russian pages show the Russian edition when we have it; ?t=uz|ru switches.
+const textLang = (lang, t) => t === "uz" || t === "ru" ? t : lang === "ru" ? "ru" : "uz";
+function switcher(lang, key, n, a, tl) {
+  const has = lb.laws().find(x => x.key === key);
+  if (!has || !has.ru) return "";
+  const other = tl === "ru" ? "uz" : "ru";
+  return ' · <a href="/qonunlar/' + key + (n ? "/" + encodeURIComponent(n) : "") + "?lang=" + lang + "&amp;t=" + other + '">' + (other === "ru" ? "Русский текст" : "O‘zbekcha matn") + "</a>";
+}
+
+function lawPage(lang, key, q, tl = textLang(lang)) {
+  const l = BY_KEY[key], arts = lb.lawArticles(key, tl);
   if (!l || !arts.length) return null;
   const meta = lb.laws().find(x => x.key === key).meta;
   const name = l.name[lang] || l.name.uz;
@@ -64,7 +75,7 @@ function lawPage(lang, key, q) {
   const flush = () => { if (buf.length) toc += "<details" + (toc ? "" : " open") + "><summary>" + esc(cur || L(lang, "Moddalar", "Статьи", "Articles")) + " <span class=\"meta\">(" + buf.length + ")</span></summary>" + buf.join("") + "</details>"; buf = []; };
   for (const a of arts) {
     if (a.chapter !== cur) { flush(); cur = a.chapter; }
-    buf.push('<a href="/qonunlar/' + key + "/" + encodeURIComponent(a.n) + "?lang=" + lang + '">' + esc(a.n) + "-modda. " + esc(a.title) + "</a>");
+    buf.push('<a href="/qonunlar/' + key + "/" + encodeURIComponent(a.n) + "?lang=" + lang + (tl !== textLang(lang) ? "&amp;t=" + tl : "") + '">' + esc(head(a.n, a)) + " " + esc(a.title) + "</a>");
   }
   flush();
   const body = '<p class="meta"><a href="/qonunlar?lang=' + lang + '">← ' + L(lang, "Barcha qonunlar", "Все законы", "All laws") + "</a></p><h1>" + esc(name) + '</h1><p class="meta">' + esc(meta.title || "") + "<br>" + arts.length + " " + L(lang, "ta modda", "статей", "articles") +
@@ -73,20 +84,21 @@ function lawPage(lang, key, q) {
   return shell(lang, name, name + " — " + L(lang, "moddalar matni, LexUZ havolalari", "тексты статей и ссылки LexUZ", "article texts and LexUZ links"), body, "/qonunlar/" + key);
 }
 
-function articlePage(lang, key, n, q) {
-  const a = lb.article(key, n), l = BY_KEY[key];
+function articlePage(lang, key, n, q, tl = textLang(lang)) {
+  const a = lb.article(key, n, tl), l = BY_KEY[key];
   if (!a || !l) return null;
-  const arts = lb.lawArticles(key), i = arts.findIndex(x => x.n === a.n);
+  const arts = lb.lawArticles(key, tl), i = arts.findIndex(x => x.n === a.n);
+  const tq = tl !== textLang(lang) ? "&amp;t=" + tl : "";
   const prev = arts[i - 1], next = arts[i + 1];
   const name = l.name[lang] || l.name.uz;
   const paras = a.body.split("\n").map(p => "<p>" + (q ? highlight(p, q) : esc(p)) + "</p>").join("");
   const ask = encodeURIComponent(L(lang, `${l.short} ${a.n}-modda (${a.title}) — buni oddiy tilda tushuntiring va qanday holatda qo‘llanadi?`, `${l.short} статья ${a.n} (${a.title}) — объясните простыми словами, когда она применяется?`, `${l.short} art. ${a.n} (${a.title}) — explain in plain words and when it applies.`));
-  const body = '<p class="meta"><a href="/qonunlar/' + key + "?lang=" + lang + '">← ' + esc(name) + "</a>" + (a.chapter ? " · " + esc(a.chapter) : "") + "</p><h1>" + esc(a.n) + "-modda. " + esc(a.title) + "</h1>" +
+  const body = '<p class="meta"><a href="/qonunlar/' + key + "?lang=" + lang + '">← ' + esc(name) + "</a>" + (a.chapter ? " · " + esc(a.chapter) : "") + switcher(lang, key, a.n, a, tl) + "</p><h1>" + esc(head(a.n, a)) + " " + esc(a.title) + "</h1>" +
     '<div class="art">' + paras + "</div>" +
-    '<div class="actions"><a class="btn primary" href="' + esc(lb.url(a)) + '" target="_blank" rel="noopener">LexUZ’da ochish ↗</a><a class="btn ghost" href="/ai?lang=' + lang + "&amp;q=" + ask + '">🤖 ' + L(lang, "AI tushuntirsin", "Объяснить с AI", "Explain with AI") + "</a></div>" +
+    '<div class="actions"><a class="btn primary" href="' + esc(lb.url(a)) + '" target="_blank" rel="noopener">' + L(lang, "LexUZ’da ochish", "Открыть на LexUZ", "Open on LexUZ") + ' ↗</a><a class="btn ghost" href="/ai?lang=' + lang + "&amp;q=" + ask + '">🤖 ' + L(lang, "AI tushuntirsin", "Объяснить с AI", "Explain with AI") + "</a></div>" +
     '<p class="meta">' + L(lang, "Matn LexUZ’dagi rasmiy matndan olingan; muharrir izohlari olib tashlangan. Muhim qarordan oldin LexUZ’dagi amaldagi tahrirni tekshiring.", "Текст взят с официального LexUZ без редакционных примечаний. Перед важным решением проверьте действующую редакцию на LexUZ.", "Text from the official LexUZ page without editorial notes. Check the current version on LexUZ before important decisions.") + "</p>" +
-    '<div class="nav">' + (prev ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(prev.n) + "?lang=" + lang + '">← ' + esc(prev.n) + "-modda</a>" : "<span></span>") + (next ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(next.n) + "?lang=" + lang + '">' + esc(next.n) + "-modda →</a>" : "") + "</div>";
-  return shell(lang, `${l.short} ${a.n}-modda. ${a.title}`, (a.body.split("\n")[0] || "").slice(0, 160), body, "/qonunlar/" + key + "/" + encodeURIComponent(a.n));
+    '<div class="nav">' + (prev ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(prev.n) + "?lang=" + lang + tq + '">← ' + esc(head(prev.n, prev)).replace(/\.$/, "") + "</a>" : "<span></span>") + (next ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(next.n) + "?lang=" + lang + tq + '">' + esc(head(next.n, next)).replace(/\.$/, "") + " →</a>" : "") + "</div>";
+  return shell(lang, `${l.short} ${head(a.n, a)} ${a.title}`, (a.body.split("\n")[0] || "").slice(0, 160), body, "/qonunlar/" + key + "/" + encodeURIComponent(a.n));
 }
 
 async function handle(req, res, pathname, lang, url) {
@@ -94,8 +106,9 @@ async function handle(req, res, pathname, lang, url) {
   const m = /^\/qonunlar(?:\/([a-z_]+)(?:\/(\d{1,4}(?:-\d{1,2})?))?)?\/?$/.exec(pathname);
   if (!m) return false;
   const q = String(url.searchParams.get("q") || "").slice(0, 200).trim();
+  const tl = textLang(lang, url.searchParams.get("t"));
   let html;
-  try { html = m[2] ? articlePage(lang, m[1], m[2], q) : m[1] ? lawPage(lang, m[1], q) : indexPage(lang, q); }
+  try { html = m[2] ? articlePage(lang, m[1], m[2], q, tl) : m[1] ? lawPage(lang, m[1], q, tl) : indexPage(lang, q); }
   catch (e) { console.error("LAW_BASE_PAGE", e && e.message); html = null; }
   if (!html) return false;
   require("./admin-metrics").bump(m[2] ? "laws:article" : m[1] ? "laws:law" : q ? "laws:search" : "laws:index");

@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/lexuz-sync.js ${{ github.event.inputs.laws }}
+      - run: node tools/lexuz-sync.js --ru ${{ github.event.inputs.laws }}
       - name: Commit changes
         env:
           GH_TOKEN: ${{ github.token }}

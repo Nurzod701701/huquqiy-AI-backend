@@ -21,7 +21,10 @@ function norm(s) {
 const STOP = new Set(("va bilan uchun yoki bu shu ham esa agar qanday nima men mening meni menga siz sizning biz ular u uning o bir ikki uch " +
   "edi emas bor yoq yo kerak mumkin bolsa boladi qilish qiladi qilib qilin etib etiladi tomonidan boyicha togrisida haqida " +
   "ushbu modda moddasi moddasining kodeks kodeksi kodeksining qonun qonuni qonunining respublikasi respublikasining ozbekiston " +
-  "qism qismi band bandi bob holda holatda hollarda tartibda shaxs shaxslar").split(" "));
+  "qism qismi band bandi bob holda holatda hollarda tartibda shaxs shaxslar " +
+  // Russian (after transliteration)
+  "dlya ili pri ego ee eto kak chto ot iz na po ne kotorie kotorih kotoriy takje toje esli libo mojet doljen statya statyi state statey " +
+  "kodeks kodeksa kodeksom zakon zakona zakonom respubliki respublika uzbekistan chast chasti punkt punkta glava glavi litso litsa sluchae").split(" "));
 const stem = t => (t.length > 6 ? t.slice(0, 6) : t);
 function tokens(s) {
   const out = [];
@@ -32,7 +35,8 @@ function tokens(s) {
 function load() {
   if (state) return state;
   const index = fs.existsSync(path.join(DIR, "index.json")) ? JSON.parse(fs.readFileSync(path.join(DIR, "index.json"), "utf8")) : {};
-  const arts = [], byLaw = {};
+  const arts = [], byLaw = {}, ruByLaw = {};
+  const ruIndex = fs.existsSync(path.join(DIR, "ru", "index.json")) ? JSON.parse(fs.readFileSync(path.join(DIR, "ru", "index.json"), "utf8")) : {};
   for (const law of LAWS) {
     const f = path.join(DIR, law.key + ".jsonl");
     if (!fs.existsSync(f)) continue;
@@ -42,6 +46,18 @@ function load() {
       const a = JSON.parse(line);
       a.law = law.key;
       byLaw[law.key].set(a.n, arts.length);
+      arts.push(a);
+    }
+    // Russian edition (searchable, shown on Russian pages); the Uzbek text stays the primary one
+    const fr = path.join(DIR, "ru", law.key + ".jsonl");
+    if (!fs.existsSync(fr)) continue;
+    ruByLaw[law.key] = new Map();
+    for (const line of fs.readFileSync(fr, "utf8").split("\n")) {
+      if (!line) continue;
+      const a = JSON.parse(line);
+      if (!byLaw[law.key].has(a.n)) continue;
+      a.law = law.key; a.lang = "ru";
+      ruByLaw[law.key].set(a.n, arts.length);
       arts.push(a);
     }
   }
@@ -57,11 +73,11 @@ function load() {
     for (const [t, w] of tf) { let p = post.get(t); if (!p) post.set(t, (p = [])); p.push(i, w); }
   });
   const avg = len.reduce((x, y) => x + y, 0) / Math.max(1, arts.length);
-  state = { arts, byLaw, post, len, avg, index };
+  state = { arts, byLaw, ruByLaw, post, len, avg, index, ruIndex };
   return state;
 }
 
-function url(a) { return `https://lex.uz/docs/-${a.doc}#${a.id}`; }
+function url(a) { return a.lang === "ru" ? `https://lex.uz/ru/docs/${a.doc}#${a.id}` : `https://lex.uz/docs/-${a.doc}#${a.id}`; }
 function lawName(key, lang = "uz") { const l = BY_KEY[key]; return l ? (l.name[lang] || l.name.uz) : key; }
 function label(a, lang = "uz") {
   const l = BY_KEY[a.law];
@@ -69,12 +85,12 @@ function label(a, lang = "uz") {
   return (l ? l.short : a.law) + " " + art;
 }
 
-function article(law, n) {
-  const s = load(), m = s.byLaw[law];
+function article(law, n, lang) {
+  const s = load(), m = (lang === "ru" && s.ruByLaw[law] && s.ruByLaw[law].has(String(n))) ? s.ruByLaw[law] : s.byLaw[law];
   const i = m && m.get(String(n));
   return i === undefined || i === null ? null : s.arts[i];
 }
-function articleUrl(law, n) { const a = article(law, n); return a ? url(a) : null; }
+function articleUrl(law, n, lang) { const a = article(law, n, lang); return a ? url(a) : null; }
 
 // "FK 386-modda", "Mehnat kodeksi 161-moddasi", "JK 168" -> exact articles
 function directRefs(q) {
@@ -162,7 +178,7 @@ function view(a, qt, score) {
   const paras = a.body.split("\n");
   let best = paras[0] || "", bestScore = -1;
   for (const p of paras) { const pt = new Set(tokens(p)); const sc = qt.filter(t => pt.has(t)).length; if (sc > bestScore) { bestScore = sc; best = p; } }
-  return { law: a.law, n: a.n, title: a.title, chapter: a.chapter, url: url(a), snippet: best.slice(0, 400), score: Math.round(score * 100) / 100 };
+  return { law: a.law, n: a.n, lang: a.lang || "uz", title: a.title, chapter: a.chapter, url: url(a), snippet: best.slice(0, 400), score: Math.round(score * 100) / 100 };
 }
 
 // Evidence block for the AI prompt: the most relevant articles, full text (trimmed).
@@ -170,18 +186,20 @@ function evidence(q, opts = {}) {
   const found = search(q, { limit: opts.limit || 5 }).filter(r => r.score >= (opts.minScore || 4));
   if (!found.length) return null;
   return found.map(r => {
-    const a = article(r.law, r.n);
-    return `${lawName(r.law)} — ${r.n}-modda. ${a.title}\nManba: ${r.url}\n${a.body.slice(0, opts.chars || 1800)}`;
+    const a = article(r.law, r.n, r.lang);
+    return `${lawName(r.law, r.lang)} — ${r.lang === "ru" ? "статья " + r.n : r.n + "-modda"}. ${a.title}\nManba: ${r.url}\n${a.body.slice(0, opts.chars || 1800)}`;
   }).join("\n\n---\n\n");
 }
 
 function laws() {
   const s = load();
-  return LAWS.filter(l => s.byLaw[l.key]).map(l => ({ key: l.key, short: l.short, name: l.name, group: l.group, docs: l.docs, articles: s.byLaw[l.key].size, meta: s.index[l.key] || {} }));
+  return LAWS.filter(l => s.byLaw[l.key]).map(l => ({ key: l.key, short: l.short, name: l.name, group: l.group, docs: l.docs, articles: s.byLaw[l.key].size, meta: s.index[l.key] || {}, ru: s.ruByLaw[l.key] ? { articles: s.ruByLaw[l.key].size, meta: s.ruIndex[l.key] || {} } : null }));
 }
-function lawArticles(key) {
+function lawArticles(key, lang) {
   const s = load(), m = s.byLaw[key];
-  return m ? [...m.values()].map(i => s.arts[i]) : [];
+  if (!m) return [];
+  const ru = lang === "ru" && s.ruByLaw[key];
+  return [...m.keys()].map(n => s.arts[ru && ru.has(n) ? ru.get(n) : m.get(n)]);
 }
 // Our own article page (full text + LexUZ link + AI button), when the article is in the base.
 function pageUrl(key, n, lang) {

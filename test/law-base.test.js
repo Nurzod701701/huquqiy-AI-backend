@@ -43,6 +43,35 @@ test("search finds the right articles (Latin/Cyrillic, apostrophes, article numb
   assert.equal(lb.evidence("qwertyzxcv"), null);
 });
 
+test("Russian editions: same articles, searchable in Russian, notes removed", () => {
+  for (const l of lb.laws()) {
+    assert.ok(l.ru && l.ru.articles >= l.articles * 0.9, l.key + " has a Russian edition");
+    for (const a of lb.lawArticles(l.key, "ru").filter(x => x.lang === "ru").slice(0, 400)) {
+      assert.match(a.id, /^\d+$/, l.key + " " + a.n);
+      assert.doesNotMatch(a.body, /Неофициальный перевод|Предложения по документу|Комментарий LexUZ/, l.key + " " + a.n);
+    }
+  }
+  const a = lb.article("oila", "99", "ru");
+  assert.equal(a.lang, "ru");
+  assert.match(a.title, /Размер алиментов/);
+  assert.equal(lb.article("oila", "99").lang, undefined, "Uzbek stays the default text");
+  assert.match(lb.articleUrl("oila", "99", "ru"), /^https:\/\/lex\.uz\/ru\/docs\/104723#\d+$/);
+  const top = q => lb.search(q, { limit: 3 }).map(r => r.law + ":" + r.n);
+  assert.ok(top("размер алиментов на ребенка").includes("oila:99"));
+  assert.ok(top("мошенничество").includes("jinoyat:168"));
+  assert.ok(top("отмена судебного приказа").includes("fpk:181"));
+  assert.match(lb.evidence("размер алиментов на одного ребенка"), /статья 99/);
+});
+
+test("sync parser: newer LexUZ markup (Russian editions)", () => {
+  const { parse } = require("../tools/lexuz-sync");
+  const bar = '<div class="lx_elem2"><div class="lx_elem3"><span onclick="lx_sf(1)"><img src="/img/cmt.svg" />Предложения по документу</span></div></div>';
+  const html = '<title>Семейный кодекс</title><div class="TEXT_HEADER_DEFAULT lx_elem" onmousemove="lx_mo(event,1)">' + bar + '<div name="1" id="1">Глава 1. Основные положения</div></div>' +
+    '<div class="CLAUSE_DEFAULT lx_elem" onmousemove="lx_mo(event,2)">' + bar + '<div name="2" id="2">Статья 1. Задачи</div></div><div class="ACT_TEXT lx_elem" onmousemove="lx_mo(event,3)">' + bar + '<div name="3" id="3">Текст.</div></div>' +
+    '<div class="CHANGES_ORIGINS lx_elem">' + bar + '<div name="4" id="4">(часть первая статьи 1 в редакции Закона от 2021 года)</div></div><div class="ACT_TEXT lx_elem">' + bar + '<div name="5" id="5">Неофициальный перевод. Статья 1 в редакции Закона. См. официальный текст.</div></div>';
+  assert.deepEqual(parse(html, "104723", "ru").articles.map(a => [a.n, a.id, a.title, a.chapter, a.body]), [["1", "2", "Задачи", "Глава 1. Основные положения", "Текст."]]);
+});
+
 test("sync parser: ordered articles, chapters, notes removed", () => {
   const { parse } = require("../tools/lexuz-sync");
   const html = '<title>&nbsp;01.01.2020.&nbsp;Test kodeksi</title>' +
@@ -69,9 +98,17 @@ test("/qonunlar pages: index, search, law contents, article with LexUZ link", { 
     assert.match(law, /Oila kodeksi/);
     assert.match(law, /href="\/qonunlar\/oila\/99\?lang=uz">99-modda\./);
     const art = await (await fetch(host + "/qonunlar/fuqarolik/386?lang=ru")).text();
-    assert.match(art, /386-modda\. Oldi-sotdi shartnomasi/);
-    assert.match(art, /href="https:\/\/lex\.uz\/docs\/-\d+#-\d+"/);
+    assert.match(art, /Статья 386\. Договор купли-продажи/);
+    assert.doesNotMatch(art, /СПиТ/);
+    assert.match(art, /href="https:\/\/lex\.uz\/ru\/docs\/\d+#\d+"/);
     assert.match(art, /href="\/qonunlar\/fuqarolik\/387\?lang=ru"/);
+    const ru = await (await fetch(host + "/qonunlar/oila/99?lang=ru")).text();
+    assert.match(ru, /Статья 99\. Размер алиментов/);
+    assert.match(ru, /href="\/qonunlar\/oila\/99\?lang=ru&amp;t=uz">O‘zbekcha matn/);
+    assert.match(ru, /href="https:\/\/lex\.uz\/ru\/docs\/104723#\d+"/);
+    assert.match(await (await fetch(host + "/qonunlar/oila/99?lang=ru&t=uz")).text(), /99-modda\./);
+    assert.match(await (await fetch(host + "/qonunlar/oila/99?lang=uz")).text(), /href="\/qonunlar\/oila\/99\?lang=uz&amp;t=ru">Русский текст/);
+    assert.match(await (await fetch(host + "/qonunlar/oila?lang=ru")).text(), /Статья 99\. Размер алиментов/);
     assert.equal((await fetch(host + "/qonunlar/fuqarolik/99999?lang=uz")).status, 404);
     assert.equal((await fetch(host + "/qonunlar/nope?lang=uz")).status, 404);
     assert.match(await (await fetch(host + "/sitemap.xml")).text(), /\/qonunlar\/mehnat\?lang=uz/);

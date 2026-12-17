@@ -18,7 +18,7 @@ const T = {
     article: "modda", synced: d => `LexUZ matni, ${d} holatiga`
   },
   ru: {
-    start: "📖 <b>База законов</b>\n\n27 основных кодексов и законов, официальный текст LexUZ (на узбекском).\n\nНапишите:\n• номер статьи — <code>ГК 386</code>, <code>УК 168</code>, <code>ТК 161</code>\n• или тему — <code>алименты размер</code>, <code>увольнение</code>",
+    start: "📖 <b>База законов</b>\n\n27 основных кодексов и законов, официальный текст LexUZ.\n\nНапишите:\n• номер статьи — <code>ГК 386</code>, <code>УК 168</code>, <code>ТК 161</code>\n• или тему — <code>алименты размер</code>, <code>увольнение</code>",
     found: "🔎 Найденные статьи:",
     none: "Ничего не найдено. Попробуйте иначе: например <code>ГК 386</code> или <code>договор аренды</code>.",
     more: "…\n\n(Продолжение на сайте)",
@@ -27,7 +27,7 @@ const T = {
     article: "статья", synced: d => `Текст LexUZ на ${d}`
   },
   en: {
-    start: "📖 <b>Law base</b>\n\n27 main codes and laws, official LexUZ text (in Uzbek).\n\nType:\n• an article number — <code>FK 386</code>, <code>JK 168</code>\n• or a topic — <code>alimony amount</code>, <code>dismissal</code>",
+    start: "📖 <b>Law base</b>\n\n27 main codes and laws, official LexUZ text (Uzbek; Russian where available).\n\nType:\n• an article number — <code>FK 386</code>, <code>JK 168</code>\n• or a topic — <code>alimony amount</code>, <code>dismissal</code>",
     found: "🔎 Articles found:",
     none: "Nothing found. Try another wording, e.g. <code>FK 386</code>.",
     more: "…\n\n(Continued on the website)",
@@ -48,18 +48,18 @@ function start(chatId, s, send) {
 }
 
 function articleMessage(key, n, lang) {
-  const a = lb.article(key, n);
+  const a = lb.article(key, n, lang);
   if (!a) return null;
   const t = tr(lang), law = lb.laws().find(l => l.key === key);
   let body = a.body || "";
   if (body.length > MAX_BODY) body = body.slice(0, body.lastIndexOf("\n", MAX_BODY) > 1500 ? body.lastIndexOf("\n", MAX_BODY) : MAX_BODY) + t.more;
-  const text = `📖 <b>${esc(law.name[lang] || law.name.uz)}</b>\n<b>${esc(n)}-modda. ${esc(a.title)}</b>\n` +
-    (a.chapter ? `<i>${esc(a.chapter)}</i>\n` : "") + `\n${esc(body)}\n\n<i>${esc(t.synced((law.meta && law.meta.synced) || ""))}</i>`;
-  const list = lb.lawArticles(key), i = list.findIndex(x => x.n === a.n);
+  const text = `📖 <b>${esc(law.name[lang] || law.name.uz)}</b>\n<b>${a.lang === "ru" ? "Статья " + esc(a.n) : esc(a.n) + "-modda"}. ${esc(a.title)}</b>\n` +
+    (a.chapter ? `<i>${esc(a.chapter)}</i>\n` : "") + `\n${esc(body)}\n\n<i>${esc(t.synced(((a.lang === "ru" && law.ru ? law.ru.meta : law.meta) || {}).synced || ""))}</i>`;
+  const list = lb.lawArticles(key, lang), i = list.findIndex(x => x.n === a.n);
   const nav = [];
   if (i > 0) nav.push({ text: t.prev + " " + list[i - 1].n, callback_data: `lw:a:${key}:${list[i - 1].n}` });
   if (i >= 0 && i < list.length - 1) nav.push({ text: list[i + 1].n + " " + t.next, callback_data: `lw:a:${key}:${list[i + 1].n}` });
-  const kb = [[{ text: t.ai, callback_data: `lw:x:${key}:${a.n}` }], [{ text: t.lexuz, url: lb.articleUrl(key, a.n) }, { text: t.site, url: siteLink(key, a.n, lang) }]];
+  const kb = [[{ text: t.ai, callback_data: `lw:x:${key}:${a.n}` }], [{ text: t.lexuz, url: lb.articleUrl(key, a.n, lang) }, { text: t.site, url: siteLink(key, a.n, lang) }]];
   if (nav.length) kb.push(nav);
   kb.push([{ text: t.again, callback_data: "lw:s" }]);
   return { text, reply_markup: { inline_keyboard: kb } };
