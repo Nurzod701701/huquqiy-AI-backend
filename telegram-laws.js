@@ -6,10 +6,11 @@ const metrics = require("./admin-metrics");
 const PUBLIC_URL = () => String(process.env.PUBLIC_BASE_URL || "https://verius.uz").replace(/\/+$/, "");
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const MAX_BODY = 3000;
+const N = require("./law-registry").LAWS.length;
 
 const T = {
   uz: {
-    start: "📖 <b>Qonunlar bazasi</b>\n\n27 ta asosiy kodeks va qonun, LexUZ rasmiy matni.\n\nYozing:\n• modda raqami — <code>FK 386</code>, <code>JK 168</code>, <code>Mehnat kodeksi 161</code>\n• yoki mavzu — <code>aliment miqdori</code>, <code>ishdan bo‘shatish</code>",
+    start: `📖 <b>Qonunlar bazasi</b>\n\n${N} ta asosiy kodeks va qonun, LexUZ rasmiy matni (o‘zbek va rus tilida).\n\nYozing:\n• modda raqami — <code>FK 386</code>, <code>JK 168</code>, <code>Mehnat kodeksi 161</code>\n• yoki mavzu — <code>aliment miqdori</code>, <code>ishdan bo‘shatish</code>`,
     found: "🔎 Topilgan moddalar:",
     none: "Hech narsa topilmadi. Boshqacha yozib ko‘ring: masalan <code>FK 386</code> yoki <code>ijara shartnomasi</code>.",
     more: "…\n\n(Davomi saytda)",
@@ -18,7 +19,7 @@ const T = {
     article: "modda", synced: d => `LexUZ matni, ${d} holatiga`
   },
   ru: {
-    start: "📖 <b>База законов</b>\n\n27 основных кодексов и законов, официальный текст LexUZ.\n\nНапишите:\n• номер статьи — <code>ГК 386</code>, <code>УК 168</code>, <code>ТК 161</code>\n• или тему — <code>алименты размер</code>, <code>увольнение</code>",
+    start: `📖 <b>База законов</b>\n\n${N} основных кодексов и законов, официальный текст LexUZ (на узбекском и русском).\n\nНапишите:\n• номер статьи — <code>ГК 386</code>, <code>УК 168</code>, <code>ТК 161</code>\n• или тему — <code>алименты размер</code>, <code>увольнение</code>`,
     found: "🔎 Найденные статьи:",
     none: "Ничего не найдено. Попробуйте иначе: например <code>ГК 386</code> или <code>договор аренды</code>.",
     more: "…\n\n(Продолжение на сайте)",
@@ -27,7 +28,7 @@ const T = {
     article: "статья", synced: d => `Текст LexUZ на ${d}`
   },
   en: {
-    start: "📖 <b>Law base</b>\n\n27 main codes and laws, official LexUZ text (Uzbek; Russian where available).\n\nType:\n• an article number — <code>FK 386</code>, <code>JK 168</code>\n• or a topic — <code>alimony amount</code>, <code>dismissal</code>",
+    start: `📖 <b>Law base</b>\n\n${N} main codes and laws, official LexUZ text (Uzbek and Russian).\n\nType:\n• an article number — <code>FK 386</code>, <code>JK 168</code>\n• or a topic — <code>alimony amount</code>, <code>dismissal</code>`,
     found: "🔎 Articles found:",
     none: "Nothing found. Try another wording, e.g. <code>FK 386</code>.",
     more: "…\n\n(Continued on the website)",

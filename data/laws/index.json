@@ -10,6 +10,17 @@
   "synced": "2026-12-17",
   "checked": "2026-12-17"
  },
+ "bandlik": {
+  "title": "O‘RQ-642-сон 20.10.2020. Aholi bandligi toʻgʻrisida",
+  "docs": [
+   "5055690"
+  ],
+  "articles": 122,
+  "chars": 241392,
+  "hash": "7058bd965d13ee98",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
+ },
  "bojxona": {
   "title": "20.01.2016. Oʻzbekiston Respublikasining Bojxona kodeksi",
   "docs": [
@@ -54,6 +65,17 @@
   "hash": "7a0fdd00b8239750",
   "synced": "2026-12-17",
   "checked": "2026-12-17"
+ },
+ "fuqarolik_maqomi": {
+  "title": "O‘RQ-610-сон 13.03.2020. Oʻzbekiston Respublikasining fuqaroligi toʻgʻrisida",
+  "docs": [
+   "4761984"
+  ],
+  "articles": 58,
+  "chars": 66759,
+  "hash": "25dfec79d563e1f4",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
  },
  "ijro": {
   "title": "258-II-сон 29.08.2001. Sud hujjatlari va boshqa organlar hujjatlarini ijro etish toʻgʻrisida",
@@ -187,6 +209,17 @@
   "synced": "2026-12-17",
   "checked": "2026-12-17"
  },
+ "nogironlik": {
+  "title": "O‘RQ-641-сон 15.10.2020. Nogironligi boʻlgan shaxslarning huquqlari toʻgʻrisida",
+  "docs": [
+   "5049511"
+  ],
+  "articles": 51,
+  "chars": 85505,
+  "hash": "43353e10a80ee064",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
+ },
  "notariat": {
   "title": "343-I-сон 26.12.1996. Notariat toʻgʻrisida",
   "docs": [
@@ -209,6 +242,17 @@
   "synced": "2026-12-17",
   "checked": "2026-12-17"
  },
+ "osago": {
+  "title": "O‘RQ-155-сон 21.04.2008. Transport vositalari egalarining fuqarolik javobgarligini majburiy sugʻurta qilish toʻgʻrisida",
+  "docs": [
+   "1342474"
+  ],
+  "articles": 44,
+  "chars": 82482,
+  "hash": "ea879804b8f893f2",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
+ },
  "pensiya": {
   "title": "938-XII-сон 03.09.1993. Fuqarolarning davlat pensiya taʼminoti toʻgʻrisida",
   "docs": [
@@ -219,6 +263,17 @@
   "hash": "b6d658b4828dbfa6",
   "synced": "2026-12-17",
   "checked": "2026-12-17"
+ },
+ "prokuratura": {
+  "title": "746-XII-сон 09.12.1992. Prokuratura toʻgʻrisida",
+  "docs": [
+   "31452"
+  ],
+  "articles": 56,
+  "chars": 61306,
+  "hash": "61d794af0410c71f",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
  },
  "shaharsozlik": {
   "title": "22.02.2021. Oʻzbekiston Respublikasining Shaharsozlik kodeksi",
@@ -242,6 +297,17 @@
   "synced": "2026-12-17",
   "checked": "2026-12-17"
  },
+ "sogliq": {
+  "title": "265-I-сон 29.08.1996. Fuqarolar sogʻligʻini saqlash toʻgʻrisida",
+  "docs": [
+   "26013"
+  ],
+  "articles": 46,
+  "chars": 54722,
+  "hash": "57e5c40be4e49480",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
+ },
  "soliq": {
   "title": "30.12.2019. Oʻzbekiston Respublikasining Soliq kodeksi",
   "docs": [
@@ -252,6 +318,39 @@
   "hash": "4d5c1701089a020e",
   "synced": "2026-12-17",
   "checked": "2026-12-17"
+ },
+ "sudlar": {
+  "title": "O‘RQ-703-сон 28.07.2021. Sudlar toʻgʻrisida",
+  "docs": [
+   "5534923"
+  ],
+  "articles": 101,
+  "chars": 127311,
+  "hash": "3801c9dc1fe533a8",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
+ },
+ "talim": {
+  "title": "O‘RQ-637-сон 23.09.2020. Taʼlim toʻgʻrisida",
+  "docs": [
+   "5013007"
+  ],
+  "articles": 72,
+  "chars": 101833,
+  "hash": "04a9bcb1a7d403a6",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
+ },
+ "tolov_qobiliyatsizlik": {
+  "title": "O‘RQ-763-сон 12.04.2022. Toʻlovga qobiliyatsizlik toʻgʻrisida",
+  "docs": [
+   "5957612"
+  ],
+  "articles": 249,
+  "chars": 459837,
+  "hash": "0b4570815f01206c",
+  "synced": "2026-12-18",
+  "checked": "2026-12-18"
  },
  "uyjoy": {
   "title": "24.12.1998. Oʻzbekiston Respublikasining Uy-joy kodeksi",
