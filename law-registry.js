@@ -32,13 +32,23 @@ const LAWS = [
   { key: "advokatura", docs: ["54503"], short: "AdvQ", group: "court", name: L("Advokatura to‘g‘risidagi Qonun", "Закон об адвокатуре", "Law on the Bar"), route: /advokat|адвокат/i },
   { key: "bola", docs: ["1297315"], short: "BHKQ", group: "family", name: L("Bola huquqlarining kafolatlari to‘g‘risidagi Qonun", "Закон о гарантиях прав ребёнка", "Child Rights Law"), route: /bola huquq|voyaga yetmagan|vasiylik|homiylik|прав.{0,10}ребен|несовершеннолет|опек/i },
   { key: "zoravonlik", docs: ["4494709"], short: "XQZHQ", group: "family", name: L("Xotin-qizlarni tazyiq va zo‘ravonlikdan himoya qilish to‘g‘risidagi Qonun", "Закон о защите женщин от притеснения и насилия", "Law on Protecting Women from Violence"), route: /zo.ravonlik|tazyiq|himoya order|urib|kaltak|насили|притеснен|охранн.{0,10}ордер/i },
-  { key: "pensiya", docs: ["112314"], short: "PenQ", group: "work", name: L("Fuqarolarning davlat pensiya ta’minoti to‘g‘risidagi Qonun", "Закон о государственном пенсионном обеспечении", "State Pensions Law"), route: /pensiya|ish staji|nogironlik pensiya|boquvchisini yo.qot|пенси|трудов.{0,10}стаж/i }
+  { key: "pensiya", docs: ["112314"], short: "PenQ", group: "work", name: L("Fuqarolarning davlat pensiya ta’minoti to‘g‘risidagi Qonun", "Закон о государственном пенсионном обеспечении", "State Pensions Law"), route: /pensiya|ish staji|nogironlik pensiya|boquvchisini yo.qot|пенси|трудов.{0,10}стаж/i },
+  { key: "osago", docs: ["1342474"], short: "OSAGO", group: "consumer", name: L("Transport vositalari egalarining fuqarolik javobgarligini majburiy sug‘urta qilish to‘g‘risidagi Qonun", "Закон об обязательном страховании гражданской ответственности владельцев транспортных средств", "Compulsory Motor Liability Insurance Law"), route: /osago|sug.urta|sug.urta tovon|yo.l.transport hodisa|ДТП|осаго|страхов/i },
+  { key: "sudlar", docs: ["5534923"], short: "SudQ", group: "court", name: L("Sudlar to‘g‘risidagi Qonun", "Закон о судах", "Courts Law"), route: /sudya|sudlar tizimi|sud tarkibi|sudyani rad|суд[ьеи]|судебн.{0,5} систем/i },
+  { key: "prokuratura", docs: ["31452"], short: "ProkQ", group: "court", name: L("Prokuratura to‘g‘risidagi Qonun", "Закон о прокуратуре", "Prosecutor’s Office Law"), route: /prokuror|prokuratura|протест|прокур/i },
+  { key: "tolov_qobiliyatsizlik", docs: ["5957612"], short: "TQQ", group: "business", name: L("To‘lovga qobiliyatsizlik to‘g‘risidagi Qonun", "Закон о несостоятельности", "Insolvency Law"), route: /bankrot|to.lovga qobiliyatsiz|kreditorlar yig|банкрот|несостоятельн/i },
+  { key: "bandlik", docs: ["5055690"], short: "BandQ", group: "work", name: L("Aholi bandligi to‘g‘risidagi Qonun", "Закон о занятости населения", "Employment of Population Law"), route: /ishsiz|bandlik|ishga joylash|ishsizlik nafaqa|безработ|занятост|трудоустро/i },
+  { key: "nogironlik", docs: ["5049511"], short: "NogQ", group: "work", name: L("Nogironligi bo‘lgan shaxslarning huquqlari to‘g‘risidagi Qonun", "Закон о правах лиц с инвалидностью", "Rights of Persons with Disabilities Law"), route: /nogiron|инвалид/i },
+  { key: "talim", docs: ["5013007"], short: "TaQ", group: "social", name: L("Ta’lim to‘g‘risidagi Qonun", "Закон об образовании", "Education Law"), route: /ta.lim|maktab|o.quvchi|talaba|kontrakt|o.qishdan chetlat|образован|школ|студент/i },
+  { key: "sogliq", docs: ["26013"], short: "SogQ", group: "social", name: L("Fuqarolar sog‘lig‘ini saqlash to‘g‘risidagi Qonun", "Закон об охране здоровья граждан", "Public Health Law"), route: /shifokor|kasalxona|tibbiy yordam|davolash|bemor|врач|больниц|медицинск|пациент/i },
+  { key: "fuqarolik_maqomi", docs: ["4761984"], short: "FuqQ", group: "social", name: L("O‘zbekiston Respublikasining fuqaroligi to‘g‘risidagi Qonun", "Закон о гражданстве Республики Узбекистан", "Citizenship Law"), route: /fuqaroligi(ni)? (olish|tugatish|qabul)|fuqarolikka qabul|ikki fuqarolik|fuqaroligi bo.lmagan|гражданств/i },
 ];
 const BY_KEY = Object.fromEntries(LAWS.map(l => [l.key, l]));
 const GROUPS = {
   base: L("Asosiy qonun", "Основной закон", "Fundamental law"), civil: L("Fuqarolik huquqi", "Гражданское право", "Civil law"), court: L("Sud va ijro", "Суд и исполнение", "Courts and enforcement"),
   criminal: L("Jinoyat huquqi", "Уголовное право", "Criminal law"), admin: L("Ma’muriy huquq va davlat organlari", "Административное право", "Administrative law"),
   family: L("Oila va bolalar", "Семья и дети", "Family and children"), work: L("Mehnat va ijtimoiy ta’minot", "Труд и соцобеспечение", "Work and social security"),
+  social: L("Ta’lim, sog‘liq va fuqarolik", "Образование, здоровье и гражданство", "Education, health and citizenship"),
   property: L("Uy-joy va yer", "Жильё и земля", "Housing and land"), business: L("Soliq va biznes", "Налоги и бизнес", "Tax and business"), consumer: L("Iste’molchilar", "Потребители", "Consumers")
 };
 module.exports = { LAWS, BY_KEY, GROUPS };
