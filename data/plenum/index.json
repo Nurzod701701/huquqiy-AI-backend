@@ -1,0 +1,510 @@
+{
+ "synced": "2026-12-19",
+ "checked": "2026-12-19",
+ "decisions": {
+  "1480290": {
+   "title": "Kredit shartnomalaridan kelib chiqadigan majburiyatlar bajarilishini taʼminlash toʻgʻrisidagi fuqarolik qonun hujjatlarini qoʻllashning ayrim masalalari haqida",
+   "num": "13/150",
+   "date": "22.12.2006",
+   "points": 44,
+   "hash": "bf62561ca51b216e"
+  },
+  "1591655": {
+   "title": "Fuqarolik ishlari boʻyicha ekspertiza tayinlash, oʻtkazish va ekspert xulosasiga baho berishda sud amaliyotida kelib chiqadigan ayrim masalalar haqida",
+   "num": "24",
+   "date": "12.12.2008",
+   "points": 23,
+   "hash": "d8b358efa98be56c"
+  },
+  "1591984": {
+   "title": "Sudlar tomonidan amnistiya aktlarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "16",
+   "date": "22.12.2006",
+   "points": 29,
+   "hash": "f0b6f0a9ee3eb0b0"
+  },
+  "1593076": {
+   "title": "Umrbod ozodlikdan mahrum qilish tariqasidagi jazoni qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "15",
+   "date": "14.11.2007",
+   "points": 16,
+   "hash": "09aa147f1c3fe8b0"
+  },
+  "1595235": {
+   "title": "Sudga qadar ish yuritish bosqichida qamoqqa olish tarzidagi ehtiyot chorasining sudlar tomonidan qoʻllanilishi toʻgʻrisida",
+   "num": "16",
+   "date": "14.11.2007",
+   "points": 35,
+   "hash": "29985aaea9dd77bb"
+  },
+  "1600001": {
+   "title": "Bir necha jinoyat sodir etilganda qilmishni kvalifikatsiya qilishga doir masalalar toʻgʻrisida",
+   "num": "13",
+   "date": "15.05.2008",
+   "points": 31,
+   "hash": "1ded381cf3a4a6b1"
+  },
+  "1601125": {
+   "title": "Ruhiy holati buzilgan shaxslarga nisbatan tibbiy yoʻsindagi majburlov choralarini qoʻllash boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "23",
+   "date": "12.12.2008",
+   "points": 27,
+   "hash": "9f268bfc62e95e5c"
+  },
+  "1602168": {
+   "title": "Sud hujjatlarini bajarishdan boʻyin tovlash hamda sud hujjatlari va boshqa organlar hujjatlarini majburiy ijro etish jarayoniga aralashganlik uchun jinoiy javobgarlikka doir qonunlarni qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "7",
+   "date": "10.04.2009",
+   "points": 20,
+   "hash": "a3a0d3345e6acfa6"
+  },
+  "1616053": {
+   "title": "Odam savdosiga oid ishlar boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "12",
+   "date": "24.11.2009",
+   "points": 16,
+   "hash": "3f5cb14aeada0e10"
+  },
+  "1616840": {
+   "title": "Jinoyat ishlari boʻyicha protsessual chiqimlarni undirish amaliyoti toʻgʻrisida",
+   "num": "13",
+   "date": "24.11.2009",
+   "points": 13,
+   "hash": "71c92d266d400fb5"
+  },
+  "1617964": {
+   "title": "Sud hujjatlarini ijro etishga oid qonun hujjatlarini qoʻllash boʻyicha sud amaliyotining ayrim masalalari toʻgʻrisida",
+   "num": "06/196",
+   "date": "10.04.2009",
+   "points": 22,
+   "hash": "de5b017ba24b1860"
+  },
+  "1636810": {
+   "title": "Majburiyatlarni bajarmaganlik yoki lozim darajada bajarmaganlik uchun mulkiy javobgarlik toʻgʻrisidagi fuqarolik qonun hujjatlarini qoʻllashning ayrim masalalari haqida",
+   "num": "163",
+   "date": "15.06.2007",
+   "points": 20,
+   "hash": "8b1b0de61935c6e3"
+  },
+  "1947974": {
+   "title": "Mulk huquqini tan olish toʻgʻrisidagi ishlarni koʻrishda qonun hujjatlarini qoʻllashning ayrim masalalari haqida",
+   "num": "220",
+   "date": "19.11.2010",
+   "points": 17,
+   "hash": "ede9c73184e73760"
+  },
+  "2026218": {
+   "title": "Iqtisodiy sudlar tomonidan kelishuv bitimini tasdiqlashda protsessual qonun normalarining qoʻllanilishiga oid ayrim masalalar toʻgʻrisida",
+   "num": "204",
+   "date": "18.12.2009",
+   "points": 22,
+   "hash": "f813490c41779ed8"
+  },
+  "2212245": {
+   "title": "Soliqlar va yigʻimlarni toʻlashdan boʻyin tovlaganlik uchun javobgarlikka oid qonunchilikning sudlar tomonidan qoʻllanilishi toʻgʻrisida",
+   "num": "08",
+   "date": "31.05.2013",
+   "points": 21,
+   "hash": "34a3cb2afe00660d"
+  },
+  "2307198": {
+   "title": "Tadbirkorlik faoliyati bilan bogʻliq ishlar boʻyicha sud amaliyotining ayrim masalalari toʻgʻrisida",
+   "num": "20",
+   "date": "11.12.2013",
+   "points": 15,
+   "hash": "b69c105d8fdffa37"
+  },
+  "2307248": {
+   "title": "Sudlar tomonidan farzandlikka olish haqidagi ishlar boʻyicha qonunchilikni qoʻllash amaliyoti toʻgʻrisida",
+   "num": "21",
+   "date": "11.12.2013",
+   "points": 35,
+   "hash": "77057737e8ce85d7"
+  },
+  "2370087": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumi ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "17",
+   "date": "14.11.2007",
+   "points": 8,
+   "hash": "724a9917eadf64dd"
+  },
+  "2413562": {
+   "title": "Sud hukmi toʻgʻrisida",
+   "num": "07",
+   "date": "23.05.2014",
+   "points": 35,
+   "hash": "290a706068271738"
+  },
+  "2414102": {
+   "title": "Vakillikka doir fuqarolik protsessual qonunchiligi normalarining sudlar tomonidan qoʻllanilishi toʻgʻrisida",
+   "num": "05",
+   "date": "14.05.2010",
+   "points": 16,
+   "hash": "567ea8b25676e08f"
+  },
+  "2414114": {
+   "title": "Sudlar tomonidan nikohdan ajratishga oid ishlar boʻyicha qonunchilikni qoʻllash amaliyoti toʻgʻrisida",
+   "num": "06",
+   "date": "20.07.2011",
+   "points": 28,
+   "hash": "62f6a9552279748b"
+  },
+  "2414120": {
+   "title": "Nomusga tegish va jinsiy ehtiyojni gʻayritabiiy usulda qondirishga doir ishlar boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "13",
+   "date": "29.10.2010",
+   "points": 19,
+   "hash": "a346adca070573bc"
+  },
+  "2414320": {
+   "title": "Sudlar tomonidan meros huquqiga oid qonunchilikning qoʻllanilishi toʻgʻrisida",
+   "num": "05",
+   "date": "20.07.2011",
+   "points": 24,
+   "hash": "5dd29e91fd2c517d"
+  },
+  "2414513": {
+   "title": "Jinoyat ishlari boʻyicha ashyoviy dalillarga oid qonunchilikni qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "17",
+   "date": "13.12.2012",
+   "points": 12,
+   "hash": "8a38e8f163cbdb38"
+  },
+  "2453491": {
+   "title": "Iqtisodiy sudlar tomonidan ekspertizaga oid qonun hujjatlarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "261",
+   "date": "20.06.2014",
+   "points": 24,
+   "hash": "675d5968cf3f5868"
+  },
+  "2453499": {
+   "title": "Iqtisodiy sudlar tomonidan korporativ nizolarni hal etishning ayrim masalalari toʻgʻrisida",
+   "num": "262",
+   "date": "20.06.2014",
+   "points": 21,
+   "hash": "747225e7bb111284"
+  },
+  "2483046": {
+   "title": "Iqtisodiy sudlar tomonidan hakamlik muhokamasi bilan bogʻliq ishlarni koʻrishda qonun hujjatlarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "238",
+   "date": "15.06.2012",
+   "points": 26,
+   "hash": "252cfdfb1b34a055"
+  },
+  "2534033": {
+   "title": "Iqtisodiy sudlar tomonidan videokonferensaloqa rejimida sud majlislarini oʻtkazishda protsessual qonun normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "270",
+   "date": "28.11.2014",
+   "points": 14,
+   "hash": "00c2a6d6ebb47b1a"
+  },
+  "2535141": {
+   "title": "Iqtisodiy sudlar tomonidan bitimlarni haqiqiy emas deb topish toʻgʻrisidagi fuqarolik qonun hujjatlari normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "269",
+   "date": "28.11.2014",
+   "points": 33,
+   "hash": "dae5ad7937f336f9"
+  },
+  "2639866": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "07",
+   "date": "14.05.2010",
+   "points": 5,
+   "hash": "c5d2fa855a1ce76b"
+  },
+  "2710284": {
+   "title": "Transport harakati va undan foydalanish xavfsizligiga qarshi jinoyatlar bilan bogʻliq ishlar yuzasidan sud amaliyotining ayrim masalalari toʻgʻrisida",
+   "num": "10",
+   "date": "26.06.2015",
+   "points": 29,
+   "hash": "aae16064d146a320"
+  },
+  "2712564": {
+   "title": "Iqtisodiy sudlar tomonidan fuqarolik qonun hujjatlarining daʼvo muddatiga oid normalarini qoʻllashning ayrim masalalari haqida",
+   "num": "282",
+   "date": "19.06.2015",
+   "points": 20,
+   "hash": "6dfbb947493657f7"
+  },
+  "2712887": {
+   "title": "Iqtisodiy sudlar tomonidan protsessual muddatlarga oid qonun normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "283",
+   "date": "19.06.2015",
+   "points": 30,
+   "hash": "05b3f4a3fae407b9"
+  },
+  "2793078": {
+   "title": "Sudlanganlik holati tugallanishi va olib tashlanishiga oid qonunchilikni qoʻllash boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "13",
+   "date": "18.09.2015",
+   "points": 14,
+   "hash": "d9dfd1af6d7053a6"
+  },
+  "2794155": {
+   "title": "Shaxsni gʻayriixtiyoriy tartibda psixiatriya statsionariga hamda sil kasalligiga qarshi kurash muassasasining ixtisoslashtirilgan boʻlimiga yotqizish yoki uning ushbu muassasalarda yotishi muddatini uzaytirish bilan bogʻliq fuqarolik ishlari boʻyicha sud amaliyoti haqida",
+   "num": "14",
+   "date": "18.09.2015",
+   "points": 14,
+   "hash": "aee87cdb2885a751"
+  },
+  "3515213": {
+   "title": "Sudlar tomonidan sugʻurta shartnomasidan kelib chiqadigan nizolarni hal etishda qonun hujjatlarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "45",
+   "date": "29.11.2017",
+   "points": 20,
+   "hash": "06ae0d6eed2d14d4"
+  },
+  "3761338": {
+   "title": "Birinchi instansiya sudi tomonidan fuqarolik protsessual qonun normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "14",
+   "date": "19.05.2018",
+   "points": 27,
+   "hash": "78d0f066c003d76a"
+  },
+  "3895986": {
+   "title": "Dalillar maqbulligiga oid jinoyat-protsessual qonuni normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "24",
+   "date": "24.08.2018",
+   "points": 19,
+   "hash": "00b4e842e01c58b6"
+  },
+  "4116801": {
+   "title": "Sudlar tomonidan maʼmuriy huquqbuzarlik toʻgʻrisidagi ishlarni koʻrishni tartibga soluvchi qonunlarni qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "35",
+   "date": "30.11.2018",
+   "points": 31,
+   "hash": "89348f115ec9ce11"
+  },
+  "4393049": {
+   "title": "Jinoyat ishlarini nazorat tartibida koʻrish boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "11",
+   "date": "24.05.2019",
+   "points": 47,
+   "hash": "66b2cbca5b3e69fd"
+  },
+  "4395285": {
+   "title": "Birinchi instansiya sudi tomonidan iqtisodiy protsessual qonun normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "13",
+   "date": "24.05.2019",
+   "points": 45,
+   "hash": "874adaf7be373a3d"
+  },
+  "4396483": {
+   "title": "Sudning hal qiluv qarori haqida",
+   "num": "12",
+   "date": "24.05.2019",
+   "points": 28,
+   "hash": "38ba8f1bba3a985e"
+  },
+  "4597589": {
+   "title": "Fuqarolik ishlari boʻyicha birinchi instansiya sudining ajrimlari toʻgʻrisida",
+   "num": "19",
+   "date": "25.10.2019",
+   "points": 19,
+   "hash": "56324e0a8b81adc3"
+  },
+  "4618752": {
+   "title": "Maʼmuriy ishlar boʻyicha sud xarajatlarini undirish amaliyoti toʻgʻrisida",
+   "num": "20",
+   "date": "25.10.2019",
+   "points": 23,
+   "hash": "de9c05d6bf0ddd0b"
+  },
+  "4698294": {
+   "title": "Sudlar tomonidan fuqarolik ishlari boʻyicha qonuniy kuchga kirgan sud hujjatlarini yangi ochilgan holatlar boʻyicha qayta koʻrishni tartibga soluvchi qonun hujjatlarini qoʻllash toʻgʻrisida",
+   "num": "25",
+   "date": "24.12.2019",
+   "points": 17,
+   "hash": "a673d946ab253b55"
+  },
+  "4698312": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumi va Oʻzbekiston Respublikasi Oliy xoʻjalik sudi Plenumining ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "27",
+   "date": "24.12.2019",
+   "points": 5,
+   "hash": "72ae19bd56fa7f5d"
+  },
+  "4711311": {
+   "title": "Maʼmuriy organlar va ular mansabdor shaxslarining qarorlari, harakatlari (harakatsizligi) ustidan shikoyat qilish toʻgʻrisidagi ishlarni koʻrib chiqish boʻyicha sud amaliyoti haqida",
+   "num": "24",
+   "date": "24.12.2019",
+   "points": 26,
+   "hash": "9f88045a62251c53"
+  },
+  "4902524": {
+   "title": "Jismoniy va yuridik shaxslar huquqlari va qonuniy manfaatlarini sud orqali himoya qilish toʻgʻrisida",
+   "num": "11",
+   "date": "03.07.2020",
+   "points": 14,
+   "hash": "4b7a393a521a6764"
+  },
+  "5194320": {
+   "title": "Iqtisodiy ishlar boʻyicha sud xarajatlarini undirish amaliyoti toʻgʻrisida",
+   "num": "36",
+   "date": "19.12.2020",
+   "points": 23,
+   "hash": "41aa196be57832aa"
+  },
+  "6033146": {
+   "title": "Jinoyat ishlarini birinchi instansiyada koʻrib chiqishga tayyorlash boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "6",
+   "date": "14.05.2022",
+   "points": 26,
+   "hash": "3987049f22374d6a"
+  },
+  "6033155": {
+   "title": "Jinoyat ishlarini birinchi instansiya sudida muhokama qilish boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "7",
+   "date": "14.05.2022",
+   "points": 25,
+   "hash": "83c35a12ed49271e"
+  },
+  "6402529": {
+   "title": "Sudlar tomonidan soliq qonunchiligini qoʻllashning ayrim masalalari haqida",
+   "num": "4",
+   "date": "20.02.2023",
+   "points": 41,
+   "hash": "ac8ba3db0425cda1"
+  },
+  "6402531": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining fuqarolik ishlari boʻyicha ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "5",
+   "date": "20.02.2023",
+   "points": 17,
+   "hash": "f93f8a65cf4da07a"
+  },
+  "6402541": {
+   "title": "Sudlar tomonidan er va xotinning umumiy mol-mulkini boʻlish haqidagi ishlarni koʻrishda qonunchilikni qoʻllash amaliyoti toʻgʻrisida",
+   "num": "3",
+   "date": "20.02.2023",
+   "points": 26,
+   "hash": "cfbf39113b6e0203"
+  },
+  "6404212": {
+   "title": "Bojxona toʻgʻrisidagi qonunchilikni buzish va kontrabandaga oid ishlar boʻyicha sud amaliyoti toʻgʻrisida",
+   "num": "2",
+   "date": "20.02.2023",
+   "points": 25,
+   "hash": "58507f20ff3cbe28"
+  },
+  "6523654": {
+   "title": "Odil sudlovni amalga oshirishda Oʻzbekiston Respublikasi Konstitutsiyasi normalarini toʻgʻridan-toʻgʻri qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "16",
+   "date": "23.06.2023",
+   "points": 17,
+   "hash": "de0e4a13bba6716d"
+  },
+  "6683593": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining jinoyat ishlari boʻyicha ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "31",
+   "date": "20.11.2023",
+   "points": 13,
+   "hash": "c530ac890419159e"
+  },
+  "6683636": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining fuqarolik ishlari boʻyicha ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "32",
+   "date": "20.11.2023",
+   "points": 11,
+   "hash": "39bc414e8755a1a3"
+  },
+  "6686402": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining maʼmuriy ishlar boʻyicha ayrim qarorlariga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "34",
+   "date": "20.11.2023",
+   "points": 7,
+   "hash": "a419cd073eae2a8e"
+  },
+  "6687150": {
+   "title": "Sudlarda yerga oid nizolarni koʻrishda qonunchilik hujjatlari normalarini qoʻllashning ayrim masalalari toʻgʻrisida",
+   "num": "28",
+   "date": "20.11.2023",
+   "points": 40,
+   "hash": "c057681c0fe1465f"
+  },
+  "6877317": {
+   "title": "Sudlar tomonidan maʼmuriy ishlarni apellyatsiya, kassatsiya tartibida koʻrishning ayrim masalalari toʻgʻrisida",
+   "num": "11",
+   "date": "25.03.2024",
+   "points": 36,
+   "hash": "9edd94687650e6cd"
+  },
+  "6878556": {
+   "title": "Sudlar tomonidan iqtisodiy ishlarni apellyatsiya, kassatsiya tartibida koʻrishning ayrim masalalari toʻgʻrisida",
+   "num": "10",
+   "date": "25.03.2024",
+   "points": 37,
+   "hash": "d8dc0ee0c7a2f1f9"
+  },
+  "6881055": {
+   "title": "Sudlar tomonidan fuqarolik ishlarini apellyatsiya, kassatsiya tartibida koʻrishning ayrim masalalari toʻgʻrisida",
+   "num": "9",
+   "date": "25.03.2024",
+   "points": 50,
+   "hash": "2aff401a18df829c"
+  },
+  "6884042": {
+   "title": "Jinoyat ishlarini apellyatsiya, kassatsiya tartibida koʻrish amaliyotining ayrim masalalari toʻgʻrisida",
+   "num": "7",
+   "date": "25.03.2024",
+   "points": 40,
+   "hash": "b6c42d450555653d"
+  },
+  "6922505": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining ayrim qarorlariga tuzatishlar kiritish toʻgʻrisida",
+   "num": "16",
+   "date": "02.10.2014",
+   "points": 3,
+   "hash": "a60683895fb105c9"
+  },
+  "6934585": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining 2006-yil 22-dekabrdagi 16-sonli “Sudlar tomonidan amnistiya aktlarini qoʻllashning ayrim masalalari toʻgʻrisida”gi qaroriga oʻzgartish va qoʻshimchalar kiritish toʻgʻrisida",
+   "num": "6",
+   "date": "14.05.2010",
+   "points": 7,
+   "hash": "2fa03503780c5e47"
+  },
+  "7004127": {
+   "title": "Sudlar tomonidan fuqarolik ishlarini taftish tartibida koʻrishning ayrim masalalari toʻgʻrisida",
+   "num": "20",
+   "date": "25.06.2024",
+   "points": 45,
+   "hash": "988aae9e5fb73178"
+  },
+  "7008443": {
+   "title": "Sudlar tomonidan maʼmuriy huquqbuzarlik toʻgʻrisidagi ishlarni taftish tartibida koʻrib chiqishning ayrim masalalari toʻgʻrisida",
+   "num": "19",
+   "date": "25.06.2024",
+   "points": 27,
+   "hash": "1f57d09b48d2464d"
+  },
+  "7303292": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining iqtisodiy va maʼmuriy ishlar boʻyicha sud xarajatlarini undirish amaliyoti toʻgʻrisidagi qarorlariga oʻzgartirish va qoʻshimchalar kiritish haqida",
+   "num": "38",
+   "date": "16.12.2024",
+   "points": 2,
+   "hash": "875ca3669a3b01b0"
+  },
+  "7305182": {
+   "title": "Fuqarolik ishlari boʻyicha sud xarajatlarini undirish amaliyoti toʻgʻrisida",
+   "num": "37",
+   "date": "16.12.2024",
+   "points": 35,
+   "hash": "7666ebc82536dd5a"
+  },
+  "7901164": {
+   "title": "Sudlar tomonidan shaxsiy nomulkiy huquqlar va boshqa nomoddiy neʼmatlarni himoya qilish toʻgʻrisidagi qonunchilikni qoʻllash amaliyoti haqida",
+   "num": "21",
+   "date": "24.11.2025",
+   "points": 42,
+   "hash": "8eeef4ec69d74f9a"
+  },
+  "7902327": {
+   "title": "Oʻzbekiston Respublikasi Oliy sudi Plenumining 2006-yil 3-fevraldagi “Sudlar tomonidan jinoyat uchun jazo tayinlash amaliyoti toʻgʻrisida”gi 1-sonli qaroriga oʻzgartirish va qoʻshimchalar kiritish haqida",
+   "num": "22",
+   "date": "24.11.2025",
+   "points": 26,
+   "hash": "20f904d65bcb5e31"
+  }
+ }
+}
