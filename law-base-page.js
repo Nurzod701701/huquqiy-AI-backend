@@ -63,7 +63,7 @@ function indexPage(lang, q) {
     groups[g].map(l => '<a class="lawcard" href="/qonunlar/' + l.key + "?lang=" + lang + '"><b>' + esc(l.name[lang] || l.name.uz) + "</b><span>" + l.articles + " " + L(lang, "ta modda", "статей", "articles") + " · " + esc(l.short) + "</span></a>").join("") + "</div>").join("");
   const body = "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + searchBox(lang, q) +
     (checked ? '<p class="meta">' + L(lang, "Oxirgi tekshiruv: ", "Последняя проверка: ", "Last checked: ") + dmy(checked) + "</p>" : "") +
-    (q ? '<h2 class="group">' + L(lang, "Natijalar", "Результаты", "Results") + "</h2>" + results(lang, q) : list);
+    (q ? '<h2 class="group">' + L(lang, "Natijalar", "Результаты", "Results") + "</h2>" + results(lang, q) + plenumResults(lang, q, 3) : plenumCard(lang) + list);
   return shell(lang, q ? q + " — " + title : title, lead, body, "/qonunlar", { noindex: !!q });
 }
 
@@ -123,8 +123,56 @@ function articlePage(lang, key, n, q, tl = textLang(lang)) {
   return shell(lang, `${l.short} ${head(a.n, a)} ${a.title} — ${lawName}`, desc, body, "/qonunlar/" + key + "/" + encodeURIComponent(a.n), { noindex: !!q, canonLang: a.lang === "ru" ? "ru" : "uz", jsonld });
 }
 
+// ---- Supreme Court Plenum decisions ----
+const pb = require("./plenum-base");
+const PL = lang => L(lang, "Oliy sud Plenumi qarorlari", "Постановления Пленума Верховного суда", "Supreme Court Plenum decisions");
+function plenumCard(lang) {
+  const n = pb.decisions().length;
+  if (!n) return "";
+  return '<h2 class="group">' + L(lang, "Sud amaliyoti", "Судебная практика", "Court practice") + '</h2><div class="grid"><a class="lawcard" href="/qonunlar/plenum?lang=' + lang + '"><b>⚖️ ' + esc(PL(lang)) + "</b><span>" + n + " " + L(lang, "ta amaldagi qaror — sudlar qonunni qanday qo‘llashi", "действующих постановлений — как суды применяют закон", "decisions in force — how courts apply the law") + "</span></a></div>";
+}
+function plenumResults(lang, q, limit) {
+  const r = pb.search(q, { limit, minScore: 6 });
+  if (!r.length) return "";
+  return '<h2 class="group">⚖️ ' + esc(PL(lang)) + "</h2>" + r.map(x => '<a class="res" href="/qonunlar/plenum/' + x.doc + "?lang=" + lang + "#p" + esc(x.n) + '"><span class="law">' + esc(x.date + " · №" + x.num + " · " + x.n + "-band") + "</span><b>" + esc(x.title) + "</b><span>" + esc(x.body.slice(0, 220)) + "…</span></a>").join("");
+}
+function plenumIndex(lang, q) {
+  const title = PL(lang);
+  const lead = L(lang, "Oliy sud Plenumi qarorlari sudlar qonunni qanday tushunishi va qo‘llashi kerakligini tushuntiradi. Faqat amaldagi qarorlar; matnlar LexUZ’dan.", "Постановления Пленума разъясняют, как суды должны понимать и применять закон. Только действующие; тексты с LexUZ.", "Plenum decisions explain how courts must interpret and apply the law. In force only; texts from LexUZ.");
+  const list = pb.decisions().map(d => '<a class="res" href="/qonunlar/plenum/' + d.doc + "?lang=" + lang + '"><span class="law">' + esc(d.date + " · №" + d.num) + "</span><b>" + esc(d.title) + "</b><span>" + d.points + " " + L(lang, "band", "пунктов", "points") + "</span></a>").join("");
+  const box = '<form class="search" method="get" action="/qonunlar/plenum"><input type="hidden" name="lang" value="' + lang + '"><input type="search" name="q" value="' + esc(q) + '" placeholder="' + esc(L(lang, "Masalan: ishdan bo‘shatish, aliment, kredit garovi", "Например: увольнение, алименты, залог", "E.g. dismissal, alimony, collateral")) + '"><button>' + L(lang, "Qidirish", "Найти", "Search") + "</button></form>";
+  const body = '<p class="meta"><a href="/qonunlar?lang=' + lang + '">← ' + L(lang, "Qonunlar bazasi", "База законов", "Law base") + "</a></p><h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + box +
+    (q ? plenumResults(lang, q, 15) || '<p class="note">' + L(lang, "Hech narsa topilmadi.", "Ничего не найдено.", "Nothing found.") + "</p>" : list);
+  return shell(lang, q ? q + " — " + title : title, lead, body, "/qonunlar/plenum", { noindex: !!q, canonLang: "uz" });
+}
+function plenumPage(lang, doc) {
+  const d = pb.decision(doc);
+  if (!d) return null;
+  let ch = "";
+  const pts = d.points.map(p => (p.chapter && p.chapter !== ch ? '<h2 class="group">' + esc(ch = p.chapter) + "</h2>" : "") +
+    '<div class="art" id="p' + esc(p.n) + '"><p><b><a href="#p' + esc(p.n) + '">' + esc(p.n) + ".</a></b> " + p.body.split("\n").map(esc).join("</p><p>") + "</p></div>").join("");
+  const ask = encodeURIComponent(L(lang, `Oliy sud Plenumining ${d.date} yildagi ${d.num}-son “${d.title}” qarori asosida mening holatimni tushuntiring: `, `Объясните мою ситуацию на основе постановления Пленума №${d.num} от ${d.date} «${d.title}»: `, `Explain my situation based on Plenum decision No. ${d.num} of ${d.date} "${d.title}": `));
+  const body = '<p class="meta"><a href="/qonunlar/plenum?lang=' + lang + '">← ' + esc(PL(lang)) + "</a></p><h1>" + esc(d.title) + '</h1><p class="lead">' + esc(pb.label(doc) + " · " + d.points.length + " " + L(lang, "band", "пунктов", "points")) + "</p>" +
+    '<div class="actions"><a class="btn primary" href="' + esc(pb.url(doc)) + '" target="_blank" rel="noopener">' + L(lang, "LexUZ’da ochish", "Открыть на LexUZ", "Open on LexUZ") + ' ↗</a><a class="btn ghost" href="/ai?lang=' + lang + "&amp;q=" + ask + '">' + L(lang, "🤖 AI bilan holatimni tahlil qilish", "🤖 Разобрать мою ситуацию с AI", "🤖 Analyse my case with AI") + "</a></div>" + pts +
+    '<p class="meta">' + L(lang, "Matn LexUZ’dagi rasmiy matndan olingan (o‘zbek tilida).", "Текст взят с LexUZ (на узбекском языке).", "Text from LexUZ (in Uzbek).") + "</p>";
+  const desc = (pb.label(doc) + ": " + d.title).slice(0, 158);
+  const jsonld = { "@context": "https://schema.org", "@type": "Legislation", name: d.title, legislationIdentifier: "Oliy sud Plenumi " + d.num + "-son", legislationDate: d.date.split(".").reverse().join("-"), legislationJurisdiction: "UZ", inLanguage: "uz", url: "https://verius.uz/qonunlar/plenum/" + doc + "?lang=uz", sameAs: pb.url(doc) };
+  return shell(lang, d.title + " — " + L(lang, "Plenum qarori", "Пленум", "Plenum"), desc, body, "/qonunlar/plenum/" + doc, { canonLang: "uz", jsonld });
+}
+
 async function handle(req, res, pathname, lang, url) {
   if (req.method !== "GET" && req.method !== "HEAD") return false;
+  const pm = /^\/qonunlar\/plenum(?:\/(\d{4,9}))?\/?$/.exec(pathname);
+  if (pm) {
+    const q = String(url.searchParams.get("q") || "").slice(0, 200).trim();
+    let html = null;
+    try { html = pm[1] ? plenumPage(lang, pm[1]) : plenumIndex(lang, q); } catch (e) { console.error("PLENUM_PAGE", e && e.message); }
+    if (!html) return false;
+    require("./admin-metrics").bump(pm[1] ? "laws:plenum" : "laws:plenum_index");
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": q ? "no-store" : "public, max-age=3600" });
+    res.end(req.method === "HEAD" ? "" : require("./pwa").inject(html));
+    return true;
+  }
   const m = /^\/qonunlar(?:\/([a-z_]+)(?:\/(\d{1,4}(?:-\d{1,2})?))?)?\/?$/.exec(pathname);
   if (!m) return false;
   const q = String(url.searchParams.get("q") || "").slice(0, 200).trim();
