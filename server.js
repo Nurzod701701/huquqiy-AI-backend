@@ -15284,6 +15284,8 @@ const server =
           return sendHtml(res, page({ lang, title: "Qayta urinib ko‘ring", content: '<section class="surface surfacePad"><h2>Ma’lumotlar bir vaqtda yangilandi.</h2><p>Iltimos, amalni qayta bajaring.</p></section>' }), 409);
         }
 
+        try { require("./ops-alerts").error("HTTP " + req.method, req.url, error); } catch (_) {}
+
         // Stack traces only when explicitly running in development; an unset
         // NODE_ENV on the host must not leak internals.
         const message =
@@ -15407,6 +15409,7 @@ function trackPageView(req,pathname){
 // ======================================================
 
 try { require("./law-base").warm(); } catch {}
+require("./ops-alerts").hookProcess();
 const startServer = () => server.listen(
   PORT,
   "0.0.0.0",

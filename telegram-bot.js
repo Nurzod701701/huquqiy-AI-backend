@@ -64,7 +64,7 @@ const T = {
       del: "🗑 Ma’lumotlarimni o‘chirish", delAsk: "Rostdan ma’lumotlaringiz o‘chirilsinmi? Botdan foydalanish uchun qayta ro‘yxatdan o‘tishingiz kerak bo‘ladi.", delYes: "Ha, o‘chirilsin", delNo: "Yo‘q",
       deleted: "Ma’lumotlaringiz o‘chirildi. Qayta foydalanish uchun /start bosing.", none: "Siz hali ro‘yxatdan o‘tmagansiz. /start bosing.", noUsername: "yo‘q"
     },
-    commands: [["start", "Bosh menyu"], ["sos", "🆘 Yaqinim ushlandi — muddatlar va arizalar"], ["keldi", "📩 Menga hujjat keldi — tushuntirish va javob"], ["modda", "📖 Qonun moddasini topish (FK 386, aliment...)"], ["hujjatlar", "🧾 Tilxat, ijara, ishonchnoma va boshqa hujjatlar"], ["qaror", "⚖️ Sud qarori keldi — tushuntirish va muddat"], ["shartnoma", "📝 Shartnomani imzolashdan oldin tekshirish"], ["eslatmalar", "🔔 Muddat eslatmalarim"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
+    commands: [["start", "Bosh menyu"], ["sos", "🆘 Yaqinim ushlandi — muddatlar va arizalar"], ["keldi", "📩 Menga hujjat keldi — tushuntirish va javob"], ["modda", "📖 Qonun moddasini topish (FK 386, aliment...)"], ["fikr", "💬 Fikr bildirish / xato haqida yozish"], ["hujjatlar", "🧾 Tilxat, ijara, ishonchnoma va boshqa hujjatlar"], ["qaror", "⚖️ Sud qarori keldi — tushuntirish va muddat"], ["shartnoma", "📝 Shartnomani imzolashdan oldin tekshirish"], ["eslatmalar", "🔔 Muddat eslatmalarim"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
     menu: { sos: "🆘 Yaqinim ushlandi", incoming: "📩 Menga hujjat keldi", ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", docs: "🧾 Hujjatlar", decision: "⚖️ Sud qarori keldi", contract: "📝 Shartnoma tekshirish", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", laws: "📖 Qonunlar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" },
     share: "📲 VERIUS’ni do‘stlaringizga yuboring — huquqiy savol tug‘ilganda ularga ham yordam beradi:", shareBtn: "📤 Ulashish", shareText: "VERIUS — bepul huquqiy yordamchi: O‘zbekiston qonunlari bo‘yicha javob, muddat, aliment va davlat boji hisob-kitobi.",
     askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
@@ -121,7 +121,7 @@ const T = {
       del: "🗑 Удалить мои данные", delAsk: "Удалить ваши данные? Для работы с ботом нужно будет зарегистрироваться снова.", delYes: "Да, удалить", delNo: "Нет",
       deleted: "Ваши данные удалены. Чтобы снова пользоваться ботом, нажмите /start.", none: "Вы ещё не зарегистрированы. Нажмите /start.", noUsername: "нет"
     },
-    commands: [["start", "Главное меню"], ["sos", "🆘 Задержали близкого"], ["keldi", "📩 Мне пришёл документ"], ["modda", "📖 Найти статью закона"], ["hujjatlar", "🧾 Расписка, аренда, доверенность"], ["qaror", "⚖️ Пришло решение суда"], ["shartnoma", "📝 Проверка договора"], ["eslatmalar", "🔔 Мои напоминания"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
+    commands: [["start", "Главное меню"], ["sos", "🆘 Задержали близкого"], ["keldi", "📩 Мне пришёл документ"], ["modda", "📖 Найти статью закона"], ["fikr", "💬 Оставить отзыв"], ["hujjatlar", "🧾 Расписка, аренда, доверенность"], ["qaror", "⚖️ Пришло решение суда"], ["shartnoma", "📝 Проверка договора"], ["eslatmalar", "🔔 Мои напоминания"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
     menu: { sos: "🆘 Задержали близкого", incoming: "📩 Мне пришёл документ", ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", docs: "🧾 Документы", decision: "⚖️ Пришло решение суда", contract: "📝 Проверка договора", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", laws: "📖 Законы", share: "📲 Поделиться", lang: "🌐 Язык" },
     share: "📲 Отправьте VERIUS друзьям — пригодится, когда возникнет юридический вопрос:", shareBtn: "📤 Поделиться", shareText: "VERIUS — бесплатный юридический помощник: ответы по законам Узбекистана, сроки, алименты и госпошлина.",
     askPrompt: "Опишите ситуацию простыми словами. Например: «Мне 3 месяца не платят зарплату, что делать?»",
@@ -176,7 +176,7 @@ const T = {
       del: "🗑 Delete my data", delAsk: "Delete your data? You will need to register again to use the bot.", delYes: "Yes, delete", delNo: "No",
       deleted: "Your data has been deleted. Tap /start to use the bot again.", none: "You are not registered yet. Tap /start.", noUsername: "none"
     },
-    commands: [["start", "Main menu"], ["sos", "🆘 Someone was detained"], ["keldi", "📩 I received a document"], ["modda", "📖 Find a law article"], ["hujjatlar", "🧾 Everyday documents"], ["qaror", "⚖️ Got a court decision"], ["shartnoma", "📝 Contract check"], ["eslatmalar", "🔔 My reminders"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
+    commands: [["start", "Main menu"], ["sos", "🆘 Someone was detained"], ["keldi", "📩 I received a document"], ["modda", "📖 Find a law article"], ["fikr", "💬 Send feedback"], ["hujjatlar", "🧾 Everyday documents"], ["qaror", "⚖️ Got a court decision"], ["shartnoma", "📝 Contract check"], ["eslatmalar", "🔔 My reminders"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
     menu: { sos: "🆘 Someone was detained", incoming: "📩 I received a document", ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", docs: "🧾 Documents", decision: "⚖️ Got a court decision", contract: "📝 Contract check", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", laws: "📖 Laws", share: "📲 Share", lang: "🌐 Language" },
     share: "📲 Send VERIUS to your friends — it helps when a legal question comes up:", shareBtn: "📤 Share", shareText: "VERIUS — a free legal assistant: answers under Uzbek law, deadlines, alimony and court fees.",
     askPrompt: "Describe your situation in plain words. For example: “My salary has not been paid for 3 months, what can I do?”",
@@ -544,6 +544,8 @@ async function handleUpdate(update, deps) {
       return send(chatId, T[s.lang].reg.continueReg);
     }
     if (c === "start" || c === "help" || c === "menu") { s.wizard = null; await send(chatId, t.welcome, { reply_markup: mainKeyboard(s.lang) }); if (!s.consent) await send(chatId, t.consent, { reply_markup: { inline_keyboard: [[{ text: t.agree, callback_data: "ok" }]] } }); return; }
+    if (c === "fikr" || c === "feedback" || c === "otzyv") return require("./telegram-feedback").start(chatId, s, send);
+    if (c === "bekor" || c === "cancel") { s.wizard = null; return send(chatId, "✖️", { reply_markup: mainKeyboard(s.lang) }); }
     if (c === "yangi" || c === "new" || c === "reset") { s.history = []; s.wizard = null; return send(chatId, t.reset, { reply_markup: mainKeyboard(s.lang) }); }
     if (c === "til" || c === "lang" || c === "language") return openSection("lang", chatId, s, deps);
     if (c === "qonun") {
@@ -566,6 +568,7 @@ async function handleUpdate(update, deps) {
   if (mk) return openSection(mk, chatId, s, deps);
   if (!cmd && s.registered && toolsMode(deps).active(s)) return toolsMode(deps).text(chatId, s, text.slice(0, 45000));
   if (s.claim && s.claim.values && (s.claim.values.court || s.claim.awaitCourt) && !s.claim.running && claims(deps)) return claims(deps).answer(chatId, s, text);
+  if (!cmd && s.wizard && s.wizard.kind === "feedback") return require("./telegram-feedback").text(chatId, s, text, send, () => metrics.tgAdmins());
   if (!cmd && s.wizard && s.wizard.kind === "law") return require("./telegram-laws").text(chatId, s, text, send);
   if (s.wizard && s.wizard.kind === "aliment" && s.wizard.children) {
     const income = parseMoney(text);
@@ -608,11 +611,12 @@ async function handleUpdate(update, deps) {
     s.history = s.history.slice(-MAX_HISTORY);
     metrics.bump("tg:ai_answers");
     const html = toTelegramHtml(deps.toChatHtml(answer, deps.renderLegalAnswer));
-    await send(chatId, html + "\n\n<i>" + escHtml(t.footer) + "</i>");
+    await send(chatId, html + "\n\n<i>" + escHtml(t.footer) + "</i>", { reply_markup: require("./telegram-feedback").buttons(s.lang) });
   } catch (e) {
     const code = deps.errorCode(e);
     console.error("TELEGRAM AI ERROR", code);
     metrics.bump("tg:ai_error:" + code);
+    if (code !== "privacy" && code !== "rate") require("./ops-alerts").notify("ai_fail", "⚠️ <b>VERIUS: AI javob bera olmadi</b> (" + escHtml(code) + ")");
     await send(chatId, code === "privacy" ? t.privacy : code === "rate" ? t.busy : t.failed);
   }
 }
@@ -663,6 +667,10 @@ async function handleCallback(cq, deps) {
   if (/^rm:/.test(data)) return require("./telegram-reminders").save(chatId, s.lang, data, send);
   if (/^rmd:/.test(data)) return require("./telegram-reminders").remove(chatId, s.lang, data.slice(4), send);
   if (data === "rml") return require("./telegram-reminders").showList(chatId, s.lang, send);
+  if (require("./telegram-feedback").isCallback(data)) {
+    if (cq.message.message_id) await tg("editMessageReplyMarkup", { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+    return require("./telegram-feedback").callback(chatId, s, data, send);
+  }
   if (require("./telegram-laws").isCallback(data)) {
     const r = await require("./telegram-laws").callback(chatId, s, data, send);
     if (r && r.ask) return handleUpdate({ message: { chat: { id: chatId, type: "private" }, from: cq.from, text: r.ask } }, deps);
@@ -763,6 +771,7 @@ async function setup() {
   require("./telegram-sos").startReminders(send);
   require("./telegram-reminders").start(send);
   require("./law-digest").start({ send, admins: () => metrics.tgAdmins() });
+  require("./ops-alerts").init({ send, admins: () => metrics.tgAdmins(), probeDb: () => metrics.ping() });
   const r = await tg("setWebhook", { url: `${PUBLIC_URL()}/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query", "inline_query"], drop_pending_updates: false, max_connections: 20 });
   // One Uzbek menu for everyone (Telegram app language does not switch it).
   await tg("setMyCommands", { commands: T.uz.commands.map(([command, description]) => ({ command, description })) });
