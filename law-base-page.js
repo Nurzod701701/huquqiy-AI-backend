@@ -17,10 +17,22 @@ const CSS = `*{box-sizing:border-box}body{margin:0}.topin{max-width:1010px;margi
 .art{background:#fff;border:1px solid #dce5eb;border-radius:16px;padding:22px 24px;font-size:17px;line-height:1.75}.art p{margin:0 0 12px}.meta{color:#5f7385;font-size:14px}.nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0}.btn{display:inline-flex;align-items:center;padding:10px 16px;text-decoration:none;font-weight:800}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}mark{background:#fff1c7}
 @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.grid{grid-template-columns:1fr}.art{padding:18px;font-size:16px}}`;
 
-function shell(lang, title, desc, body, canon) {
+// SEO head: canonical (the language whose text is shown), uz/ru alternates, noindex for search results,
+// Open Graph and schema.org data. English pages show Uzbek text, so they point to the Uzbek page.
+const SITE = "https://verius.uz";
+const abs = (canon, l) => SITE + canon + (canon.includes("?") ? "&amp;" : "?") + "lang=" + l;
+function seoHead(lang, title, desc, canon, opts) {
+  const canonLang = opts.canonLang || (lang === "en" ? "uz" : lang);
+  const alts = ["uz", "ru"].map(l => '<link rel="alternate" hreflang="' + l + '" href="' + abs(canon, l) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + abs(canon, "uz") + '">';
+  return '<link rel="canonical" href="' + abs(canon, canonLang) + '">' + alts +
+    (opts.noindex ? '<meta name="robots" content="noindex,follow">' : "") +
+    '<meta property="og:type" content="article"><meta property="og:site_name" content="VERIUS"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + abs(canon, canonLang) + '">' +
+    (opts.jsonld ? '<script type="application/ld+json">' + JSON.stringify(opts.jsonld).replace(/</g, "\\u003c") + "</script>" : "");
+}
+function shell(lang, title, desc, body, canon, opts = {}) {
   const q = "?lang=" + lang;
   const langs = ["uz", "ru", "en"].map(l => '<a href="' + canon + (canon.includes("?") ? "&amp;" : "?") + "lang=" + l + '"' + (l === lang ? ' aria-current="true"' : "") + ">" + l.toUpperCase() + "</a>").join("");
-  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06111f"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="https://verius.uz' + esc(canon) + (canon.includes("?") ? "&amp;" : "?") + "lang=" + lang + '"><style>' + CSS + theme.CSS + "</style></head><body>" +
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06111f"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '">' + seoHead(lang, title, desc, canon, opts) + '<style>' + CSS + theme.CSS + "</style></head><body>" +
     '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + theme.brand(L(lang, "QONUNLAR BAZASI", "БАЗА ЗАКОНОВ", "LAW BASE")) + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + L(lang, "Bosh sahifa", "Главная", "Home") + '</a><a href="/qonunlar' + q + '">' + L(lang, "Qonunlar", "Законы", "Laws") + "</a>" + langs + "</nav></div></header><main>" + body + "</main>" + theme.footer(lang) + "</body></html>";
 }
 
@@ -52,7 +64,7 @@ function indexPage(lang, q) {
   const body = "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + searchBox(lang, q) +
     (checked ? '<p class="meta">' + L(lang, "Oxirgi tekshiruv: ", "Последняя проверка: ", "Last checked: ") + dmy(checked) + "</p>" : "") +
     (q ? '<h2 class="group">' + L(lang, "Natijalar", "Результаты", "Results") + "</h2>" + results(lang, q) : list);
-  return shell(lang, q ? q + " — " + title : title, lead, body, "/qonunlar");
+  return shell(lang, q ? q + " — " + title : title, lead, body, "/qonunlar", { noindex: !!q });
 }
 
 // Article heading in the text's own language: "99-modda." / "Статья 99."
@@ -81,7 +93,7 @@ function lawPage(lang, key, q, tl = textLang(lang)) {
   const body = '<p class="meta"><a href="/qonunlar?lang=' + lang + '">← ' + L(lang, "Barcha qonunlar", "Все законы", "All laws") + "</a></p><h1>" + esc(name) + '</h1><p class="meta">' + esc(meta.title || "") + "<br>" + arts.length + " " + L(lang, "ta modda", "статей", "articles") +
     (meta.checked ? " · " + L(lang, "tekshirilgan: ", "проверено: ", "checked: ") + dmy(meta.checked) : "") + ' · <a href="https://lex.uz/docs/-' + l.docs[0] + '" target="_blank" rel="noopener">LexUZ ↗</a></p>' + searchBox(lang, q, key) +
     (q ? results(lang, q, key) : '<div class="toc">' + toc + "</div>");
-  return shell(lang, name, name + " — " + L(lang, "moddalar matni, LexUZ havolalari", "тексты статей и ссылки LexUZ", "article texts and LexUZ links"), body, "/qonunlar/" + key);
+  return shell(lang, name, name + " — " + L(lang, "moddalar matni, LexUZ havolalari", "тексты статей и ссылки LexUZ", "article texts and LexUZ links"), body, "/qonunlar/" + key, { noindex: !!q, canonLang: tl === "ru" ? "ru" : "uz" });
 }
 
 function articlePage(lang, key, n, q, tl = textLang(lang)) {
@@ -98,7 +110,17 @@ function articlePage(lang, key, n, q, tl = textLang(lang)) {
     '<div class="actions"><a class="btn primary" href="' + esc(lb.url(a)) + '" target="_blank" rel="noopener">' + L(lang, "LexUZ’da ochish", "Открыть на LexUZ", "Open on LexUZ") + ' ↗</a><a class="btn ghost" href="/ai?lang=' + lang + "&amp;q=" + ask + '">🤖 ' + L(lang, "AI tushuntirsin", "Объяснить с AI", "Explain with AI") + "</a></div>" +
     '<p class="meta">' + L(lang, "Matn LexUZ’dagi rasmiy matndan olingan; muharrir izohlari olib tashlangan. Muhim qarordan oldin LexUZ’dagi amaldagi tahrirni tekshiring.", "Текст взят с официального LexUZ без редакционных примечаний. Перед важным решением проверьте действующую редакцию на LexUZ.", "Text from the official LexUZ page without editorial notes. Check the current version on LexUZ before important decisions.") + "</p>" +
     '<div class="nav">' + (prev ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(prev.n) + "?lang=" + lang + tq + '">← ' + esc(head(prev.n, prev)).replace(/\.$/, "") + "</a>" : "<span></span>") + (next ? '<a class="btn ghost" href="/qonunlar/' + key + "/" + encodeURIComponent(next.n) + "?lang=" + lang + tq + '">' + esc(head(next.n, next)).replace(/\.$/, "") + " →</a>" : "") + "</div>";
-  return shell(lang, `${l.short} ${head(a.n, a)} ${a.title}`, (a.body.split("\n")[0] || "").slice(0, 160), body, "/qonunlar/" + key + "/" + encodeURIComponent(a.n));
+  const lawName = (a.lang === "ru" ? l.name.ru : l.name.uz);
+  const desc = (lawName + ", " + head(a.n, a).replace(/\.$/, "") + ". " + a.body.replace(/\s+/g, " ")).slice(0, 158).replace(/\s\S*$/, "") + "…";
+  const page = SITE + "/qonunlar/" + key + "/" + encodeURIComponent(a.n) + "?lang=" + (a.lang === "ru" ? "ru" : "uz");
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Legislation", name: head(a.n, a) + " " + a.title, legislationIdentifier: l.short + " " + a.n, inLanguage: a.lang === "ru" ? "ru" : "uz", url: page, sameAs: lb.url(a),
+      isPartOf: { "@type": "Legislation", name: lawName, url: SITE + "/qonunlar/" + key + "?lang=" + (a.lang === "ru" ? "ru" : "uz") }, legislationJurisdiction: "UZ", text: a.body.slice(0, 5000) },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: L(lang, "Qonunlar bazasi", "База законов", "Law base"), item: SITE + "/qonunlar?lang=" + lang },
+      { "@type": "ListItem", position: 2, name: lawName, item: SITE + "/qonunlar/" + key + "?lang=" + lang },
+      { "@type": "ListItem", position: 3, name: head(a.n, a) + " " + a.title, item: page }] }] };
+  return shell(lang, `${l.short} ${head(a.n, a)} ${a.title} — ${lawName}`, desc, body, "/qonunlar/" + key + "/" + encodeURIComponent(a.n), { noindex: !!q, canonLang: a.lang === "ru" ? "ru" : "uz", jsonld });
 }
 
 async function handle(req, res, pathname, lang, url) {

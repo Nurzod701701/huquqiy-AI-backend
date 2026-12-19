@@ -8,11 +8,39 @@ const PAGES = [
   "/calculators", "/deadlines", "/pension", "/court", "/sources", "/criminal", "/advokat-pro", "/advokat-pro/check",
   "/advokat-pro/court-practice", "/privacy", "/terms", "/sos", "/hujjat-keldi", "/qaror", "/shartnoma-tekshirish",
   "/hujjatlar", ...Object.keys(require("./everyday-docs").DOCS).map(slug => "/hujjatlar/" + slug),
-  "/qonunlar", ...require("./law-registry").LAWS.map(l => "/qonunlar/" + l.key)
+  "/qonunlar"
 ];
 const LANGS = ["uz", "ru", "en"];
 
-function sitemap() {
+const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>\n';
+const urlset = urls => xmlHead + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
+
+// /sitemap.xml: index of the page sitemap and one sitemap per law (every article, Uzbek and Russian text).
+function index() {
+  const lb = require("./law-base");
+  const maps = [["/sitemap-pages.xml", null], ...lb.laws().map(l => ["/sitemap-laws-" + l.key + ".xml", l.meta.synced])];
+  return xmlHead + '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    maps.map(([p, d]) => `<sitemap><loc>${BASE}${p}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</sitemap>`).join("\n") + "\n</sitemapindex>\n";
+}
+
+function lawSitemap(key) {
+  const lb = require("./law-base");
+  const law = lb.laws().find(l => l.key === key);
+  if (!law) return null;
+  const loc = (p, l) => `${BASE}${p}?lang=${l}`;
+  const langs = law.ru ? ["uz", "ru"] : ["uz"];
+  const entry = (p, lastmod) => langs.map(l => `<url><loc>${loc(p, l)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}` +
+    langs.map(a => `<xhtml:link rel="alternate" hreflang="${a}" href="${loc(p, a)}"/>`).join("") + "</url>").join("\n");
+  const out = [entry("/qonunlar/" + key, law.meta.synced)];
+  for (const a of lb.lawArticles(key)) out.push(entry("/qonunlar/" + key + "/" + encodeURIComponent(a.n), law.meta.synced));
+  return urlset(out);
+}
+
+function sitemap(path = "/sitemap-pages.xml") {
+  if (path === "/sitemap.xml") return index();
+  const m = /^\/sitemap-laws-([a-z_]+)\.xml$/.exec(path);
+  if (m) return lawSitemap(m[1]);
+  if (path !== "/sitemap-pages.xml") return null;
   const loc = (p, l) => `${BASE}${p}?lang=${l}`;
   const urls = [];
   for (const p of PAGES) {
@@ -21,7 +49,7 @@ function sitemap() {
       urls.push(`<url><loc>${loc(p, l)}</loc>${alts}</url>`);
     }
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
+  return urlset(urls);
 }
 
 module.exports = sitemap;
