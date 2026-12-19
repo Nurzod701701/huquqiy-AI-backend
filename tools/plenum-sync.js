@@ -5,7 +5,7 @@
 // decisions link to dozens each), so we crawl from a few seeds, keep the decisions that are in
 // force and explain practice, and skip the ones that only amend others (their links are followed).
 //   node tools/plenum-sync.js            crawl + write data/plenum/plenum.jsonl and index.json
-//   node tools/plenum-sync.js --max 600  fetch limit
+//   node tools/plenum-sync.js --max 1200 fetch limit
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -45,7 +45,7 @@ function meta(html) {
   const m = /^([\w\/-]+)-сон\s+(\d\d\.\d\d\.\d{4})\.\s*(.+)$/.exec(t);
   return { raw: t, num: m ? m[1] : "", date: m ? m[2] : "", title: m ? m[3] : t };
 }
-const isPlenum = html => /Oliy sudi Plenumi(ning)?(<\/div>|\s*<\/)/.test(html) || /ACCEPTING_BODY[^>]*>\s*<div[^>]*>[^<]*Plenum/.test(html);
+const isPlenum = html => /plenum/i.test(text((/class="ACCEPTING_BODY"[^>]*>([\s\S]{0,400}?)<\/div>\s*<\/div>/.exec(html) || [])[1] || ""));
 const repealed = html => /Hujjat kuchini yo‘qotgan|Hujjat kuchini yo'qotgan/.test(html.slice(0, 60000));
 const amending = title => /o[ʻ‘']zgartir(ish|ishlar)?\s.*kiritish|o[ʻ‘']z kuchini yo[ʻ‘']qotgan deb topish/i.test(title) && !/amaliyoti/i.test(title);
 
@@ -77,7 +77,7 @@ function links(html) {
 }
 
 async function main(args) {
-  const max = Number((args[args.indexOf("--max") + 1]) || 600) || 600;
+  const max = Number((args[args.indexOf("--max") + 1]) || 1200) || 1200;
   fs.mkdirSync(DIR, { recursive: true });
   const queue = [...SEEDS], seen = new Set(queue), kept = [];
   let fetched = 0;
