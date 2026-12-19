@@ -124,7 +124,7 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     assert.match(form, /value="Hududgaztaminot AJ"/);
     assert.match(form, /value="Aliyev Bobur"/);
     assert.doesNotMatch(await (await fetch(host + "/hujjatlar/sud-buyrugiga-etiroz?lang=uz&from=bogus")).text(), /2-1001\/55/);
-    assert.match(await (await fetch(host + "/sitemap.xml")).text(), /hujjat-keldi/);
+    assert.match(await (await fetch(host + "/sitemap-pages.xml")).text(), /hujjat-keldi/);
     assert.match(out, /href="\/deadlines\/ics\?lang=uz&amp;rule=civ-order-objection&amp;date=\d{4}-\d{2}-\d{2}"/, "calendar on the result");
     assert.match(out, /Nusxani qachon oldingiz\?/);
     const hics = await fetch(host + "/deadlines/ics?lang=uz&kind=hearing&date=2026-12-25&time=10:00");

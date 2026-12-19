@@ -111,7 +111,18 @@ test("/qonunlar pages: index, search, law contents, article with LexUZ link", { 
     assert.match(await (await fetch(host + "/qonunlar/oila?lang=ru")).text(), /Статья 99\. Размер алиментов/);
     assert.equal((await fetch(host + "/qonunlar/fuqarolik/99999?lang=uz")).status, 404);
     assert.equal((await fetch(host + "/qonunlar/nope?lang=uz")).status, 404);
-    assert.match(await (await fetch(host + "/sitemap.xml")).text(), /\/qonunlar\/mehnat\?lang=uz/);
+    const sm = await (await fetch(host + "/sitemap-laws-mehnat.xml")).text();
+    assert.match(sm, /<loc>https:\/\/verius\.uz\/qonunlar\/mehnat\/161\?lang=ru<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod><xhtml:link rel="alternate" hreflang="uz" href="https:\/\/verius\.uz\/qonunlar\/mehnat\/161\?lang=uz"\/>/);
+    assert.ok((sm.match(/<url>/g) || []).length > 1000, "every article, both languages");
+    // SEO head: canonical = language of the text shown, uz/ru alternates, schema.org, noindex for searches
+    const seo = await (await fetch(host + "/qonunlar/mehnat/161?lang=en")).text();
+    assert.match(seo, /<link rel="canonical" href="https:\/\/verius\.uz\/qonunlar\/mehnat\/161\?lang=uz">/);
+    assert.match(seo, /<link rel="alternate" hreflang="ru" href="https:\/\/verius\.uz\/qonunlar\/mehnat\/161\?lang=ru">/);
+    assert.match(seo, /<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@graph":\[\{"@type":"Legislation"/);
+    assert.match(seo, /<title>MK 161-modda\. [^<]+ — Mehnat kodeksi — VERIUS<\/title>/);
+    assert.doesNotMatch(seo, /noindex/);
+    assert.match(await (await fetch(host + "/qonunlar/mehnat/161?lang=ru")).text(), /<link rel="canonical" href="https:\/\/verius\.uz\/qonunlar\/mehnat\/161\?lang=ru">/);
+    assert.match(await (await fetch(host + "/qonunlar?lang=uz&q=aliment")).text(), /<meta name="robots" content="noindex,follow">/);
     assert.match(await (await fetch(host + "/fuqarolar?lang=uz")).text(), /href="\/qonunlar\?lang=uz"/);
   } finally { child.kill(); }
 });

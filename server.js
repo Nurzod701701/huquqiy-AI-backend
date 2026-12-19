@@ -14718,8 +14718,10 @@ const server =
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
           return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");
         }
-        if((req.method === "GET" || req.method === "HEAD") && pathname === "/sitemap.xml"){
-          return sendCompressed(res, 200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=86400" }, require("./sitemap")());
+        if((req.method === "GET" || req.method === "HEAD") && /^\/sitemap(-[a-z_-]+)?\.xml$/.test(pathname)){
+          const xml = require("./sitemap")(pathname);
+          if(!xml){ res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Not found"); }
+          return sendCompressed(res, 200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=86400" }, xml);
         }
         // Privacy policy and terms of use (linked from registration consent and footers).
         if(req.method === "GET" && (pathname === "/privacy" || pathname === "/terms")){

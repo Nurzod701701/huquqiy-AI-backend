@@ -60,8 +60,11 @@ test("HTTP: sitemap, deep health, data export and account deletion", { timeout: 
     for (let i = 0; i < 70; i++) { if (child.exitCode !== null) break; try { if ((await req("/health")).status === 200) { ready = true; break; } } catch (_) {} await delay(150); }
     assert.ok(ready, "server did not become ready");
 
-    const sm = await req("/sitemap.xml"), xml = await sm.text();
+    const ix = await (await req("/sitemap.xml")).text();
+    assert.match(ix, /<sitemapindex[\s\S]*https:\/\/verius\.uz\/sitemap-pages\.xml[\s\S]*https:\/\/verius\.uz\/sitemap-laws-fuqarolik\.xml/);
+    const sm = await req("/sitemap-pages.xml"), xml = await sm.text();
     assert.equal(sm.status, 200);
+    assert.equal((await req("/sitemap-laws-nope.xml")).status, 404);
     assert.match(xml, /<urlset[\s\S]*https:\/\/verius\.uz\/fuqarolar\?lang=ru/);
     assert.ok(!xml.includes("/account") && !xml.includes("/admin"));
     assert.match(await (await req("/robots.txt")).text(), /Sitemap: https:\/\/verius\.uz\/sitemap\.xml/);

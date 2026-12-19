@@ -71,7 +71,7 @@ test("pages, preview, Word/PDF download, sitemap and home card", { timeout: 6000
     assert.match(docx.headers.get("content-type"), /wordprocessingml/);
     const fine = await (await post("jarimaga-shikoyat", { to_mode: "higher", addressee: "Toshkent shahar YHXB boshlig‘i", authority: "YHXB inspektori", decision_no: "AB1", decision_date: "2026-01-05", received: "2026-01-06", applicant_name: "Aliyev Bobur", applicant_address: "Toshkent, Chilonzor 5-uy", facts: "Men qoidani buzmaganman, videoregistrator yozuvi bor", request: "cancel", date: "2026-12-14", action: "preview" })).text();
     assert.match(fine, /<p class="note">⚠️ Shikoyat muddati 16\.01\.2026/, "deadline note on the preview");
-    assert.match(await (await fetch(host + "/sitemap.xml")).text(), /hujjatlar\/uy-ijarasi-shartnomasi\?lang=uz/);
+    assert.match(await (await fetch(host + "/sitemap-pages.xml")).text(), /hujjatlar\/uy-ijarasi-shartnomasi\?lang=uz/);
     assert.match(await (await fetch(host + "/fuqarolar?lang=uz")).text(), /\/hujjatlar/);
   } finally { child.kill(); }
 });
