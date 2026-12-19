@@ -216,6 +216,25 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     assert.match(al.body.text, /2 000 000 so‘m/, "1/3 of 6 000 000");
     assert.match(al.body.reply_markup.inline_keyboard[0][0].url, /lex\.uz\/docs\/-104720#-/);
 
+    // Cyrillic script: language menu option, Cyrillic messages and buttons, Cyrillic menu taps understood
+    sent.length = 0;
+    await post(cb("l:uzc"));
+    const cy = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.keyboard);
+    assert.ok(cy, "language set");
+    assert.match(cy.body.text, /[ўқғҳ]/i, "Cyrillic text: " + cy.body.text);
+    const cyMenu = cy.body.reply_markup.keyboard[7][0].text;
+    assert.equal(cyMenu, "📖 Қонунлар");
+    sent.length = 0;
+    await post(msg(cyMenu));
+    const cyLaw = await waitFor(x => x.method === "sendMessage" && /Қонунлар базаси/.test(x.body.text));
+    assert.ok(cyLaw, "Cyrillic menu button understood, answer in Cyrillic");
+    await post(msg("ФК 386"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /386-модда\. Олди-сотди шартномаси/.test(x.body.text)), "Cyrillic article reference found, article in Cyrillic");
+    sent.length = 0;
+    await post(cb("l:uz"));
+    const back = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.keyboard);
+    assert.equal(back.body.reply_markup.keyboard[7][0].text, "📖 Qonunlar", "back to Latin");
+
     // 📖 law base: menu -> article number -> article text with LexUZ + site + navigation; topic search -> list
     assert.equal(done.body.reply_markup.keyboard[7][0].text, "📖 Qonunlar");
     sent.length = 0;

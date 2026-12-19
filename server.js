@@ -150,9 +150,15 @@ const QOMUS_ACADEMY_THEME = '<link id="qomus-academy-liquid-glass" rel="styleshe
 // gzip/brotli for text responses (pages are 30-180 KB, mostly repeated CSS/HTML).
 function sendCompressed(res, status, headers, body) {
   const zlib = require("zlib");
+  // Uzbek pages: Latin/Cyrillic switch (and Cyrillic conversion) before compressing
+  if (res.req && /text\/html/i.test(String(headers["Content-Type"] || headers["content-type"] || "")) && !Buffer.isBuffer(body)) {
+    body = require("./site-script").render(res.req, String(body));
+    headers = { ...headers, Vary: "Cookie" };
+    res.__scriptDone = true;
+  }
   let buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body), "utf8");
   const accept = String((res.req && res.req.headers["accept-encoding"]) || "");
-  const out = { ...headers, Vary: "Accept-Encoding" };
+  const out = { ...headers, Vary: headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding" };
   if (buf.length >= 1024 && /\bbr\b/.test(accept)) {
     buf = zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } });
     out["Content-Encoding"] = "br";
@@ -14597,9 +14603,11 @@ const server =
       try {
         applySecurityHeaders(req, res);
         if (guardSensitiveRequest(req, res)) return;
+        require("./site-script").wrap(req, res);
 
         const url =
           getUrl(req);
+        if (require("./site-script").handle(req, res, url)) return;
 
 
         const pathname =

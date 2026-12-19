@@ -280,7 +280,20 @@ function splitMessage(text, max = 3900) {
   return parts;
 }
 
+// Chats that chose Uzbek in Cyrillic script (kept apart from the 2-hour chat state).
+const cyrlChats = new Set();
+function cyrlMarkup(m) {
+  const t = require("./translit").toCyr;
+  if (!m) return m;
+  // language buttons keep their own script ("O‘zbekcha", "English")
+  const row = r => r.map(b => (b && typeof b === "object" ? (/^l:/.test(b.callback_data || "") ? b : { ...b, text: t(b.text) }) : typeof b === "string" ? t(b) : b));
+  return { ...m, ...(m.keyboard ? { keyboard: m.keyboard.map(row) } : {}), ...(m.inline_keyboard ? { inline_keyboard: m.inline_keyboard.map(row) } : {}) };
+}
 async function send(chatId, text, extra = {}) {
+  if (cyrlChats.has(Number(chatId))) {
+    text = require("./translit").telegramToCyr(String(text));
+    if (extra.reply_markup) extra = { ...extra, reply_markup: cyrlMarkup(extra.reply_markup) };
+  }
   const parts = splitMessage(text);
   for (let i = 0; i < parts.length; i++) {
     // buttons go under the last part, where the reader finishes
@@ -356,9 +369,14 @@ function mainKeyboard(lang) {
   return { keyboard: [[{ text: m.sos }], [{ text: m.incoming }], [{ text: m.ask }, { text: m.deadline }], [{ text: m.claims }, { text: m.docs }], [{ text: m.decision }, { text: m.contract }], [{ text: m.aliment }, { text: m.fee }], [{ text: m.courts }, { text: m.criminal }], [{ text: m.laws }, { text: m.guides }], [{ text: m.share }, { text: m.lang }]], resize_keyboard: true, is_persistent: true };
 }
 // A menu button pressed in any language -> its key.
+// Menu buttons match in either script (Cyrillic users get Cyrillic buttons back).
+let MENU_INDEX = null;
 function menuKey(text) {
+  const tk = require("./translit").key;
+  if (!MENU_INDEX) { MENU_INDEX = new Map(); for (const lang of Object.keys(T)) for (const [k, v] of Object.entries(T[lang].menu)) if (!MENU_INDEX.has(tk(v))) MENU_INDEX.set(tk(v), k); }
   for (const lang of Object.keys(T)) for (const [k, v] of Object.entries(T[lang].menu)) if (v === text) return k;
-  return null;
+  const k = tk(String(text || ""));
+  return k ? MENU_INDEX.get(k) || null : null;
 }
 let botUsername = ""; // filled by setup() from getMe
 const COMMAND_KEY = { qonunlar: "laws", modda: "laws", zakon: "laws", laws: "laws", keldi: "incoming", hujjatlar: "docs", hujjat: "docs", documents: "docs", qaror: "decision", decision: "decision", shartnoma: "contract", contract: "contract", ulashish: "share", share: "share", savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
@@ -397,7 +415,7 @@ async function openSection(key, chatId, s, deps) {
     const link = "https://t.me/" + me;
     return send(chatId, t.share + "\n\n" + link, { reply_markup: { inline_keyboard: [[{ text: t.shareBtn, url: "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(t.shareText) }]] } });
   }
-  if (key === "lang") return send(chatId, t.lang, { reply_markup: { inline_keyboard: [[{ text: "O‘zbekcha", callback_data: "l:uz" }, { text: "Русский", callback_data: "l:ru" }, { text: "English", callback_data: "l:en" }]] } });
+  if (key === "lang") return send(chatId, t.lang, { reply_markup: { inline_keyboard: [[{ text: "O‘zbekcha", callback_data: "l:uz" }, { text: "Ўзбекча (кирилл)", callback_data: "l:uzc" }], [{ text: "Русский", callback_data: "l:ru" }, { text: "English", callback_data: "l:en" }]] } });
 }
 
 // ---- deadline wizard ----
@@ -678,7 +696,12 @@ async function handleCallback(cq, deps) {
   }
   if (toolsMode(deps).isCallback(data)) return toolsMode(deps).callback(chatId, s, data);
   if (claims(deps) && claims(deps).isCallback(data)) return claims(deps).callback(chatId, s, data, cq.message && cq.message.message_id);
-  if (data.startsWith("l:")) { const l = data.slice(2); if (T[l]) s.lang = l; return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) }); }
+  if (data.startsWith("l:")) {
+    const l = data.slice(2);
+    if (l === "uzc") { s.lang = "uz"; cyrlChats.add(Number(chatId)); metrics.bump("tg:script_cyrl"); }
+    else if (T[l]) { s.lang = l; cyrlChats.delete(Number(chatId)); }
+    return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) });
+  }
   if (data.startsWith("al:")) {
     const n = Number(data.slice(3));
     if (!Number.isInteger(n) || n < 1 || n > 10) return;
