@@ -179,6 +179,12 @@ async function tgSetAdmin(chatId, value) {
   if (!p) return;
   try { await ready; await p.query("INSERT INTO verius_tg_chats(chat_id,is_admin) VALUES($1,$2) ON CONFLICT(chat_id) DO UPDATE SET is_admin=EXCLUDED.is_admin", [id, Boolean(value)]); } catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
 }
+// Database reachability for the ops alerts (true when there is no database configured).
+async function ping() {
+  const p = getPool();
+  if (!p) return true;
+  try { await Promise.race([p.query("SELECT 1"), new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), 8000))]); return true; } catch { return false; }
+}
 async function tgAdmins() {
   const p = getPool();
   if (p) {
@@ -254,5 +260,5 @@ function status() {
   return { mode: usePostgres() ? "postgres" : "memory", lastFlush, lastError, pending: pending.size };
 }
 
-module.exports = { bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
+module.exports = { ping, bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
   _reset: () => { pending.clear(); memoryTotals.clear(); uniques.clear(); tgMemory.clear(); tgTouched.clear(); } };

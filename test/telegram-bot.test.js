@@ -122,6 +122,16 @@ test("bot end to end: secret, consent, AI answer with links, deadline wizard", {
     assert.ok(prompts.length >= 1);
     assert.doesNotMatch(prompts.join(""), /AA1234567/, "passport number redacted before Gemini");
 
+    // 👍/👎 under the answer; 👎 asks why and forwards only the comment
+    assert.deepEqual(answer.body.reply_markup.inline_keyboard[0].map(b => b.callback_data), ["fb:u", "fb:d"]);
+    sent.length = 0;
+    await post({ update_id: 901, callback_query: { id: "fb1", from: { id: 77 }, data: "fb:d", message: { message_id: 5, chat: { id: 77, type: "private" } } } });
+    assert.ok(await waitFor(x => x.method === "editMessageReplyMarkup"), "buttons removed after rating");
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /Nima yoqmadi/.test(x.body.text)));
+    sent.length = 0;
+    await post(msg("Muddat noto‘g‘ri ko‘rsatildi"));
+    assert.ok(await waitFor(x => x.method === "sendMessage" && /Yuborildi/.test(x.body.text)));
+
     // deadline wizard: group -> rule -> date
     sent.length = 0;
     await post(msg("/muddat"));
