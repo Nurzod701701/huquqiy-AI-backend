@@ -126,3 +126,39 @@ test("/qonunlar pages: index, search, law contents, article with LexUZ link", { 
     assert.match(await (await fetch(host + "/fuqarolar?lang=uz")).text(), /href="\/qonunlar\?lang=uz"/);
   } finally { child.kill(); }
 });
+
+test("Plenum decisions: in force, searchable, used as AI evidence, own pages", { timeout: 60000 }, async () => {
+  const pb = require("../plenum-base");
+  const { amending } = require("../tools/plenum-sync");
+  const ds = pb.decisions();
+  assert.ok(ds.length >= 50, "Plenum decisions loaded: " + ds.length);
+  for (const d of ds) {
+    assert.match(d.date, /^\d\d\.\d\d\.\d{4}$/, d.doc);
+    assert.equal(amending(d.title), false, "amending-only decision kept: " + d.title);
+    assert.ok(d.points >= 2, d.doc);
+  }
+  const top = pb.search("sha'ni va qadr-qimmatini himoya qilish ma'naviy zarar", { limit: 3 });
+  assert.ok(top.length && top[0].score > 9);
+  const ev = pb.evidence("kredit shartnomasi bo'yicha garovga undiruv qaratish");
+  assert.match(ev, /^Oliy sud Plenumining \d\d\.\d\d\.\d{4} yildagi [\w\/]+-son qarori “[^”]+”, \d+-band:/);
+  assert.match(ev, /Manba: https:\/\/lex\.uz\/docs\/-\d+#-\d+/);
+  assert.equal(pb.evidence("qwertyzxcv"), null);
+
+  const port = 30000 + require("node:crypto").randomInt(1, 1900);
+  const child = require("node:child_process").spawn(process.execPath, ["server.js"], { stdio: "ignore", env: { ...process.env, PORT: String(port), NODE_ENV: "test", ACCOUNT_DATA_FILE: "/tmp/verius-pl-" + port + ".json" } });
+  const host = "http://127.0.0.1:" + port, wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    for (let i = 0; i < 80; i++) { try { if ((await fetch(host + "/health")).ok) break; } catch {} await wait(150); }
+    assert.match(await (await fetch(host + "/qonunlar?lang=uz")).text(), /href="\/qonunlar\/plenum\?lang=uz"><b>⚖️ Oliy sud Plenumi qarorlari/);
+    const list = await (await fetch(host + "/qonunlar/plenum?lang=uz")).text();
+    const doc = (list.match(/href="\/qonunlar\/plenum\/(\d+)\?lang=uz"/) || [])[1];
+    assert.ok(doc, "decision list");
+    const page = await (await fetch(host + "/qonunlar/plenum/" + doc + "?lang=ru")).text();
+    assert.match(page, /<div class="art" id="p1"><p><b><a href="#p1">1\.<\/a><\/b>/);
+    assert.match(page, new RegExp('href="https://lex\\.uz/docs/-' + doc + '"'));
+    assert.match(page, /<link rel="canonical" href="https:\/\/verius\.uz\/qonunlar\/plenum\/\d+\?lang=uz">/);
+    assert.match(await (await fetch(host + "/qonunlar?lang=uz&q=" + encodeURIComponent("sha'ni va qadr-qimmati"))).text(), /⚖️ Oliy sud Plenumi qarorlari<\/h2><a class="res" href="\/qonunlar\/plenum\/\d+\?lang=uz#p\d+"/);
+    assert.equal((await fetch(host + "/qonunlar/plenum/123456?lang=uz")).status, 404);
+    assert.match(await (await fetch(host + "/sitemap-plenum.xml")).text(), /<loc>https:\/\/verius\.uz\/qonunlar\/plenum\/\d+\?lang=uz<\/loc>/);
+  } finally { child.kill(); }
+});

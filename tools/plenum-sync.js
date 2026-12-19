@@ -42,12 +42,12 @@ const text = h => h
 // Title line: "&nbsp;10-сон 29.04.2025.&nbsp;Title"
 function meta(html) {
   const t = text((/<title>([\s\S]*?)<\/title>/.exec(html) || [])[1] || "");
-  const m = /^([\w\/-]+)-сон\s+(\d\d\.\d\d\.\d{4})\.\s*(.+)$/.exec(t);
+  const m = /^(\S+?)-сон\s+(\d\d\.\d\d\.\d{4})\.\s*(.+)$/.exec(t);
   return { raw: t, num: m ? m[1] : "", date: m ? m[2] : "", title: m ? m[3] : t };
 }
 const isPlenum = html => /plenum/i.test(text((/class="ACCEPTING_BODY"[^>]*>([\s\S]{0,400}?)<\/div>\s*<\/div>/.exec(html) || [])[1] || ""));
 const repealed = html => /Hujjat kuchini yo‘qotgan|Hujjat kuchini yo'qotgan/.test(html.slice(0, 60000));
-const amending = title => /o[ʻ‘']zgartir(ish|ishlar)?\s.*kiritish|o[ʻ‘']z kuchini yo[ʻ‘']qotgan deb topish/i.test(title) && !/amaliyoti/i.test(title);
+const amending = title => (/o[ʻ‘']zgart\w*\s.*kiritish|o[ʻ‘']z kuchini yo[ʻ‘']qotgan deb topish|qarorlariga\s/i.test(title)) && !/amaliyoti\s+to[ʻ‘']g[ʻ‘']risida\s*$/i.test(title);
 
 // Points: "5. ..." paragraphs. Text before the first point (preamble) is dropped; sub-paragraphs
 // join the point they belong to. Section headers (I., II. ...) become the point's chapter.

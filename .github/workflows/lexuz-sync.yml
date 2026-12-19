@@ -27,6 +27,7 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/lexuz-sync.js ${{ github.event.inputs.laws }}
       - run: node tools/lexuz-sync.js --ru ${{ github.event.inputs.laws }}
+      - run: node tools/plenum-sync.js || echo "plenum sync failed, keeping the previous copy"
       - name: Commit changes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,7 +35,7 @@ jobs:
         run: |
           git config user.name "verius-lexuz-sync"
           git config user.email "lexuz-sync@users.noreply.github.com"
-          git add data/laws
+          git add data/laws data/plenum
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           if [ "$HERE" = "true" ]; then
             git commit -m "LexUZ law base sync ($(date -u +%F))"

@@ -18,7 +18,7 @@ const urlset = urls => xmlHead + '<urlset xmlns="http://www.sitemaps.org/schemas
 // /sitemap.xml: index of the page sitemap and one sitemap per law (every article, Uzbek and Russian text).
 function index() {
   const lb = require("./law-base");
-  const maps = [["/sitemap-pages.xml", null], ...lb.laws().map(l => ["/sitemap-laws-" + l.key + ".xml", l.meta.synced])];
+  const maps = [["/sitemap-pages.xml", null], ["/sitemap-plenum.xml", require("./plenum-base").synced() || null], ...lb.laws().map(l => ["/sitemap-laws-" + l.key + ".xml", l.meta.synced])];
   return xmlHead + '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     maps.map(([p, d]) => `<sitemap><loc>${BASE}${p}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</sitemap>`).join("\n") + "\n</sitemapindex>\n";
 }
@@ -38,6 +38,10 @@ function lawSitemap(key) {
 
 function sitemap(path = "/sitemap-pages.xml") {
   if (path === "/sitemap.xml") return index();
+  if (path === "/sitemap-plenum.xml") {
+    const pb = require("./plenum-base");
+    return urlset(["/qonunlar/plenum", ...pb.decisions().map(d => "/qonunlar/plenum/" + d.doc)].map(p => `<url><loc>${BASE}${p}?lang=uz</loc></url>`));
+  }
   const m = /^\/sitemap-laws-([a-z_]+)\.xml$/.exec(path);
   if (m) return lawSitemap(m[1]);
   if (path !== "/sitemap-pages.xml") return null;
