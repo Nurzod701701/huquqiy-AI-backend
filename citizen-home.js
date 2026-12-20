@@ -20,28 +20,7 @@ const modules={
  en:[["👨‍⚖️","Ask an advocate","Describe your problem: the VERIUS team finds a suitable advocate who will contact you.","/account/advokatga-murojaat"],["🆘","A relative was detained","Detention time limits hour by hour, what to demand, ready applications and Telegram reminders.","/sos"],["📩","I received a document","Summons, claim, court order, fine or report — photograph it: we explain it, compute the deadline and prepare a reply.","/hujjat-keldi"],["🧾","Everyday documents","Loan receipt, lease, power of attorney, resignation letter and demand letter — free Word/PDF.","/hujjatlar"],["⚖️","Got a court decision","Upload or photograph it: plain explanation, appeal deadline and an appeal draft.","/qaror"],["📝","Contract check","Before signing: risky clauses red, caution yellow, protective green.","/shartnoma-tekshirish"],["✦","AI legal assistant","Describe your issue in plain language.","/ai"],["▤","Calculators","Pension, maintenance and other calculations.","/calculators"],["⏱","Deadline calculator","Last day to file a complaint, appeal or claim, with a calendar reminder.","/deadlines"],["📲","Telegram bot","The VERIUS assistant in Telegram: questions, deadlines, alimony and court fees on your phone.","https://t.me/verius_uz_bot"],["◷","Pension calculator","Step-by-step pension calculation.","/pension"],["▣","Claims centre","Court claims and other legal documents.","/documents"],["✓","Legal document analysis","Upload text or a file and get an analysis.","/legal-review"],["?","Legal questionnaire","Clarify essential facts step by step.","/questionnaire"],["⚖","Family law","Family issues and maintenance.","/family"],["▤","Employment law","Contracts and workplace rights.","/employment"],["◇","Business law","Business contracts and legal topics.","/business"],["§","Law base","Main codes and laws: search articles, read them, LexUZ links.","/qonunlar"],["§","Legal sources","Check official legal references.","/sources"],["⌖","Court guidance","Court-related information and tools.","/court"]]
 };
 // Line icons (24×24, stroke) instead of emoji: same weight everywhere, inherit the text colour.
-const I={
- alert:'<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
- inbox:'<path d="M3 13l2.5-8h13L21 13v6H3v-6z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
- doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
- gavel:'<path d="M13 4l5 5M10.5 6.5l5 5M12 5l-5.5 5.5 3 3L15 8"/><path d="M8.5 12.5 3 18l2 2 5.5-5.5M13 21h8"/>',
- check:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 13.5l2 2 4-4.5"/>',
- chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
- calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>',
- clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
- send:'<path d="M21 4 3 11l7 2.5L12.5 21 21 4z"/><path d="M10 13.5 21 4"/>',
- wallet:'<path d="M4 7h15v12H4z"/><path d="M4 7l11-3v3M15 13h4"/>',
- filePlus:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
- search:'<path d="M6 3h8l4 4v6"/><path d="M6 3v18h6"/><circle cx="16" cy="17" r="3"/><path d="m18.2 19.2 2.3 2.3"/>',
- list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
- family:'<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3.5 19v-3a4.5 4.5 0 0 1 9 0v3M11.5 19v-3a4.5 4.5 0 0 1 9 0v3"/>',
- work:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
- shop:'<path d="M4 9h16v11H4z"/><path d="M3 9l2-5h14l2 5M9 20v-6h6v6"/>',
- book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
- pillars:'<path d="M3 9h18L12 4 3 9zM5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/>',
- person:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M12 14l-1.5 4 1.5 1.5 1.5-1.5z"/>',
- doc2:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
-};
+const I=design.ICONS;
 const ICON_BY_PATH={"/sos":"alert","/hujjat-keldi":"inbox","/hujjatlar":"doc","/qaror":"gavel","/shartnoma-tekshirish":"check","/ai":"chat","/calculators":"calc","/deadlines":"clock","https://t.me/verius_uz_bot":"send","/pension":"wallet","/documents":"filePlus","/legal-review":"search","/questionnaire":"list","/family":"family","/employment":"work","/business":"shop","/qonunlar":"book","/sources":"pillars","/court":"pillars","/account/advokatga-murojaat":"person"};
 const icon=p=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(I[ICON_BY_PATH[p]]||I.doc2)+'</svg>';
 
@@ -53,9 +32,9 @@ const css=design.BASE_CSS+
 "a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--v-cobalt);outline-offset:3px}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:50;background:#fff;padding:10px 14px;border-radius:8px}"+
 ".ico{width:22px;height:22px;flex:none}"+
 /* header */
-".bar{background:var(--v-surface);border-bottom:1px solid var(--v-line);position:sticky;top:0;z-index:20}.barin{max-width:1120px;margin:auto;padding:10px 24px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}"+
+".bar{background:var(--v-surface);border-bottom:1px solid var(--v-line);position:sticky;top:0;z-index:20}.barin{max-width:1240px;margin:auto;padding:10px 24px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}"+
 ".brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.01em}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-size:18px}.brand small{font-weight:500;font-size:14px;color:var(--v-ink2);letter-spacing:0;padding-left:10px;border-left:1px solid var(--v-line)}"+
-".navright{display:flex;align-items:center;gap:6px}.navright>a{padding:10px 12px;border-radius:8px;font-weight:550;font-size:15px}.navright>a:hover{background:var(--v-paper)}.navright .pill{background:var(--v-ink);color:#fff}.navright .pill:hover{background:#24304d}"+
+".navright{display:flex;align-items:center;gap:6px}.navright>a{padding:10px 12px;border-radius:8px;font-weight:550;font-size:15px;white-space:nowrap}.brand small{white-space:nowrap}.navright>a:hover{background:var(--v-paper)}.navright .pill{background:var(--v-ink);color:#fff}.navright .pill:hover{background:#24304d}"+
 ".lang{display:flex;border:1px solid var(--v-line);border-radius:10px;padding:2px;margin-left:6px}.lang a{min-width:37px;min-height:44px;display:grid;place-items:center;font-size:13px;font-weight:650;border-radius:8px;color:var(--v-ink2)}.lang a[aria-current]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}"+
 /* hero */
 ".wrap{max-width:1120px;margin:auto;padding:0 24px}.hero{background:var(--v-surface);border-bottom:1px solid var(--v-line)}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px;padding-top:64px;padding-bottom:64px;align-items:start}"+
@@ -78,7 +57,7 @@ const css=design.BASE_CSS+
 ".notice{margin-top:36px;padding:18px 20px;border-left:3px solid var(--v-feruza);background:var(--v-feruza-tint);border-radius:0 var(--v-r) var(--v-r) 0;font-size:15px;max-width:760px}.notice b{font-weight:700}.notice a{color:#0b5d58;font-weight:650;text-decoration:underline;text-underline-offset:3px}"+
 ".foot{border-top:1px solid var(--v-line);background:var(--v-surface);padding:24px;text-align:center;font-size:14px;color:var(--v-ink2)}.foot a{text-decoration:underline;text-underline-offset:3px}"+
 /* responsive */
-"@media(max-width:980px){.hero .wrap{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.groups{grid-template-columns:1fr 1fr}.navright .desktop{display:none}}"+
+"@media(max-width:1280px){.brand small{display:none}}@media(max-width:1100px){.navright .desktop{display:none}}@media(max-width:980px){.hero .wrap{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.groups{grid-template-columns:1fr 1fr}.navright .desktop{display:none}}"+
 "@media(max-width:650px){.barin{padding:8px 14px;flex-wrap:wrap;gap:6px}.brand small{display:none}.navright{width:100%;justify-content:space-between}.navright>a{padding:10px 8px;font-size:14px}.wrap{padding:0 16px}.hero h1{font-size:34px}.hero p.lead{font-size:16px}.ask{flex-direction:column}.ask button{width:100%}.ex li a{flex-direction:column;align-items:flex-start;gap:6px}.grid{grid-template-columns:1fr}.card{display:flex;gap:14px;align-items:flex-start;padding:16px}.card .sym{margin:0}.card.urgent{display:block}.groups{grid-template-columns:1fr;gap:28px}.band{flex-direction:column;align-items:flex-start}.steps{grid-template-columns:1fr;gap:16px}.section{padding:40px 0}}"+
 "@media(max-width:390px){.hero h1{font-size:30px}.navright>a{font-size:13px;padding:10px 6px}.lang a{min-width:34px}}"+
 "@media(hover:none),(pointer:coarse){.navright>a,.btn,.ask button{min-height:44px}.ex li a{min-height:48px}}"+
@@ -111,7 +90,7 @@ module.exports=function citizenHome(lang,user=null){
  const steps='<ol class="steps">'+t.steps.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>';
  const langs=["uz","ru","en"].map(x=>'<a href="/fuqarolar?lang='+x+'"'+(x===lang?' aria-current="page"':'')+'>'+x.toUpperCase()+'</a>').join("");
  return '<!doctype html><html lang="'+lang+'" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>VERIUS — '+esc(t.brand)+'</title>'+design.PRELOAD+'<style>'+css+account.CSS+'.bar .vacc .who,.bar .vacc .out{color:var(--v-ink)}</style></head><body>'+
- '<a class="skip" href="#main">'+esc(t.skip)+'</a><header class="bar"><nav class="barin" aria-label="'+esc(t.menu)+'"><a class="brand" href="/fuqarolar'+q+'"><span class="mark">§</span>VERIUS <small>'+esc(t.brand)+'</small></a><div class="navright"><a class="desktop" href="/'+q+'">'+esc(t.home)+'</a><a href="/advokat-pro'+q+'">'+esc(t.adv)+'</a>'+(user?account.accountChip(user,lang):'<a class="pill" href="/account'+q+'">'+esc(t.account)+'</a>')+'<div class="lang" aria-label="Language">'+langs+'</div></div></nav></header>'+
+ '<a class="skip" href="#main">'+esc(t.skip)+'</a><header class="bar"><nav class="barin" aria-label="'+esc(t.menu)+'"><a class="brand" href="/fuqarolar'+q+'"><span class="mark">§</span>VERIUS <small>'+esc(t.brand)+'</small></a><div class="navright">'+[["/ai",["AI yordamchi","AI-помощник","AI assistant"]],["/hujjat-keldi",["Hujjat keldi","Пришёл документ","Got a document"]],["/documents",["Da’vo arizasi","Исковое заявление","Claims"]],["/qonunlar",["Qonunlar","Законы","Laws"]]].map(x=>'<a class="desktop" href="'+x[0]+q+'">'+esc(x[1][k])+'</a>').join("")+'<a href="/advokat-pro'+q+'">'+esc(t.adv)+'</a>'+(user?account.accountChip(user,lang):'<a class="pill" href="/account'+q+'">'+esc(t.account)+'</a>')+'<div class="lang" aria-label="Language">'+langs+'</div></div></nav></header>'+
  '<main id="main"><section class="hero"><div class="wrap"><div><h1>'+esc(t.title)+'</h1><p class="lead">'+esc(t.desc)+'</p>'+
  '<form class="ask" method="get" action="/ai" role="search"><input type="hidden" name="lang" value="'+lang+'"><input name="q" maxlength="1500" required aria-label="'+esc(t.title)+'" placeholder="'+esc(t.ask)+'" autocomplete="off"><button type="submit">'+esc(t.send)+'</button></form>'+examples+'</div>'+side+'</div></section>'+
  '<section id="modules" class="section"><div class="wrap"><h2 class="h2">'+esc(t.main)+'</h2><div class="grid feat">'+featured+'</div>'+tiles+'</div></section>'+

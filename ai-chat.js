@@ -178,7 +178,7 @@ function clientMain(C) {
   // Phones: bring the whole chat window right under the sticky site header and
   // do not pop the keyboard; desktops: focus the input without jumping.
   if (window.innerWidth <= 980) {
-    var hdr = document.querySelector(".huquqiyMainNav, header.nav"), wrap = document.querySelector(".vc-wrap");
+    var hdr = document.querySelector(".vnav, .huquqiyMainNav, header.nav"), wrap = document.querySelector(".vc-wrap");
     var off = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 6;
     if (wrap) window.scrollTo(0, Math.max(0, wrap.getBoundingClientRect().top + window.pageYOffset - off));
   } else {

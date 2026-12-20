@@ -105,3 +105,5 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
  .accountSideBottom{flex:none;margin:0 0 0 6px!important}
 }
 @media(max-width:600px){.vc-brand small{display:none!important}.vc-head{padding:10px 12px!important}.vc-new{padding:8px 10px!important;font-size:13px!important}}
+.appLayout>aside.sidebar .sidebarBrand{display:none!important}
+body:has(.vnav) .appTop .appLang,body:has(.vnav) .appHomeButton{display:none!important}

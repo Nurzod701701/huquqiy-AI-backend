@@ -32,6 +32,32 @@ const CITE_CSS = `.v-cite{display:inline-flex;align-items:baseline;gap:6px;paddi
 // Preload the Latin file (every page uses it); the others load only when their letters appear.
 const PRELOAD = `<link rel="preload" href="${fontUrl("latin")}" as="font" type="font/woff2" crossorigin>`;
 
+// Line icons (24×24, stroke, currentColor) used by the header and the citizens' home.
+const ICONS={
+ home:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5M10 20v-6h4v6"/>',
+ alert:'<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+ inbox:'<path d="M3 13l2.5-8h13L21 13v6H3v-6z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ gavel:'<path d="M13 4l5 5M10.5 6.5l5 5M12 5l-5.5 5.5 3 3L15 8"/><path d="M8.5 12.5 3 18l2 2 5.5-5.5M13 21h8"/>',
+ check:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 13.5l2 2 4-4.5"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ send:'<path d="M21 4 3 11l7 2.5L12.5 21 21 4z"/><path d="M10 13.5 21 4"/>',
+ wallet:'<path d="M4 7h15v12H4z"/><path d="M4 7l11-3v3M15 13h4"/>',
+ filePlus:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
+ search:'<path d="M6 3h8l4 4v6"/><path d="M6 3v18h6"/><circle cx="16" cy="17" r="3"/><path d="m18.2 19.2 2.3 2.3"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
+ family:'<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3.5 19v-3a4.5 4.5 0 0 1 9 0v3M11.5 19v-3a4.5 4.5 0 0 1 9 0v3"/>',
+ work:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+ shop:'<path d="M4 9h16v11H4z"/><path d="M3 9l2-5h14l2 5M9 20v-6h6v6"/>',
+ book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+ pillars:'<path d="M3 9h18L12 4 3 9zM5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/>',
+ person:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M12 14l-1.5 4 1.5 1.5 1.5-1.5z"/>',
+ doc2:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
+};
+const icon = (name, cls = "ico") => '<svg class="' + cls + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.doc2) + "</svg>";
+
 // GET /assets/fonts/onest-<subset>.v1.woff2
 function handleFont(req, res, pathname) {
   const m = /^\/assets\/fonts\/onest-(latin|latin-ext|cyrillic|cyrillic-ext)\.v1\.woff2$/.exec(pathname);
@@ -42,4 +68,4 @@ function handleFont(req, res, pathname) {
   return true;
 }
 
-module.exports = { FONT_CSS, TOKENS, CITE_CSS, PRELOAD, SUBSETS, fontUrl, handleFont, BASE_CSS: FONT_CSS + TOKENS + CITE_CSS };
+module.exports = { ICONS, icon, FONT_CSS, TOKENS, CITE_CSS, PRELOAD, SUBSETS, fontUrl, handleFont, BASE_CSS: FONT_CSS + TOKENS + CITE_CSS };
