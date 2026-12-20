@@ -182,6 +182,8 @@ const COMPACT_SECTIONS_CSS = `<style id="verius-compact-sections">
 .appLayout>aside.sidebar .sideLink{flex:none!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:9px 14px!important;margin:0!important;border-radius:99px!important;font-size:13px!important;line-height:1.2!important;white-space:nowrap!important;text-align:left!important;background:#0d3150!important;color:#e3ebf2!important;border:1px solid rgba(230,201,142,.28)!important;box-shadow:none!important}
 .appLayout>aside.sidebar .sideLink.active{background:linear-gradient(135deg,#c9a86a,#e6c98e)!important;color:#06111f!important;border-color:transparent!important}
 .appLayout>aside.sidebar .sideLink .sideIcon{width:auto!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:12px!important;color:inherit!important}
+/* the header already has UZ/RU/EN on phones: drop the second language box and home button */
+body:has(.mobileTopLanguages) .appTop{display:none!important}
 }
 </style><script>(function(){var a=document.querySelector(".appLayout>aside.sidebar .sideLink.active");if(a&&window.innerWidth<=980&&a.parentNode){var m=a.parentNode;m.scrollLeft=a.offsetLeft-16;}})();</script>`;
 
@@ -193,7 +195,13 @@ function sendHtml(res, html, status = 200) {
   // Practical legal guides (verified against LexUZ) on Family and Labour pages.
   if (status === 200 && res.__aiAssist) pageHtml = require("./legal-guides").inject(pageHtml, res.__aiAssist.pathname, res.__aiAssist.lang);
   // Phones: turn the tall section grid into one swipeable row so content starts on the first screen.
-  if (pageHtml.includes('class="sidebar"') && !pageHtml.includes('id="verius-compact-sections"')) pageHtml = appendBeforeFinalBody(pageHtml, COMPACT_SECTIONS_CSS);
+  // The style goes into <head> so phones lay the page out right away (no jump from the desktop sidebar).
+  if (pageHtml.includes('class="sidebar"') && !pageHtml.includes('id="verius-compact-sections"')) {
+    const cut = COMPACT_SECTIONS_CSS.indexOf("</style>") + 8, style = COMPACT_SECTIONS_CSS.slice(0, cut), script = COMPACT_SECTIONS_CSS.slice(cut);
+    const h = pageHtml.search(/<\/head>/i);
+    pageHtml = h >= 0 ? pageHtml.slice(0, h) + style + pageHtml.slice(h) : appendBeforeFinalBody(pageHtml, style);
+    pageHtml = appendBeforeFinalBody(pageHtml, script);
+  }
   let resultHtml = pageHtml.includes('id="global-lexuz-links"') ? pageHtml : appendBeforeFinalBody(pageHtml, GLOBAL_LEXUZ_SCRIPT);
   if (!resultHtml.includes('id="huquqiy-language-preserve"')) resultHtml = appendBeforeFinalBody(resultHtml, LANGUAGE_PRESERVE_SCRIPT);
   if (!resultHtml.includes('id="verius-secret-visibility-script"')) resultHtml = appendBeforeFinalBody(resultHtml, require("./secret-visibility"));
