@@ -28,6 +28,7 @@ jobs:
       - run: node tools/lexuz-sync.js ${{ github.event.inputs.laws }}
       - run: node tools/lexuz-sync.js --ru ${{ github.event.inputs.laws }}
       - run: node tools/plenum-sync.js || echo "plenum sync failed, keeping the previous copy"
+      - run: node tools/plenum-sync.js --ru || echo "Russian plenum sync failed, keeping the previous copy"
       - name: Commit changes
         env:
           GH_TOKEN: ${{ github.token }}

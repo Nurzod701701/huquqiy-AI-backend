@@ -143,6 +143,14 @@ test("Plenum decisions: in force, searchable, used as AI evidence, own pages", {
   assert.match(ev, /^Oliy sud Plenumining \d\d\.\d\d\.\d{4} yildagi [\w\/]+-son qarori “[^”]+”, \d+-band:/);
   assert.match(ev, /Manba: https:\/\/lex\.uz\/docs\/-\d+#-\d+/);
   assert.equal(pb.evidence("qwertyzxcv"), null);
+  // Russian editions: Russian questions get the Russian text and a link to the Russian edition.
+  assert.ok(pb.decisions("ru").filter(d => d.lang === "ru").length >= 100, "Russian editions loaded");
+  const evRu = pb.evidence("увольнение работника восстановление на работе", { lang: "ru" });
+  assert.match(evRu, /^Постановление Пленума Верховного суда от \d\d\.\d\d\.\d{4} № [\w\/]+ “[^”]+”, пункт \d+:/);
+  assert.match(evRu, /Manba: https:\/\/lex\.uz\/ru\/docs\/\d+#-?\d+/);
+  // an Uzbek-worded question asked on the Russian site shows the same point of the Russian edition
+  const twin = pb.search("ishdan bo‘shatish ishga tiklash", { limit: 1, lang: "ru" })[0], uzTop = pb.search("ishdan bo‘shatish ishga tiklash", { limit: 1 })[0];
+  assert.equal(twin.lang, "ru"); assert.equal(twin.doc, uzTop.doc); assert.equal(twin.n, uzTop.n);
 
   const port = 30000 + require("node:crypto").randomInt(1, 1900);
   const child = require("node:child_process").spawn(process.execPath, ["server.js"], { stdio: "ignore", env: { ...process.env, PORT: String(port), NODE_ENV: "test", ACCOUNT_DATA_FILE: "/tmp/verius-pl-" + port + ".json" } });
@@ -153,12 +161,21 @@ test("Plenum decisions: in force, searchable, used as AI evidence, own pages", {
     const list = await (await fetch(host + "/qonunlar/plenum?lang=uz")).text();
     const doc = (list.match(/href="\/qonunlar\/plenum\/(\d+)\?lang=uz"/) || [])[1];
     assert.ok(doc, "decision list");
-    const page = await (await fetch(host + "/qonunlar/plenum/" + doc + "?lang=ru")).text();
+    const page = await (await fetch(host + "/qonunlar/plenum/" + doc + "?lang=uz")).text();
     assert.match(page, /<div class="art" id="p1"><p><b><a href="#p1">1\.<\/a><\/b>/);
     assert.match(page, new RegExp('href="https://lex\\.uz/docs/-' + doc + '"'));
     assert.match(page, /<link rel="canonical" href="https:\/\/verius\.uz\/qonunlar\/plenum\/\d+\?lang=uz">/);
+    // the Russian page shows the Russian edition and is its own canonical page
+    const ruDoc = pb.decisions("ru").find(d => d.lang === "ru").doc;
+    const pageRu = await (await fetch(host + "/qonunlar/plenum/" + ruDoc + "?lang=ru")).text();
+    assert.match(pageRu, /<p class="lead">Постановление Пленума Верховного суда от /);
+    assert.match(pageRu, /href="https:\/\/lex\.uz\/ru\/docs\/\d+" target="_blank"/);
+    assert.match(pageRu, new RegExp('<link rel="canonical" href="https://verius\\.uz/qonunlar/plenum/' + ruDoc + '\\?lang=ru">'));
+    assert.match(await (await fetch(host + "/qonunlar/plenum?lang=ru&q=" + encodeURIComponent("алименты на детей"))).text(), /пункт \d+<\/span>/);
     assert.match(await (await fetch(host + "/qonunlar?lang=uz&q=" + encodeURIComponent("sha'ni va qadr-qimmati"))).text(), /⚖️ Oliy sud Plenumi qarorlari<\/h2><a class="res" href="\/qonunlar\/plenum\/\d+\?lang=uz#p\d+"/);
     assert.equal((await fetch(host + "/qonunlar/plenum/123456?lang=uz")).status, 404);
-    assert.match(await (await fetch(host + "/sitemap-plenum.xml")).text(), /<loc>https:\/\/verius\.uz\/qonunlar\/plenum\/\d+\?lang=uz<\/loc>/);
+    const sm = await (await fetch(host + "/sitemap-plenum.xml")).text();
+    assert.match(sm, /<loc>https:\/\/verius\.uz\/qonunlar\/plenum\/\d+\?lang=uz<\/loc>/);
+    assert.match(sm, /<loc>https:\/\/verius\.uz\/qonunlar\/plenum\/\d+\?lang=ru<\/loc>/);
   } finally { child.kill(); }
 });

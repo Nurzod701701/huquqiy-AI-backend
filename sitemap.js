@@ -40,7 +40,11 @@ function sitemap(path = "/sitemap-pages.xml") {
   if (path === "/sitemap.xml") return index();
   if (path === "/sitemap-plenum.xml") {
     const pb = require("./plenum-base");
-    return urlset(["/qonunlar/plenum", ...pb.decisions().map(d => "/qonunlar/plenum/" + d.doc)].map(p => `<url><loc>${BASE}${p}?lang=uz</loc></url>`));
+    // Uzbek pages, plus Russian pages where LexUZ has a Russian edition (their text differs).
+    const ru = new Set(pb.decisions("ru").filter(d => d.lang === "ru").map(d => "/qonunlar/plenum/" + d.doc));
+    if (ru.size) ru.add("/qonunlar/plenum");
+    const paths = ["/qonunlar/plenum", ...pb.decisions().map(d => "/qonunlar/plenum/" + d.doc)];
+    return urlset([...paths.map(p => `<url><loc>${BASE}${p}?lang=uz</loc></url>`), ...paths.filter(p => ru.has(p)).map(p => `<url><loc>${BASE}${p}?lang=ru</loc></url>`)]);
   }
   const m = /^\/sitemap-laws-([a-z_]+)\.xml$/.exec(path);
   if (m) return lawSitemap(m[1]);
