@@ -1,6 +1,6 @@
 name: uptime-monitor
-# Every 30 minutes: is verius.uz up and are its database, AI and email
-# healthy (/health?deep=1)? If not, open (or update) one issue so the owner
+# Every 30 minutes: is verius.uz up, are its database, AI and email
+# healthy (/health?deep=1) and do key pages open? If not, open (or update) one issue so the owner
 # gets an email; close it automatically when the site is healthy again.
 on:
   schedule:
@@ -26,6 +26,14 @@ jobs:
             if [ "$code" = "200" ] && grep -q '"ok":true' health.json 2>/dev/null; then ok=true; break; fi
             sleep 20
           done
+          # Key pages too (citizens' home and a law article), not only the health endpoint.
+          if [ "$ok" = "true" ]; then
+            for url in "https://verius.uz/fuqarolar?lang=uz" "https://verius.uz/qonunlar/fuqarolik/386?lang=uz"; do
+              pc=000
+              for i in 1 2 3; do pc=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url" || echo 000); [ "$pc" = "200" ] && break; sleep 20; done
+              if [ "$pc" != "200" ]; then ok=false; code=$pc; body="$url -> HTTP $pc"; fi
+            done
+          fi
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
           { echo "status=$code"; echo "body<<EOF"; echo "$body"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           echo "HTTP $code ok=$ok $body"

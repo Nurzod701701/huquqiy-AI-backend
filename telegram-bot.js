@@ -698,8 +698,8 @@ async function handleCallback(cq, deps) {
   if (claims(deps) && claims(deps).isCallback(data)) return claims(deps).callback(chatId, s, data, cq.message && cq.message.message_id);
   if (data.startsWith("l:")) {
     const l = data.slice(2);
-    if (l === "uzc") { s.lang = "uz"; cyrlChats.add(Number(chatId)); metrics.bump("tg:script_cyrl"); }
-    else if (T[l]) { s.lang = l; cyrlChats.delete(Number(chatId)); }
+    if (l === "uzc") { s.lang = "uz"; cyrlChats.add(Number(chatId)); metrics.bump("tg:script_cyrl"); await metrics.tgSetScript(chatId, true); }
+    else if (T[l]) { s.lang = l; if (cyrlChats.delete(Number(chatId))) await metrics.tgSetScript(chatId, false); }
     return send(chatId, T[s.lang].langSet, { reply_markup: mainKeyboard(s.lang) });
   }
   if (data.startsWith("al:")) {
@@ -790,6 +790,8 @@ async function setup() {
   admin.setSender((chatId, html) => send(chatId, html));
   const me = await tg("getMe", {});
   if (me && me.ok && me.result && me.result.username) botUsername = me.result.username;
+  // Restore the Cyrillic script choice of each chat (saved in the database).
+  try { for (const id of await metrics.tgCyrlChats()) cyrlChats.add(id); } catch (_) {}
   admin.startDaily();
   require("./telegram-sos").startReminders(send);
   require("./telegram-reminders").start(send);

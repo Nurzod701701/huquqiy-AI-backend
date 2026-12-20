@@ -10,6 +10,13 @@ const VOWELS = "aeiouAEIOU";
 // Words kept as they are (brands, file formats, technical names).
 const KEEP = new Set(["VERIUS", "LexUZ", "Telegram", "Google", "Gemini", "Word", "PDF", "DOCX", "iPhone", "Android", "PWA", "AI", "Click", "Payme", "OneID", "WhatsApp", "Instagram", "Facebook", "YouTube", "Chrome", "Safari", "QR", "SMS", "PINFL", "E-mail", "email", "HTML", "ICS", "JSON", "Excel", "OK"]);
 
+// Russian loanwords whose Latin spelling does not map letter by letter (stem -> Cyrillic stem;
+// Uzbek suffixes after the stem are converted as usual: "proektlar" -> "проектлар").
+const LOAN = [["koeffitsient", "коэффициент"], ["entsiklopediya", "энциклопедия"], ["inyektsiya", "инъекция"], ["inyeksiya", "инъекция"],
+  ["kompyuter", "компьютер"], ["fakultet", "факультет"], ["menejer", "менеджер"], ["proyekt", "проект"], ["subyekt", "субъект"], ["obyekt", "объект"],
+  ["konsert", "концерт"], ["budjet", "бюджет"], ["klient", "клиент"], ["reestr", "реестр"], ["proekt", "проект"], ["sement", "цемент"],
+  ["poezd", "поезд"], ["dieta", "диета"], ["sudya", "судья"], ["pyesa", "пьеса"]];
+
 function upper(cyr, srcFirst, srcAllCaps) {
   if (srcAllCaps) return cyr.toUpperCase();
   if (srcFirst && srcFirst === srcFirst.toUpperCase()) return cyr.charAt(0).toUpperCase() + cyr.slice(1);
@@ -21,6 +28,8 @@ function word(w) {
   for (const k of KEEP) if (w.length > k.length + 1 && w.startsWith(k) && isApos(w[k.length])) return k + w[k.length] + word(w.slice(k.length + 1));
   if (KEEP.has(w) || /\d/.test(w) && /^[A-Z0-9-]+$/.test(w) && /[A-Z]{2}\d|\d[A-Z]/.test(w)) return w;
   const allCaps = w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w);
+  const lw = w.toLowerCase();
+  for (let j = 0; j < LOAN.length; j++) if (lw.indexOf(LOAN[j][0]) === 0) { const n = LOAN[j][0].length; return upper(LOAN[j][1], w[0], allCaps) + (n < w.length ? word(w.slice(n)) : ""); }
   let out = "";
   for (let i = 0; i < w.length; i++) {
     const c = w[i], lc = c.toLowerCase(), n = w[i + 1] || "", ln = n.toLowerCase();
@@ -40,7 +49,8 @@ function word(w) {
       if (!(ln === "o" && isApos(w[i + 2] || ""))) { out += caps(m); i++; continue; }
     }
     if (lc === "e") { out += caps(!prev || !isLat(prev) || VOWELS.includes(prev) ? "э" : "е"); continue; }
-    if (lc === "t" && ln === "s" && (!prev || !isLat(prev)) ) { out += caps("ц"); i++; continue; }
+    // ts -> ц at the start of a word and in "-tsiya" (operatsiya -> операция); elsewhere it stays "тс" (ketsa -> кетса)
+    if (lc === "t" && ln === "s" && (!prev || !isLat(prev) || /^iya/i.test(w.slice(i + 2, i + 5)))) { out += caps("ц"); i++; continue; }
     out += caps(SINGLE[lc] || c);
   }
   return out;
@@ -100,7 +110,7 @@ const key = s => toLat(s).toLowerCase().replace(/[‘’ʻʼ'`]/g, "").replace(/
 // The same Latin->Cyrillic rules for the browser: converts text that pages add later
 // (AI chat answers, calculators) while the Cyrillic script is on.
 function clientScript() {
-  return "(function(){var SINGLE=" + JSON.stringify(SINGLE) + ",APOS=" + JSON.stringify(APOS) + ",VOWELS=" + JSON.stringify(VOWELS) + ",KEEP=new Set(" + JSON.stringify([...KEEP]) + "),URLISH=" + URLISH.toString() + ";" +
+  return "(function(){var SINGLE=" + JSON.stringify(SINGLE) + ",APOS=" + JSON.stringify(APOS) + ",VOWELS=" + JSON.stringify(VOWELS) + ",KEEP=new Set(" + JSON.stringify([...KEEP]) + "),LOAN=" + JSON.stringify(LOAN) + ",URLISH=" + URLISH.toString() + ";" +
     "var isApos=" + isApos.toString() + ",isLat=" + isLat.toString() + ";" + upper.toString() + word.toString() + toCyr.toString() +
     "var SKIP=/^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|INPUT|SVG)$/;function walk(n){if(n.nodeType===3){if(/[A-Za-z]/.test(n.nodeValue))n.nodeValue=toCyr(n.nodeValue);return}if(n.nodeType!==1||SKIP.test(n.nodeName)||n.isContentEditable)return;for(var c=n.firstChild;c;c=c.nextSibling)walk(c)}" +
     "new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData'){if(m.target.parentNode&&!SKIP.test(m.target.parentNode.nodeName)&&/[A-Za-z]/.test(m.target.nodeValue))m.target.nodeValue=toCyr(m.target.nodeValue)}else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true})})();";

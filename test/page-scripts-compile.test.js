@@ -15,7 +15,7 @@ const PUBLIC = ["/", "/fuqarolar", "/fuqarolar?classic=1", "/ai", "/claim", "/cl
   "/criminal", "/criminal/advisor", "/advokat-pro", "/advokat-pro/check", "/advokat-pro/grounded", "/advokat-pro/court-practice",
   "/advokat-pro/documents", "/advokat-pro/cases", "/advokat-pro/calendar", "/advokat-pro/public-judgments", "/advokat-pro/criminal",
   "/advokat-pro/criminal/advisor", "/advokat-pro/criminal/draft", "/advokat-pro/criminal/evidence-review", "/advokat-pro/criminal/workbench",
-  "/login", "/register", "/forgot-password", "/reset-password?email=qa%40example.invalid", "/verify-email", "/admin/login", "/privacy", "/terms"];
+  "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/admin/login", "/privacy", "/terms"];
 const SIGNED_IN = ["/account", "/account/modules", "/account/advokat", "/account/cases", "/account/cases/new", "/account/documents",
   "/account/chats", "/account/notifications", "/account/profile", "/account/security", "/account/settings"];
 
@@ -52,7 +52,7 @@ test("every inline script on every page compiles (uz/ru/en, guest and signed-in)
       if (r.status !== 200) { failures.push(url + " → HTTP " + r.status); return; }
       for (const b of brokenScripts(await r.text())) failures.push(url + " → " + b);
     };
-    for (const lang of ["uz", "ru", "en"]) for (const route of PUBLIC) await check(route, lang);
+    for (const lang of ["uz", "ru", "en"]) for (const route of PUBLIC) await check(route, lang, route === "/reset-password" ? "verius_reset_email=qa%40example.invalid" : undefined);
     for (const route of SIGNED_IN) await check(route, "uz", "hq_session=" + token);
     assert.deepEqual(failures, [], "pages with broken inline JavaScript:\n" + failures.join("\n"));
   } finally {

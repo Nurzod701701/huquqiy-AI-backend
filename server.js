@@ -13788,6 +13788,9 @@ function accountAudit(db,userId,action,meta={}){
 }
 function accountCaseNo(db){ return `CASE-${new Date().getFullYear()}-${String(db.cases.length+1).padStart(5,"0")}`; }
 function accountSafeUser(u){ return {id:u.id,firstName:u.firstName,lastName:u.lastName,email:u.email,role:u.role,status:u.status,emailVerified:!!u.emailVerified,createdAt:u.createdAt,lastLoginAt:u.lastLoginAt||null}; }
+function resetEmailCookie(res,email){
+  res.setHeader("Set-Cookie",`verius_reset_email=${encodeURIComponent(email)}; Path=/reset-password; HttpOnly; SameSite=Lax; Max-Age=1800${accountCookieSecure(res)?"; Secure":""}`);
+}
 function accountRedirect(res,to){ res.writeHead(302,{Location:to}); return res.end(); }
 function accountSameOriginPost(req){
  const origin=String(req.headers.origin||"");
@@ -14363,12 +14366,17 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
         await accountSaveDb(db);
       }
     }
-    accountRedirect(res,`/reset-password?lang=${lang}&email=${encodeURIComponent(email)}`);
+    // The email rides in a short-lived cookie, not in the URL (URLs end up in browser history and logs).
+    resetEmailCookie(res,email);
+    accountRedirect(res,`/reset-password?lang=${lang}`);
     return true;
   }
   if(req.method==="GET" && pathname==="/reset-password"){
     const rfui=require("./reset-flow-ui");
-    const email=accountEmail(url.searchParams.get("email"));
+    // Old links (?email=...) still work, but are moved into the cookie and the address is cleaned up.
+    const fromUrl=accountEmail(url.searchParams.get("email"));
+    if(fromUrl){ resetEmailCookie(res,fromUrl); accountRedirect(res,`/reset-password?lang=${lang}`); return true; }
+    const email=accountEmail(accountCookies(req).verius_reset_email);
     if(!email){ accountRedirect(res,`/forgot-password?lang=${lang}`); return true; }
     sendHtml(res,accountPublicPage(lang,rfui.title(lang),rfui.stepCode(lang,{email})));
     return true;

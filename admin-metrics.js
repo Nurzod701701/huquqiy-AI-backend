@@ -33,7 +33,8 @@ function getPool() {
     ready = pool.query(`CREATE TABLE IF NOT EXISTS verius_daily_metrics(day date NOT NULL, key text NOT NULL, n bigint NOT NULL DEFAULT 0, PRIMARY KEY(day,key));
       CREATE TABLE IF NOT EXISTS verius_tg_chats(chat_id bigint PRIMARY KEY, lang text NOT NULL DEFAULT 'uz', first_seen timestamptz NOT NULL DEFAULT now(), last_seen timestamptz NOT NULL DEFAULT now(), unsubscribed boolean NOT NULL DEFAULT false, blocked boolean NOT NULL DEFAULT false);
       ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;
-      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS full_name text, ADD COLUMN IF NOT EXISTS tg_username text, ADD COLUMN IF NOT EXISTS age smallint, ADD COLUMN IF NOT EXISTS registered_at timestamptz;`)
+      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS full_name text, ADD COLUMN IF NOT EXISTS tg_username text, ADD COLUMN IF NOT EXISTS age smallint, ADD COLUMN IF NOT EXISTS registered_at timestamptz;
+      ALTER TABLE verius_tg_chats ADD COLUMN IF NOT EXISTS script text;`)
       .catch(e => { lastError = e.code || "SCHEMA_ERROR"; throw e; });
   }
   return pool;
@@ -185,6 +186,24 @@ async function ping() {
   if (!p) return true;
   try { await Promise.race([p.query("SELECT 1"), new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), 8000))]); return true; } catch { return false; }
 }
+// Uzbek Cyrillic script choice of a chat, kept in the database so it survives restarts and deploys.
+async function tgSetScript(chatId, cyrl) {
+  const id = Number(chatId);
+  if (!Number.isSafeInteger(id)) return;
+  const row = tgMemory.get(id) || { lang: "uz", unsubscribed: false, blocked: false, first_seen: new Date().toISOString(), last_seen: new Date().toISOString() };
+  row.script = cyrl ? "cyrl" : null; tgMemory.set(id, row);
+  const p = getPool();
+  if (!p) return;
+  try { await ready; await p.query("INSERT INTO verius_tg_chats(chat_id,script) VALUES($1,$2) ON CONFLICT(chat_id) DO UPDATE SET script=EXCLUDED.script", [id, cyrl ? "cyrl" : null]); } catch (e) { lastError = e.code || "TG_WRITE_ERROR"; }
+}
+async function tgCyrlChats() {
+  const p = getPool();
+  if (p) {
+    try { await ready; const r = await p.query("SELECT chat_id FROM verius_tg_chats WHERE script='cyrl'"); return r.rows.map(x => Number(x.chat_id)); }
+    catch (e) { lastError = e.code || "TG_READ_ERROR"; return []; }
+  }
+  return [...tgMemory].filter(([, r]) => r.script === "cyrl").map(([id]) => id);
+}
 async function tgAdmins() {
   const p = getPool();
   if (p) {
@@ -260,5 +279,5 @@ function status() {
   return { mode: usePostgres() ? "postgres" : "memory", lastFlush, lastError, pending: pending.size };
 }
 
-module.exports = { ping, bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
+module.exports = { ping, bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgSetScript, tgCyrlChats, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
   _reset: () => { pending.clear(); memoryTotals.clear(); uniques.clear(); tgMemory.clear(); tgTouched.clear(); } };

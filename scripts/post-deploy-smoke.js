@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const base = String(process.argv[2] || "https://verius.uz").replace(/\/+$/, "");
 const PAGES = ["/", "/fuqarolar", "/ai", "/claim", "/claim?type=debt_recovery_claim", "/documents", "/legal-review", "/family",
   "/business", "/employment", "/calculators", "/pension", "/court", "/sources", "/criminal", "/advokat-pro", "/advokat-pro/check",
-  "/advokat-pro/court-practice", "/login", "/register", "/forgot-password", "/reset-password?email=smoke%40example.invalid",
+  "/advokat-pro/court-practice", "/login", "/register", "/forgot-password", "/reset-password",
   "/privacy", "/terms", "/admin/login"];
 let failed = 0;
 const ok = (name, cond, extra = "") => { if (!cond) failed++; console.log((cond ? "PASS " : "FAIL ") + name + (extra ? " — " + extra : "")); };
@@ -24,7 +24,7 @@ function brokenScripts(html) {
   for (const lang of ["uz", "ru", "en"]) {
     for (const p of PAGES) {
       const url = p + (p.includes("?") ? "&" : "?") + "lang=" + lang;
-      const r = await get(url, { "Accept-Encoding": "br, gzip" });
+      const r = await get(url, { "Accept-Encoding": "br, gzip", ...(p === "/reset-password" ? { Cookie: "verius_reset_email=smoke%40example.invalid" } : {}) });
       const html = await r.text();
       const broken = r.status === 200 ? brokenScripts(html) : [];
       pages++;
