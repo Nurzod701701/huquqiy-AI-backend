@@ -9,11 +9,12 @@ const COOKIE = "verius_script";
 const isCyrl = req => /(?:^|;\s*)verius_script=cyrl(?:;|$)/.test(String(req.headers.cookie || ""));
 const isUzHtml = s => /<html[^>]*\blang="uz(?:-Latn)?"/i.test(s.slice(0, 600));
 
-const SWITCH_CSS = '<style id="vx-script-css">.vx-script{position:fixed;left:12px;bottom:12px;z-index:9990;font:600 12px/1 system-ui,sans-serif;padding:8px 11px;border-radius:999px;background:#0b1b33;color:#f4d58d;border:1px solid #c9a24a;text-decoration:none;opacity:.9}.vx-script:hover{opacity:1}@media print{.vx-script{display:none}}</style>';
+// The switch sits in its own band at the end of the page (not floating), so it never covers text or buttons.
+const SWITCH_CSS = '<style id="vx-script-css">.vx-script-bar{display:flex;justify-content:center;align-items:center;gap:10px;padding:16px 12px calc(18px + env(safe-area-inset-bottom));background:#06111f;border-top:1px solid rgba(201,162,74,.25);font:500 13px/1.3 system-ui,sans-serif;color:#9fb0c2}.vx-script{display:inline-flex;align-items:center;min-height:40px;font:700 13px/1 system-ui,sans-serif;padding:0 16px;border-radius:999px;background:#0b1b33;color:#f4d58d;border:1px solid #c9a24a;text-decoration:none}.vx-script:hover,.vx-script:focus-visible{background:#132a4a;outline:2px solid #f4d58d;outline-offset:2px}@media print{.vx-script-bar{display:none}}</style>';
 function addSwitch(html, cyrl, back) {
   if (html.includes('class="vx-script"')) return html;
   const to = cyrl ? "lat" : "cyrl";
-  const link = SWITCH_CSS + '<a class="vx-script" rel="nofollow" href="/script?to=' + to + "&amp;back=" + encodeURIComponent(back) + '" title="' + (cyrl ? "Lotin yozuviga o‘tish" : "Кирилл ёзувига ўтиш") + '">' + (cyrl ? "Lotin" : "Кирилл") + "</a>";
+  const link = SWITCH_CSS + '<div class="vx-script-bar"><span>' + (cyrl ? "Ёзув:" : "Yozuv:") + '</span><a class="vx-script" rel="nofollow" href="/script?to=' + to + "&amp;back=" + encodeURIComponent(back) + '" title="' + (cyrl ? "Lotin yozuviga o‘tish" : "Кирилл ёзувига ўтиш") + '">' + (cyrl ? "Lotin" : "Кирилл") + "</a></div>";
   const i = html.toLowerCase().lastIndexOf("</body>");
   return i >= 0 ? html.slice(0, i) + link + html.slice(i) : html + link;
 }
