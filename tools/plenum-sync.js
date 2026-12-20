@@ -6,10 +6,11 @@
 // force and explain practice, and skip the ones that only amend others (their links are followed).
 //   node tools/plenum-sync.js            crawl + write data/plenum/plenum.jsonl and index.json
 //   node tools/plenum-sync.js --max 1200 fetch limit
+//   node tools/plenum-sync.js --ru       Russian editions of the kept decisions -> data/plenum/ru/
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { keep } = require("./lexuz-sync");
+const { keep, keepRu } = require("./lexuz-sync");
 
 const ROOT = path.join(__dirname, "..");
 const DIR = path.join(ROOT, "data", "plenum");
@@ -51,7 +52,8 @@ const amending = title => (/o[ʻ‘']zgart\w*\s.*kiritish|o[ʻ‘']z kuchini yo[
 
 // Points: "5. ..." paragraphs. Text before the first point (preamble) is dropped; sub-paragraphs
 // join the point they belong to. Section headers (I., II. ...) become the point's chapter.
-function parse(html, doc) {
+function parse(html, doc, lang = "uz") {
+  const ok = lang === "ru" ? keepRu : keep;
   const blocks = [];
   const re = /<div class="([A-Z_]+)"[^>]*>\s*<div name="(-?\d+)" id="(-?\d+)">([\s\S]*?)<\/div>\s*<\/div>/g;
   let m;
@@ -59,12 +61,12 @@ function parse(html, doc) {
   const points = [];
   let cur = null, chapter = "";
   for (const b of blocks) {
-    if (!b.text || !keep(b.text)) continue;
+    if (!b.text || !ok(b.text)) continue;
     if (/^(TEXT_HEADER|TEXT_BOLD_CENTER)/.test(b.cls) && /^[IVXLC]+\.\s/.test(b.text)) { chapter = b.text.slice(0, 200); continue; }
     if (b.cls !== "ACT_TEXT") continue;
     const pm = /^(\d{1,3})\.\s+(.+)$/s.exec(b.text);
     if (pm) { cur = { doc, n: pm[1], id: b.id, chapter, body: pm[2] }; points.push(cur); continue; }
-    if (cur && !/^Oʻzbekiston Respublikasi Oliy sudining Raisi|^Plenum kotibi|^Toshkent sh/.test(b.text)) cur.body += "\n" + b.text;
+    if (cur && !/^Oʻzbekiston Respublikasi Oliy sudining Raisi|^Plenum kotibi|^Toshkent sh|^Председатель Верховного суда|^Секретарь Пленума|^г\. Ташкент/.test(b.text)) cur.body += "\n" + b.text;
   }
   return points;
 }
@@ -74,6 +76,55 @@ function links(html) {
   const out = new Set();
   for (const m of html.matchAll(/Plenum[^<]{0,400}?<a href="\/(?:uz\/)?(?:mact|acts|docs)\/-?(\d{5,8})(?:[?#"])/g)) out.add(m[1]);
   return [...out];
+}
+
+// ---- Russian editions (LexUZ keeps them as separate documents, linked from the Uzbek page) ----
+const BASE = () => String(process.env.LEXUZ_BASE || "https://lex.uz").replace(/\/+$/, "");
+const plain = html => html
+  .replace(/<div class="lx_elem2"><div class="lx_elem3">[\s\S]*?<\/div><\/div>/g, "")
+  .replace(/class="([A-Z_]+) lx_elem"[^>]*>/g, 'class="$1">');
+async function get(u) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(60000) }); const h = await r.text(); if (r.ok) return h; } catch {}
+    await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+  }
+  return null;
+}
+async function ruDocId(doc) {
+  const h = await get(`${BASE()}/docs/-${doc}`);
+  const m = h && /openUrl\('\/docs\/(\d+)'\)"\s+title="На русском"/.exec(h);
+  return m ? m[1] : null;
+}
+async function mainRu() {
+  const ix = JSON.parse(fs.readFileSync(path.join(DIR, "index.json"), "utf8"));
+  const RU = path.join(DIR, "ru"), ixFile = path.join(RU, "index.json"), file = path.join(RU, "plenum.jsonl");
+  fs.mkdirSync(RU, { recursive: true });
+  const prevIx = fs.existsSync(ixFile) ? JSON.parse(fs.readFileSync(ixFile, "utf8")) : { decisions: {} };
+  const out = [], decisions = {};
+  for (const doc of Object.keys(ix.decisions)) {
+    const ruDoc = (prevIx.decisions[doc] && prevIx.decisions[doc].ruDoc) || await ruDocId(doc);
+    if (!ruDoc) { console.log(doc, "no Russian edition"); continue; }
+    const h = await get(`${BASE()}/ru/docs/${ruDoc}`);
+    if (!h || !/ACT_TEXT/.test(h)) { console.log(doc, ruDoc, "unreachable"); if (prevIx.decisions[doc]) decisions[doc] = prevIx.decisions[doc]; continue; }
+    const html = plain(h), mt = meta(html), points = parse(html, doc, "ru").map(p => ({ ...p, ruDoc }));
+    if (points.length < 2) { console.log(doc, ruDoc, "no points"); continue; }
+    out.push(...points);
+    decisions[doc] = { ruDoc, title: mt.title, num: mt.num || ix.decisions[doc].num, date: mt.date || ix.decisions[doc].date, points: points.length };
+    console.log(doc, ruDoc, "OK", points.length, "/", ix.decisions[doc].points, mt.title.slice(0, 80));
+    await new Promise(r => setTimeout(r, 300));
+  }
+  // keep decisions whose Russian page could not be fetched this time
+  const prevLines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+  for (const p of prevLines) if (decisions[p.doc] && !out.some(x => x.doc === p.doc)) out.push(p);
+  const order = Object.keys(ix.decisions);
+  out.sort((a, b) => order.indexOf(a.doc) - order.indexOf(b.doc) || Number(a.n) - Number(b.n));
+  const lines = out.map(p => JSON.stringify(p)).join("\n") + "\n";
+  const prev = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  if (prev !== lines) fs.writeFileSync(file, lines);
+  const today = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync(ixFile, JSON.stringify({ synced: prev !== lines ? today : (prevIx.synced || today), checked: today, decisions }, null, 1) + "\n");
+  console.log(`Russian: ${Object.keys(decisions).length} of ${order.length} decisions, ${out.length} points`);
+  if (!Object.keys(decisions).length) process.exit(1);
 }
 
 async function main(args) {
@@ -109,5 +160,5 @@ async function main(args) {
   if (!kept.length) process.exit(1);
 }
 
-if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e); process.exit(1); });
+if (require.main === module) (process.argv.includes("--ru") ? mainRu() : main(process.argv.slice(2))).catch(e => { console.error(e); process.exit(1); });
 module.exports = { parse, meta, links, amending };

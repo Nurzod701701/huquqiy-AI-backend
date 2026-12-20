@@ -8,37 +8,55 @@ const lb = require("./law-base");
 const DIR = path.join(__dirname, "data", "plenum");
 let state = null;
 
-function load() {
-  if (state) return state;
-  const file = path.join(DIR, "plenum.jsonl"), ix = path.join(DIR, "index.json");
-  const index = fs.existsSync(ix) ? JSON.parse(fs.readFileSync(ix, "utf8")) : { decisions: {} };
-  const points = [], byDoc = {};
+function readJsonl(file, index, lang) {
+  const out = [];
   if (fs.existsSync(file)) for (const line of fs.readFileSync(file, "utf8").split("\n")) {
     if (!line) continue;
     const p = JSON.parse(line);
     if (!index.decisions[p.doc]) continue;
-    (byDoc[p.doc] = byDoc[p.doc] || []).push(points.length);
-    points.push(p);
+    p.lang = lang; out.push(p);
   }
+  return out;
+}
+function load() {
+  if (state) return state;
+  const ix = path.join(DIR, "index.json"), rix = path.join(DIR, "ru", "index.json");
+  const index = fs.existsSync(ix) ? JSON.parse(fs.readFileSync(ix, "utf8")) : { decisions: {} };
+  const ruIndex = fs.existsSync(rix) ? JSON.parse(fs.readFileSync(rix, "utf8")) : { decisions: {} };
+  // Uzbek and Russian points in one search index (the query's language decides which one ranks first).
+  const points = [...readJsonl(path.join(DIR, "plenum.jsonl"), index, "uz"), ...readJsonl(path.join(DIR, "ru", "plenum.jsonl"), ruIndex, "ru").filter(p => index.decisions[p.doc])];
+  const byDoc = {}, ruByDoc = {};
+  points.forEach((p, i) => { const m = p.lang === "ru" ? ruByDoc : byDoc; (m[p.doc] = m[p.doc] || []).push(i); });
   // BM25 over title + point text (the decision title says what the point is about)
   const post = new Map(), len = [];
   points.forEach((p, i) => {
-    const toks = lb.tokens(index.decisions[p.doc].title + " " + p.body);
+    const m = (p.lang === "ru" ? ruIndex : index).decisions[p.doc];
+    const toks = lb.tokens(m.title + " " + p.body);
     len.push(toks.length);
     const tf = new Map();
     for (const t of toks) tf.set(t, (tf.get(t) || 0) + 1);
     for (const [t, c] of tf) { if (!post.has(t)) post.set(t, []); post.get(t).push([i, c]); }
   });
   const avg = len.reduce((a, b) => a + b, 0) / (len.length || 1);
-  state = { index, points, byDoc, post, len, avg };
+  state = { index, ruIndex, points, byDoc, ruByDoc, post, len, avg };
   return state;
 }
 
-const meta = doc => load().index.decisions[doc] || null;
-const url = (doc, id) => `https://lex.uz/docs/-${doc}${id ? "#" + id : ""}`;
-const label = doc => { const m = meta(doc); return m ? `Oliy sud Plenumining ${m.date} yildagi ${m.num}-son qarori` : ""; };
+const ruMeta = doc => load().ruIndex.decisions[doc] || null;
+const hasRu = doc => !!(ruMeta(doc) && load().ruByDoc[doc]);
+// Decision metadata in the requested language (Russian title when there is a Russian edition).
+const meta = (doc, lang = "uz") => { const m = load().index.decisions[doc]; if (!m) return null; const r = lang === "ru" && hasRu(doc) ? ruMeta(doc) : null; return r ? { ...m, title: r.title, ruDoc: r.ruDoc } : m; };
+const url = (doc, id, lang = "uz") => { const r = lang === "ru" && ruMeta(doc); return r ? `https://lex.uz/ru/docs/${r.ruDoc}${id ? "#" + id : ""}` : `https://lex.uz/docs/-${doc}${id ? "#" + id : ""}`; };
+const label = (doc, lang = "uz") => {
+  const m = meta(doc, lang);
+  if (!m) return "";
+  if (lang === "ru") return `Постановление Пленума Верховного суда от ${m.date} № ${m.num}`;
+  if (lang === "en") return `Supreme Court Plenum resolution No. ${m.num} of ${m.date}`;
+  return `Oliy sud Plenumining ${m.date} yildagi ${m.num}-son qarori`;
+};
+const pointLabel = (n, lang = "uz") => lang === "ru" ? `пункт ${n}` : lang === "en" ? `point ${n}` : `${n}-band`;
 
-function search(q, { limit = 10, minScore = 0 } = {}) {
+function search(q, { limit = 10, minScore = 0, lang = null } = {}) {
   const s = load();
   const qt = [...new Set(lb.tokens(q))];
   if (!qt.length || !s.points.length) return [];
@@ -52,27 +70,37 @@ function search(q, { limit = 10, minScore = 0 } = {}) {
   const seen = new Set(), out = [];
   for (const [i, sc] of [...score].sort((x, y) => y[1] - x[1])) {
     if (sc < minScore) break;
-    const p = s.points[i];
+    let p = s.points[i];
     if (seen.has(p.doc)) continue;   // best point per decision
     seen.add(p.doc);
-    const m = meta(p.doc);
-    out.push({ doc: p.doc, n: p.n, id: p.id, score: Math.round(sc * 10) / 10, title: m.title, num: m.num, date: m.date, body: p.body });
+    // Show the point in the page's language when that edition has it (same point number).
+    if (lang && p.lang !== lang && (lang === "ru" || p.lang === "ru")) {
+      const want = lang === "ru" ? "ru" : "uz", ids = (want === "ru" ? s.ruByDoc : s.byDoc)[p.doc] || [];
+      const twin = ids.map(j => s.points[j]).find(x => x.n === p.n);
+      if (twin) p = twin;
+    }
+    const m = meta(p.doc, p.lang);
+    out.push({ doc: p.doc, n: p.n, id: p.id, lang: p.lang, score: Math.round(sc * 10) / 10, title: m.title, num: m.num, date: m.date, body: p.body, url: url(p.doc, p.id, p.lang) });
     if (out.length >= limit) break;
   }
   return out;
 }
 
 // Plenum explanations for the AI prompt (at most `limit` decisions, the best point of each).
-function evidence(q, { limit = 2, chars = 1200, minScore = 9 } = {}) {
-  const r = search(q, { limit, minScore });
+// A Russian question gets the Russian text and a link to the Russian edition.
+function evidence(q, { limit = 2, chars = 1200, minScore = 9, lang = null } = {}) {
+  const r = search(q, { limit, minScore, lang });
   if (!r.length) return null;
-  return r.map(x => `${label(x.doc)} “${x.title}”, ${x.n}-band:\n${x.body.slice(0, chars)}\nManba: ${url(x.doc, x.id)}`).join("\n\n");
+  return r.map(x => `${label(x.doc, x.lang)} “${x.title}”, ${pointLabel(x.n, x.lang)}:\n${x.body.slice(0, chars)}\nManba: ${x.url}`).join("\n\n");
 }
 
-function decisions() {
+function decisions(lang = "uz") {
   const s = load();
-  return Object.entries(s.index.decisions).map(([doc, m]) => ({ doc, ...m }));
+  return Object.keys(s.index.decisions).map(doc => ({ doc, ...meta(doc, lang), lang: lang === "ru" && hasRu(doc) ? "ru" : "uz" }));
 }
-const decision = doc => { const s = load(), m = meta(doc); return m ? { doc, ...m, points: (s.byDoc[doc] || []).map(i => s.points[i]) } : null; };
+const decision = (doc, lang = "uz") => {
+  const s = load(), ru = lang === "ru" && hasRu(doc), m = meta(doc, ru ? "ru" : "uz");
+  return m ? { doc, ...m, lang: ru ? "ru" : "uz", points: ((ru ? s.ruByDoc : s.byDoc)[doc] || []).map(i => s.points[i]) } : null;
+};
 
-module.exports = { load, search, evidence, decisions, decision, meta, url, label, synced: () => load().index.synced || "" };
+module.exports = { load, search, evidence, decisions, decision, meta, url, label, pointLabel, hasRu, synced: () => load().index.synced || "" };

@@ -457,14 +457,14 @@ function lexPlainText(html) {
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(Number(n), 0x10ffff)))
     .replace(/\s+/g, ' ').trim();
 }
-async function getLexuzEvidence(question) {
+async function getLexuzEvidence(question, lang = "uz") {
   // 1) VERIUS law base: our own weekly copy of 29 main laws (instant, exact article links).
   try {
     const lb = require("./law-base");
     const notes = lb.evidence(question, { limit: 5, chars: 1800 });
     // Supreme Court Plenum explanations of how courts apply these articles
     let plenum = null;
-    try { plenum = require("./plenum-base").evidence(question, { limit: 2 }); } catch (e) { console.warn("PLENUM_EVIDENCE", e && e.message); }
+    try { plenum = require("./plenum-base").evidence(question, { limit: 2, lang }); } catch (e) { console.warn("PLENUM_EVIDENCE", e && e.message); }
     if (notes) return { verified: true, local: true, synced: (Object.values(lb.load().index).map(x => x.checked).sort().pop() || ""), notes: plenum ? notes + "\n\nOLIY SUD PLENUMI TUSHUNTIRISHLARI (sud amaliyoti):\n" + plenum : notes };
   } catch (e) { console.warn("LAW_BASE_EVIDENCE", e && e.message); }
   // 2) Fallback: live LexUZ page excerpts.
@@ -529,7 +529,7 @@ async function callAI(question, lang = "uz", context = "", opts = {}) {
   lang = getLang(lang);
 
   const lookupText = [opts && opts.task, question].filter(Boolean).join(" ");
-  const lexEvidence = await getLexuzEvidence(lookupText + " " + context.slice(0, 400) + " " + retrievalHint.slice(0, 600));
+  const lexEvidence = await getLexuzEvidence(lookupText + " " + context.slice(0, 400) + " " + retrievalHint.slice(0, 600), lang);
   const courtEvidence = require("./court-practice-reasoning").evidence(lookupText + " " + context.slice(0, 1200));
 
   const languageInstruction = {
