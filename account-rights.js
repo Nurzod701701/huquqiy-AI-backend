@@ -20,6 +20,7 @@ function exportUserData(db, userId) {
     conversations: mine(db.conversations),
     notifications: mine(db.notifications),
     consents: mine(db.consents),
+    lawyerRequests: mine(db.lawyerRequests),
     advokatWorkspace: db.settings && db.settings.advokatWorkspaces ? db.settings.advokatWorkspaces[userId] || null : null,
     activity: mine(db.auditLogs).map(({ action, createdAt }) => ({ action, createdAt }))
   };
@@ -33,7 +34,7 @@ function deleteUserData(db, userId) {
   if (!user || user.role === "owner") return false;
   const notMine = list => (Array.isArray(list) ? list : []).filter(x => !x || x.userId !== userId);
   db.users = db.users.filter(u => u.id !== userId);
-  for (const key of ["sessions", "cases", "documents", "conversations", "notifications", "consents"]) db[key] = notMine(db[key]);
+  for (const key of ["sessions", "cases", "documents", "conversations", "notifications", "consents", "lawyerRequests"]) db[key] = notMine(db[key]);
   if (db.settings) {
     for (const key of ["advokatWorkspaces", "advokatWorkspaceVersions"]) {
       if (db.settings[key] && typeof db.settings[key] === "object") delete db.settings[key][userId];
