@@ -1,80 +1,109 @@
-/* VERIUS premium refresh: original navy + champagne-gold palette.
-   Inspired by Academy's polish, not a copy of its identity.
-   Visual-only QA theme. Do not merge without responsive verification. */
-:root{
- --navy:#06111f;--navy2:#0a223a;--navy3:#0d3150;
- --gold:#c9a86a;--gold2:#e6c98e;--gold3:#a67d42;--goldSoft:#fff7e8;
- --ink:#12263a;--muted:#6f7f91;--bg:#f4f6f8;--surface:#fff;
- --line:#e2e7eb;--line2:#d5dde4;
- --shadow:0 18px 50px rgba(6,17,31,.08);
- --shadowStrong:0 30px 80px rgba(6,17,31,.13);
-}
-body{background:radial-gradient(ellipse 76% 38% at 93% 1%,rgba(201,168,106,.085),transparent 72%),linear-gradient(155deg,#f7f8fa,#f1f4f6 70%,#fffdf9);color:var(--ink)}
-.nav,.huquqiyMainNav{
- background:rgba(255,255,255,.88)!important;
- border-bottom:1px solid rgba(213,221,228,.85)!important;
- box-shadow:0 7px 25px rgba(6,17,31,.045)!important;
- -webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%);
-}
-.brandMark,.sidebarBrandMark{background:linear-gradient(145deg,#06111f,#103654)!important;color:var(--gold2)!important;border-color:rgba(201,168,106,.3)!important;box-shadow:0 10px 25px rgba(6,17,31,.17)!important}
-.brandText strong{font-family:Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.5px!important;color:#0c243b!important}
-.navlinks a,.languages a,.appLang a{border-radius:11px}
-.navlinks a:hover{background:rgba(201,168,106,.11)!important}
-.languages,.mobileMenu{background:rgba(252,250,246,.82)!important;border-color:#e6dece!important}
-.languages a.active,.mobileTopLanguages a.active{background:linear-gradient(135deg,#06111f,#12334f)!important;color:#fff!important;border-color:#c9a86a!important}
-.desktopAccountLink,.mobileAccountDirect{background:linear-gradient(135deg,#06111f,#12334f)!important;border-color:rgba(201,168,106,.65)!important;color:#fff!important;box-shadow:0 9px 23px rgba(6,17,31,.16)!important}
-.desktopAccountLink span,.mobileAccountDirectIcon{color:var(--gold2)!important}
-.hero{isolation:isolate}.hero::before{pointer-events:none}.heroInner{position:relative}
-.heroCopy h1,.sectionTitle,.appHeader h1{letter-spacing:-.035em}
-.eyebrow,.smartHubLabel{color:var(--gold3)!important}
-.btnPrimary,.btnGold,.smartAsk button,.locControls button{background:linear-gradient(135deg,#c6a05a,#e1c486)!important;color:#091e31!important;border:1px solid rgba(143,105,48,.23)!important;box-shadow:0 12px 27px rgba(155,115,58,.17)!important}
-.btnPrimary:hover,.btnGold:hover,.smartAsk button:hover{filter:brightness(1.04);transform:translateY(-2px)}
-.btnOutline{background:rgba(255,255,255,.78)!important;border-color:#d6c4a5!important;color:#17324a!important}
-.serviceCard,.sourceCard,.surface,.quickBox,.coreItem,.locShell,.popularLink,.trustStrip{
- background:rgba(255,255,255,.81)!important;
- border:1px solid rgba(215,220,224,.76)!important;border-radius:20px!important;
- box-shadow:0 16px 42px rgba(8,33,54,.065)!important;
- -webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);
-}
-.serviceCard:hover,.sourceCard:hover,.popularLink:hover{transform:translateY(-3px);box-shadow:0 22px 52px rgba(8,33,54,.11)!important;border-color:#d3b47a!important}
-.serviceIcon,.sourceIcon,.popularIcon{background:linear-gradient(140deg,#fff9ef,#f4e8d2)!important;color:#977037!important;border:1px solid #edddc1!important;border-radius:14px!important}
-.homeLongCard{border-radius:24px!important;box-shadow:0 18px 44px rgba(9,37,59,.095)!important}
-.homeLongCard.review,.homeLongCard.pension{background:linear-gradient(117deg,#071b2e 0%,#123751 67%,#1d4a63 100%)!important;border:1px solid rgba(208,174,104,.70)!important;box-shadow:0 20px 49px rgba(6,28,45,.19)!important}
-.homeLongCard.review .homeLongIcon,.homeLongCard.pension .homeLongIcon{background:#d7b576!important;color:#0b2235!important}
-.homeLongCard.review .homeLongEnter,.homeLongCard.pension .homeLongEnter,.homeLongCard.family .homeLongEnter,.homeLongCard.employment .homeLongEnter,.homeLongCard.business .homeLongEnter{background:linear-gradient(125deg,#c9a86a,#e1c487)!important;color:#0b2235!important}
-.homeLongCard.family,.homeLongCard.employment,.homeLongCard.business{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(252,248,240,.93))!important;border-color:#ded8cc!important}
-.family .homeLongIcon,.employment .homeLongIcon,.business .homeLongIcon{background:linear-gradient(145deg,#071b2e,#123751)!important;color:#d8b77b!important}
-.smartHubBox{background:radial-gradient(circle at 89% 12%,rgba(201,168,106,.16),transparent 43%),linear-gradient(120deg,#06111f,#123751)!important;border:1px solid rgba(218,183,113,.32)!important;box-shadow:0 24px 62px rgba(6,27,43,.19)!important}
-.sidebar{background:linear-gradient(170deg,#06111f 0%,#102d46 100%)!important;border-color:rgba(201,168,106,.23)!important;border-radius:21px!important}
-.appPage{background:linear-gradient(160deg,#f5f7f9,#eef2f5)!important}
-.appLayout{gap:23px}.appTop,.appHeader,.aiShell{border-radius:19px}.sideLink{border-radius:11px!important}
-.sideLink.active,.sideLink[aria-current="page"]{background:linear-gradient(110deg,rgba(207,175,110,.22),rgba(255,255,255,.035))!important;color:#fff!important;border-color:rgba(201,168,106,.38)!important}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #bf9450!important;outline-offset:2px}
-@media(max-width:760px){.nav,.huquqiyMainNav{border-radius:0!important}.homeLongCard{border-radius:19px!important}.serviceCard,.sourceCard,.surface,.quickBox,.locShell{border-radius:17px!important}.appLayout{width:min(100%,96%);gap:14px}.mobileNavPanel.show{background:rgba(255,253,249,.97);border:1px solid #e7dfd1;border-radius:17px;padding:12px!important;box-shadow:0 20px 48px rgba(9,36,56,.13)}.mobileNavPanel a{border-radius:11px!important;background:#fff!important;color:#15344a!important}}
-@media(prefers-reduced-motion:reduce){.serviceCard,.sourceCard,.popularLink,.btnPrimary,.btnGold{transition:none!important;transform:none!important}}
+@font-face{font-family:"Onest";font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-latin.v1.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Onest";font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-latin-ext.v1.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:"Onest";font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-cyrillic.v1.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:"Onest";font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-cyrillic-ext.v1.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}:root{--v-paper:#f4f6fa;--v-surface:#fff;--v-ink:#16213a;--v-ink2:#4a556c;--v-line:#dce2ec;--v-line2:#c7cfdc;--v-cobalt:#2348c4;--v-cobalt-ink:#1a3796;--v-cobalt-tint:#e9eefb;--v-feruza:#0f7f78;--v-feruza-tint:#e3f4f2;--v-muhr:#b42318;--v-muhr-tint:#fdecea;--v-r-sm:8px;--v-r:14px;--v-font:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}.v-cite{display:inline-flex;align-items:baseline;gap:6px;padding:3px 9px 3px 8px;border-left:3px solid var(--v-feruza);background:var(--v-feruza-tint);color:#0b5d58;border-radius:0 6px 6px 0;font:600 13px/1.35 var(--v-font);font-variant-numeric:tabular-nums}.v-cite b{font-weight:750}
+/* VERIUS 2026 design layer for the older pages (AI, calculators, claims, cabinet, admin…).
+   Same tokens as /fuqarolar: paper white, ink, Registan cobalt for actions, feruza for law,
+   seal red for emergencies. Loaded after each page's own CSS, so it restyles shared classes
+   without touching markup. Legal documents keep their Times layout. */
+:root{--navy:#16213a;--navy2:#16213a;--navy3:#24304d;--gold:#2348c4;--gold2:#e9eefb;--gold3:#2348c4;--goldSoft:#e9eefb;--ink:#16213a;--muted:#4a556c;--bg:#f4f6fa;--surface:#fff;--line:#dce2ec;--line2:#c7cfdc;--shadow:none;--shadowStrong:none}
+body{background:var(--v-paper)!important;color:var(--v-ink);font-family:var(--v-font)!important}
+:is(button,input,select,textarea){font-family:var(--v-font)}
+:is(h1,h2,h3,h4,.heroTitle,.sectionTitle,.locTitle,.homeLongCopy h3,.accountAuth h1,.accountPanel h1,.appHeader h1):not(:is(.claimDocument,#claimPrintable,#contractEditor,.paper) *){font-family:var(--v-font)!important;letter-spacing:-.02em!important;font-weight:700!important}
 
-/* Original VERIUS dark-navy identity: stronger header, dark primary panels,
-   champagne-gold highlights. Text areas remain bright for readability. */
-.nav,.huquqiyMainNav{
-  background:rgba(6,17,31,.96)!important;
-  border-bottom:1px solid rgba(201,168,106,.28)!important;
-  box-shadow:0 12px 32px rgba(6,17,31,.22)!important;
+/* header */
+.nav,.huquqiyMainNav{background:#fff!important;border-bottom:1px solid var(--v-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important}
+.navlinks a{color:var(--v-ink)!important;border-radius:8px;font-weight:550}
+.navlinks a:hover{color:var(--v-cobalt-ink)!important;background:var(--v-paper)!important}
+.brandMark,.sidebarBrandMark{background:var(--v-ink)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:8px!important;font-family:var(--v-font)!important}
+.brandText strong{font-family:var(--v-font)!important;font-weight:750!important;letter-spacing:-.01em!important;color:var(--v-ink)!important}
+.brandText small{color:var(--v-ink2)!important;letter-spacing:0!important;text-transform:none!important}
+.languages,.appLang{background:#fff!important;border:1px solid var(--v-line)!important}
+.languages a,.appLang a{color:var(--v-ink2)!important;border-radius:8px}
+.languages a.active,.appLang a.active,.mobileTopLanguages a.active{background:var(--v-cobalt-tint)!important;color:var(--v-cobalt-ink)!important;border-color:transparent!important}
+.mobileMenu{background:#fff!important;border:1px solid var(--v-line2)!important;color:var(--v-ink)!important}
+.desktopAccountLink,.mobileAccountDirect{background:var(--v-ink)!important;border:0!important;color:#fff!important;box-shadow:none!important}
+.desktopAccountLink span,.mobileAccountDirectIcon{color:#fff!important}
+@media(max-width:1150px){.mobileTopLanguages{background:#fff!important;border-bottom:1px solid var(--v-line)!important}.mobileTopLanguages a{background:#fff!important;color:var(--v-ink2)!important;border-color:var(--v-line)!important}}
+
+/* dark panels: one solid ink, no gold gradients */
+.hero,.smartHubBox,.appHeader,.homeLongCard.review,.homeLongCard.pension{background:var(--v-ink)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+.hero h1,.hero h2,.hero .heroTitle,.appHeader h1{color:#fff!important}
+.hero p,.hero .heroDescription,.appHeader p{color:#c9d2e3!important}
+.eyebrow,.smartHubLabel,.appHeader .eyebrow{color:#9fb4f0!important;letter-spacing:.02em!important;text-transform:none!important}
+.hero::before,.hero::after,.appHeader::before,.appHeader::after{display:none!important}
+
+/* buttons */
+.btnPrimary,.btnGold,.smartAsk button,.locControls button,.primaryButton,.goldButton{background:var(--v-cobalt)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+.btnPrimary:hover,.btnGold:hover,.smartAsk button:hover,.primaryButton:hover{background:var(--v-cobalt-ink)!important;filter:none;transform:none}
+.btnOutline,.secondaryButton{background:#fff!important;border:1px solid var(--v-line2)!important;color:var(--v-ink)!important}
+
+/* cards and surfaces: hairline borders, no shadows, no glass */
+.serviceCard,.sourceCard,.surface,.quickBox,.coreItem,.locShell,.popularLink,.trustStrip,.homeLongCard,.formCard,.resultCard,.toolCard{background:#fff!important;border:1px solid var(--v-line)!important;border-radius:var(--v-r)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.serviceCard:hover,.sourceCard:hover,.popularLink:hover,.homeLongCard:hover{transform:none!important;box-shadow:none!important;border-color:var(--v-cobalt)!important}
+.serviceIcon,.sourceIcon,.popularIcon,.homeLongIcon,.family .homeLongIcon,.employment .homeLongIcon,.business .homeLongIcon{background:var(--v-cobalt-tint)!important;color:var(--v-cobalt)!important;border:0!important;border-radius:10px!important}
+.homeLongCard.review .homeLongIcon,.homeLongCard.pension .homeLongIcon{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.homeLongCard.family,.homeLongCard.employment,.homeLongCard.business{background:#fff!important}
+:is(.homeLongCard) .homeLongEnter{background:var(--v-cobalt)!important;color:#fff!important;border:0!important}
+
+/* section pages (sidebar layout) */
+.appPage{background:var(--v-paper)!important}
+.appLayout{gap:20px}.appTop,.aiShell{border-radius:var(--v-r)}
+.sidebar{background:var(--v-ink)!important;border:0!important;border-radius:var(--v-r)!important;box-shadow:none!important}
+.sideLink{border-radius:8px!important}
+.sideLink.active,.sideLink[aria-current="page"]{background:var(--v-cobalt)!important;color:#fff!important;border-color:transparent!important}
+@media(max-width:980px){.appLayout>aside.sidebar .sideLink{background:#fff!important;color:var(--v-ink)!important;border:1px solid var(--v-line2)!important}.appLayout>aside.sidebar .sideLink.active{background:var(--v-cobalt)!important;color:#fff!important;border-color:var(--v-cobalt)!important}}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:var(--v-line2)}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--v-cobalt)!important;outline-offset:2px}
+.footer{background:#fff!important;color:var(--v-ink2)!important;border-top:1px solid var(--v-line)!important}
+.footer a{color:var(--v-ink)!important}
+
+/* cabinet and admin */
+.accountShell{background:var(--v-paper)!important}
+.accountSide{background:var(--v-ink)!important;border-right:0!important}
+.accountSide a.active{background:var(--v-cobalt)!important;color:#fff!important}
+.accountSideBrand span:first-child{background:#fff!important;color:var(--v-ink)!important;border-radius:8px}
+.accountButton{border-radius:10px!important;background:var(--v-ink)!important;font-weight:650!important}
+.accountButton.gold{background:var(--v-cobalt)!important;color:#fff!important}
+.accountButton.light{background:#fff!important;color:var(--v-ink)!important;border:1px solid var(--v-line2)!important}
+.accountButton.danger{background:var(--v-muhr)!important}
+.accountAvatar{background:var(--v-cobalt-tint)!important;color:var(--v-cobalt-ink)!important}
+.accountHero{background:var(--v-ink)!important}
+.accountAuth,.accountPanel,.accountStat,.accountCard{box-shadow:none!important;border:1px solid var(--v-line)!important;border-radius:var(--v-r)!important}
+.accountForm input:focus,.accountForm select:focus,.accountForm textarea:focus{border-color:var(--v-cobalt)!important;box-shadow:0 0 0 4px var(--v-cobalt-tint)!important}
+.accountBadge{background:var(--v-cobalt-tint)!important;color:var(--v-cobalt-ink)!important}
+.accountBadge.good{background:var(--v-feruza-tint)!important;color:#0b5d58!important}
+.accountBadge.bad{background:var(--v-muhr-tint)!important;color:var(--v-muhr)!important}
+.accountAlert.success{background:var(--v-feruza-tint)!important;color:#0b5d58!important}
+.accountAlert.error{background:var(--v-muhr-tint)!important;color:#8f1c13!important}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:760px){.serviceCard,.sourceCard,.homeLongCard,.locShell{border-radius:12px!important}}
+/* fixes after review */
+:root{--qomus-heading:var(--v-font)}
+.navlinks a.desktopAccountLink,.navlinks a.desktopAccountLink:hover{color:#fff!important;background:var(--v-ink)!important}
+.sidebar .sideIcon{color:#9fb4f0!important;background:rgba(255,255,255,.06)!important;border-color:transparent!important}
+.sidebar .sideLink.active .sideIcon{color:#fff!important;background:rgba(255,255,255,.16)!important}
+.sidebarBrand *,.brandText *{font-family:var(--v-font)!important}
+.sidebarLabel{letter-spacing:.02em!important;text-transform:none!important;color:#9aa6bf!important}
+.appHeaderSmall{display:none!important}
+.accountLanguage a{border-color:var(--v-line2)!important;background:#fff!important;color:var(--v-ink2)!important;border-radius:8px!important}
+.accountLanguage a[style*="background:#c9a86a"]{background:var(--v-cobalt-tint)!important;color:var(--v-cobalt-ink)!important;border-color:transparent!important}
+.accountSideBrand{font-family:var(--v-font)!important;font-size:20px!important;letter-spacing:-.01em!important}
+.accountSideBrand span:first-child{display:grid;place-items:center;width:30px;height:30px;font-size:17px}
+.accountPanel .platformIcon,.accountPanel [class*="Icon"]{color:var(--v-cobalt)!important}
+.brandMark::before,.brandMark::after,.sidebarBrandMark::before,.sidebarBrandMark::after{display:none!important}
+.accountEntryLink{border-radius:10px!important;box-shadow:none!important;font-weight:650!important}
+.accountEntryLink.primary{background:#fff!important;color:var(--v-ink)!important;border:1px solid var(--v-line2)!important}
+.accountEntryLink.secondary{background:transparent!important;color:var(--v-cobalt)!important;border:0!important;text-decoration:underline;text-underline-offset:3px}
+.accountSide{overflow-y:auto}
+.accountSideBottom{position:static!important;margin-top:18px}
+.accountSide a{text-transform:none!important}
+@media(max-width:900px){
+ .accountShell{display:block!important}
+ .accountSide{position:sticky!important;top:0;z-index:30;height:auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;padding:8px 10px!important;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+ .accountSide::-webkit-scrollbar{display:none}
+ .accountSideBrand{display:none!important}
+ .accountSide>a{flex:none;margin:0!important;padding:9px 12px!important;border-radius:8px}
+ .accountSideBottom{flex:none;margin:0 0 0 6px!important}
 }
-.navlinks a{color:#d9e1e9!important}
-.navlinks a:hover{color:#f0d6a1!important;background:rgba(201,168,106,.13)!important}
-.brandText strong{color:#fff!important}
-.brandText small{color:#d4b780!important}
-.languages{background:rgba(255,255,255,.08)!important;border-color:rgba(201,168,106,.24)!important}
-.languages a{color:#d3dce4!important}
-.mobileMenu{background:#10283f!important;border-color:#b79a65!important;color:#efd5a2!important}
-.hero,.smartHubBox{background:radial-gradient(circle at 80% 22%,rgba(201,168,106,.16),transparent 40%),linear-gradient(125deg,#06111f,#0b263e 65%,#133b54)!important;color:#fff!important}
-.hero h1,.hero h2,.hero .heroTitle{color:#fff!important}
-.hero .heroDescription,.hero p{color:#d2dce6}
-.sidebar{background:linear-gradient(170deg,#06111f 0%,#091b2c 100%)!important}
-.homeLongCard.review,.homeLongCard.pension{background:linear-gradient(117deg,#06111f,#0b263e 65%,#123a51)!important}
-.footer{background:linear-gradient(135deg,#06111f,#091c2f)!important}
-@media(max-width:1150px){
- .mobileTopLanguages{background:rgba(6,17,31,.97);border-bottom:1px solid rgba(201,168,106,.15)}
- .mobileTopLanguages a{background:#12273b!important;color:#ebdfc9!important;border-color:#536077!important}
- .mobileTopLanguages a.active{background:#c9a86a!important;color:#06111f!important}
-}
+@media(max-width:600px){.vc-brand small{display:none!important}.vc-head{padding:10px 12px!important}.vc-new{padding:8px 10px!important;font-size:13px!important}}
+.appLayout>aside.sidebar .sidebarBrand{display:none!important}
+body:has(.vnav) .appTop .appLang,body:has(.vnav) .appHomeButton{display:none!important}

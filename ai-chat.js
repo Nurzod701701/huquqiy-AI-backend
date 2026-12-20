@@ -46,45 +46,45 @@ const T = {
 };
 
 const CSS = `
-.vc-wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:480px;background:#fff;border:1px solid #e2e7eb;border-radius:22px;box-shadow:0 14px 44px rgba(6,17,31,.07);overflow:hidden}
-.vc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:linear-gradient(120deg,#06111f,#0d3150);color:#fff}
+.vc-wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:480px;background:#fff;border:1px solid #dce2ec;border-radius:14px;overflow:hidden}
+.vc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#fff;color:#16213a;border-bottom:1px solid #dce2ec}
 .vc-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.vc-logo{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#e6c98e,#c9a86a);color:#06111f;font:22px Georgia,serif}
-.vc-logo:after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#2ecc71;border:2px solid #0a223a}
-.vc-brand b{display:block;font:500 19px Georgia,serif;letter-spacing:.02em}
-.vc-brand small{display:block;font-size:11px;color:#c9d6e2;margin-top:2px}
-.vc-new{flex:none;border:1px solid rgba(230,201,142,.5);background:transparent;color:#e6c98e;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
-.vc-new:hover{background:rgba(230,201,142,.12)}
-.vc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 10px;background:#f6f8fa;scroll-behavior:smooth}
+.vc-logo{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:9px;background:#16213a;color:#fff;font:600 20px "Onest",system-ui,sans-serif}
+.vc-logo:after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#2ecc71;border:2px solid #fff}
+.vc-brand b{display:block;font:700 18px "Onest",system-ui,sans-serif;letter-spacing:-.01em}
+.vc-brand small{display:block;font-size:13px;color:#4a556c;margin-top:1px}
+.vc-new{flex:none;border:1px solid #c7cfdc;background:#fff;color:#16213a;border-radius:10px;padding:9px 14px;font-weight:650;font-size:14px;cursor:pointer;min-height:40px}
+.vc-new:hover{border-color:#2348c4;color:#1a3796}
+.vc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 10px;background:#f4f6fa;scroll-behavior:smooth}
 .vc-welcome{max-width:640px;margin:18px auto 8px;text-align:center}
 .vc-welcome .vc-logo{width:56px;height:56px;margin:0 auto 14px;font-size:30px;border-radius:15px}
-.vc-welcome h2{font:500 clamp(22px,3vw,28px) Georgia,serif;color:#06111f;margin:0 0 8px}
-.vc-welcome p{color:#5d6f82;line-height:1.7;margin:0 0 18px}
+.vc-welcome h2{font:700 clamp(22px,3vw,28px)/1.2 "Onest",system-ui,sans-serif;letter-spacing:-.02em;color:#16213a;margin:0 0 8px}
+.vc-welcome p{color:#4a556c;line-height:1.7;margin:0 0 18px}
 .vc-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.vc-chip{border:1px solid #e3d5b8;background:#fff;color:#12263a;border-radius:99px;padding:9px 14px;font-size:13.5px;cursor:pointer;transition:background .15s,border-color .15s}
-.vc-chip:hover{background:#fff8ec;border-color:#c9a86a}
+.vc-chip{border:1px solid #c7cfdc;background:#fff;color:#16213a;border-radius:10px;padding:10px 14px;font-size:14.5px;min-height:44px;cursor:pointer;transition:background .15s,border-color .15s}
+.vc-chip:hover{background:#e9eefb;border-color:#2348c4;color:#1a3796}
 .vc-row{display:flex;gap:10px;margin:0 0 16px;align-items:flex-end}
 .vc-row.vc-user{justify-content:flex-end}
-.vc-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#e6c98e,#c9a86a);color:#06111f;font:17px Georgia,serif}
+.vc-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#16213a;color:#fff;font:600 16px "Onest",system-ui,sans-serif}
 .vc-bubble{max-width:min(78%,680px);padding:12px 16px;border-radius:18px;line-height:1.65;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
-.vc-user .vc-bubble{background:#0d3150;color:#fff;border-bottom-right-radius:6px}
-.vc-bot .vc-bubble{background:#fff;color:#12263a;border:1px solid #e2e7eb;border-bottom-left-radius:6px;box-shadow:0 4px 14px rgba(6,17,31,.04)}
-.vc-bot .vc-bubble a{color:#1763aa;text-decoration:underline}
-.vc-bot .vc-bubble strong{color:#06111f}
+.vc-user .vc-bubble{background:#2348c4;color:#fff;border-bottom-right-radius:6px}
+.vc-bot .vc-bubble{background:#fff;color:#16213a;border:1px solid #dce2ec;border-bottom-left-radius:6px}
+.vc-bot .vc-bubble a{color:#2348c4;text-decoration:underline}
+.vc-bot .vc-bubble strong{color:#16213a}
 .vc-err .vc-bubble{background:#fff4f2;border-color:#f3c7c2;color:#8a2a1f}
 .vc-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
 .vc-mini{border:0;background:none;color:#6f7f91;font-size:12px;cursor:pointer;padding:2px 0}
 .vc-mini:hover{color:#12263a}
 .vc-note{display:block;margin-top:8px;font-size:11.5px;line-height:1.5;color:#7a8a9b;white-space:normal}
 .vc-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
-.vc-dots i{width:6px;height:6px;border-radius:50%;background:#c9a86a;animation:vc-b 1.2s infinite ease-in-out}
+.vc-dots i{width:6px;height:6px;border-radius:50%;background:#2348c4;animation:vc-b 1.2s infinite ease-in-out}
 .vc-dots i:nth-child(2){animation-delay:.15s}.vc-dots i:nth-child(3){animation-delay:.3s}
 @keyframes vc-b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.vc-compose{padding:12px 16px 14px;border-top:1px solid #e8edf1;background:#fff}
-.vc-box{display:flex;gap:10px;align-items:flex-end;border:1.5px solid #d9c49a;border-radius:16px;padding:8px 8px 8px 14px;background:#fff;transition:border-color .15s,box-shadow .15s}
-.vc-box:focus-within{border-color:#c9a86a;box-shadow:0 0 0 4px rgba(201,168,106,.15)}
-.vc-wrap .vc-input{flex:1;width:auto!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;resize:none;font:15px/1.55 Inter,system-ui,"Segoe UI",Arial,sans-serif;color:#12263a;max-height:200px;min-height:24px!important;height:auto;overflow-y:hidden;-webkit-appearance:none;appearance:none;margin:0!important;padding:6px 0!important;background:transparent!important}
-.vc-send{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#c9a86a,#e6c98e);color:#06111f;cursor:pointer;font-size:18px;font-weight:900}
+.vc-compose{padding:12px 16px 14px;border-top:1px solid #dce2ec;background:#fff}
+.vc-box{display:flex;gap:10px;align-items:flex-end;border:1.5px solid #c7cfdc;border-radius:14px;padding:8px 8px 8px 14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.vc-box:focus-within{border-color:#2348c4;box-shadow:0 0 0 4px #e9eefb}
+.vc-wrap .vc-input{flex:1;width:auto!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;resize:none;font:16px/1.55 "Onest",Inter,system-ui,"Segoe UI",Arial,sans-serif;color:#12263a;max-height:200px;min-height:24px!important;height:auto;overflow-y:hidden;-webkit-appearance:none;appearance:none;margin:0!important;padding:6px 0!important;background:transparent!important}
+.vc-send{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:10px;background:#2348c4;color:#fff;cursor:pointer;font-size:18px;font-weight:900}
 .vc-send[disabled]{opacity:.45;cursor:not-allowed}
 .vc-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:11.5px;line-height:1.5;color:#7a8a9b}
 .vc-foot span:last-child{flex:none}
@@ -178,7 +178,7 @@ function clientMain(C) {
   // Phones: bring the whole chat window right under the sticky site header and
   // do not pop the keyboard; desktops: focus the input without jumping.
   if (window.innerWidth <= 980) {
-    var hdr = document.querySelector(".huquqiyMainNav, header.nav"), wrap = document.querySelector(".vc-wrap");
+    var hdr = document.querySelector(".vnav, .huquqiyMainNav, header.nav"), wrap = document.querySelector(".vc-wrap");
     var off = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 6;
     if (wrap) window.scrollTo(0, Math.max(0, wrap.getBoundingClientRect().top + window.pageYOffset - off));
   } else {

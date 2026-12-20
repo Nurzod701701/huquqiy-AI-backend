@@ -40,7 +40,7 @@ function shell(lang, title, desc, body, path) {
   const t = UI[lang], q = "?lang=" + lang;
   const langs = LANGS.map(l => '<a href="' + path + "?lang=" + l + '"' + (l === lang ? ' aria-current="page"' : "") + ">" + l.toUpperCase() + "</a>").join("");
   return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — VERIUS</title><meta name="description" content="' + esc(desc) + '">' +
-    LANGS.map(l => '<link rel="alternate" hreflang="' + l + '" href="https://verius.uz' + path + "?lang=" + l + '">').join("") + '<link rel="canonical" href="https://verius.uz' + path + q + '"><meta name="theme-color" content="#06111f"><style>' + css + require("./site-theme").CSS + "</style></head><body>" +
+    LANGS.map(l => '<link rel="alternate" hreflang="' + l + '" href="https://verius.uz' + path + "?lang=" + l + '">').join("") + '<link rel="canonical" href="https://verius.uz' + path + q + '"><meta name="theme-color" content="#ffffff"><style>' + css + require("./site-theme").CSS + "</style></head><body>" +
     '<header class="top"><div class="topin"><a class="brand" href="/fuqarolar' + q + '">' + require("./site-theme").brand(lang === "ru" ? "ДЛЯ ГРАЖДАН" : lang === "en" ? "FOR CITIZENS" : "FUQAROLAR UCHUN") + '</a><nav class="links"><a href="/fuqarolar' + q + '">← ' + esc(t.home) + '</a><a href="/hujjatlar' + q + '">' + esc(t.list) + "</a>" + langs + "</nav></div></header><main>" + body + '<p class="muted">' + esc(t.disclaimer) + "</p></main>" + require("./site-theme").footer(lang) + "</body></html>";
 }
 

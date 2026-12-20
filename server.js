@@ -183,7 +183,7 @@ const COMPACT_SECTIONS_CSS = `<style id="verius-compact-sections">
 .appLayout>aside.sidebar .sideLink.active{background:linear-gradient(135deg,#c9a86a,#e6c98e)!important;color:#06111f!important;border-color:transparent!important}
 .appLayout>aside.sidebar .sideLink .sideIcon{width:auto!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:12px!important;color:inherit!important}
 /* the header already has UZ/RU/EN on phones: drop the second language box and home button */
-body:has(.mobileTopLanguages) .appTop{display:none!important}
+body:has(.vnav) .appTop{display:none!important}
 }
 </style><script>(function(){var a=document.querySelector(".appLayout>aside.sidebar .sideLink.active");if(a&&window.innerWidth<=980&&a.parentNode){var m=a.parentNode;m.scrollLeft=a.offsetLeft-16;}})();</script>`;
 
@@ -207,7 +207,8 @@ function sendHtml(res, html, status = 200) {
   if (!resultHtml.includes('id="verius-secret-visibility-script"')) resultHtml = appendBeforeFinalBody(resultHtml, require("./secret-visibility"));
   // Design-only layer: Academy-inspired QOMUS theme, isolated on the QA branch.
   // Keep existing pages, navigation, handlers, and data transformations untouched.
-  if (!resultHtml.includes('id="qomus-academy-liquid-glass"')) {
+  // Pages built on the 2026 design system (data-design="v2") carry their own styles.
+  if (!resultHtml.includes('id="qomus-academy-liquid-glass"') && !/^[\s\S]{0,400}<html[^>]*data-design="v2"/i.test(resultHtml) && !resultHtml.includes("/*verius-v2*/")) {
     const headEnd = resultHtml.toLowerCase().indexOf("</head>");
     resultHtml = headEnd >= 0
       ? resultHtml.slice(0, headEnd) + QOMUS_ACADEMY_THEME + resultHtml.slice(headEnd)
@@ -5409,460 +5410,133 @@ function appLanguageMenu(lang, path = "/") {
 function navigation(lang) {
 
   lang = getLang(lang);
-
-  const accountText =
-    lang === "uz"
-      ? "Shaxsiy kabinet"
-      : lang === "ru"
-      ? "Личный кабинет"
-      : "Personal account";
-
-  const employmentText =
-    lang === "uz"
-      ? "Mehnat huquqi"
-      : lang === "ru"
-      ? "Трудовое право"
-      : "Employment law";
-
-  const menuText =
-    lang === "uz"
-      ? "Menyu"
-      : lang === "ru"
-      ? "Меню"
-      : "Menu";
+  const D = require("./verius-design");
+  const L3 = (uz, ru, en) => lang === "ru" ? ru : lang === "en" ? en : uz;
+  const accountText = L3("Shaxsiy kabinet", "Личный кабинет", "Personal account");
+  const menuText = L3("Menyu", "Меню", "Menu");
+  const closeText = L3("Menyuni yopish", "Закрыть меню", "Close menu");
+  const Q = q(lang);
+  // Main menu (2026 design): the five things people open most, everything else under "Yana".
+  const primary = [
+    ["/fuqarolar", tr(lang, "home"), "home"],
+    ["/ai", L3("AI yordamchi", "AI-помощник", "AI assistant"), "chat"],
+    ["/hujjat-keldi", L3("Hujjat keldi", "Пришёл документ", "Got a document"), "inbox"],
+    ["/documents", tr(lang, "documents"), "filePlus"],
+    ["/qonunlar", L3("Qonunlar", "Законы", "Laws"), "book"]
+  ];
+  const more = [
+    ["/hujjatlar", L3("Kundalik hujjatlar", "Повседневные документы", "Everyday documents"), "doc"],
+    ["/calculators", tr(lang, "calculators"), "calc"],
+    ["/deadlines", L3("Muddatlar", "Сроки", "Deadlines"), "clock"],
+    ["/questionnaire", tr(lang, "questionnaire"), "list"],
+    ["/sources", tr(lang, "sources"), "pillars"],
+    ["/court", tr(lang, "court"), "pillars"],
+    ["/employment", L3("Mehnat huquqi", "Трудовое право", "Employment law"), "work"],
+    ["/account/advokatga-murojaat", L3("Advokatga murojaat", "Обращение к адвокату", "Ask an advocate"), "person"]
+  ];
+  const link = ([href, label]) => `<a href="${href}${Q}" data-nav="${href}">${label}</a>`;
+  const row = ([href, label, ic]) => `<a href="${href}${Q}" data-nav="${href}">${D.icon(ic)}<span>${label}</span></a>`;
+  const sosLabel = L3("Yaqinim ushlandi", "Задержали близкого", "Relative detained");
+  const burger = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg>';
+  const person = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>';
 
   return `
+    <header class="vnav" id="vnav">
+      <div class="vnavIn">
+        <a class="vBrand" href="/${Q}"><span class="vMark">§</span><b>VERIUS</b></a>
 
-    <header class="nav huquqiyMainNav">
-
-      <div class="navin huquqiyNavInner">
-
-        <a class="brand" href="/${q(lang)}">
-          <span class="brandMark">§</span>
-
-          <span class="brandText">
-            <strong>${tr(lang, "brand")}</strong>
-            <small>LEGAL INTELLIGENCE PLATFORM</small>
-          </span>
-        </a>
-
-
-        <!-- DESKTOP MENU -->
-        <nav class="navlinks">
-
-          <a href="/fuqarolar${q(lang)}">
-            ${tr(lang, "home")}
-          </a>
-
-          <a href="/ai${q(lang)}">
-            ${tr(lang, "assistant")}
-          </a>
-
-          <a href="/questionnaire${q(lang)}">
-            ${tr(lang, "questionnaire")}
-          </a>
-
-          <a href="/sources${q(lang)}">
-            ${tr(lang, "sources")}
-          </a>
-
-          <a href="/documents${q(lang)}">
-            ${tr(lang, "documents")}
-          </a>
-
-          <a href="/court${q(lang)}">
-            ${tr(lang, "court")}
-          </a>
-
-          <a href="/calculators${q(lang)}">
-            ${tr(lang, "calculators")}
-          </a>
-
-          <a href="/employment${q(lang)}">
-            ${employmentText}
-          </a>
-
-          <a href="/advokat-pro${q(lang)}">${lang==="ru"?"Адвокатам":lang==="en"?"Advocates":"Advokat PRO"}</a>
-
-          <a
-            class="desktopAccountLink"
-            href="/account${q(lang)}"
-          >
-            <span>◉</span>
-            ${accountText}
-          </a>
-
+        <nav class="vLinks" aria-label="${menuText}">
+          ${primary.map(link).join("")}
+          <details class="vMore">
+            <summary>${L3("Yana", "Ещё", "More")}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="vMorePanel">${more.map(row).join("")}</div>
+          </details>
         </nav>
 
-
-        <!-- RIGHT SIDE -->
-        <div class="navRight huquqiyNavRight">
-
-          <div class="desktopLanguages">
-            ${languageMenu(lang, "/")}
-          </div>
-
-          <!-- IPHONE + ANDROID:
-               SHAXSIY KABINET DOIM HEADERDA -->
-          <a
-            class="mobileAccountDirect"
-            href="/account${q(lang)}"
-            title="${accountText}"
-            aria-label="${accountText}"
-          >
-            <span class="mobileAccountDirectIcon">◉</span>
-            <span class="mobileAccountDirectText">${accountText}</span>
-          </a>
-
-          <button
-            class="mobileMenu"
-            type="button"
-            aria-label="${menuText}"
-            title="${menuText}"
-            aria-controls="mobileNav"
-            aria-expanded="false"
-            onclick="(function(btn){const panel=document.getElementById('mobileNav');if(!panel)return;const open=panel.classList.toggle('show');btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'${lang === "uz" ? "Menyuni yopish" : lang === "ru" ? "Закрыть меню" : "Close menu"}':'${menuText}');})(this)"
-          >
-            ☰
-          </button>
-
+        <div class="vRight">
+          <div class="desktopLanguages vLang">${languageMenu(lang, "/")}</div>
+          <a class="vPro" href="/advokat-pro${Q}">Advokat PRO</a>
+          <a class="desktopAccountLink" href="/account${q(lang)}">${accountText}</a>
+          <a class="vSos" href="/sos${Q}" aria-label="${sosLabel}">SOS</a>
+          <a class="mobileAccountDirect" href="/account${q(lang)}" title="${accountText}" aria-label="${accountText}">${person}</a>
+          <button class="mobileMenu vBurger" type="button" aria-label="${menuText}" aria-controls="mobileNav" aria-expanded="false"
+            onclick="(function(btn){var p=document.getElementById('mobileNav');if(!p)return;var o=p.classList.toggle('show');btn.setAttribute('aria-expanded',String(o));btn.setAttribute('aria-label',o?'${closeText}':'${menuText}');document.documentElement.classList.toggle('vNavOpen',o);})(this)">${burger}</button>
         </div>
-
       </div>
 
-
-      <!-- MOBILE LANGUAGE SWITCHER: DOIM KO'RINADI -->
-      <div class="mobileTopLanguages">
-
-        <a
-          href="?lang=uz"
-          class="${lang === "uz" ? "active" : ""}"
-        >
-          UZ
-        </a>
-
-        <a
-          href="?lang=ru"
-          class="${lang === "ru" ? "active" : ""}"
-        >
-          RU
-        </a>
-
-        <a
-          href="?lang=en"
-          class="${lang === "en" ? "active" : ""}"
-        >
-          EN
-        </a>
-
-      </div>
-
-
-      <!-- MOBILE MENU:
-           SHAXSIY KABINET BU YERDA EMAS.
-           U HEADERNING O'ZIDA TURADI. -->
       <div id="mobileNav" class="mobileNavPanel">
-
-        <a href="/fuqarolar${q(lang)}">
-          ${tr(lang, "home")}
-        </a>
-
-        <a href="/ai${q(lang)}">
-          ${tr(lang, "assistant")}
-        </a>
-
-        <a href="/questionnaire${q(lang)}">
-          ${tr(lang, "questionnaire")}
-        </a>
-
-        <a href="/sources${q(lang)}">
-          ${tr(lang, "sources")}
-        </a>
-
-        <a href="/documents${q(lang)}">
-          ${tr(lang, "documents")}
-        </a>
-
-        <a href="/court${q(lang)}">
-          ${tr(lang, "court")}
-        </a>
-
-        <a href="/calculators${q(lang)}">
-          ${tr(lang, "calculators")}
-        </a>
-
-        <a href="/employment${q(lang)}">
-          ${employmentText}
-        </a>
-
-        <a href="/advokat-pro${q(lang)}">${lang==="ru"?"Адвокатам":lang==="en"?"Advocates":"Advokat PRO"}</a>
-
+        <div class="vSheetLang">${languageMenu(lang, "/")}</div>
+        <a class="vSheetSos" href="/sos${Q}">${D.icon("alert")}<span><b>${sosLabel}</b><small>${L3("Muddatlar va tayyor arizalar — hoziroq", "Сроки и готовые заявления — сейчас", "Time limits and ready applications — now")}</small></span></a>
+        <div class="vSheetGroup">${primary.map(row).join("")}</div>
+        <div class="vSheetTitle">${L3("Boshqa xizmatlar", "Другие услуги", "More services")}</div>
+        <div class="vSheetGroup">${more.map(row).join("")}</div>
+        <div class="vSheetFoot"><a class="vSheetPro" href="/advokat-pro${Q}">${L3("Advokatlar uchun: Advokat PRO", "Для адвокатов: Advokat PRO", "For advocates: Advokat PRO")}</a></div>
       </div>
-
     </header>
 
-
-    <style>
-
-      /* =================================================
-         DESKTOP ACCOUNT
-      ================================================= */
-
-      .desktopAccountLink{
-        display:flex !important;
-        align-items:center;
-        gap:7px;
-        padding:10px 14px !important;
-        color:#ead9ad !important;
-        background:linear-gradient(145deg,#06111f,#0b2946);
-        border:1px solid rgba(217,192,131,.45);
-        border-radius:10px;
-        font-weight:800 !important;
-        white-space:nowrap;
-        text-decoration:none;
+    <style id="vnav-css">
+      ${D.FONT_CSS}${D.TOKENS}
+      html{scroll-padding-top:76px}.vc-wrap{scroll-margin-top:76px}
+      .vnav{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--v-line);font-family:var(--v-font)}
+      .vnav .ico{width:20px;height:20px;flex:none}
+      .vnavIn{max-width:1240px;margin:0 auto;min-height:64px;padding:0 20px;display:flex;align-items:center;gap:18px}
+      .vBrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--v-ink);flex:none}
+      .vBrand b{font-weight:750;font-size:19px;letter-spacing:-.01em}
+      .vMark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-size:18px}
+      .vLinks{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+      .vLinks>a,.vMore>summary{position:relative;display:inline-flex;align-items:center;gap:4px;height:64px;padding:0 12px;color:var(--v-ink2);font-weight:550;font-size:15px;text-decoration:none;white-space:nowrap;cursor:pointer;list-style:none}
+      .vMore>summary::-webkit-details-marker{display:none}
+      .vLinks>a:hover,.vMore>summary:hover{color:var(--v-ink)}
+      .vLinks>a[aria-current="page"]{color:var(--v-ink)}
+      .vLinks>a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--v-cobalt);border-radius:2px}
+      .vMore{position:relative}
+      .vMore .chev{width:16px;height:16px;transition:transform .15s}
+      .vMore[open] .chev{transform:rotate(180deg)}
+      .vMorePanel{position:absolute;top:calc(100% - 6px);left:0;min-width:270px;padding:8px;background:#fff;border:1px solid var(--v-line);border-radius:var(--v-r);box-shadow:0 18px 40px rgba(22,33,58,.12);display:grid;gap:2px}
+      .vMorePanel a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:var(--v-ink);text-decoration:none;font-size:15px;font-weight:550}
+      .vMorePanel a .ico{color:var(--v-ink2)}
+      .vMorePanel a:hover,.vMorePanel a[aria-current="page"]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}
+      .vMorePanel a:hover .ico{color:var(--v-cobalt)}
+      .vRight{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+      .vnav .languages{display:flex;gap:0;border:1px solid var(--v-line);border-radius:10px;padding:2px;background:#fff}
+      .vnav .languages a{display:grid;place-items:center;min-width:36px;height:34px;padding:0 6px;border-radius:8px;font-size:13px;font-weight:650;color:var(--v-ink2);text-decoration:none;background:none;border:0}
+      .vnav .languages a.active{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}
+      .vPro{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid var(--v-line2);border-radius:10px;color:var(--v-ink);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+      .vPro:hover{border-color:var(--v-ink)}
+      .vnav .desktopAccountLink{display:inline-flex!important;align-items:center;height:40px;padding:0 16px!important;border-radius:10px;background:var(--v-ink)!important;color:#fff!important;border:0!important;font-weight:650!important;font-size:14px;white-space:nowrap;text-decoration:none;box-shadow:none!important;transform:none!important}
+      .vnav .desktopAccountLink:hover{background:#24304d!important}
+      .vSos,.mobileAccountDirect,.vBurger{display:none}
+      .mobileNavPanel{display:none}
+      .vnav a:focus-visible,.vnav summary:focus-visible,.vnav button:focus-visible{outline:3px solid var(--v-cobalt);outline-offset:2px;border-radius:8px}
+      @media(max-width:1180px){.vPro{display:none}}
+      @media(max-width:1060px){
+        .vLinks,.desktopLanguages,.vnav .desktopAccountLink{display:none!important}
+        .vnavIn{min-height:58px;padding:0 14px;gap:8px}
+        .vSos{display:inline-flex;align-items:center;height:36px;padding:0 11px;border-radius:9px;background:var(--v-muhr-tint);color:var(--v-muhr);font-weight:750;font-size:13px;letter-spacing:.04em;text-decoration:none;border:1px solid #f1b8b2}
+        .vnav .mobileAccountDirect,.vBurger{display:grid!important;place-items:center;width:42px;height:42px;min-height:42px!important;padding:0!important;border-radius:10px;border:1px solid var(--v-line2)!important;background:#fff!important;color:var(--v-ink)!important;box-shadow:none!important;cursor:pointer}
+        .vBurger .ico,.mobileAccountDirect .ico{width:22px;height:22px}
+        .vBurger path{transition:transform .2s,opacity .2s;transform-origin:center}
+        .vBurger[aria-expanded="true"]{background:var(--v-ink)!important;color:#fff!important;border-color:var(--v-ink)!important}
+        .vBurger[aria-expanded="true"] .b1{transform:translateY(5px) rotate(45deg)}
+        .vBurger[aria-expanded="true"] .b2{opacity:0}
+        .vBurger[aria-expanded="true"] .b3{transform:translateY(-5px) rotate(-45deg)}
+        .mobileNavPanel.show{display:block;position:absolute;left:0;right:0;top:100%;height:calc(100dvh - 58px);overflow-y:auto;overscroll-behavior:contain;background:var(--v-paper);border-top:1px solid var(--v-line);padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+        html.vNavOpen{overflow:hidden}
+        .vSheetLang{margin-bottom:12px}.vSheetLang .languages{display:flex;width:100%}.vSheetLang .languages a{flex:1;height:42px}
+        .vSheetSos{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:12px;border-radius:var(--v-r);background:var(--v-muhr-tint);border:1px solid #f1b8b2;color:var(--v-muhr);text-decoration:none}
+        .vSheetSos .ico{width:26px;height:26px}.vSheetSos b{display:block;font-size:17px}.vSheetSos small{display:block;color:#7a2a22;font-size:14px}
+        .vSheetGroup{background:#fff;border:1px solid var(--v-line);border-radius:var(--v-r);overflow:hidden}
+        .vSheetGroup a{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 16px;color:var(--v-ink);text-decoration:none;font-size:16px;font-weight:550;border-top:1px solid var(--v-line)}
+        .vSheetGroup a:first-child{border-top:0}
+        .vSheetGroup a .ico{color:var(--v-cobalt)}
+        .vSheetGroup a[aria-current="page"]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}
+        .vSheetTitle{margin:20px 4px 8px;font-size:14px;font-weight:650;color:var(--v-ink2)}
+        .vSheetFoot{margin-top:16px}.vSheetPro{display:flex;justify-content:center;align-items:center;min-height:50px;border-radius:var(--v-r);background:var(--v-ink);color:#fff;text-decoration:none;font-weight:650}
       }
-
-      .desktopAccountLink span{
-        color:#d9c083;
-      }
-
-      .desktopAccountLink:hover{
-        color:#fff !important;
-        border-color:rgba(217,192,131,.85);
-        transform:translateY(-1px);
-      }
-
-
-      /* =================================================
-         MOBILE ELEMENTS — DEFAULT HIDDEN
-      ================================================= */
-
-      .mobileAccountDirect,
-      .mobileTopLanguages{
-        display:none;
-      }
-
-      .mobileNavPanel{
-        display:none;
-        width:92%;
-        margin:0 auto;
-        padding:10px 0 15px;
-        gap:7px;
-      }
-
-      .mobileNavPanel.show{
-        display:grid !important;
-      }
-
-      .mobileNavPanel a{
-        display:block;
-        padding:12px 14px;
-        color:#526276;
-        background:#fff;
-        border:1px solid #e3e8ec;
-        border-radius:10px;
-        font-size:12px;
-        font-weight:750;
-        text-decoration:none;
-      }
-
-
-      /* =================================================
-         TABLET + IPHONE + ANDROID
-      ================================================= */
-
-      @media(max-width:1150px){
-
-        .huquqiyMainNav{
-          height:auto !important;
-          min-height:68px;
-        }
-
-        .huquqiyNavInner{
-          min-height:68px;
-        }
-
-        .navlinks{
-          display:none !important;
-        }
-
-        .desktopLanguages{
-          display:none !important;
-        }
-
-        .mobileMenu{
-          display:grid !important;
-          place-items:center;
-          flex:0 0 40px;
-          width:40px;
-          height:40px;
-        }
-
-        /* SHAXSIY KABINET HEADERNING O'ZIDA */
-        .mobileAccountDirect{
-          display:flex !important;
-          align-items:center;
-          justify-content:center;
-          gap:7px;
-          min-height:42px;
-          padding:9px 13px;
-          color:#fff !important;
-          background:linear-gradient(145deg,#06111f,#0b2946);
-          border:1px solid rgba(201,168,106,.80);
-          border-radius:10px;
-          box-shadow:0 6px 18px rgba(6,17,31,.14);
-          font-size:12px;
-          font-weight:850;
-          line-height:1.1;
-          text-decoration:none;
-          white-space:nowrap;
-          -webkit-tap-highlight-color:transparent;
-        }
-
-        .mobileAccountDirectIcon{
-          color:#d9c083;
-          font-size:16px;
-        }
-
-        /* UZ / RU / EN MOBILDA HAM DOIM KO'RINADI */
-        .mobileTopLanguages{
-          display:flex !important;
-          align-items:center;
-          justify-content:center;
-          gap:6px;
-          width:92%;
-          margin:0 auto;
-          padding:4px 0 9px;
-        }
-
-        .mobileTopLanguages a{
-          min-width:44px;
-          padding:7px 10px;
-          color:#687787;
-          background:#f7f9fa;
-          border:1px solid #e1e6ea;
-          border-radius:8px;
-          font-size:10px;
-          font-weight:900;
-          text-align:center;
-          text-decoration:none;
-        }
-
-        .mobileTopLanguages a.active{
-          color:#fff;
-          background:linear-gradient(145deg,#06111f,#0b2946);
-          border-color:#c9a86a;
-        }
-
-      }
-
-
-      /* =================================================
-         NORMAL PHONES
-      ================================================= */
-
-      @media(max-width:720px){
-
-        .brandText small{
-          display:none !important;
-        }
-
-        .huquqiyNavRight{
-          gap:7px;
-        }
-
-        .mobileAccountDirect{
-          min-height:40px;
-          padding:8px 10px;
-          border-radius:9px;
-        }
-
-        .mobileAccountDirectText{
-          font-size:11px;
-        }
-
-      }
-
-
-      /* =================================================
-         SMALL IPHONE / SMALL ANDROID
-      ================================================= */
-
-      @media(max-width:480px){
-
-        .huquqiyNavInner{
-          width:94%;
-        }
-
-        .brand{
-          gap:6px;
-        }
-
-        .brandMark{
-          width:34px;
-          height:34px;
-          font-size:17px;
-        }
-
-        .brandText strong{
-          font-size:15px;
-        }
-
-        .mobileAccountDirect{
-          padding:8px 9px;
-        }
-
-        .mobileAccountDirectText{
-          max-width:94px;
-          overflow:hidden;
-          text-overflow:ellipsis;
-          white-space:nowrap;
-        }
-
-      }
-
-
-      /* =================================================
-         VERY SMALL PHONE
-         MATN SIG'MASA IKONKA QOLADI
-      ================================================= */
-
-      @media(max-width:370px){
-
-        .mobileAccountDirectText{
-          display:inline-block !important;
-          max-width:105px;
-          font-size:10px;
-        }
-
-        .mobileAccountDirect{
-          width:40px;
-          padding:8px;
-        }
-
-        .mobileAccountDirectIcon{
-          font-size:18px;
-        }
-
-      }
-
-
-      /* =================================================
-         DESKTOP
-      ================================================= */
-
-      @media(min-width:1151px){
-
-        .mobileAccountDirect,
-        .mobileTopLanguages,
-        .mobileNavPanel{
-          display:none !important;
-        }
-
-      }
-
+      @media(max-width:380px){.vBrand b{font-size:17px}.vSos{padding:0 8px}}
+      @media(prefers-reduced-motion:reduce){.vnav *{transition:none!important}}
     </style>
-
+    <script>(function(){var p=location.pathname.replace(/\\/+$/,"")||"/";document.querySelectorAll("#vnav [data-nav]").forEach(function(a){var h=a.getAttribute("data-nav");if(p===h||(h!=="/fuqarolar"&&p.indexOf(h+"/")===0))a.setAttribute("aria-current","page");});var d=document.querySelector("#vnav .vMore");if(d){document.addEventListener("click",function(e){if(d.open&&!d.contains(e.target))d.open=false;});document.addEventListener("keydown",function(e){if(e.key==="Escape"){d.open=false;var b=document.querySelector("#vnav .vBurger"),m=document.getElementById("mobileNav");if(m&&m.classList.contains("show")&&b)b.click();}});}})();</script>
   `;
 }
 
@@ -14752,6 +14426,7 @@ const server =
         if((req.method === "GET" || req.method === "HEAD") && pathname === QOMUS_ACADEMY_THEME_PATH){
           return sendCompressed(res, 200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" }, QOMUS_ACADEMY_THEME_CSS);
         }
+        if(require("./verius-design").handleFont(req,res,pathname)) return;
         if(require("./pwa").handle(req,res,pathname)) return;
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
           return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");

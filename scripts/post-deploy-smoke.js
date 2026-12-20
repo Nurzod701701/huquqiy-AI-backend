@@ -35,7 +35,7 @@ function brokenScripts(html) {
   const home = await get("/?lang=uz", { "Accept-Encoding": "br, gzip" });
   ok("responses are compressed", /br|gzip/.test(home.headers.get("content-encoding") || ""), home.headers.get("content-encoding") || "none");
   ok("CSP header present", /object-src 'none'/.test(home.headers.get("content-security-policy") || ""));
-  const homeHtml = await (await get("/?lang=uz")).text();
+  const homeHtml = await (await get("/ai?lang=uz")).text();
   const theme = (homeHtml.match(/\/assets\/qomus-academy-theme\.[a-f0-9]+\.css/) || [])[0];
   ok("theme stylesheet linked", !!theme);
   if (theme) { const t = await get(theme); ok("theme stylesheet cached immutable", t.status === 200 && /immutable/.test(t.headers.get("cache-control") || ""), "HTTP " + t.status); }

@@ -10,7 +10,7 @@ const isCyrl = req => /(?:^|;\s*)verius_script=cyrl(?:;|$)/.test(String(req.head
 const isUzHtml = s => /<html[^>]*\blang="uz(?:-Latn)?"/i.test(s.slice(0, 600));
 
 // The switch sits in its own band at the end of the page (not floating), so it never covers text or buttons.
-const SWITCH_CSS = '<style id="vx-script-css">.vx-script-bar{display:flex;justify-content:center;align-items:center;gap:10px;padding:16px 12px calc(18px + env(safe-area-inset-bottom));background:#06111f;border-top:1px solid rgba(201,162,74,.25);font:500 13px/1.3 system-ui,sans-serif;color:#9fb0c2}.vx-script{display:inline-flex;align-items:center;min-height:40px;font:700 13px/1 system-ui,sans-serif;padding:0 16px;border-radius:999px;background:#0b1b33;color:#f4d58d;border:1px solid #c9a24a;text-decoration:none}.vx-script:hover,.vx-script:focus-visible{background:#132a4a;outline:2px solid #f4d58d;outline-offset:2px}@media print{.vx-script-bar{display:none}}</style>';
+const SWITCH_CSS = '<style id="vx-script-css">.vx-script-bar{display:flex;justify-content:center;align-items:center;gap:10px;padding:14px 12px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce2ec;font:500 14px/1.3 "Onest",system-ui,sans-serif;color:#4a556c}.vx-script{display:inline-flex;align-items:center;min-height:40px;font:650 14px/1 "Onest",system-ui,sans-serif;padding:0 16px;border-radius:10px;background:#f4f6fa;color:#16213a;border:1px solid #c7cfdc;text-decoration:none}.vx-script:hover{border-color:#2348c4;color:#1a3796}.vx-script:focus-visible{outline:3px solid #2348c4;outline-offset:2px}@media print{.vx-script-bar{display:none}}</style>';
 function addSwitch(html, cyrl, back) {
   if (html.includes('class="vx-script"')) return html;
   const to = cyrl ? "lat" : "cyrl";
