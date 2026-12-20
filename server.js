@@ -14330,11 +14330,19 @@ async function accountHandleRoutes(req,res,url,pathname,lang){
     }
     const db=await accountLoadDb();
     const user=db.users.find(u=>u.email===email);
+    // Why no code was sent (server log only; the page stays the same for every address).
+    const skip=!user?"unknown":user.role!=="user"?"owner_or_admin":user.status!=="active"?"inactive":"";
+    if(skip) console.warn("RESET_CODE_NOT_SENT",skip);
+    // The owner signs in with OWNER_PASSWORD, so no email code: tell the owner in Telegram how to get back in.
+    if(user && (user.role==="owner"||email===OWNER_EMAIL)){
+      try{ require("./ops-alerts").notify("owner_reset","🔑 <b>VERIUS: admin email bilan parol tiklash so‘raldi</b>\nAdmin hisobiga kod yuborilmaydi. Admin parolni Render → Environment → <code>OWNER_PASSWORD</code> orqali almashtiring, keyin verius.uz/admin/login dan kiring.\nBu siz bo‘lmasangiz, e’tibor bering."); }catch(_){}
+    }
     // OWNER_EMAIL uses separate admin credentials: never imply an admin reset email was sent.
     // Keep identical responses for unknown/ineligible addresses to avoid account enumeration.
     if(user && user.role==="user" && user.status==="active"){
       const recentlySent=user.resetSentAt && Date.now()-Date.parse(user.resetSentAt)<60000;
       // At most CODE_MAX_SENDS reset codes per 24 h per account (same redirect, no enumeration).
+      if(recentlySent||!accountCodeSendAllowed(user,"reset")) console.warn("RESET_CODE_NOT_SENT",recentlySent?"sent_less_than_1_min_ago":"daily_limit");
       if(!recentlySent && accountCodeSendAllowed(user,"reset")){
         const code=accountSixDigitCode();
         try{
