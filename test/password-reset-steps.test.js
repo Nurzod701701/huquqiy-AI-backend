@@ -48,13 +48,19 @@ test("password recovery runs as four separate steps with a single-use reset toke
     assert.equal(r.status, 400); assert.match(await r.text(), /data-reset-step="1"[\s\S]*Email to‘g‘ri formatda emas/);
     r = await req("/forgot-password?lang=uz", { email: "nobody@example.invalid" });
     assert.equal(r.status, 302, "unknown email gets the same answer (no enumeration)");
-    assert.equal(r.headers.get("location"), "/reset-password?lang=uz&email=nobody%40example.invalid");
+    assert.equal(r.headers.get("location"), "/reset-password?lang=uz", "the email is never put in the URL");
+    assert.match(r.headers.get("set-cookie") || "", /^verius_reset_email=nobody%40example\.invalid; Path=\/reset-password; HttpOnly; SameSite=Lax; Max-Age=1800/);
 
     // Step 2
     r = await req("/reset-password?lang=uz");
     assert.equal(r.status, 302, "step 2 without an email goes back to step 1");
-    r = await req("/reset-password?lang=uz&email=reset%40example.invalid");
+    assert.equal(r.headers.get("location"), "/forgot-password?lang=uz");
+    r = await fetch(base + "/reset-password?lang=uz", { redirect: "manual", headers: { Cookie: "verius_reset_email=reset%40example.invalid" }, signal: AbortSignal.timeout(30000) });
     assert.equal(r.status, 200); assert.match(await r.text(), /data-reset-step="2"[\s\S]*re\*+@example\.invalid/);
+    // An old link with ?email= is moved into the cookie and the address is cleaned up.
+    r = await req("/reset-password?lang=uz&email=reset%40example.invalid");
+    assert.equal(r.status, 302); assert.equal(r.headers.get("location"), "/reset-password?lang=uz");
+    assert.match(r.headers.get("set-cookie") || "", /^verius_reset_email=reset%40example\.invalid;/);
     r = await req("/reset-password?lang=uz", { email: "reset@example.invalid", code: "000000" });
     assert.equal(r.status, 400); assert.match(await r.text(), /data-reset-step="2"[\s\S]*Kod noto‘g‘ri/);
 

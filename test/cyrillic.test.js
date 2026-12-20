@@ -51,3 +51,12 @@ test("site: Кирилл/Lotin switch, Uzbek pages converted, others untouched",
     }
   } finally { child.kill(); }
 });
+
+test("Russian loanwords and -tsiya are written the standard way in Cyrillic", () => {
+  const { toCyr } = require("../translit");
+  const cases = { poezd: "поезд", proektlar: "проектлар", PROEKT: "ПРОЕКТ", Koeffitsient: "Коэффициент", kompyuter: "компьютер", obyektiv: "объектив",
+    budjetga: "бюджетга", sudyalar: "судьялар", operatsiya: "операция", politsiyaga: "полицияга",
+    // unchanged native words and existing rules
+    ketsa: "кетса", poeziya: "поэзия", aeroport: "аэропорт", tsentr: "центр", "O‘zbekiston": "Ўзбекистон" };
+  for (const [lat, cyr] of Object.entries(cases)) assert.equal(toCyr(lat), cyr, lat);
+});
