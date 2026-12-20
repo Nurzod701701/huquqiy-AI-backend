@@ -207,7 +207,8 @@ function sendHtml(res, html, status = 200) {
   if (!resultHtml.includes('id="verius-secret-visibility-script"')) resultHtml = appendBeforeFinalBody(resultHtml, require("./secret-visibility"));
   // Design-only layer: Academy-inspired QOMUS theme, isolated on the QA branch.
   // Keep existing pages, navigation, handlers, and data transformations untouched.
-  if (!resultHtml.includes('id="qomus-academy-liquid-glass"')) {
+  // Pages built on the 2026 design system (data-design="v2") carry their own styles.
+  if (!resultHtml.includes('id="qomus-academy-liquid-glass"') && !/^[\s\S]{0,400}<html[^>]*data-design="v2"/i.test(resultHtml) && !resultHtml.includes("/*verius-v2*/")) {
     const headEnd = resultHtml.toLowerCase().indexOf("</head>");
     resultHtml = headEnd >= 0
       ? resultHtml.slice(0, headEnd) + QOMUS_ACADEMY_THEME + resultHtml.slice(headEnd)
@@ -14752,6 +14753,7 @@ const server =
         if((req.method === "GET" || req.method === "HEAD") && pathname === QOMUS_ACADEMY_THEME_PATH){
           return sendCompressed(res, 200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" }, QOMUS_ACADEMY_THEME_CSS);
         }
+        if(require("./verius-design").handleFont(req,res,pathname)) return;
         if(require("./pwa").handle(req,res,pathname)) return;
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
           return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");

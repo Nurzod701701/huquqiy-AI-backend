@@ -9,7 +9,7 @@ const words={
 function escapeHtml(value){return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function langOf(lang){return ["uz","ru","en"].includes(lang)?lang:"uz";}
 function card(icon,title,desc,link){
-  return '<a class="accountCard" href="'+escapeHtml(link)+'" style="display:block;text-decoration:none;min-height:148px;transition:border-color .2s"><span aria-hidden="true" style="font-size:24px;color:#b99254">'+escapeHtml(icon)+'</span><h3 style="margin:10px 0 7px">'+escapeHtml(title)+'</h3><p class="accountMuted" style="margin:0">'+escapeHtml(desc)+'</p></a>';
+  return '<a class="accountCard" href="'+escapeHtml(link)+'" style="display:block;text-decoration:none;min-height:148px;transition:border-color .2s"><span aria-hidden="true" style="font-size:24px;color:#2348c4">'+escapeHtml(icon)+'</span><h3 style="margin:10px 0 7px">'+escapeHtml(title)+'</h3><p class="accountMuted" style="margin:0">'+escapeHtml(desc)+'</p></a>';
 }
 function directory(lang){
   lang=langOf(lang);const t=words[lang],q="?lang="+lang;
