@@ -93,7 +93,7 @@ function start(host) {
 
   // pointer: the stand turns gently towards the pointer (mouse only; touch keeps the idle motion)
   let tx = 0, ty = 0, px = 0, py = 0;
-  const hero = host.closest(".hero") || document.body;
+  const hero = host.closest(".hero, main") || document.body;
   hero.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse") return;
     const r = host.getBoundingClientRect();

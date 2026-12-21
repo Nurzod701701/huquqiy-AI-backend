@@ -15,14 +15,44 @@ const labels={
  ru:{nav:"Разделы Адвокат PRO",lang:"Язык",account:"Личный кабинет"},
  en:{nav:"Advocate PRO sections",lang:"Language",account:"Personal account"}
 };
-const css=".apUnifiedNav,.apUnifiedNav *{box-sizing:border-box}.apUnifiedNav{position:sticky;top:0;z-index:95;width:100%;background:#fff;border-bottom:1px solid #d8e3e8;box-shadow:0 5px 22px rgba(6,24,41,.065);font:700 13px/1.4 Inter,system-ui,\"Segoe UI\",sans-serif;color:#1b3d54}.apUnifiedNavInner{max-width:1450px;margin:auto;padding:9px 22px;display:flex;align-items:center;gap:14px;min-width:0}.apNavScroll{display:flex;flex:1 1 auto;min-width:0;align-items:center;gap:5px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#bfccda transparent;padding:4px 0;-webkit-overflow-scrolling:touch}.apUnifiedNav a{color:inherit;text-decoration:none}.apUnifiedNav .apNavLink{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px solid transparent;border-radius:10px;white-space:nowrap;font-weight:750}.apUnifiedNav .apNavLink:hover{background:#eef3f5;border-color:#d9e3e7}.apUnifiedNav .apNavLink[aria-current=\"page\"]{background:#0c2d49;color:#fff;border-color:#0c2d49;box-shadow:inset 0 -2px 0 #c8a366}.apNavTools{flex:none;display:flex;align-items:center;gap:10px}.apNavLanguages{display:flex;align-items:center;gap:2px;border:1px solid #dbe3e7;border-radius:10px;padding:3px;background:#f7f9fa}.apNavLanguages a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:36px;padding:4px 5px;border-radius:7px;color:#29485f}.apNavLanguages a[aria-current=\"page\"]{color:#fff;background:#133a55}.apUnifiedNav .apNavAccount{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #bc9659;background:#f3e2bb;color:#142b3b;padding:9px 12px;border-radius:10px;white-space:nowrap;font-weight:850}.apUnifiedNav a:focus-visible{outline:3px solid #a8752e;outline-offset:2px}body:has(.apUnifiedNav){overflow-x:clip}body:has(.apUnifiedNav) :where(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=hidden]){max-width:100%;min-width:0;box-sizing:border-box}body:has(.apUnifiedNav) :where(input,textarea,select,button,a):focus-visible{outline:3px solid #b98c4b;outline-offset:3px}body:has(.apUnifiedNav) :where(button,.btn,.actions a,.fileLabel){touch-action:manipulation}body:has(.apUnifiedNav) :where(.panel,.card) :where(p,li,small){overflow-wrap:anywhere}body:has(.apUnifiedNav) :where(.panel,.card) :where(button,.btn){min-height:44px}body:has(.apUnifiedNav) :where(.panel,.card) textarea{line-height:1.65}body:has(.apUnifiedNav) :where(button:disabled){cursor:not-allowed;opacity:.55}@media(max-width:1080px){.apUnifiedNavInner{flex-wrap:wrap;padding:9px 16px;gap:7px}.apNavScroll{flex-basis:100%;order:2}.apNavTools{order:1;width:100%;justify-content:flex-end}.apUnifiedNav{position:relative}}@media(max-width:650px){.apUnifiedNavInner{padding:8px 12px;gap:7px}.apNavScroll{margin-inline:-2px;padding:3px 2px 7px}.apUnifiedNav .apNavLink{min-height:44px;padding:9px 12px}.apNavTools{justify-content:space-between}.apUnifiedNav .apNavAccount{padding:8px 10px}.apNavLanguages a{min-width:32px;min-height:36px}body:has(.apUnifiedNav) :where(.actions,.buttons,.ap-buttons){max-width:100%;flex-wrap:wrap}body:has(.apUnifiedNav) :where(.actions,.buttons,.ap-buttons) :where(button,.btn){min-height:44px}}@media(hover:none),(pointer:coarse){.apUnifiedNav .apNavLink:hover{background:transparent;border-color:transparent}.apUnifiedNav .apNavLink[aria-current=\"page\"]:hover{background:#0c2d49;border-color:#0c2d49}}@media(prefers-reduced-motion:reduce){.apUnifiedNav *,body:has(.apUnifiedNav) :where(button,a){transition:none!important}}";
+const design=require("./verius-design");
+// 2026 design: the section bar is the one header of Advokat PRO (each page's own top bar is hidden,
+// except on the overview page, which keeps its own header with language and account).
+const css=design.FONT_CSS+design.TOKENS+
+".apUnifiedNav,.apUnifiedNav *{box-sizing:border-box}.apUnifiedNav{position:sticky;top:0;z-index:95;width:100%;background:#fff;border-bottom:1px solid var(--v-line);font:550 15px/1.4 var(--v-font);color:var(--v-ink)}"+
+".apUnifiedNavInner{max-width:1320px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:16px;min-height:64px;min-width:0}.apUnifiedNav a{color:inherit;text-decoration:none}"+
+".apBrand{flex:none;display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px;letter-spacing:-.01em}.apBrand i{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-style:normal;font-size:18px}.apBrand small{font-size:12px;font-weight:700;color:#fff;background:var(--v-cobalt);border-radius:6px;padding:2px 6px;letter-spacing:.02em}"+
+".apNavScroll{display:flex;flex:1 1 auto;min-width:0;align-items:center;gap:2px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.apNavScroll::-webkit-scrollbar{display:none}"+
+".apUnifiedNav .apNavLink{position:relative;flex:none;display:inline-flex;align-items:center;min-height:64px;padding:0 10px;white-space:nowrap;color:var(--v-ink2);font-weight:550}.apUnifiedNav .apNavLink:hover{color:var(--v-ink)}.apUnifiedNav .apNavLink[aria-current=\"page\"]{color:var(--v-ink)}.apUnifiedNav .apNavLink[aria-current=\"page\"]::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--v-cobalt)}"+
+".apNavTools{flex:none;display:flex;align-items:center;gap:8px}.apNavLanguages{display:flex;border:1px solid var(--v-line);border-radius:10px;padding:2px;background:#fff}.apNavLanguages a{display:grid;place-items:center;min-width:36px;height:34px;border-radius:8px;font-size:13px;font-weight:650;color:var(--v-ink2)}.apNavLanguages a[aria-current=\"page\"]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}"+
+".apNavCitizen{font-size:14px;color:var(--v-ink2)!important;padding:0 6px;white-space:nowrap}.apNavCitizen:hover{color:var(--v-ink)!important}.apNavAccount{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--v-ink);color:#fff!important;font-weight:650;font-size:14px;white-space:nowrap}.apNavAccount:hover{background:#24304d}"+
+".apUnifiedNav a:focus-visible{outline:3px solid var(--v-cobalt);outline-offset:-3px;border-radius:8px}"+
+"@media(max-width:1500px){.apNavCitizen{display:none}}@media(max-width:1240px){.apBrand small{display:none}}@media(max-width:900px){.apUnifiedNavInner{flex-wrap:wrap;gap:0 10px;padding:8px 14px 0;min-height:0}.apBrand{order:1}.apNavTools{order:2;margin-left:auto}.apNavScroll{order:3;flex-basis:100%;margin:6px -14px 0;padding:0 8px}.apUnifiedNav .apNavLink{min-height:46px}.apNavCitizen{display:none}.apNavAccount{height:38px;padding:0 12px;font-size:13px}}"+
+"@media(max-width:650px){.apNavAccount,.apNavLanguages a{min-height:44px}.apNavLanguages a{height:auto}}"+
+"@media(max-width:420px){.apBrand small{display:none}.apNavLanguages a{min-width:32px}}";
+// Page-wide restyle of Advokat PRO pages (their own CSS uses the old navy + gold palette).
+const pageCss=
+"header:has(+ .apUnifiedNav[data-solo]){display:none!important}body:has(.apUnifiedNav) .vnav{display:none!important}body:has(.apUnifiedNav) .appLayout>aside.sidebar{display:none!important}body:has(.apUnifiedNav) .appLayout{grid-template-columns:minmax(0,1fr)!important}body:has(.apUnifiedNav) .appTop{display:none!important}"+
+"body{background:var(--v-paper)!important;color:var(--v-ink);font-family:var(--v-font)!important}:is(button,input,select,textarea){font-family:var(--v-font)}"+
+":is(h1,h2,h3,h4,.title,.heroTitle):not(:is(.paper,.docPaper,.claimDocument,#claimPrintable,#contractEditor,.preview,.draftPreview,.docPreview,[contenteditable]) *){font-family:var(--v-font)!important;letter-spacing:-.02em!important;font-weight:700!important}"+
+":is(.hero,.appHeader,.apHero):not(.apUnifiedNav){background:var(--v-ink)!important;color:#fff!important;box-shadow:none!important;border-color:transparent!important}:is(.hero,.appHeader) :is(h1,h2){color:#fff!important}:is(.hero,.appHeader) p{color:#c9d2e3!important}:is(.hero,.appHeader) :is(em,.gold,.accent,i){color:inherit!important;font-style:normal!important;background:none!important;-webkit-text-fill-color:currentColor!important}"+
+":is(.hero,.appHeader)::before,:is(.hero,.appHeader)::after{display:none!important}.eyebrow,.kicker,.hero small,.appHeader small,.appHeaderSmall{display:none!important}"+
+":is(.btnGold,.btnPrimary,.gold,.primary,.btn.gold,button.gold,.cta,.goldBtn,.btn-primary):not(.apNavLink){background:var(--v-cobalt)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important}"+
+":is(.btnGold,.btnPrimary,.gold,.primary,.cta):not(.apNavLink):hover{background:var(--v-cobalt-ink)!important;transform:none!important;filter:none!important}"+
+":is(.card,.panel,.box,.surface,.tool,.serviceCard,.statCard,.kpi,.module):not(.apUnifiedNav){border-color:var(--v-line)!important;box-shadow:none!important;border-radius:var(--v-r)!important}"+
+"input:focus,select:focus,textarea:focus{border-color:var(--v-cobalt)!important;box-shadow:0 0 0 4px var(--v-cobalt-tint)!important;outline:none!important}a:focus-visible,button:focus-visible{outline:3px solid var(--v-cobalt)!important;outline-offset:2px}"+
+"body:has(#advokatWorkspace) .appHeader{display:none!important}#advokatWorkspace .ap-hero small{display:none!important}html body #advokatWorkspace .ap-stats div{background:#fff!important;border:1px solid var(--v-line)!important;box-shadow:none!important}html body #advokatWorkspace .ap-stats b{color:var(--v-ink)!important;font-family:var(--v-font)!important;font-weight:700!important}html body #advokatWorkspace .ap-stats small{color:var(--v-ink2)!important}html body #advokatWorkspace .ap-side b{color:#9fb4f0!important;letter-spacing:.02em!important}html body #advokatWorkspace .ap-side .ap-active,html body #advokatWorkspace .ap-side a:hover{background:rgba(255,255,255,.1)!important;border-left-color:#9fb4f0!important}#advokatWorkspace .ap-card:before{display:none!important}#advokatWorkspace .ap-hero .ap-back{color:#dbe4fb!important;border-color:rgba(255,255,255,.3)!important}"+
+"@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}";
+
 function clean(lang){return ["uz","ru","en"].includes(lang)?lang:"uz"}
-function nav(lang,pathname,{includeLanguages=true,includeAccount=true}={}){
+function nav(lang,pathname,{includeLanguages=true,includeAccount=true,solo=false}={}){
  lang=clean(lang);
  const t=labels[lang],index=["uz","ru","en"].indexOf(lang);
  const links=PAGES.map(([url,names])=>'<a class="apNavLink" href="'+url+'?lang='+lang+'"'+((pathname===url||(url==="/advokat-pro/criminal/workbench"&&pathname.startsWith("/advokat-pro/criminal/")))?' aria-current="page"':'')+'>'+names[index]+'</a>').join("");
  const languages=["uz","ru","en"].map(l=>'<a href="'+pathname+'?lang='+l+'" lang="'+l+'"'+(lang===l?' aria-current="page"':'')+'>'+l.toUpperCase()+'</a>').join("");
- return '<nav class="apUnifiedNav" aria-label="'+t.nav+'"><div class="apUnifiedNavInner"><div class="apNavScroll" role="group" aria-label="'+t.nav+'">'+links+'</div><div class="apNavTools">'+
+ const brand=solo?'<a class="apBrand" href="/advokat-pro?lang='+lang+'"><i>§</i>VERIUS <small>PRO</small></a>':'';
+ const citizens=solo?'<a class="apNavCitizen" href="/fuqarolar?lang='+lang+'">'+(lang==="ru"?"Гражданам":lang==="en"?"Citizens":"Fuqarolar")+'</a>':'';
+ return '<nav class="apUnifiedNav"'+(solo?' data-solo="1"':'')+' aria-label="'+t.nav+'"><div class="apUnifiedNavInner">'+brand+'<div class="apNavScroll" role="group" aria-label="'+t.nav+'">'+links+'</div><div class="apNavTools">'+citizens+
  (includeLanguages?'<div class="apNavLanguages" role="group" aria-label="'+t.lang+'">'+languages+'</div>':'')+
  (includeAccount?'<a class="apNavAccount" href="/account?lang='+lang+'">'+t.account+'</a>':"")+'</div></div></nav>';
 }
@@ -30,15 +60,16 @@ function enhance(lang,pathname,html,options={}){
  if(!PAGES.some(x=>x[0]===pathname)&&!EXTRA_ROUTES.has(pathname))return String(html);
  let out=String(html);
  if(out.includes('class="apUnifiedNav"'))return out;
- const style='<style id="advokat-unified-shell-style">'+css+'</style>';
+ const style='<style id="advokat-unified-shell-style">'+css+pageCss+'</style>';
  const head=out.toLowerCase().indexOf("</head>");
  if(head!==-1)out=out.slice(0,head)+style+out.slice(head);
  const existingAccountLink=out.includes('href="/account?lang='+clean(lang)+'"');
- const toolbar=nav(lang,pathname,{...options,includeAccount:options.includeAccount===undefined?!existingAccountLink:options.includeAccount});
+ const solo=options.includeLanguages!==false;
+ const toolbar=nav(lang,pathname,{...options,solo,includeAccount:solo?true:options.includeAccount===undefined?!existingAccountLink:options.includeAccount});
  const endHeader=out.toLowerCase().indexOf("</header>");
  if(endHeader>=0)return out.slice(0,endHeader+9)+toolbar+out.slice(endHeader+9);
  const body=out.toLowerCase().indexOf("<body");
  if(body>=0){const p=out.indexOf(">",body);return out.slice(0,p+1)+toolbar+out.slice(p+1)}
  return toolbar+out;
 }
-module.exports={PAGES,EXTRA_ROUTES,labels,nav,css,enhance};
+module.exports={PAGES,EXTRA_ROUTES,labels,nav,css,pageCss,enhance};

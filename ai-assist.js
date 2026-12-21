@@ -189,12 +189,12 @@ const UI = {
 
 const CSS = `
 .vai-root{max-width:1210px;margin:28px auto 8px;padding:0 0;font-family:Inter,system-ui,"Segoe UI",Arial,sans-serif;color:#12263a}
-.vai-card{position:relative;border-radius:20px;padding:26px;background:#fff;border:1px solid rgba(201,168,106,.45);box-shadow:0 14px 40px rgba(6,17,31,.07);overflow:hidden}
-.vai-card:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#a67d42,#e6c98e,#a67d42)}
-.vai-badge{display:inline-flex;gap:7px;align-items:center;font-size:10px;font-weight:900;letter-spacing:.16em;color:#9b763d;background:#fff8ec;border:1px solid #ead9b8;border-radius:99px;padding:7px 12px}
-.vai-card h2{font:500 26px Georgia,"Times New Roman",serif;color:#06111f;margin:14px 0 8px}
+.vai-card{position:relative;border-radius:20px;padding:26px;background:#fff;border:1px solid rgba(35,72,196,.45);box-shadow:0 14px 40px rgba(6,17,31,.07);overflow:hidden}
+.vai-card:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:#2348c4}
+.vai-badge{display:inline-flex;gap:7px;align-items:center;font-size:10px;font-weight:900;letter-spacing:.16em;color:#2348c4;background:#fff8ec;border:1px solid #ead9b8;border-radius:99px;padding:7px 12px}
+.vai-card h2{font:500 26px Onest,system-ui,sans-serif"Times New Roman",serif;color:#16213a;margin:14px 0 8px}
 .vai-card p.vai-intro{margin:0 0 18px;color:#5d6f82;line-height:1.7;font-size:14.5px;max-width:860px}
-.vai-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:13px 20px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#c9a86a,#e6c98e);color:#06111f;box-shadow:0 8px 22px rgba(166,125,66,.25)}
+.vai-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:13px 20px;font-weight:800;font-size:14px;cursor:pointer;background:#2348c4;color:#fff;box-shadow:0 8px 22px rgba(166,125,66,.25)}
 .vai-btn[disabled]{opacity:.55;cursor:wait}
 .vai-btn.vai-light{background:#eef2f5;color:#12263a;box-shadow:none}
 .vai-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;padding:14px;background:#f6f7f8;border:1px solid #e2e7eb;border-radius:12px;font-size:13px;line-height:1.6;color:#142536}
@@ -204,7 +204,7 @@ const CSS = `
 .vai-msg{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:14px;line-height:1.6}
 .vai-msg.vai-err{background:#fff1f0;border:1px solid #f3c7c2;color:#8a2a1f}
 .vai-msg.vai-wait{background:#f3f7fb;border:1px solid #d9e4ee;color:#1b3a55}
-.vai-spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #c9a86a;border-right-color:transparent;border-radius:50%;animation:vai-r 1s linear infinite}
+.vai-spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #2348c4;border-right-color:transparent;border-radius:50%;animation:vai-r 1s linear infinite}
 @keyframes vai-r{to{transform:rotate(360deg)}}
 .vai-result{margin-top:18px;padding:22px;border-radius:14px;background:#fbfcfd;border:1px solid #e2e7eb;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15px}
 .vai-note{margin-top:10px;font-size:12px;color:#6f7f91}
