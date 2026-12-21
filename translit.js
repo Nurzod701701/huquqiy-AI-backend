@@ -8,7 +8,7 @@ const isApos = ch => !!ch && ch.length === 1 && APOS.includes(ch);
 const isLat = ch => /[A-Za-z]/.test(ch);
 const VOWELS = "aeiouAEIOU";
 // Words kept as they are (brands, file formats, technical names).
-const KEEP = new Set(["VERIUS", "LexUZ", "Telegram", "Google", "Gemini", "Word", "PDF", "DOCX", "iPhone", "Android", "PWA", "AI", "Click", "Payme", "OneID", "WhatsApp", "Instagram", "Facebook", "YouTube", "Chrome", "Safari", "QR", "SMS", "PINFL", "E-mail", "email", "HTML", "ICS", "JSON", "Excel", "OK"]);
+const KEEP = new Set(["VERIUS", "PRO", "UZ", "RU", "EN", "LexUZ", "Telegram", "Google", "Gemini", "Word", "PDF", "DOCX", "iPhone", "Android", "PWA", "AI", "Click", "Payme", "OneID", "WhatsApp", "Instagram", "Facebook", "YouTube", "Chrome", "Safari", "QR", "SMS", "PINFL", "E-mail", "email", "HTML", "ICS", "JSON", "Excel", "OK"]);
 
 // Russian loanwords whose Latin spelling does not map letter by letter (stem -> Cyrillic stem;
 // Uzbek suffixes after the stem are converted as usual: "proektlar" -> "проектлар").
@@ -26,6 +26,8 @@ function upper(cyr, srcFirst, srcAllCaps) {
 // One Latin word -> Cyrillic.
 function word(w) {
   for (const k of KEEP) if (w.length > k.length + 1 && w.startsWith(k) && isApos(w[k.length])) return k + w[k.length] + word(w.slice(k.length + 1));
+  // "VERIUSga", "LexUZda": the name stays Latin, only the Uzbek ending is converted.
+  for (const k of KEEP) if (/[A-Z]{2}/.test(k) && w.length > k.length && w.indexOf(k) === 0 && /[a-z]/.test(w[k.length])) return k + word(w.slice(k.length));
   if (KEEP.has(w) || /\d/.test(w) && /^[A-Z0-9-]+$/.test(w) && /[A-Z]{2}\d|\d[A-Z]/.test(w)) return w;
   const allCaps = w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w);
   const lw = w.toLowerCase();
