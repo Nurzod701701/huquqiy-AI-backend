@@ -573,8 +573,21 @@ async function readAttachment(req, res, deps) {
 const DRAFT_TASK = {
   uz: "Faqat o‘zbek tilida (lotin) yozing.", ru: "Пиши только на русском языке.", en: "Write only in English."
 };
-function draftTask(lang) {
-  return `You prepare a ready-to-edit DRAFT of the single document this person most needs now, based only on the conversation in <case_data> (choose the right kind: ariza/application, shikoyat/complaint, da’vo arizasi/statement of claim, talabnoma/demand letter, tushuntirish xati, iltimosnoma). ${DRAFT_TASK[lang] || DRAFT_TASK.uz}
+// Kinds asked for from "Sud yo‘li" (court-path.js): which document to write.
+const DRAFT_KINDS = {
+  talabnoma: "a pre-trial DEMAND LETTER (talabnoma / претензия) to the other side: what they must do or pay, by which date, and that the person will go to court otherwise. Title: TALABNOMA / ПРЕТЕНЗИЯ / DEMAND LETTER.",
+  davo: "a STATEMENT OF CLAIM (da’vo arizasi / исковое заявление) to the court of first instance: court, claimant, defendant, the claim value if money, facts, evidence, legal basis, numbered requests to the court, list of attachments (copies for the defendant, state duty receipt or exemption).",
+  etiroz: "a written OBJECTION to the claim (da’voga e’tiroz / возражение на исковое заявление) from the DEFENDANT: case number, answer to each request of the claim (agree / disagree and why), evidence, time-limit defence if facts show it, and the request to dismiss the claim fully or in part.",
+  majlis: "a HEARING PREPARATION SHEET for the person (not a document for the court). Title: SUD MAJLISIGA TAYYORGARLIK / ПОДГОТОВКА К ЗАСЕДАНИЮ / HEARING PREPARATION. Use these numbered CAPITAL headings: 1. QISQA NUTQ (a 1–2 minute statement the person can read out, in first person), 2. DALILLARIM (each evidence item and the fact it proves), 3. SAVOLLARIM (questions to ask the other side and witnesses), 4. ILTIMOSNOMALAR (motions the person may file, e.g. call a witness, request evidence, postpone), 5. KUTILADIGAN SAVOLLAR (likely questions from the judge or the other side with short honest answers), 6. OLIB BORISH KERAK (checklist: passport, originals, copies). Translate the headings when writing in Russian or English.",
+  iltimosnoma: "a MOTION (iltimosnoma / ходатайство) to the court or the investigator, about the single most useful request in this situation (e.g. call a witness, obtain evidence, order an expert opinion, postpone the hearing, restore a missed deadline, postpone or split enforcement). Title: ILTIMOSNOMA / ХОДАТАЙСТВО / MOTION.",
+  apellyatsiya: "an APPEAL (apellyatsiya shikoyati / апелляционная жалоба) against the first-instance decision, filed through the court that decided: decision date and case number, which findings are wrong, which evidence was not considered, which rule was misapplied, numbered requests (cancel or change the decision), attachments (copies for the other parties).",
+  mib: "an APPLICATION to the Compulsory Enforcement Bureau (MIB / БПИ) to enforce a court decision: the writ details, debtor, amount or action, known property, workplace or bank accounts of the debtor, request to start enforcement.",
+  mamuriy: "a COMPLAINT against a decision of a state body or an administrative fine (shikoyat / жалоба): the body, decision or report number and date, what is wrong in fact or law, evidence, request to cancel or change it, and a request to restore the deadline if it may have passed.",
+  jinoyat: "a CRIME REPORT from the victim (jinoyat haqida ariza / заявление о преступлении) to the internal affairs body or the prosecutor: what happened, when, where, who did it if known, witnesses, the harm and losses, the request to open a criminal case and recognise the person as a victim; end with the usual line that the person is aware of liability for a knowingly false report."
+};
+function draftTask(lang, kind) {
+  const what = DRAFT_KINDS[kind] ? "Write " + DRAFT_KINDS[kind] : "Prepare a ready-to-edit DRAFT of the single document this person most needs now (choose the right kind: ariza/application, shikoyat/complaint, da’vo arizasi/statement of claim, talabnoma/demand letter, tushuntirish xati, iltimosnoma).";
+  return `${what} Base it only on the person's situation in <case_data>. ${DRAFT_TASK[lang] || DRAFT_TASK.uz}
 FORMAT (plain text, no Markdown, no asterisks, no tables):
 - First lines: the addressee block (to whom: the organisation, court or official, with address if known), then "from" block (the person) — each on its own line.
 - Then the document title in CAPITAL LETTERS on its own line (e.g. ARIZA, SHIKOYAT, DA’VO ARIZASI, TALABNOMA).
@@ -589,12 +602,17 @@ async function draftFromChat(req, res, lang, deps) {
   const form = await deps.readForm(req);
   const history = parseHistory(form.history);
   const doc = sanitizeText(String(form.doc || "").slice(0, MAX_DOC)).trim();
-  if (!history.some(m => m.role === "user")) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
-  const talk = history.map(m => (m.role === "user" ? "FUQARO: " : "VERIUS: ") + m.content).join("\n\n") + (doc ? "\n\nBIRIKTIRILGAN HUJJAT:\n" + doc : "");
+  const kind = DRAFT_KINDS[form.kind] ? String(form.kind) : "";
+  // "Sud yo‘li": the person's own description instead of a chat.
+  const facts = sanitizeText(String(form.facts || "").slice(0, 6000)).trim();
+  const ROLE = { plaintiff: "da’vogar (claimant)", defendant: "javobgar (defendant)", admin: "davlat organi qarori ustidan shikoyatchi", victim: "jinoyatdan jabrlanuvchi (victim)" };
+  if (!history.some(m => m.role === "user") && facts.length < 20 && !doc) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
+  const talk = (ROLE[form.role] ? "ROLE: " + ROLE[form.role] + "\n\n" : "") + (facts ? "FUQARO VAZIYATI:\n" + facts + "\n\n" : "") +
+    history.map(m => (m.role === "user" ? "FUQARO: " : "VERIUS: ") + m.content).join("\n\n") + (doc ? "\n\nBIRIKTIRILGAN HUJJAT:\n" + doc : "");
   try {
-    const raw = await deps.callAI(lang === "ru" ? "Подготовь проект документа по этому разговору." : lang === "en" ? "Prepare the document draft from this conversation." : "Shu suhbat asosida hujjat loyihasini tayyorlang.", lang, talk.slice(0, 30000), { long: true, task: draftTask(lang), questionTrusted: true });
+    const raw = await deps.callAI(lang === "ru" ? "Подготовь проект документа по этой ситуации." : lang === "en" ? "Prepare the document draft for this situation." : "Shu vaziyat asosida hujjat loyihasini tayyorlang.", lang, talk.slice(0, 30000), { long: true, task: draftTask(lang, kind), questionTrusted: true });
     const text = splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/```[a-z]*|```/gi, "").trim();
-    require("./admin-metrics").bump("ai:chat_draft");
+    require("./admin-metrics").bump("ai:draft:" + (kind || "chat"));
     deps.sendJson(res, { ok: true, text });
   } catch (error) {
     console.error("AI CHAT DRAFT ERROR:", error && error.message);
@@ -662,4 +680,4 @@ async function streamAnswer(req, res, message, lang, history, hint, deps, doc = 
   return true;
 }
 
-module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, _reset: () => { hits.clear(); globalHits = []; } };
+module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, _reset: () => { hits.clear(); globalHits = []; } };

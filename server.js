@@ -14449,6 +14449,8 @@ const server =
         if(await require("./ai-assist").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         // Telegram bot webhook (off unless TELEGRAM_BOT_TOKEN is set; secret header checked inside).
         if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink,accountLoadDb,claimTypes:BOT_CLAIM_TYPES(),generateClaim:BOT_GENERATE_CLAIM,claimDocxBuffer})) return; }
+        // "Sud yo‘li": Advokat PRO for citizens going to court without an advocate (court-path.js).
+        if(pathname==="/advokat-pro/sud-yoli"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./court-path").page(lang))); return; }
         if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer,citedArticles})) return;
         if(req.method==="GET") res.__aiAssist={pathname,lang};
 

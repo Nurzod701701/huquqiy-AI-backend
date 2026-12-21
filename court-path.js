@@ -1,0 +1,319 @@
+"use strict";
+// "Sud yo‘li" (/advokat-pro/sud-yoli): Advokat PRO for citizens who go to court
+// without an advocate. The person picks their role (claimant, defendant,
+// complaint against an authority, crime victim) and sees the whole path stage
+// by stage: what to do, which VERIUS tool helps, the deadlines (from the
+// checked rules in deadline-rules.js) and drafts that AI prepares from their
+// own description (POST /ai-chat/draft with a `kind`).
+//
+// Facts here are general procedure only; exact numbers (deadlines) come from
+// deadline-rules.js, which cites the code articles.
+const { RULES } = require("./deadline-rules");
+const design = require("./verius-design");
+
+const LANGS = ["uz", "ru", "en"];
+const T = (lang, uz, ru, en) => (lang === "ru" ? ru : lang === "en" ? en : uz);
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const tri = a => ({ uz: a[0], ru: a[1], en: a[2] });
+
+// Drafts AI can prepare. Their instructions live in ai-chat.js (DRAFT_KINDS).
+const DRAFTS = {
+  talabnoma: ["Talabnoma (sudgacha)", "Претензия (до суда)", "Demand letter (before court)"],
+  davo: ["Da’vo arizasi (tezkor loyiha)", "Исковое заявление (быстрый проект)", "Statement of claim (quick draft)"],
+  etiroz: ["Da’voga e’tiroz (qarshi fikr)", "Возражение на иск", "Objection to the claim"],
+  majlis: ["Sud majlisiga tayyorgarlik varaqasi", "Памятка к судебному заседанию", "Hearing preparation sheet"],
+  iltimosnoma: ["Iltimosnoma (sudga yoki tergovchiga)", "Ходатайство (в суд или следователю)", "Motion (to the court or investigator)"],
+  apellyatsiya: ["Apellyatsiya shikoyati", "Апелляционная жалоба", "Appeal"],
+  mib: ["MIB’ga ijro uchun ariza", "Заявление в БПИ на исполнение", "Application to the enforcement bureau"],
+  mamuriy: ["Shikoyat (organ qarori yoki jarima)", "Жалоба (решение органа или штраф)", "Complaint (authority decision or fine)"],
+  jinoyat: ["Jinoyat haqida ariza", "Заявление о преступлении", "Crime report"]
+};
+
+// Tools: [href, uz, ru, en]
+const TOOLS = {
+  claim: ["/claim", "Da’vo arizasi konstruktori (sud va davlat boji bilan)", "Конструктор иска (суд и госпошлина)", "Claim builder (court and state duty)"],
+  court: ["/court", "Qaysi sud: sudlar va MIB manzillari", "Какой суд: суды и адреса БПИ", "Which court: courts and enforcement offices"],
+  esud: ["https://my.sud.uz", "my.sud.uz — sudga elektron murojaat ↗", "my.sud.uz — электронное обращение в суд ↗", "my.sud.uz — e-filing to court ↗"],
+  incoming: ["/hujjat-keldi", "Kelgan hujjatni tushuntirish (rasm yoki PDF)", "Разобрать пришедший документ (фото или PDF)", "Explain a document you received (photo or PDF)"],
+  decision: ["/qaror", "Sud qarorini oddiy tilda tushuntirish", "Объяснить решение суда простыми словами", "Explain a court decision in plain words"],
+  ai: ["/ai", "AI huquqiy yordamchi (savol-javob)", "AI-помощник (вопросы и ответы)", "AI legal assistant (Q&A)"],
+  laws: ["/qonunlar", "Qonunlar bazasi: moddani o‘qish", "База законов: прочитать статью", "Law base: read the article"],
+  practice: ["/advokat-pro/court-practice", "Sud amaliyoti: o‘xshash qarorlar", "Судебная практика: похожие решения", "Court practice: similar decisions"],
+  cases: ["/advokat-pro/cases", "Ishlarim: ishni va muddatlarni saqlash", "Мои дела: сохранить дело и сроки", "My matters: keep the case and deadlines"],
+  lawyer: ["/account/advokatga-murojaat", "Murakkab bo‘lsa: advokatga murojaat", "Если сложно: обратиться к адвокату", "If it gets complex: ask an advocate"],
+  sos: ["/sos", "Yaqinim ushlandi: SOS", "Задержали близкого: SOS", "A relative was detained: SOS"],
+  docs: ["/hujjatlar", "Tayyor namunalar: ariza, tilxat, shartnoma", "Готовые образцы: заявления, расписки, договоры", "Ready templates: applications, receipts, contracts"]
+};
+
+// stage: { title, do: [3-6 bullets], tools: [...], drafts: [...], rules: [deadline rule ids] }
+const S = (title, items, tools, drafts, rules) => ({ title: tri(title), do: items.map(tri), tools, drafts, rules: rules || [] });
+
+const PREP_HEARING = S(
+  ["Sud majlisiga tayyorgarlik", "Подготовка к заседанию", "Preparing for the hearing"],
+  [
+    ["Chaqiruv qog‘ozidagi sana, vaqt, xona va sudyani yozib oling; kechikmaslik uchun 20–30 daqiqa oldin boring. Pasportingizni oling.", "Запишите дату, время, зал и судью из повестки; приходите за 20–30 минут. Возьмите паспорт.", "Note the date, time, room and judge from the summons; arrive 20–30 minutes early. Bring your passport."],
+    ["Ish materiallari bilan tanishing: sudga yozma ariza berib, ishdagi hujjatlarni o‘qish va nusxa olish huquqingiz bor.", "Ознакомьтесь с делом: вы вправе письменно попросить суд дать материалы дела и снять копии.", "Read the case file: you may ask the court in writing to see the file and take copies."],
+    ["Dalillarning asl nusxasi va nusxalarini tartib bilan olib boring; har biri qaysi faktni isbotlashini bir qatorda yozib qo‘ying.", "Возьмите оригиналы и копии доказательств по порядку; к каждому — одна строка, что оно доказывает.", "Bring originals and copies of your evidence in order, each with one line on what it proves."],
+    ["Majlisda: sudyaga “Hurmatli sud” deb murojaat qiling, so‘z berilganda gapiring, qisqa va faktlar bilan. Javobgar yoki guvohga savol berish, iltimosnoma berish, sudyaga rad (otvod) bildirish huquqingiz bor.", "В заседании: обращайтесь «Уважаемый суд», говорите, когда дают слово, коротко и по фактам. Вы вправе задавать вопросы, заявлять ходатайства и отводы.", "In court: address the judge as “Your Honour”, speak when given the floor, briefly and with facts. You may question the other side and witnesses, file motions and ask for a judge to be recused."],
+    ["Guvoh, qo‘shimcha dalil yoki ekspertiza kerak bo‘lsa — oldindan yozma iltimosnoma tayyorlang.", "Если нужны свидетель, новые доказательства или экспертиза — заранее подготовьте письменное ходатайство.", "If you need a witness, more evidence or an expert opinion, prepare a written motion in advance."],
+    ["Majlis bayonnomasi bilan tanishib, noto‘g‘ri yozilgan joyga yozma mulohaza berishingiz mumkin.", "Можно ознакомиться с протоколом заседания и подать письменные замечания на неточности.", "You can read the hearing record and file written remarks on any errors."]
+  ],
+  ["practice", "laws", "cases"], ["majlis", "iltimosnoma"]);
+
+const DECISION = (appealRules) => S(
+  ["Qaror chiqdi: tushunish va shikoyat", "Решение вынесено: понять и обжаловать", "The decision is out: understand and appeal"],
+  [
+    ["Qarorning to‘liq matnini oling (sud devonxonasi yoki my.sud.uz). Muddat odatda qaror chiqqan kundan hisoblanadi — kechiktirmang.", "Получите полный текст решения (канцелярия суда или my.sud.uz). Срок обычно считается со дня решения — не откладывайте.", "Get the full text of the decision (court office or my.sud.uz). The deadline usually runs from the day of the decision — don’t wait."],
+    ["Qarorni VERIUS’da oddiy tilda tushuntiring: nima qaror qilindi, nima uchun, kim nima qilishi kerak.", "Разберите решение в VERIUS простыми словами: что решили, почему, кто что должен сделать.", "Have VERIUS explain it in plain words: what was decided, why, and who must do what."],
+    ["Rozi bo‘lmasangiz — apellyatsiya shikoyati: qaysi xulosa noto‘g‘ri, qaysi dalil hisobga olinmadi, qaysi norma noto‘g‘ri qo‘llandi. Shikoyat qarorni chiqargan sud orqali beriladi.", "Не согласны — апелляционная жалоба: какой вывод неверен, какое доказательство не учтено, какая норма применена неправильно. Подаётся через суд, вынесший решение.", "If you disagree — appeal: which finding is wrong, which evidence was ignored, which rule was misapplied. It is filed through the court that decided."],
+    ["Shikoyat nusxalarini boshqa taraflar soniga qarab tayyorlang.", "Подготовьте копии жалобы по числу других сторон.", "Prepare copies of the appeal for each other party."]
+  ],
+  ["decision", "practice", "lawyer"], ["apellyatsiya"], appealRules);
+
+const PATHS = {
+  plaintiff: {
+    icon: "⚖",
+    name: tri(["Men sudga murojaat qilmoqchiman", "Я хочу подать в суд", "I want to take someone to court"]),
+    hint: tri(["Qarz, shartnoma, mehnat, oila, aliment, iste’molchi, meros, uy-joy", "Долг, договор, труд, семья, алименты, потребитель, наследство, жильё", "Debt, contract, employment, family, alimony, consumer, inheritance, housing"]),
+    stages: [
+      S(["Sudgacha: dalil va talabnoma", "До суда: доказательства и претензия", "Before court: evidence and demand"],
+        [
+          ["Nima talab qilishingizni aniq yozing: summa, mol-mulk, ishga tiklash, aliment va h.k.", "Чётко сформулируйте требование: сумма, имущество, восстановление на работе, алименты и т. п.", "Write down exactly what you want: money, property, reinstatement, alimony, etc."],
+          ["Dalillarni yig‘ing: shartnoma, tilxat, to‘lov kvitansiyasi, yozishmalar (Telegram, SMS), buyruq, guvohlar ismi va telefoni.", "Соберите доказательства: договор, расписку, квитанции, переписку (Telegram, SMS), приказ, данные свидетелей.", "Collect evidence: contract, receipt, payment slips, messages (Telegram, SMS), orders, witness names and phones."],
+          ["Avval yozma talabnoma yuboring: ko‘p nizolar sudsiz hal bo‘ladi, sudda esa bu sizning yaxshi niyatingiz dalili. Yuborganingizni tasdiqlovchi hujjat (pochta kvitansiyasi yoki imzo) saqlang.", "Сначала направьте письменную претензию: многие споры решаются без суда, а в суде это доказательство добросовестности. Сохраните подтверждение отправки.", "First send a written demand: many disputes end without court, and in court it shows good faith. Keep proof that you sent it."],
+          ["Muddatni tekshiring: da’vo muddati o‘tib ketsa, sud rad etishi mumkin. Mehnat nizolarida muddatlar ancha qisqa.", "Проверьте срок: если исковая давность истекла, суд может отказать. В трудовых спорах сроки намного короче.", "Check the time limit: if it has passed, the court may refuse. Employment disputes have much shorter limits."]
+        ], ["docs", "ai", "lawyer"], ["talabnoma"], ["gen-limitation", "lab-reinstatement", "lab-other"]),
+      S(["Da’vo arizasi va topshirish", "Исковое заявление и подача", "Statement of claim and filing"],
+        [
+          ["Da’vo arizasini tayyorlang: sud nomi, taraflar, faktlar, talablar, dalillar ro‘yxati, ilovalar.", "Подготовьте иск: суд, стороны, факты, требования, перечень доказательств, приложения.", "Prepare the claim: court, parties, facts, requests, list of evidence, attachments."],
+          ["Qaysi sud: odatda javobgar yashaydigan (joylashgan) hududdagi sud; ayrim ishlarda (masalan, aliment) o‘z hududingizdagi sudga ham berish mumkin. Konstruktor sudni tanlashga yordam beradi.", "Какой суд: обычно по месту жительства (нахождения) ответчика; по некоторым делам (например, алименты) можно в свой суд. Конструктор поможет выбрать.", "Which court: usually where the defendant lives or is based; for some cases (e.g. alimony) you may file in your own area. The builder helps choose."],
+          ["Davlat bojini to‘lang (konstruktor hisoblab beradi); ba’zi ishlarda — masalan, ish haqi yoki aliment undirishda — da’vogar bojdan ozod qilinadi.", "Оплатите госпошлину (конструктор рассчитает); по некоторым делам — например, о зарплате или алиментах — истец освобождён.", "Pay the state duty (the builder calculates it); in some cases — e.g. wages or alimony — the claimant is exempt."],
+          ["Topshirish: my.sud.uz orqali elektron (OneID bilan kirib) yoki sud devonxonasiga qog‘ozda; nusxalarni javobgarlar soniga qarab qo‘shing va qabul qilinganini tasdiqlovchi hujjatni saqlang.", "Подача: через my.sud.uz (вход через OneID) или в канцелярию на бумаге; приложите копии по числу ответчиков и сохраните подтверждение приёма.", "Filing: online at my.sud.uz (sign in with OneID) or on paper at the court office; add copies for each defendant and keep proof of filing."]
+        ], ["claim", "court", "esud"], ["davo"]),
+      PREP_HEARING,
+      DECISION(["civ-appeal", "civ-appeal-simplified", "civ-cassation"]),
+      S(["Ijro: qarorni bajartirish", "Исполнение решения", "Enforcing the decision"],
+        [
+          ["Qaror qonuniy kuchga kirgach, suddan ijro varaqasini oling (my.sud.uz orqali ham so‘rash mumkin).", "Когда решение вступит в силу, получите исполнительный лист (можно запросить через my.sud.uz).", "Once the decision takes effect, get the enforcement writ from the court (you can also request it on my.sud.uz)."],
+          ["Javobgar o‘zi bajarmasa — ijro varaqasini Majburiy ijro byurosiga (MIB) ariza bilan topshiring: qarzdorning yashash joyi yoki mol-mulki joylashgan hududdagi bo‘limga.", "Если должник не исполняет — подайте лист с заявлением в Бюро принудительного исполнения (БПИ) по месту жительства или имущества должника.", "If the debtor does not comply, file the writ with an application at the Compulsory Enforcement Bureau (MIB) where the debtor lives or has property."],
+          ["Arizada qarzdorning ma’lum mol-mulki, ish joyi, bank hisobini ko‘rsating — bu undirishni tezlashtiradi.", "Укажите известное имущество, место работы, счета должника — это ускорит взыскание.", "List any known property, workplace or bank accounts of the debtor — it speeds things up."]
+        ], ["court"], ["mib"])
+    ]
+  },
+  defendant: {
+    icon: "🛡",
+    name: tri(["Menga qarshi da’vo qilishdi", "На меня подали в суд", "Someone has sued me"]),
+    hint: tri(["Chaqiruv, da’vo nusxasi yoki sud buyrug‘i keldi", "Пришли повестка, копия иска или судебный приказ", "You got a summons, a copy of a claim or a court order"]),
+    stages: [
+      S(["Hujjatni tushunish va muddat", "Понять документ и срок", "Understand the papers and the deadline"],
+        [
+          ["Kelgan hujjatni o‘qing yoki suratga olib VERIUS’ga tushuntiring: kim, nima talab qilyapti, qaysi sud, majlis qachon.", "Прочитайте документ или сфотографируйте его для VERIUS: кто, что требует, какой суд, когда заседание.", "Read the papers or photograph them for VERIUS: who is claiming what, which court, when the hearing is."],
+          ["Sud buyrug‘i bo‘lsa — e’tiroz bildirish muddati juda qisqa; e’tiroz berilsa, buyruq bekor qilinadi va ish oddiy tartibda ko‘riladi.", "Если это судебный приказ — срок для возражения очень короткий; после возражения приказ отменяется и спор рассматривается в обычном порядке.", "If it is a court order, the objection deadline is very short; once you object, the order is cancelled and the case goes the normal way."],
+          ["Sudga kelmaslik — ish sizsiz ko‘rilishiga olib kelishi mumkin. Kela olmasangiz, oldindan yozma iltimosnoma bering.", "Неявка может привести к рассмотрению дела без вас. Если не можете прийти — заранее подайте ходатайство.", "Not attending may mean the case is heard without you. If you can’t come, file a written motion in advance."]
+        ], ["incoming", "ai"], ["iltimosnoma"], ["civ-order-objection"]),
+      S(["E’tiroz (qarshi fikr) va dalillar", "Возражение и доказательства", "Objection and evidence"],
+        [
+          ["Da’voning har bir talabiga javob yozing: nimaga rozisiz, nimaga yo‘q va nima uchun.", "Ответьте на каждое требование: с чем согласны, с чем нет и почему.", "Answer each request in the claim: what you accept, what you don’t, and why."],
+          ["E’tirozingizni dalillar bilan bog‘lang: to‘lov kvitansiyasi, shartnoma sharti, yozishmalar, guvohlar.", "Подкрепите возражение доказательствами: квитанции, условия договора, переписка, свидетели.", "Back it up with evidence: receipts, contract terms, messages, witnesses."],
+          ["Da’vo muddati o‘tgan bo‘lsa — buni yozma ravishda bildiring: sud bu masalani faqat taraf so‘raganda ko‘radi.", "Если срок исковой давности истёк — заявите об этом письменно: суд применяет его только по заявлению стороны.", "If the time limit has passed, say so in writing: the court applies it only when a party asks."],
+          ["Da’vogarga o‘z talabingiz bo‘lsa — qarshi da’vo berish mumkin, u bitta ishda ko‘riladi.", "Если у вас есть встречные требования — можно подать встречный иск, он рассмотрится в том же деле.", "If you have your own claim against the claimant, you can file a counterclaim in the same case."]
+        ], ["laws", "practice", "lawyer"], ["etiroz"], ["gen-limitation"]),
+      PREP_HEARING,
+      DECISION(["civ-appeal", "civ-appeal-simplified", "civ-cassation"]),
+      S(["Qaror sizga qarshi bo‘lsa: ijro", "Если решение против вас: исполнение", "If you lost: enforcement"],
+        [
+          ["Ixtiyoriy bajarsangiz, qo‘shimcha ijro yig‘imi va xarajatlardan qochasiz.", "Добровольное исполнение позволяет избежать исполнительского сбора и расходов.", "Paying voluntarily avoids extra enforcement fees and costs."],
+          ["Birdaniga to‘lay olmasangiz — sudga ijroni kechiktirish yoki bo‘lib-bo‘lib to‘lash haqida ariza berish mumkin (sababini hujjat bilan ko‘rsating).", "Если не можете заплатить сразу — можно просить суд об отсрочке или рассрочке (с документами о причинах).", "If you can’t pay at once, you can ask the court to postpone or spread the payments (with documents showing why)."],
+          ["MIB’dan kelgan hujjatlarni o‘z vaqtida o‘qing: muddatlar qisqa.", "Своевременно читайте документы от БПИ: сроки короткие.", "Read papers from the enforcement bureau promptly: deadlines are short."]
+        ], ["incoming", "court"], ["iltimosnoma"])
+    ]
+  },
+  admin: {
+    icon: "🏛",
+    name: tri(["Davlat organi qarori yoki jarimaga shikoyat", "Жалоба на решение органа или штраф", "Complaint against an authority or a fine"]),
+    hint: tri(["Jarima, bayonnoma, rad javobi, hokimlik yoki inspeksiya qarori", "Штраф, протокол, отказ, решение хокимията или инспекции", "A fine, a report, a refusal, a decision of a khokimiyat or inspectorate"]),
+    stages: [
+      S(["Qarorni o‘qish va muddat", "Прочитать решение и срок", "Read the decision and the deadline"],
+        [
+          ["Qaror yoki bayonnoma nusxasini oling: kim chiqargan, qaysi modda bo‘yicha, qachon topshirilgan.", "Получите копию решения или протокола: кто вынес, по какой статье, когда вручено.", "Get a copy of the decision or report: who issued it, under which article, when you received it."],
+          ["Jarima qaroriga shikoyat muddati qisqa — topshirilgan kundan hisoblang.", "Срок обжалования штрафа короткий — считайте со дня вручения.", "The deadline to challenge a fine is short — count from the day you received it."],
+          ["Bayonnomaga e’tirozingiz bo‘lsa, uni imzolashda “roziman emas” deb, sababini yozing.", "Если не согласны с протоколом — при подписании напишите «не согласен» и причину.", "If you disagree with a report, write “I disagree” and why when you sign it."]
+        ], ["incoming", "ai"], [], ["adm-complaint"]),
+      S(["Shikoyat berish", "Подача жалобы", "Filing the complaint"],
+        [
+          ["Shikoyatni yuqori turuvchi organga yoki sudga berish mumkin. Sudga — odatda ma’muriy ishlar bo‘yicha sudga.", "Жалобу можно подать в вышестоящий орган или в суд — обычно в суд по административным делам.", "You can complain to the higher authority or to court — usually the administrative court."],
+          ["Shikoyatda: qaror raqami va sanasi, nima noto‘g‘ri (fakt yoki qonun), dalillar va aniq so‘rov (bekor qilish, o‘zgartirish).", "В жалобе: номер и дата решения, что неверно (факты или закон), доказательства и чёткая просьба (отменить, изменить).", "In the complaint: number and date of the decision, what is wrong (facts or law), evidence and a clear request (cancel or change)."],
+          ["Muddat o‘tgan bo‘lsa — sababini ko‘rsatib, muddatni tiklash haqida iltimos qo‘shing.", "Если срок пропущен — добавьте просьбу о восстановлении срока с причиной.", "If you missed the deadline, add a request to restore it with the reason."]
+        ], ["esud", "laws"], ["mamuriy", "iltimosnoma"], ["adm-complaint"]),
+      PREP_HEARING,
+      DECISION(["adm-court-appeal"])
+    ]
+  },
+  victim: {
+    icon: "🚨",
+    name: tri(["Jinoyatdan jabrlandim", "Я пострадал от преступления", "I am a victim of a crime"]),
+    hint: tri(["O‘g‘irlik, firibgarlik, tan jarohati, tahdid va boshqalar", "Кража, мошенничество, телесные повреждения, угрозы и др.", "Theft, fraud, bodily harm, threats and more"]),
+    stages: [
+      S(["Ariza berish", "Подача заявления", "Reporting the crime"],
+        [
+          ["Xavf hozir bo‘lsa — darhol 102 (militsiya) yoki 112 ga qo‘ng‘iroq qiling.", "Если опасность сейчас — сразу звоните 102 (милиция) или 112.", "If you are in danger now, call 102 (police) or 112 immediately."],
+          ["Ichki ishlar organiga yoki prokuraturaga yozma ariza bering: nima, qachon, qayerda bo‘ldi, kim guvoh, qanday zarar.", "Подайте письменное заявление в органы внутренних дел или прокуратуру: что, когда, где, кто свидетель, какой ущерб.", "File a written report with the police or the prosecutor: what happened, when, where, witnesses, the harm done."],
+          ["Ariza qabul qilinganini tasdiqlovchi hujjatni (talon yoki qayd raqami) albatta oling.", "Обязательно получите подтверждение приёма заявления (талон или номер регистрации).", "Always get proof that the report was registered (a slip or a registration number)."],
+          ["Dalillarni saqlang: suratlar, yozishmalar, bank ko‘chirmalari, tibbiy ma’lumotnoma.", "Сохраните доказательства: фото, переписку, банковские выписки, медицинские справки.", "Keep evidence: photos, messages, bank statements, medical certificates."]
+        ], ["incoming", "sos"], ["jinoyat"]),
+      S(["Tergov: jabrlanuvchi huquqlari", "Следствие: права потерпевшего", "Investigation: the victim’s rights"],
+        [
+          ["Sizni jabrlanuvchi deb topish haqida qaror chiqarilishi kerak — so‘rang va nusxasini oling.", "Вас должны признать потерпевшим — попросите копию постановления.", "You should be formally recognised as a victim — ask for a copy of that decision."],
+          ["Huquqlaringiz: ko‘rsatma berish, dalil taqdim etish, iltimosnoma berish, tergovchi harakatlari ustidan shikoyat qilish, ish tugagach materiallar bilan tanishish.", "Ваши права: давать показания, представлять доказательства, заявлять ходатайства, обжаловать действия следователя, знакомиться с делом по окончании.", "Your rights: give a statement, present evidence, file motions, complain about the investigator’s actions, read the file when the investigation ends."],
+          ["Zararni qoplatish uchun fuqaroviy da’vo bering — u jinoyat ishi bilan birga ko‘riladi.", "Чтобы возместить ущерб — заявите гражданский иск, он рассматривается вместе с уголовным делом.", "To recover your losses, file a civil claim — it is heard together with the criminal case."],
+          ["Iltimosnomangiz rad etilsa — prokurorga shikoyat qilish muddati qisqa.", "Если ходатайство отклонено — срок жалобы прокурору короткий.", "If a motion is refused, the deadline to complain to the prosecutor is short."]
+        ], ["laws", "lawyer"], ["iltimosnoma"], ["crim-motion-complaint"]),
+      PREP_HEARING,
+      DECISION(["crim-verdict-appeal"])
+    ]
+  }
+};
+
+function ruleLinks(lang, ids) {
+  return ids.map(id => RULES.find(r => r.id === id)).filter(Boolean)
+    .map(r => `<a class="cpRule" href="/deadlines?lang=${lang}&amp;rule=${r.id}">⏱ ${esc(r.title[lang] || r.title.uz)}</a>`).join("");
+}
+function toolLinks(lang, keys) {
+  const i = Math.max(0, LANGS.indexOf(lang));
+  return keys.map(k => TOOLS[k]).filter(Boolean).map(t => {
+    const ext = /^https?:/.test(t[0]);
+    return `<a class="cpTool" href="${ext ? t[0] : t[0] + "?lang=" + lang}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t[1 + i])}</a>`;
+  }).join("");
+}
+function draftButtons(lang, kinds) {
+  const i = Math.max(0, LANGS.indexOf(lang));
+  return kinds.map(k => `<button type="button" class="cpDraft" data-kind="${k}">📝 ${esc(DRAFTS[k][i])}</button>`).join("");
+}
+
+function page(lang = "uz") {
+  lang = LANGS.includes(lang) ? lang : "uz";
+  const roles = Object.entries(PATHS).map(([key, p]) => `<button type="button" class="cpRole" data-role="${key}"><span class="cpIcon">${p.icon}</span><b>${esc(p.name[lang])}</b><small>${esc(p.hint[lang])}</small></button>`).join("");
+  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2><ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
+  const title = T(lang, "Sud yo‘li: advokatsiz sudga tayyorlanish", "Путь в суде: подготовка без адвоката", "Court path: going to court without an advocate");
+  const C = {
+    lang,
+    t: {
+      factsNeed: T(lang, "Avval vaziyatingizni kamida 2–3 gapda yozing: kim, nima, qachon, qancha.", "Сначала опишите ситуацию хотя бы в 2–3 предложениях: кто, что, когда, сколько.", "First describe your situation in at least 2–3 sentences: who, what, when, how much."),
+      drafting: T(lang, "Tayyorlanmoqda", "Готовлю", "Preparing"),
+      note: T(lang, "Bu loyiha. [Kvadrat qavs] ichidagi joylarni to‘ldiring, faktlar va moddalarni tekshiring.", "Это проект. Заполните [квадратные скобки], проверьте факты и статьи.", "This is a draft. Fill in the [square brackets] and check the facts and articles."),
+      word: "Word", copy: T(lang, "Nusxa", "Копировать", "Copy"), copied: T(lang, "Nusxalandi", "Скопировано", "Copied"),
+      fail: T(lang, "Hozir tayyorlab bo‘lmadi. Bir daqiqadan keyin qayta urinib ko‘ring.", "Сейчас не удалось. Попробуйте через минуту.", "Could not prepare it right now. Try again in a minute."),
+      reading: T(lang, "o‘qilmoqda…", "читаю…", "reading…"), read: T(lang, "o‘qildi", "прочитан", "read"),
+      readFail: T(lang, "Hujjatni o‘qib bo‘lmadi. Yorug‘da, to‘g‘ridan suratga oling.", "Не удалось прочитать. Сфотографируйте прямо и при хорошем свете.", "Could not read it. Take the photo straight on and in good light.")
+    }
+  };
+  return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — VERIUS</title>
+<meta name="description" content="${esc(T(lang, "Fuqaro advokatsiz sudga qanday tayyorlanadi: da’vogar, javobgar, ma’muriy shikoyat va jabrlanuvchi uchun bosqichma-bosqich yo‘l, muddatlar va AI tayyorlagan hujjatlar.", "Как подготовиться к суду без адвоката: пошаговый путь для истца, ответчика, жалобы на орган и потерпевшего, сроки и документы от AI.", "How to prepare for court without an advocate: step-by-step paths for claimants, defendants, complaints and victims, with deadlines and AI-drafted documents."))}">
+${design.PRELOAD}<style>/*verius-v2*/${design.FONT_CSS}${design.TOKENS}
+body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,system-ui,"Segoe UI",Arial,sans-serif}
+.cpWrap{max-width:980px;margin:0 auto;padding:26px 18px 70px}
+.cpHero h1{font-size:clamp(28px,4.2vw,44px);line-height:1.1;letter-spacing:-.025em;margin:6px 0 10px}
+.cpHero p{color:var(--v-ink2);max-width:62ch;margin:0 0 20px;font-size:17px}
+.cpRoles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:26px}
+.cpRole{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border:1.5px solid var(--v-line);border-radius:14px;background:#fff;color:var(--v-ink);font:inherit;cursor:pointer}
+.cpRole:hover{border-color:var(--v-cobalt)}.cpRole[aria-pressed="true"]{border-color:var(--v-cobalt);background:var(--v-cobalt-tint);box-shadow:inset 0 0 0 1px var(--v-cobalt)}
+.cpIcon{font-size:24px}.cpRole b{font-size:16.5px;line-height:1.3}.cpRole small{color:var(--v-ink2);font-size:13.5px;line-height:1.4}
+.cpOverview{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 24px;padding:0}
+.cpOverview li{counter-increment:s;background:#fff;border:1px solid var(--v-line);border-radius:12px;padding:12px;font-weight:600;font-size:14.5px;line-height:1.35}
+.cpOverview li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;margin-bottom:8px;border-radius:50%;background:var(--v-cobalt-tint);color:var(--v-cobalt-ink);font-size:13px}
+@media(max-width:760px){.cpOverview{grid-template-columns:1fr 1fr}}
+.cpFacts{background:#fff;border:1px solid var(--v-line);border-radius:14px;padding:16px;margin:0 0 18px}
+.cpFacts label{font-weight:650;display:block;margin-bottom:6px}.cpFacts textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--v-line2);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
+.cpFacts .cpHint{color:var(--v-ink2);font-size:13.5px;margin:6px 0 0}.cpAttach{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--v-cobalt-ink);cursor:pointer;font-weight:600}
+.cpPath h2{font-size:22px;margin:0 0 12px}.cpSteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cpStep{background:#fff;border:1px solid var(--v-line);border-radius:14px;overflow:hidden}
+.cpHead{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;font:inherit;font-weight:700;font-size:17px;color:var(--v-ink);cursor:pointer;text-align:left}
+.cpNum{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--v-ink);color:#fff;font-size:14px}
+.cpStep[open] .cpNum{background:var(--v-cobalt)}.cpBody{padding:0 16px 16px 58px}.cpBody ul{margin:0 0 12px;padding-left:18px}.cpBody li{margin:0 0 6px}
+.cpRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.cpLabel{width:100%;font-size:12.5px;font-weight:650;color:var(--v-ink2)}
+.cpRule,.cpTool{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--v-line2);background:#fff;color:var(--v-ink);text-decoration:none;font-size:14px}
+.cpRule{border-color:#f0c9a8;background:#fff8f1}.cpTool:hover,.cpRule:hover{border-color:var(--v-cobalt)}
+.cpDraft{min-height:40px;padding:8px 14px;border-radius:10px;border:0;background:var(--v-cobalt);color:#fff;font:inherit;font-weight:650;font-size:14px;cursor:pointer}.cpDraft:hover{background:var(--v-cobalt-ink)}
+.cpOut{margin-top:12px}.cpPaper{padding:22px 24px;background:#fff;border:1px solid var(--v-line);border-radius:8px;font:15px/1.7 "Times New Roman",Georgia,serif;white-space:pre-wrap}
+.cpOutBar{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.cpOutBar button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--v-cobalt-ink);cursor:pointer;min-height:32px}
+.cpNote{display:block;color:var(--v-ink2);font-size:13px;margin-top:6px}.cpErr{color:var(--v-muhr);font-size:14px;margin-top:8px}
+.cpWarn{border-left:3px solid var(--v-muhr);background:var(--v-muhr-tint);padding:10px 14px;border-radius:8px;font-size:14px;margin:22px 0 0}
+@media(max-width:640px){.cpBody{padding:0 14px 14px}.cpPaper{padding:16px 14px}}
+</style></head><body>
+<main class="cpWrap">
+<section class="cpHero"><h1>${esc(T(lang, "Sudga o‘zingiz tayyorlaning", "Готовьтесь к суду сами", "Prepare for court yourself"))}</h1>
+<p>${esc(T(lang, "Vaziyatingizni tanlang: VERIUS sudgacha bo‘lgan qadamdan qarorni bajartirishgacha nima qilish, qaysi muddat va qaysi hujjat kerakligini ko‘rsatadi, hujjatlarni esa sizning so‘zlaringizdan tayyorlab beradi.", "Выберите ситуацию: VERIUS покажет, что делать от первого шага до исполнения решения, какие сроки и документы нужны, и подготовит документы по вашему описанию.", "Pick your situation: VERIUS shows what to do from the first step to enforcing the decision, the deadlines and documents you need, and drafts the documents from your own words."))}</p></section>
+<div class="cpRoles" role="group">${roles}</div>
+<ol class="cpOverview" id="cpOverview">${[["Sudgacha: dalil va talabnoma", "До суда: доказательства", "Before court: evidence"], ["Ariza yoki e’tiroz", "Иск или возражение", "Claim or objection"], ["Sud majlisi", "Судебное заседание", "The hearing"], ["Qaror va shikoyat", "Решение и обжалование", "Decision and appeal"], ["Ijro", "Исполнение", "Enforcement"]].map(x => `<li>${esc(T(lang, x[0], x[1], x[2]))}</li>`).join("")}</ol>
+<section class="cpFacts" id="cpFacts" hidden><label for="cpText">${esc(T(lang, "Vaziyatingiz (hujjatlar shundan tayyorlanadi)", "Ваша ситуация (по ней готовятся документы)", "Your situation (documents are drafted from it)"))}</label>
+<textarea id="cpText" maxlength="6000" placeholder="${esc(T(lang, "Masalan: 2026-yil mart oyida qo‘shnimga 15 mln so‘m qarz berdim, tilxat bor, 1-iyulgacha qaytarishi kerak edi, qaytarmayapti…", "Например: в марте 2026 года одолжил соседу 15 млн сумов, есть расписка, обещал вернуть до 1 июля, не возвращает…", "E.g. in March 2026 I lent my neighbour 15 million soum, there is a receipt, he had to repay by 1 July and has not…"))}"></textarea>
+<label class="cpAttach">📎 <span id="cpAttLabel">${esc(T(lang, "Hujjat yoki rasm qo‘shish (ixtiyoriy)", "Добавить документ или фото (необязательно)", "Add a document or photo (optional)"))}</span><input type="file" id="cpFile" accept="image/*,.pdf,.docx" hidden></label>
+<p class="cpHint">${esc(T(lang, "Telefon, pasport va karta raqamlari AI’ga yuborilishidan oldin yashiriladi.", "Номера телефонов, паспортов и карт скрываются перед отправкой в AI.", "Phone, passport and card numbers are hidden before anything goes to AI."))}</p></section>
+${paths}
+<p class="cpWarn">${esc(T(lang, "VERIUS umumiy yo‘l-yo‘riq va loyiha beradi. Ish murakkab, summa katta yoki ozodlik masalasi bo‘lsa — advokat bilan maslahatlashing.", "VERIUS даёт общий порядок и проекты документов. Если дело сложное, сумма большая или речь о свободе — посоветуйтесь с адвокатом.", "VERIUS gives general guidance and drafts. If the case is complex, the amount is large or liberty is at stake, consult an advocate."))} <a href="/account/advokatga-murojaat?lang=${lang}">${esc(T(lang, "Advokatga murojaat", "Обратиться к адвокату", "Ask an advocate"))}</a></p>
+</main>
+<script>(${client.toString()})(${JSON.stringify(C).replace(/</g, "\\u003c")});</script>
+</body></html>`;
+}
+
+// Runs in the browser (ES5).
+function client(C) {
+  var T = C.t, doc = null, text = document.getElementById("cpText"), facts = document.getElementById("cpFacts");
+  function pick(role) {
+    Array.prototype.forEach.call(document.querySelectorAll(".cpRole"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-role") === role ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll(".cpPath"), function (p) { p.hidden = p.getAttribute("data-path") !== role; });
+    facts.hidden = false;
+    var ov = document.getElementById("cpOverview"); if (ov) ov.hidden = true;
+    try { history.replaceState(null, "", location.pathname + "?lang=" + C.lang + "&role=" + role); localStorage.setItem("verius-court-role", role); } catch (e) {}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".cpRole"), function (b) {
+    b.addEventListener("click", function () { pick(b.getAttribute("data-role")); facts.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".cpHead"), function (h) {
+    h.addEventListener("click", function () { var li = h.parentNode, body = li.querySelector(".cpBody"), open = body.hidden; body.hidden = !open; h.setAttribute("aria-expanded", String(open)); if (open) li.setAttribute("open", ""); else li.removeAttribute("open"); });
+  });
+  var start = null;
+  try { start = new URLSearchParams(location.search).get("role") || localStorage.getItem("verius-court-role"); } catch (e) {}
+  if (start && document.querySelector('.cpRole[data-role="' + start + '"]')) pick(start);
+  try { var saved = localStorage.getItem("verius-court-facts"); if (saved && !text.value) text.value = saved; } catch (e) {}
+  text.addEventListener("input", function () { try { localStorage.setItem("verius-court-facts", text.value.slice(0, 6000)); } catch (e) {} });
+  var file = document.getElementById("cpFile"), label = document.getElementById("cpAttLabel"), base = label.textContent;
+  file.addEventListener("change", function () {
+    var f = file.files && file.files[0]; file.value = ""; if (!f) return;
+    doc = null; label.textContent = f.name + " — " + T.reading;
+    var fd = new FormData(); fd.append("file", f, f.name);
+    fetch("/ai-chat/read?lang=" + C.lang, { method: "POST", credentials: "same-origin", body: fd }).then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.ok) { doc = r.text; label.textContent = f.name + " ✓ " + T.read; } else label.textContent = T.readFail; }, function () { label.textContent = T.readFail; });
+  });
+  function out(btn, html) {
+    var row = btn.parentNode, box = row.nextElementSibling;
+    if (!box || !box.classList.contains("cpOut")) { box = document.createElement("div"); box.className = "cpOut"; row.parentNode.insertBefore(box, row.nextSibling); }
+    box.innerHTML = html; return box;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".cpDraft"), function (btn) {
+    btn.addEventListener("click", function () {
+      var facts = text.value.trim();
+      if (facts.length < 30 && !doc) { out(btn, '<p class="cpErr"></p>').firstChild.textContent = T.factsNeed; text.focus(); return; }
+      var role = (document.querySelector('.cpRole[aria-pressed="true"]') || {}).getAttribute ? document.querySelector('.cpRole[aria-pressed="true"]').getAttribute("data-role") : "";
+      btn.disabled = true; var label0 = btn.textContent; btn.textContent = T.drafting + "…";
+      var body = new URLSearchParams({ kind: btn.getAttribute("data-kind"), role: role, facts: facts, history: "[]" });
+      if (doc) body.append("doc", doc);
+      fetch("/ai-chat/draft?lang=" + C.lang, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (r) {
+          if (!r || !r.ok) { out(btn, '<p class="cpErr"></p>').firstChild.textContent = T.fail; return; }
+          var box = out(btn, '<div class="cpPaper"></div><small class="cpNote"></small><div class="cpOutBar"><button type="button" data-a="word">⤓ ' + T.word + '</button><button type="button" data-a="copy">⧉ ' + T.copy + "</button></div>");
+          box.querySelector(".cpPaper").textContent = r.text; box.querySelector(".cpNote").textContent = T.note;
+          box.querySelector('[data-a="word"]').onclick = function () {
+            var f = document.createElement("form"); f.method = "POST"; f.action = "/ai-chat/draft.docx?lang=" + C.lang; f.style.display = "none";
+            var i = document.createElement("textarea"); i.name = "text"; i.value = r.text; f.appendChild(i); document.body.appendChild(f); f.submit(); setTimeout(function () { f.remove(); }, 1000);
+          };
+          var cb = box.querySelector('[data-a="copy"]');
+          cb.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(r.text).then(function () { cb.textContent = "✓ " + T.copied; }); };
+        }, function () { out(btn, '<p class="cpErr"></p>').firstChild.textContent = T.fail; })
+        .then(function () { btn.disabled = false; btn.textContent = label0; });
+    });
+  });
+}
+
+module.exports = { page, PATHS, DRAFTS, TOOLS };

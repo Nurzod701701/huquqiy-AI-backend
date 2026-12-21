@@ -1,6 +1,7 @@
 "use strict";
 const PAGES=[
  ["/advokat-pro",["Bosh sahifa","Главная","Overview"]],
+ ["/advokat-pro/sud-yoli",["⚖ Sud yo‘li (fuqarolar)","⚖ Путь в суде (гражданам)","⚖ Court path (citizens)"]],
  ["/advokat-pro/documents",["Hujjatlar","Документы","Documents"]],
  ["/advokat-pro/cases",["Ishlar","Дела","Matters"]],
  ["/advokat-pro/calendar",["Kalendar","Календарь","Calendar"]],
