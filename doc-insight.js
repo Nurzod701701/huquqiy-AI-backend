@@ -21,12 +21,12 @@ const MAX_TEXT = 45000;
 const IMAGE = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
 // ---- Gemini (OpenAI-compatible endpoint) ----
-async function gemini(messages, { json = false, maxTokens = 4096, timeoutMs = 70000 } = {}) {
+async function gemini(messages, { json = false, maxTokens = 4096, timeoutMs = 70000, models = MODELS() } = {}) {
   const keys = KEYS();
   if (!keys.length) throw new Error("AI_UNAVAILABLE");
   const deadline = Date.now() + timeoutMs;
   let last = new Error("AI_UNAVAILABLE");
-  for (const model of MODELS()) for (const key of keys) {
+  for (const model of models) for (const key of keys) {
     const left = deadline - Date.now();
     if (left < 2000) throw new Error("AI_TIMEOUT");
     const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), Math.min(left, 55000));
@@ -57,24 +57,32 @@ async function ocrImage(buffer, mime) {
   const url = "data:" + mime + ";base64," + buffer.toString("base64");
   const text = await gemini([{ role: "user", content: [
     { type: "text", text: "Rasmdagi hujjat matnini aynan, o‘zgartirmasdan, qanday tilda bo‘lsa shunday ko‘chirib yozing. Faqat matnni qaytaring, izoh qo‘shmang. Matn o‘qilmasa, bo‘sh javob qaytaring." },
-    { type: "image_url", image_url: { url } }] }], { maxTokens: 8000 });
+    { type: "image_url", image_url: { url } }] }], { maxTokens: 8000, models: OCR_MODELS() });
   return text.slice(0, MAX_TEXT);
 }
 
 // Scanned PDF (pages are pictures) -> text. The OpenAI-compatible endpoint
 // takes only images, so this uses Gemini's own API with the PDF inline.
+// Copying text needs no deep reasoning: the light model goes first (it is
+// several times faster), the main model only if it fails.
+const OCR_MODELS = () => [...MODELS()].reverse();
 async function ocrPdf(buffer) {
   const keys = KEYS();
   if (!keys.length) throw new Error("AI_UNAVAILABLE");
   const base = API_BASE().replace(/\/openai$/, "");
   const prompt = "PDF hujjatning barcha sahifalaridagi matnni aynan, o‘zgartirmasdan, qanday tilda bo‘lsa shunday ko‘chirib yozing. Faqat matnni qaytaring, izoh qo‘shmang. Matn o‘qilmasa, bo‘sh javob qaytaring.";
   let last = new Error("AI_UNAVAILABLE");
-  for (const model of MODELS()) for (const key of keys) {
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000);
+  const deadline = Date.now() + 80000;
+  for (const model of OCR_MODELS()) for (const key of keys) {
+    const left = deadline - Date.now();
+    if (left < 3000) throw new Error("AI_TIMEOUT");
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), Math.min(left, 45000));
     try {
-      const r = await fetch(base + "/models/" + encodeURIComponent(model) + ":generateContent", { method: "POST", signal: ctrl.signal, headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: "application/pdf", data: buffer.toString("base64") } }] }], generationConfig: { maxOutputTokens: 8000 } }) });
-      const data = await r.json().catch(() => ({}));
+      const call = thinking => fetch(base + "/models/" + encodeURIComponent(model) + ":generateContent", { method: "POST", signal: ctrl.signal, headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: "application/pdf", data: buffer.toString("base64") } }] }], generationConfig: { maxOutputTokens: 8000, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) } }) });
+      // Least thinking ("low"); a model that does not take the setting is asked again without it.
+      let r = await call(true), data = await r.json().catch(() => ({}));
+      if (r.status === 400 && /thinking/i.test(JSON.stringify(data))) { r = await call(false); data = await r.json().catch(() => ({})); }
       if (r.ok) {
         const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
         const text = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
