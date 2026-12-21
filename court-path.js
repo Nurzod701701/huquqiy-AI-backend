@@ -18,6 +18,7 @@ const tri = a => ({ uz: a[0], ru: a[1], en: a[2] });
 
 // Drafts AI can prepare. Their instructions live in ai-chat.js (DRAFT_KINDS).
 const DRAFTS = {
+  tahlil: ["Ishimni advokatdek tahlil qilish", "Проанализировать моё дело как адвокат", "Assess my case like an advocate"],
   talabnoma: ["Talabnoma (sudgacha)", "Претензия (до суда)", "Demand letter (before court)"],
   davo: ["Da’vo arizasi (tezkor loyiha)", "Исковое заявление (быстрый проект)", "Statement of claim (quick draft)"],
   etiroz: ["Da’voga e’tiroz (qarshi fikr)", "Возражение на иск", "Objection to the claim"],
@@ -197,7 +198,12 @@ function page(lang = "uz") {
   const title = T(lang, "Sud yo‘li: advokatsiz sudga tayyorlanish", "Путь в суде: подготовка без адвоката", "Court path: going to court without an advocate");
   const C = {
     lang,
+    stages: Object.fromEntries(Object.entries(PATHS).map(([k, p]) => [k, p.stages.map(st => st.title[lang])])),
     t: {
+      next: T(lang, "Hozirgi bosqich", "Текущий этап", "Current stage"), open: T(lang, "Qadamlarni ko‘rish", "Смотреть шаги", "See the steps"),
+      hearingIn: T(lang, "Sud majlisigacha: {n} kun", "До заседания: {n} дн.", "Hearing in {n} days"), hearingToday: T(lang, "Sud majlisi bugun!", "Заседание сегодня!", "The hearing is today!"),
+      hearingPast: T(lang, "Majlis sanasi o‘tgan — natijaga qarab keyingi bosqichni tanlang.", "Дата заседания прошла — выберите следующий этап по итогам.", "The hearing date has passed — pick the next stage based on the outcome."),
+      cal: T(lang, "Kalendarga qo‘shish", "Добавить в календарь", "Add to calendar"),
       factsNeed: T(lang, "Avval vaziyatingizni kamida 2–3 gapda yozing: kim, nima, qachon, qancha.", "Сначала опишите ситуацию хотя бы в 2–3 предложениях: кто, что, когда, сколько.", "First describe your situation in at least 2–3 sentences: who, what, when, how much."),
       drafting: T(lang, "Tayyorlanmoqda", "Готовлю", "Preparing"),
       note: T(lang, "Bu loyiha. [Kvadrat qavs] ichidagi joylarni to‘ldiring, faktlar va moddalarni tekshiring.", "Это проект. Заполните [квадратные скобки], проверьте факты и статьи.", "This is a draft. Fill in the [square brackets] and check the facts and articles."),
@@ -223,7 +229,13 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,s
 .cpOverview li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;margin-bottom:8px;border-radius:50%;background:var(--v-cobalt-tint);color:var(--v-cobalt-ink);font-size:13px}
 @media(max-width:760px){.cpOverview{grid-template-columns:1fr 1fr}}
 .cpFacts{background:#fff;border:1px solid var(--v-line);border-radius:14px;padding:16px;margin:0 0 18px}
-.cpFacts label{font-weight:650;display:block;margin-bottom:6px}.cpFacts textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--v-line2);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
+.cpCaseH{font-size:20px;margin:0 0 12px}.cpFacts label{font-weight:650;display:block;margin-bottom:6px}
+.cpGrid{display:grid;grid-template-columns:2fr 1fr 1fr .8fr;gap:10px;margin-top:14px}.cpGrid label{font-size:13.5px;font-weight:600;margin:0}
+.cpGrid input,.cpGrid select{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:42px;border:1px solid var(--v-line2);border-radius:10px;padding:8px 10px;font:inherit;font-weight:400;background:#fff;color:var(--v-ink)}
+.cpGrid .cpWide{grid-column:1/-1}@media(max-width:760px){.cpGrid{grid-template-columns:1fr 1fr}.cpGrid label:first-child{grid-column:1/-1}}
+.cpNext{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--v-cobalt-tint);border:1px solid #c9d5f5}.cpNext b{display:block;font-size:16.5px}
+.cpNext .cpWhen{margin-top:6px;font-size:14.5px}.cpNext a{color:var(--v-cobalt-ink);font-weight:600;margin-right:14px}
+.cpMain{margin-top:16px}.cpBig{min-height:50px;padding:10px 20px;font-size:16px}.cpFacts textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--v-line2);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
 .cpFacts .cpHint{color:var(--v-ink2);font-size:13.5px;margin:6px 0 0}.cpAttach{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--v-cobalt-ink);cursor:pointer;font-weight:600}
 .cpPath h2{font-size:22px;margin:0 0 12px}.cpSteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cpStep{background:#fff;border:1px solid var(--v-line);border-radius:14px;overflow:hidden}
@@ -245,10 +257,20 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,s
 <p>${esc(T(lang, "Vaziyatingizni tanlang: VERIUS sudgacha bo‘lgan qadamdan qarorni bajartirishgacha nima qilish, qaysi muddat va qaysi hujjat kerakligini ko‘rsatadi, hujjatlarni esa sizning so‘zlaringizdan tayyorlab beradi.", "Выберите ситуацию: VERIUS покажет, что делать от первого шага до исполнения решения, какие сроки и документы нужны, и подготовит документы по вашему описанию.", "Pick your situation: VERIUS shows what to do from the first step to enforcing the decision, the deadlines and documents you need, and drafts the documents from your own words."))}</p></section>
 <div class="cpRoles" role="group">${roles}</div>
 <ol class="cpOverview" id="cpOverview">${[["Sudgacha: dalil va talabnoma", "До суда: доказательства", "Before court: evidence"], ["Ariza yoki e’tiroz", "Иск или возражение", "Claim or objection"], ["Sud majlisi", "Судебное заседание", "The hearing"], ["Qaror va shikoyat", "Решение и обжалование", "Decision and appeal"], ["Ijro", "Исполнение", "Enforcement"]].map(x => `<li>${esc(T(lang, x[0], x[1], x[2]))}</li>`).join("")}</ol>
-<section class="cpFacts" id="cpFacts" hidden><label for="cpText">${esc(T(lang, "Vaziyatingiz (hujjatlar shundan tayyorlanadi)", "Ваша ситуация (по ней готовятся документы)", "Your situation (documents are drafted from it)"))}</label>
+<section class="cpFacts" id="cpFacts" hidden><h2 class="cpCaseH">📁 ${esc(T(lang, "Mening ishim", "Моё дело", "My case"))}</h2>
+<label for="cpText">${esc(T(lang, "Vaziyatingiz (tahlil va hujjatlar shundan tayyorlanadi)", "Ваша ситуация (по ней готовятся анализ и документы)", "Your situation (the assessment and documents are based on it)"))}</label>
 <textarea id="cpText" maxlength="6000" placeholder="${esc(T(lang, "Masalan: 2026-yil mart oyida qo‘shnimga 15 mln so‘m qarz berdim, tilxat bor, 1-iyulgacha qaytarishi kerak edi, qaytarmayapti…", "Например: в марте 2026 года одолжил соседу 15 млн сумов, есть расписка, обещал вернуть до 1 июля, не возвращает…", "E.g. in March 2026 I lent my neighbour 15 million soum, there is a receipt, he had to repay by 1 July and has not…"))}"></textarea>
 <label class="cpAttach">📎 <span id="cpAttLabel">${esc(T(lang, "Hujjat yoki rasm qo‘shish (ixtiyoriy)", "Добавить документ или фото (необязательно)", "Add a document or photo (optional)"))}</span><input type="file" id="cpFile" accept="image/*,.pdf,.docx" hidden></label>
-<p class="cpHint">${esc(T(lang, "Telefon, pasport va karta raqamlari AI’ga yuborilishidan oldin yashiriladi.", "Номера телефонов, паспортов и карт скрываются перед отправкой в AI.", "Phone, passport and card numbers are hidden before anything goes to AI."))}</p></section>
+<div class="cpGrid">
+<label>${esc(T(lang, "Sud (agar ma’lum bo‘lsa)", "Суд (если известен)", "Court (if known)"))}<input id="cpCourt" maxlength="160" placeholder="${esc(T(lang, "Masalan: Chilonzor tumanlararo fuqarolik ishlari sudi", "Например: Чиланзарский межрайонный суд по гражданским делам", "E.g. Chilanzar inter-district civil court"))}"></label>
+<label>${esc(T(lang, "Ish raqami", "Номер дела", "Case number"))}<input id="cpNumIn" maxlength="60" placeholder="2-1234/2026"></label>
+<label>${esc(T(lang, "Sud majlisi sanasi", "Дата заседания", "Hearing date"))}<input id="cpDate" type="date"></label>
+<label>${esc(T(lang, "Vaqti", "Время", "Time"))}<input id="cpTime" type="time"></label>
+<label class="cpWide">${esc(T(lang, "Hozir qaysi bosqichdasiz?", "На каком вы этапе?", "Which stage are you at?"))}<select id="cpStage"></select></label>
+</div>
+<div class="cpNext" id="cpNext" hidden></div>
+<div class="cpRow cpMain"><button type="button" class="cpDraft cpBig" data-kind="tahlil">🔍 ${esc(T(lang, "Ishimni advokatdek tahlil qilish", "Проанализировать моё дело как адвокат", "Assess my case like an advocate"))}</button></div>
+<p class="cpHint">${esc(T(lang, "Ma’lumotlar faqat shu qurilmada saqlanadi. Telefon, pasport va karta raqamlari AI’ga yuborilishidan oldin yashiriladi.", "Данные хранятся только на этом устройстве. Номера телефонов, паспортов и карт скрываются перед отправкой в AI.", "Your data stays on this device. Phone, passport and card numbers are hidden before anything goes to AI."))}</p></section>
 ${paths}
 <p class="cpWarn">${esc(T(lang, "VERIUS umumiy yo‘l-yo‘riq va loyiha beradi. Ish murakkab, summa katta yoki ozodlik masalasi bo‘lsa — advokat bilan maslahatlashing.", "VERIUS даёт общий порядок и проекты документов. Если дело сложное, сумма большая или речь о свободе — посоветуйтесь с адвокатом.", "VERIUS gives general guidance and drafts. If the case is complex, the amount is large or liberty is at stake, consult an advocate."))} <a href="/account/advokatga-murojaat?lang=${lang}">${esc(T(lang, "Advokatga murojaat", "Обратиться к адвокату", "Ask an advocate"))}</a></p>
 </main>
@@ -264,6 +286,9 @@ function client(C) {
     Array.prototype.forEach.call(document.querySelectorAll(".cpPath"), function (p) { p.hidden = p.getAttribute("data-path") !== role; });
     facts.hidden = false;
     var ov = document.getElementById("cpOverview"); if (ov) ov.hidden = true;
+    var c = load(); fillStages(role, c.role === role ? Number(c.stage) || 0 : 0);
+    if (c.role === role) Object.keys(F).forEach(function (k) { if (c[k]) document.getElementById(F[k]).value = c[k]; });
+    openStage(role, Number(stageSel.value) || 0); store();
     try { history.replaceState(null, "", location.pathname + "?lang=" + C.lang + "&role=" + role); localStorage.setItem("verius-court-role", role); } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll(".cpRole"), function (b) {
@@ -272,6 +297,46 @@ function client(C) {
   Array.prototype.forEach.call(document.querySelectorAll(".cpHead"), function (h) {
     h.addEventListener("click", function () { var li = h.parentNode, body = li.querySelector(".cpBody"), open = body.hidden; body.hidden = !open; h.setAttribute("aria-expanded", String(open)); if (open) li.setAttribute("open", ""); else li.removeAttribute("open"); });
   });
+  // 📁 My case: kept on this device only.
+  var KEY = "verius-court-case", F = { court: "cpCourt", num: "cpNumIn", date: "cpDate", time: "cpTime" }, stageSel = document.getElementById("cpStage"), nextBox = document.getElementById("cpNext");
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function store() {
+    var c = load(); c.role = currentRole(); Object.keys(F).forEach(function (k) { c[k] = document.getElementById(F[k]).value; }); c.stage = stageSel.value;
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+    showNext();
+  }
+  function currentRole() { var b = document.querySelector('.cpRole[aria-pressed="true"]'); return b ? b.getAttribute("data-role") : ""; }
+  function fillStages(role, keep) {
+    stageSel.innerHTML = "";
+    (C.stages[role] || []).forEach(function (t, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = (i + 1) + ". " + t; stageSel.appendChild(o); });
+    if (keep != null && stageSel.options[keep]) stageSel.value = String(keep);
+  }
+  function openStage(role, i) {
+    var path = document.querySelector('.cpPath[data-path="' + role + '"]'); if (!path) return;
+    Array.prototype.forEach.call(path.querySelectorAll(".cpStep"), function (li, n) {
+      var on = n === i, body = li.querySelector(".cpBody"), head = li.querySelector(".cpHead");
+      body.hidden = !on; head.setAttribute("aria-expanded", String(on)); if (on) li.setAttribute("open", ""); else li.removeAttribute("open");
+    });
+  }
+  function showNext() {
+    var role = currentRole(); if (!role) { nextBox.hidden = true; return; }
+    var i = Number(stageSel.value) || 0, title = (C.stages[role] || [])[i] || "";
+    var h = '<span>' + T.next + '</span><b></b>';
+    var d = document.getElementById("cpDate").value, tm = document.getElementById("cpTime").value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      var days = Math.round((new Date(d + "T00:00:00") - new Date(new Date().toDateString())) / 86400000);
+      var when = days > 0 ? T.hearingIn.replace("{n}", days) : days === 0 ? T.hearingToday : T.hearingPast;
+      var q = "lang=" + C.lang + "&kind=hearing&date=" + d + (tm ? "&time=" + encodeURIComponent(tm) : "");
+      h += '<div class="cpWhen">⏳ <span class="w"></span>' + (days >= 0 ? ' · <a href="/deadlines/ics?' + q + '">📅 ' + T.cal + '</a><a target="_blank" rel="noopener" href="/deadlines/gcal?' + q + '">Google ↗</a>' : "") + "</div>";
+      nextBox.innerHTML = h; nextBox.querySelector(".w").textContent = when;
+    } else nextBox.innerHTML = h;
+    nextBox.querySelector("b").textContent = (i + 1) + ". " + title;
+    var a = document.createElement("a"); a.href = "#"; a.textContent = T.open + " ↓"; a.style.display = "inline-block"; a.style.marginTop = "6px";
+    a.onclick = function (e) { e.preventDefault(); openStage(role, i); var p = document.querySelector('.cpPath[data-path="' + role + '"] .cpStep:nth-child(' + (i + 1) + ')'); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    nextBox.appendChild(a); nextBox.hidden = false;
+  }
+  Object.keys(F).forEach(function (k) { document.getElementById(F[k]).addEventListener("change", store); document.getElementById(F[k]).addEventListener("input", store); });
+  stageSel.addEventListener("change", function () { store(); openStage(currentRole(), Number(stageSel.value) || 0); });
   var start = null;
   try { start = new URLSearchParams(location.search).get("role") || localStorage.getItem("verius-court-role"); } catch (e) {}
   if (start && document.querySelector('.cpRole[data-role="' + start + '"]')) pick(start);
