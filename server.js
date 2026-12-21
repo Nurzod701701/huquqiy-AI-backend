@@ -866,7 +866,8 @@ Use only provisions actually visible in these excerpts for precise article-numbe
           continue modelLoop;
         }
         if (response.status === 429) {
-          restModel(model);
+          // One key out of quota is not a busy model: rest it only when every key is refused.
+          if (isLastKey) restModel(model);
           lastError = new Error("AI_RATE_LIMIT");
           if (!isLastKey) continue;
           continue modelLoop;
