@@ -39,7 +39,8 @@ const HEAD = '<link rel="manifest" href="/manifest.webmanifest" id="verius-pwa-h
 const REGISTER = '<script id="verius-pwa-sw">if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>';
 
 function inject(html) {
-  let out = String(html || "");
+  // RU/EN pages: interface text that is still Uzbek-only in the source.
+  let out = require("./i18n-fill").apply(String(html || ""));
   if (out.includes('id="verius-pwa-head"')) return out;
   const head = out.toLowerCase().indexOf("</head>");
   if (head < 0) return out;
