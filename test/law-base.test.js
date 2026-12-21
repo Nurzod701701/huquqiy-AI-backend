@@ -104,10 +104,10 @@ test("/qonunlar pages: index, search, law contents, article with LexUZ link", { 
     assert.match(art, /href="\/qonunlar\/fuqarolik\/387\?lang=ru"/);
     const ru = await (await fetch(host + "/qonunlar/oila/99?lang=ru")).text();
     assert.match(ru, /Статья 99\. Размер алиментов/);
-    assert.match(ru, /href="\/qonunlar\/oila\/99\?lang=ru&amp;t=uz">O‘zbekcha matn/);
+    assert.match(ru, /href="\/qonunlar\/oila\/99\?lang=ru&amp;t=uz">Текст на узбекском/);
     assert.match(ru, /href="https:\/\/lex\.uz\/ru\/docs\/104723#\d+"/);
     assert.match(await (await fetch(host + "/qonunlar/oila/99?lang=ru&t=uz")).text(), /99-modda\./);
-    assert.match(await (await fetch(host + "/qonunlar/oila/99?lang=uz")).text(), /href="\/qonunlar\/oila\/99\?lang=uz&amp;t=ru">Русский текст/);
+    assert.match(await (await fetch(host + "/qonunlar/oila/99?lang=uz")).text(), /href="\/qonunlar\/oila\/99\?lang=uz&amp;t=ru">Ruscha matn/);
     assert.match(await (await fetch(host + "/qonunlar/oila?lang=ru")).text(), /Статья 99\. Размер алиментов/);
     assert.equal((await fetch(host + "/qonunlar/fuqarolik/99999?lang=uz")).status, 404);
     assert.equal((await fetch(host + "/qonunlar/nope?lang=uz")).status, 404);
