@@ -19,6 +19,7 @@ const T = {
     privacy: "Xabarlar Google Gemini AI’ga yuboriladi. Pasport, telefon, karta kabi shaxsiy ma’lumotlar avtomatik yashiriladi. AI javobi dastlabki huquqiy yo‘naltirish — muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.",
     enterHint: "Enter — yuborish, Shift+Enter — yangi qator",
     chips: ["Nikohdan ajratish tartibi qanday?", "Aliment qancha undiriladi?", "Ish haqim kechiktirilyapti, nima qilay?", "Merosni qanday rasmiylashtiraman?", "Qarzni qanday undiraman?", "Ijara shartnomasini bekor qilsam bo‘ladimi?"],
+    cites: "Javob tayangan moddalar", openText: "Matnni ochish", steps: "Keyingi qadam", pdf: "PDF", telegram: "Telegram", share: "Ulashish", question: "Savol", answer: "VERIUS javobi", printNote: "Bu dastlabki huquqiy yo‘naltirish. Muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.", stop: "To‘xtatish", stopped: "Javob to‘xtatildi.",
     errors: { privacy: "Xabaringizda parol, kalit yoki karta ma’lumoti kabi maxfiy ma’lumot bor. Uni olib tashlab, qayta yozing.", busy: "Juda ko‘p xabar yuborildi. Bir necha daqiqadan keyin davom eting.", rate: "Gemini hozir band (limit). Birozdan keyin qayta yuboring.", timeout: "Gemini hozir juda band, javob kechikdi. Qayta yuborib ko‘ring.", overload: "Gemini serverlari hozir band (503). Birozdan keyin qayta urinib ko‘ring.", auth: "AI xizmati sozlamasida muammo bor. Administratorga xabar bering.", empty: "Xabar bo‘sh.", failed: "Javob olib bo‘lmadi. Qayta yuborib ko‘ring.", network: "Internet aloqasini tekshiring va qayta yuboring." }
   },
   ru: {
@@ -30,6 +31,7 @@ const T = {
     privacy: "Сообщения отправляются в Google Gemini AI. Паспорт, телефон, данные карт и т.п. скрываются автоматически. Ответ AI — первичная правовая навигация: перед важным решением сверьтесь с LexUZ и специалистом.",
     enterHint: "Enter — отправить, Shift+Enter — новая строка",
     chips: ["Как расторгнуть брак?", "Сколько взыскивают алиментов?", "Задерживают зарплату, что делать?", "Как оформить наследство?", "Как взыскать долг?", "Можно ли расторгнуть договор аренды?"],
+    cites: "Статьи, на которые опирается ответ", openText: "Открыть текст", steps: "Следующий шаг", pdf: "PDF", telegram: "Telegram", share: "Поделиться", question: "Вопрос", answer: "Ответ VERIUS", printNote: "Это первичная правовая навигация. Перед важным решением сверьтесь с LexUZ и специалистом.", stop: "Остановить", stopped: "Ответ остановлен.",
     errors: { privacy: "В сообщении есть пароль, ключ или данные карты. Удалите их и напишите снова.", busy: "Слишком много сообщений. Продолжите через несколько минут.", rate: "Gemini сейчас занят (лимит). Повторите немного позже.", timeout: "Gemini перегружен, ответ задержался. Попробуйте снова.", overload: "Серверы Gemini сейчас перегружены (503). Попробуйте позже.", auth: "Проблема с настройкой AI. Сообщите администратору.", empty: "Пустое сообщение.", failed: "Не удалось получить ответ. Попробуйте снова.", network: "Проверьте интернет и отправьте снова." }
   },
   en: {
@@ -41,6 +43,7 @@ const T = {
     privacy: "Messages are sent to Google Gemini AI. Passport, phone and card details are redacted automatically. AI answers are initial legal guidance — check LexUZ and a professional before important decisions.",
     enterHint: "Enter to send, Shift+Enter for a new line",
     chips: ["How do I file for divorce?", "How much child support can be claimed?", "My salary is delayed — what can I do?", "How do I register an inheritance?", "How do I recover a debt?", "Can I terminate a lease early?"],
+    cites: "Articles this answer relies on", openText: "Open the text", steps: "Next step", pdf: "PDF", telegram: "Telegram", share: "Share", question: "Question", answer: "VERIUS answer", printNote: "This is initial legal guidance. Check LexUZ and a professional before important decisions.", stop: "Stop", stopped: "Answer stopped.",
     errors: { privacy: "Your message contains a password, key or card data. Remove it and try again.", busy: "Too many messages. Please continue in a few minutes.", rate: "Gemini is busy (limit). Please resend shortly.", timeout: "Gemini is overloaded and timed out. Please resend.", overload: "Gemini servers are overloaded (503). Please try again shortly.", auth: "The AI service is misconfigured. Please notify the administrator.", empty: "The message is empty.", failed: "Could not get an answer. Please resend.", network: "Check your connection and resend." }
   }
 };
@@ -69,7 +72,7 @@ const CSS = `
 .vc-bubble{max-width:min(78%,680px);padding:12px 16px;border-radius:18px;line-height:1.65;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
 .vc-user .vc-bubble{background:#2348c4;color:#fff;border-bottom-right-radius:6px}
 .vc-bot .vc-bubble{background:#fff;color:#16213a;border:1px solid #dce2ec;border-bottom-left-radius:6px}
-.vc-bot .vc-bubble a{color:#2348c4;text-decoration:underline}
+.vc-bot .vc-bubble a:not(.vc-cite):not(.vc-step){color:#2348c4;text-decoration:underline}
 .vc-bot .vc-bubble strong{color:#16213a}
 .vc-err .vc-bubble{background:#fff4f2;border-color:#f3c7c2;color:#8a2a1f}
 .vc-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
@@ -88,6 +91,28 @@ const CSS = `
 .vc-send[disabled]{opacity:.45;cursor:not-allowed}
 .vc-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:11.5px;line-height:1.5;color:#7a8a9b}
 .vc-foot span:last-child{flex:none}
+.vc-bubble .vc-cites,.vc-bubble .vc-steps,.vc-bubble .vc-meta{white-space:normal}
+.vc-sub{font-size:12.5px;font-weight:650;color:#4a556c;margin:0 0 8px}
+.vc-cites{margin-top:14px;padding-top:12px;border-top:1px solid #dce2ec}
+.vc-cite-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.vc-bot .vc-bubble a.vc-cite{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid #dce2ec;border-left:3px solid #2348c4;border-radius:10px;background:#f8f9fc;color:#16213a;text-decoration:none;line-height:1.4;transition:border-color .15s,background .15s}
+.vc-bot .vc-bubble a.vc-cite:hover{background:#e9eefb;border-color:#2348c4}
+.vc-cite-law{font-weight:700;font-size:13.5px}
+.vc-cite-title{font-size:13px;color:#4a556c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc-cite-open{font-size:12px;font-weight:650;color:#2348c4;margin-top:2px}
+.vc-steps{margin-top:12px}
+.vc-step-row{display:flex;flex-wrap:wrap;gap:8px}
+.vc-bot .vc-bubble a.vc-step{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;border:1.5px solid #2348c4;background:#fff;color:#1a3796;font-weight:650;font-size:14px;text-decoration:none;line-height:1.3}
+.vc-bot .vc-bubble a.vc-step:hover{background:#e9eefb}
+.vc-bot .vc-bubble a.vc-step-sos{border-color:#b42318;color:#b42318}
+.vc-bot .vc-bubble a.vc-step-sos:hover{background:#fdecea}
+.vc-meta{gap:4px 14px;padding-top:8px;border-top:1px dashed #e3e8f0}
+.vc-mini{font-size:12.5px;font-weight:600;color:#4a556c;min-height:28px}
+.vc-mini:hover{color:#2348c4}
+.vc-caret{display:inline-block;width:7px;height:16px;margin-left:2px;vertical-align:-2px;background:#2348c4;border-radius:1px;animation:vc-blink 1s steps(2) infinite}
+@keyframes vc-blink{50%{opacity:0}}
+.vc-send.vc-stop{background:#16213a;font-size:14px}
+@media(prefers-reduced-motion:reduce){.vc-caret{animation:none}}
 /* On phones the section grid pushes the chat below the fold; the header ☰ menu still navigates. */
 /* The chat has its own title bar; the generic page hero would push the input below the fold. */
 .appMain:has(.vc-wrap)>.appHeader{display:none}
@@ -99,11 +124,13 @@ const CSS = `
 function clientMain(C) {
   var T = C.t, log = document.getElementById("vc-log"), input = document.getElementById("vc-input"), send = document.getElementById("vc-send");
   try { var pre = new URLSearchParams(location.search).get("q"); if (pre && input && !input.value) input.value = pre.slice(0, 1500); } catch (e) {}
-  var KEY = "verius-chat-v1", history = [], busy = false;
+  var KEY = "verius-chat-v1", history = [], busy = false, ctrl = null;
+  var canStream = !!(window.fetch && window.TextDecoder && window.ReadableStream && window.AbortController);
   try { history = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { history = []; }
   if (!Array.isArray(history)) history = [];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(history.slice(-40))); } catch (e) {} }
   function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function nearBottom() { return log.scrollHeight - log.scrollTop - log.clientHeight < 120; }
   function scroll() { log.scrollTop = log.scrollHeight; }
   function welcome() {
     var w = document.createElement("div"); w.className = "vc-welcome"; w.id = "vc-welcome";
@@ -118,30 +145,113 @@ function clientMain(C) {
   function addUser(text) {
     var r = row("vc-user"); r.innerHTML = '<div class="vc-bubble"></div>'; r.firstChild.textContent = text; log.appendChild(r); scroll();
   }
-  function addBot(html, notes, isError, retryText) {
-    var r = row("vc-bot" + (isError ? " vc-err" : ""));
+  // While streaming: plain text with **bold** and "- " bullets, like the final answer.
+  function light(raw) {
+    return esc(raw.replace(/^#{1,6}\s*/gm, "")).replace(/\*\*([^*\n][^*\n]*?)\*\*/g, "<strong>$1</strong>").replace(/^(\s*)[-*•]\s+/gm, "$1• ");
+  }
+  function plain(b) {
+    var clone = b.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll(".vc-note,.vc-meta,.vc-cites,.vc-steps"), function (x) { x.remove(); });
+    return clone.innerText.trim();
+  }
+  function link(href, cls, html) {
+    var a = document.createElement("a"); a.href = href; a.className = cls; a.innerHTML = html; return a;
+  }
+  function cites(list) {
+    var box = document.createElement("div"); box.className = "vc-cites";
+    box.innerHTML = '<div class="vc-sub">' + esc(T.cites) + "</div>";
+    var grid = document.createElement("div"); grid.className = "vc-cite-grid";
+    list.forEach(function (c) {
+      var a = link(c.url, "vc-cite", '<span class="vc-cite-law">' + esc(c.law) + ", " + esc(c.article) + '</span><span class="vc-cite-title">' + esc(c.title) + '</span><span class="vc-cite-open">' + esc(T.openText) + "</span>");
+      a.target = "_blank"; a.rel = "noopener"; grid.appendChild(a);
+    });
+    box.appendChild(grid); return box;
+  }
+  function steps(list) {
+    var box = document.createElement("div"); box.className = "vc-steps";
+    box.innerHTML = '<div class="vc-sub">' + esc(T.steps) + "</div>";
+    var wrap = document.createElement("div"); wrap.className = "vc-step-row";
+    list.forEach(function (s) { wrap.appendChild(link(s.href, "vc-step" + (s.kind === "sos" ? " vc-step-sos" : ""), esc(s.label))); });
+    box.appendChild(wrap); return box;
+  }
+  function printAnswer(question, b, list) {
+    var w = window.open("", "_blank");
+    if (!w) { window.print(); return; }
+    var src = (list || []).map(function (c) { return "<li>" + esc(c.law + ", " + c.article + " — " + c.title) + "<br><small>" + esc(c.url) + "</small></li>"; }).join("");
+    var body = b.cloneNode(true);
+    Array.prototype.forEach.call(body.querySelectorAll(".vc-meta,.vc-cites,.vc-steps,.vc-note"), function (x) { x.remove(); });
+    w.document.write('<!DOCTYPE html><html lang="' + C.lang + '"><head><meta charset="utf-8"><title>VERIUS</title><style>' +
+      'body{font:15px/1.65 "Onest",system-ui,Arial,sans-serif;color:#16213a;max-width:720px;margin:32px auto;padding:0 24px}' +
+      'header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #16213a;padding-bottom:10px;margin-bottom:22px}' +
+      'header b{font-size:20px}header span{color:#4a556c;font-size:13px}h2{font-size:13px;color:#4a556c;font-weight:600;margin:20px 0 6px}' +
+      '.q{background:#f4f6fa;border-radius:10px;padding:12px 14px;white-space:pre-wrap}.a{white-space:pre-wrap}a{color:#2348c4}' +
+      'ul{padding-left:18px}small{color:#4a556c}footer{margin-top:28px;border-top:1px solid #dce2ec;padding-top:10px;font-size:12px;color:#4a556c}' +
+      '</style></head><body><header><b>§ VERIUS</b><span>verius.uz · ' + esc(new Date().toLocaleDateString()) + "</span></header>" +
+      (question ? "<h2>" + esc(T.question) + '</h2><div class="q">' + esc(question) + "</div>" : "") +
+      "<h2>" + esc(T.answer) + '</h2><div class="a">' + body.innerHTML + "</div>" +
+      (src ? "<h2>" + esc(T.cites) + "</h2><ul>" + src + "</ul>" : "") +
+      "<footer>" + esc(T.printNote) + "</footer></body></html>");
+    w.document.close(); w.focus();
+    setTimeout(function () { try { w.print(); } catch (e) {} }, 300);
+  }
+  function shareText(question, b) {
+    var t = plain(b); if (t.length > 1400) t = t.slice(0, 1400) + "…";
+    return (question ? T.question + ": " + question + "\n\n" : "") + t;
+  }
+  function mini(label, fn) { var x = document.createElement("button"); x.type = "button"; x.className = "vc-mini"; x.textContent = label; x.onclick = fn; return x; }
+  // Fills a bot row. m: {html, notes, cites, steps}; question: the user message it answers.
+  function fillBot(r, m, question, isError, retryText) {
+    r.className = "vc-row vc-bot" + (isError ? " vc-err" : "");
     r.innerHTML = '<div class="vc-av">§</div><div class="vc-bubble"></div>';
-    var b = r.querySelector(".vc-bubble"); b.innerHTML = html;
-    if (notes && notes.length) notes.forEach(function (n) { var s = document.createElement("small"); s.className = "vc-note"; s.textContent = n; b.appendChild(s); });
+    var b = r.querySelector(".vc-bubble"); b.innerHTML = m.html;
+    if (m.notes && m.notes.length) m.notes.forEach(function (n) { var s = document.createElement("small"); s.className = "vc-note"; s.textContent = n; b.appendChild(s); });
+    if (m.cites && m.cites.length) b.appendChild(cites(m.cites));
+    if (m.steps && m.steps.length) b.appendChild(steps(m.steps));
     var meta = document.createElement("div"); meta.className = "vc-meta";
     if (isError && retryText) {
-      var rb = document.createElement("button"); rb.type = "button"; rb.className = "vc-mini"; rb.textContent = "↻ " + T.retry;
-      rb.onclick = function () { r.remove(); ask(retryText, true); }; meta.appendChild(rb);
+      meta.appendChild(mini("↻ " + T.retry, function () { r.remove(); ask(retryText, true); }));
     } else if (!isError) {
-      var cb = document.createElement("button"); cb.type = "button"; cb.className = "vc-mini"; cb.textContent = "⧉ " + T.copy;
-      cb.onclick = function () {
-        var clone = b.cloneNode(true); Array.prototype.forEach.call(clone.querySelectorAll(".vc-note,.vc-meta"), function (x) { x.remove(); });
-        if (navigator.clipboard) navigator.clipboard.writeText(clone.innerText.trim()).then(function () { cb.textContent = "✓ " + T.copied; });
-      }; meta.appendChild(cb);
+      var cb = mini("⧉ " + T.copy, function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(shareText(question, b)).then(function () { cb.textContent = "✓ " + T.copied; });
+      });
+      meta.appendChild(cb);
+      meta.appendChild(mini("⤓ " + T.pdf, function () { printAnswer(question, b, m.cites); }));
+      meta.appendChild(mini("✈ " + T.telegram, function () {
+        window.open("https://t.me/share/url?url=" + encodeURIComponent("https://verius.uz/ai") + "&text=" + encodeURIComponent(shareText(question, b)), "_blank", "noopener");
+      }));
+      if (navigator.share) meta.appendChild(mini("↗ " + T.share, function () {
+        navigator.share({ title: "VERIUS", text: shareText(question, b), url: "https://verius.uz/ai" }).catch(function () {});
+      }));
     }
-    b.appendChild(meta); log.appendChild(r); scroll();
+    b.appendChild(meta);
+  }
+  function addBot(m, question, isError, retryText) {
+    var r = row("vc-bot"); fillBot(r, m, question, isError, retryText); log.appendChild(r); scroll(); return r;
   }
   function render() {
     log.innerHTML = "";
     if (!history.length) { welcome(); return; }
-    history.forEach(function (m) { if (m.role === "user") addUser(m.text); else addBot(m.html || esc(m.text), (m.notes || []).filter(function (n) { return /^⚠/.test(n); })); });
+    var lastQ = "";
+    history.forEach(function (m) {
+      if (m.role === "user") { lastQ = m.text; addUser(m.text); }
+      else addBot({ html: m.html || esc(m.text), notes: (m.notes || []).filter(function (n) { return /^⚠/.test(n); }), cites: m.cites, steps: m.steps }, lastQ);
+    });
   }
-  function grow() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; input.style.overflowY = input.scrollHeight > 200 ? "auto" : "hidden"; send.disabled = busy || !input.value.trim(); }
+  function grow() {
+    input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; input.style.overflowY = input.scrollHeight > 200 ? "auto" : "hidden";
+    send.disabled = busy ? false : !input.value.trim();
+    send.classList.toggle("vc-stop", busy);
+    send.setAttribute("aria-label", busy ? T.stop : send.getAttribute("data-label"));
+    send.title = busy ? T.stop : send.getAttribute("data-label");
+    send.textContent = busy ? "■" : "➤";
+  }
+  function done(res, t, text) {
+    if (res && res.ok) {
+      history.push({ role: "assistant", text: res.text, html: res.html, notes: res.notes || [], cites: res.cites || [], steps: res.steps || [] }); save();
+      fillBot(t, res, text);
+    } else fillBot(t, { html: esc(T.errors[(res && res.error) || "failed"] || T.errors.failed) }, text, true, text);
+  }
+  function finish() { busy = false; ctrl = null; grow(); input.focus(); }
   function ask(text, isRetry) {
     text = String(text || "").trim();
     if (!text || busy) return;
@@ -153,24 +263,55 @@ function clientMain(C) {
     input.value = ""; busy = true; grow();
     var t = row("vc-bot"); t.innerHTML = '<div class="vc-av">§</div><div class="vc-bubble">' + esc(T.typing) + '<span class="vc-dots"><i></i><i></i><i></i></span></div>';
     log.appendChild(t); scroll();
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 115000) : null;
+    ctrl = window.AbortController ? new AbortController() : null;
+    var myCtrl = ctrl, timer = ctrl ? setTimeout(function () { myCtrl.abort(); }, 115000) : null;
+    var params = { message: text, history: JSON.stringify(past) };
+    if (canStream) params.stream = "1";
+    var raw = "", got = false, frame = 0, bubble = t.querySelector(".vc-bubble");
+    function paint() {
+      frame = 0; var stick = nearBottom();
+      bubble.innerHTML = light(raw) + '<span class="vc-caret"></span>';
+      if (stick) scroll();
+    }
     fetch("/ai-chat?lang=" + encodeURIComponent(C.lang), {
       method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ message: text, history: JSON.stringify(past) }).toString(), signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) { return r.json().catch(function () { return { ok: false, error: "failed" }; }); })
-      .then(function (res) {
-        t.remove();
-        if (res && res.ok) {
-          history.push({ role: "assistant", text: res.text, html: res.html, notes: res.notes || [] }); save();
-          addBot(res.html, res.notes);
-        } else addBot(esc(T.errors[(res && res.error) || "failed"] || T.errors.failed), null, true, text);
-      }, function () { t.remove(); addBot(esc(T.errors.network), null, true, text); })
-      .then(function () { if (timer) clearTimeout(timer); busy = false; grow(); input.focus(); });
+      body: new URLSearchParams(params).toString(), signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      var type = r.headers.get("content-type") || "";
+      if (!canStream || type.indexOf("ndjson") < 0 || !r.body) return r.json().catch(function () { return { ok: false, error: "failed" }; });
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", final = null;
+      function line(l) {
+        if (!l.trim()) return;
+        var o; try { o = JSON.parse(l); } catch (e) { return; }
+        if (o.t === "d") { raw += o.d; got = true; if (!frame) frame = (window.requestAnimationFrame || setTimeout)(paint); }
+        else if (o.t === "done") { o.ok = true; final = o; }
+        else if (o.t === "error") final = { ok: false, error: o.error };
+      }
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) { buf += dec.decode(); line(buf); return final || { ok: false, error: "failed" }; }
+          buf += dec.decode(x.value, { stream: true });
+          var parts = buf.split("\n"); buf = parts.pop(); parts.forEach(line);
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (res) { done(res, t, text); }, function (err) {
+      if (err && err.name === "AbortError" && myCtrl && myCtrl.stopped && got) {
+        // Stopped by the user: keep what was already written.
+        var html = light(raw), note = [T.stopped];
+        history.push({ role: "assistant", text: raw, html: html, notes: ["⚠ " + T.stopped] }); save();
+        fillBot(t, { html: html, notes: ["⚠ " + note[0]] }, text);
+      } else fillBot(t, { html: esc(T.errors.network) }, text, true, text);
+    }).then(function () { if (timer) clearTimeout(timer); finish(); });
   }
   input.addEventListener("input", grow);
-  input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } });
-  send.addEventListener("click", function () { ask(input.value); });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) ask(input.value); } });
+  send.setAttribute("data-label", send.getAttribute("aria-label") || "");
+  send.addEventListener("click", function () {
+    if (busy) { if (ctrl) { ctrl.stopped = true; ctrl.abort(); } return; }
+    ask(input.value);
+  });
   document.getElementById("vc-new").addEventListener("click", function () { if (busy) return; history = []; save(); render(); input.focus(); });
   var pre = new URLSearchParams(location.search).get("q");
   render(); grow();
@@ -190,7 +331,7 @@ function page(lang, appLayout) {
   const t = T[lang] || T.uz;
   lang = T[lang] ? lang : "uz";
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors } }).replace(/</g, "\\u003c");
+  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped } }).replace(/</g, "\\u003c");
   const content = `<style>${CSS}</style>
 <section class="vc-wrap" aria-label="${esc(t.title)}">
   <header class="vc-head"><div class="vc-brand"><div class="vc-logo">§</div><div><b>VERIUS</b><small>${esc(t.description)}</small></div></div>
@@ -282,6 +423,40 @@ function errorCode(error) {
   return "failed";
 }
 
+// Next steps under an answer: VERIUS pages that fit the topic of the
+// question and answer. Non-legal chats get none.
+const STEPS = {
+  sos: { href: "/sos", uz: "Yaqinim ushlandi: SOS", ru: "Задержали близкого: SOS", en: "A relative was detained: SOS", test: /ushla(ndi|b turil)|qamoq|hibs|tergov|so.roq|задерж|арест|допрос|detain|arrest/i },
+  doc: { href: "/hujjat-keldi", uz: "Kelgan hujjatni tushuntirish", ru: "Разобрать пришедший документ", en: "Explain a document I got", test: /chaqiruv|chaqiriq|xat keldi|hujjat keldi|qaror keldi|повестк|пришл[оа] письм|получил.{0,12}(письм|повестк)|summons|got a letter/i },
+  claim: { href: "/documents", uz: "Da’vo arizasini tayyorlash", ru: "Подготовить исковое заявление", en: "Prepare a statement of claim", test: /da.vo|sudga murojaat|sudga ber|исков|иск\b|подать в суд|lawsuit|statement of claim|sue\b/i },
+  alimony: { href: "/calculators", uz: "Alimentni hisoblash", ru: "Рассчитать алименты", en: "Calculate child support", test: /aliment|алимент|child support/i },
+  deadline: { href: "/deadlines", uz: "Muddatni hisoblash", ru: "Рассчитать срок", en: "Calculate the deadline", test: /muddat|kun ichida|oy ichida|срок|в течение|deadline|within \d+ days/i },
+  contract: { href: "/shartnoma-tekshirish", uz: "Shartnomani tekshirish", ru: "Проверить договор", en: "Check a contract", test: /shartnoma|договор|contract/i },
+  letter: { href: "/hujjatlar", uz: "Ariza yoki shikoyat yozish", ru: "Написать заявление или жалобу", en: "Write an application or complaint", test: /ariza|shikoyat|talabnoma|заявлени|жалоб|претензи|complaint|application/i },
+  lawyer: { href: "/account/advokatga-murojaat", uz: "Advokatga murojaat", ru: "Обратиться к адвокату", en: "Ask an advocate" }
+};
+function nextSteps(question, answer, lang) {
+  const all = String(question || "") + "\n" + String(answer || "");
+  if (!looksLegal(all)) return [];
+  const l = ["uz", "ru", "en"].includes(lang) ? lang : "uz";
+  const picked = ["sos", "doc", "claim", "alimony", "deadline", "contract", "letter"].filter(k => STEPS[k].test.test(all)).slice(0, 2);
+  picked.push("lawyer");
+  return picked.map(k => ({ href: STEPS[k].href + "?lang=" + l, label: STEPS[k][l], kind: k }));
+}
+
+function finalPayload(raw, message, lang, deps) {
+  const { body, notices } = splitNotices(raw);
+  const text = body.replace(/\*\*/g, "").trim();
+  // In a chat only real warnings are shown (live LexUZ check failed, accuracy
+  // warning); routine status lines would repeat under every message.
+  // The "LexUZ check failed" warning only makes sense under a legal answer;
+  // general (non-legal) answers in the chat do not get it.
+  const notes = notices.filter(n => /^⚠️/u.test(n) && (!/LexUZ/i.test(n) || looksLegal(body)));
+  let cites = [];
+  try { cites = deps.citedArticles ? deps.citedArticles(body, lang) : []; } catch (_) { cites = []; }
+  return { ok: true, text, html: toChatHtml(body, deps.renderLegalAnswer), notes, cites, steps: nextSteps(message, body, lang) };
+}
+
 async function handle(req, res, pathname, lang, deps) {
   if (pathname !== "/ai-chat") return false;
   const { readForm, sendJson, callAI, renderLegalAnswer } = deps;
@@ -291,18 +466,12 @@ async function handle(req, res, pathname, lang, deps) {
   if (!message) { sendJson(res, { ok: false, error: "empty" }, 400); return true; }
   if (limited(req)) { sendJson(res, { ok: false, error: "busy" }, 429); return true; }
   const history = parseHistory(form.history);
+  const hint = history.filter(m => m.role === "user").map(m => m.content).join(" ");
+  if (String(form.stream || "") === "1") return streamAnswer(req, res, message, lang, history, hint, deps);
   try {
-    const hint = history.filter(m => m.role === "user").map(m => m.content).join(" ");
     const raw = await callAI(message, lang, "", { chat: true, history, retrievalHint: hint });
-    const { body, notices } = splitNotices(raw);
-    const text = body.replace(/\*\*/g, "").trim();
-    // In a chat only real warnings are shown (live LexUZ check failed, accuracy
-    // warning); routine status lines would repeat under every message.
-    // The "LexUZ check failed" warning only makes sense under a legal answer;
-    // general (non-legal) answers in the chat do not get it.
-    const notes = notices.filter(n => /^⚠️/u.test(n) && (!/LexUZ/i.test(n) || looksLegal(body)));
     require("./admin-metrics").bump("ai:chat");
-    sendJson(res, { ok: true, text, html: toChatHtml(body, renderLegalAnswer), notes });
+    sendJson(res, finalPayload(raw, message, lang, deps));
   } catch (error) {
     console.error("AI CHAT ERROR:", error && error.message);
     const code = errorCode(error);
@@ -312,4 +481,25 @@ async function handle(req, res, pathname, lang, deps) {
   return true;
 }
 
-module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, _reset: () => { hits.clear(); globalHits = []; } };
+// Streamed answer: one JSON object per line. {"t":"d","d":text} pieces while
+// Gemini writes, then {"t":"done",...same fields as the JSON answer} or
+// {"t":"error","error":code}. Proxies must not buffer or compress it.
+async function streamAnswer(req, res, message, lang, history, hint, deps) {
+  res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" });
+  if (res.flushHeaders) res.flushHeaders();
+  const write = obj => { if (!res.writableEnded && !res.destroyed) { try { res.write(JSON.stringify(obj) + "\n"); } catch (_) {} } };
+  try {
+    const raw = await deps.callAI(message, lang, "", { chat: true, history, retrievalHint: hint, onDelta: d => write({ t: "d", d }) });
+    require("./admin-metrics").bump("ai:chat");
+    write({ t: "done", ...finalPayload(raw, message, lang, deps) });
+  } catch (error) {
+    console.error("AI CHAT ERROR:", error && error.message);
+    const code = errorCode(error);
+    require("./admin-metrics").bump("ai:chat_error:" + code);
+    write({ t: "error", error: code });
+  }
+  if (!res.writableEnded) res.end();
+  return true;
+}
+
+module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, _reset: () => { hits.clear(); globalHits = []; } };
