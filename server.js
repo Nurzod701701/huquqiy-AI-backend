@@ -558,6 +558,18 @@ const CHAT_USER_TURN_RULE = `CHAT CLARIFICATION (applies together with the secur
 - For legal questions keep every legal rule above (no invented articles, LexUZ links, verification notes).
 - Never answer with only "I cannot answer your request" or a similar refusal. If something is unclear, ask one short question. Greetings and thanks get a short friendly reply.`;
 
+// A model that just answered 503/429 or stayed silent is tried last for a
+// few minutes, so the next users do not wait for it to fail again.
+const MODEL_REST_MS = 3 * 60 * 1000;
+const modelRestUntil = new Map();
+function restModel(model) { modelRestUntil.set(model, Date.now() + MODEL_REST_MS); }
+function orderModels(list) {
+  const now = Date.now(), resting = m => (modelRestUntil.get(m) || 0) > now;
+  return [...list.filter(m => !resting(m)), ...list.filter(resting)];
+}
+const GEMINI_STREAM_FIRST_MS = Number(process.env.GEMINI_STREAM_FIRST_MS) || 18000;
+const GEMINI_STREAM_FIRST_FALLBACK_MS = Number(process.env.GEMINI_STREAM_FIRST_FALLBACK_MS) || 25000;
+
 // Gemini sometimes echoes the language instruction as its first line; drop it.
 const LANG_ECHO_RE = /^\s*(?:\*\*)?\s*(?:faqat\s+o[‘'’`ʻ]?zbek\s+tilida\s+javob\s+ber(?:aman|yapman|ilad[ia])?|отвечаю\s+только\s+на\s+русском\s+языке|(?:i\s+will\s+)?answer(?:ing)?\s+only\s+in\s+english)[.!:]?\s*(?:\*\*)?\s*\n+/i;
 
@@ -582,7 +594,7 @@ function streamEmitter(onDelta) {
 }
 
 // Reads an OpenAI-compatible SSE stream ("data: {...}" lines) from Gemini.
-async function readGeminiStream(response, emit, controller, deadline) {
+async function readGeminiStream(response, emit, controller, deadline, onFirst) {
   const timer = setTimeout(() => controller.abort(), Math.max(1000, deadline - Date.now()));
   const decoder = new TextDecoder();
   let buffer = "", text = "";
@@ -601,7 +613,7 @@ async function readGeminiStream(response, emit, controller, deadline) {
         const item = Array.isArray(json) ? json[0] : json;
         if (item && item.error) throw new Error("AI_STREAM_FAILED");
         const piece = item?.choices?.[0]?.delta?.content;
-        if (typeof piece === "string" && piece) { text += piece; emit(piece); }
+        if (typeof piece === "string" && piece) { if (!text && onFirst) onFirst(); text += piece; emit(piece); }
       }
     }
   } finally { clearTimeout(timer); }
@@ -797,7 +809,7 @@ Use only provisions actually visible in these excerpts for precise article-numbe
   // opts.onDelta(text): stream the answer to the caller as it is written.
   const streaming = typeof (opts && opts.onDelta) === "function";
   const emit = streamEmitter(streaming ? opts.onDelta : null);
-  const models = [...new Set([AI_MODEL, AI_FALLBACK_MODEL, AI_FALLBACK_MODEL_2].filter(Boolean))];
+  const models = orderModels([...new Set([AI_MODEL, AI_FALLBACK_MODEL, AI_FALLBACK_MODEL_2].filter(Boolean))]);
   const maxTokens = longTask ? Math.max(GEMINI_MAX_TOKENS, GEMINI_LONG_MAX_TOKENS) : GEMINI_MAX_TOKENS;
   const keys = GEMINI_API_KEYS;
   // Keep every retry + fallback under the browser's 115s timeout and Render proxy budget.
@@ -814,7 +826,9 @@ Use only provisions actually visible in these excerpts for precise article-numbe
         const remaining = deadline - Date.now();
         if (remaining < 1600) { lastError = new Error("AI_TIMEOUT"); break retryLoop; }
         const controller = new AbortController();
-        const attemptTimeout = Math.min(index === 0 ? GEMINI_PRIMARY_TIMEOUT_MS : GEMINI_FALLBACK_TIMEOUT_MS, remaining - 1000);
+        // Streaming chat: this limit is the wait for the first words. A model
+        // that is still silent after it is skipped (and rested, see orderModels).
+        const attemptTimeout = Math.min(streaming ? (index === 0 ? GEMINI_STREAM_FIRST_MS : GEMINI_STREAM_FIRST_FALLBACK_MS) : index === 0 ? GEMINI_PRIMARY_TIMEOUT_MS : GEMINI_FALLBACK_TIMEOUT_MS, remaining - 1000);
         const timeout = setTimeout(() => controller.abort(), attemptTimeout);
         try {
           response = await fetch(GEMINI_API_BASE + "/chat/completions", {
@@ -828,9 +842,8 @@ Use only provisions actually visible in these excerpts for precise article-numbe
           });
           if (streaming && response.ok) {
             // The answer arrives piece by piece; the per-attempt limit only
-            // covers the wait for the first bytes, the rest uses the overall deadline.
-            clearTimeout(timeout);
-            data = { choices: [{ message: { content: await readGeminiStream(response, emit, controller, deadline) } }] };
+            // covers the wait for the first words, the rest uses the overall deadline.
+            data = { choices: [{ message: { content: await readGeminiStream(response, emit, controller, deadline, () => clearTimeout(timeout)) } }] };
           } else {
             try { data = await response.json(); }
             catch (_) { throw new Error("Gemini noto‘g‘ri formatda javob qaytardi."); }
@@ -841,6 +854,7 @@ Use only provisions actually visible in these excerpts for precise article-numbe
           if (emit.started) throw new Error(error?.name === "AbortError" ? "AI_TIMEOUT" : "AI_STREAM_FAILED");
           if (error?.name !== "AbortError") throw error;
           console.error("Gemini request timed out:", label, model);
+          restModel(model);
           lastError = new Error("AI_TIMEOUT");
           transientFailure = true;
           continue modelLoop;
@@ -848,6 +862,7 @@ Use only provisions actually visible in these excerpts for precise article-numbe
           clearTimeout(timeout);
         }
         if (response.ok) {
+          modelRestUntil.delete(model);
           usedFallbackModel = model !== AI_MODEL;
           break retryLoop;
         }
@@ -862,11 +877,14 @@ Use only provisions actually visible in these excerpts for precise article-numbe
           continue modelLoop;
         }
         if (response.status === 429) {
+          // One key out of quota is not a busy model: rest it only when every key is refused.
+          if (isLastKey) restModel(model);
           lastError = new Error("AI_RATE_LIMIT");
           if (!isLastKey) continue;
           continue modelLoop;
         }
         if ([404, 500, 502, 503, 504].includes(response.status)) {
+          if (response.status !== 404) restModel(model);
           lastError = new Error("AI_HTTP_" + response.status);
           if (response.status !== 404) transientFailure = true;
           continue modelLoop;

@@ -63,10 +63,12 @@ test("backup Gemini key takes over when the first key is out of quota", { timeou
     assert.match(html, /ANSWER key-one gemini-3\.5-flash-lite/);
     assert.deepEqual(seen, ["key-one|gemini-3.6-flash", "key-one|gemini-3.5-flash-lite"], "503 is model-level: no key retry");
 
+    // The primary just answered 503, so it rests: the next question goes to the fallback first.
     mode = "recover";
     html = await ask("Vaqtincha yuklama xatosi haqida savol?");
-    assert.match(html, /ANSWER key-one gemini-3\.6-flash/);
-    assert.deepEqual(seen, ["key-one|gemini-3.6-flash", "key-one|gemini-3.5-flash-lite", "key-one|gemini-3.6-flash"], "transient 503 retries only after all models fail");
+    assert.match(html, /ANSWER key-one gemini-3\.5-flash-lite/);
+    // Both busy in round one (fallback first, then the resting primary); the retry round answers.
+    assert.deepEqual(seen, ["key-one|gemini-3.5-flash-lite", "key-one|gemini-3.6-flash", "key-one|gemini-3.5-flash-lite"], "a resting model is not asked first");
     mode = "all503";
     seen.length = 0;
     const overloadResult = await post("/ai-chat?lang=uz", {message:"Meros haqida oddiy savol",history:"[]"});
