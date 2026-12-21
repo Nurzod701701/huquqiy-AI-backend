@@ -166,7 +166,7 @@ test("site and bot: summons/court order in, explanation and pre-filled reply out
     await cb("rg:u_skip"); await waitFor(x => /Yoshingiz/.test(x.body.text || ""));
     await msg("30");
     const menu = await waitFor(x => /Ro‘yxatdan o‘tdingiz/.test(x.body.text || "") && x.body.reply_markup && x.body.reply_markup.keyboard);
-    assert.equal(menu.body.reply_markup.keyboard[1][0].text, "📩 Menga hujjat keldi");
+    assert.equal(menu.body.reply_markup.keyboard[2][0].text, "📩 Menga hujjat keldi");
     sent.length = 0;
     await msg("📩 Menga hujjat keldi");
     await waitFor(x => /javob hujjatini/.test(x.body.text || ""));
