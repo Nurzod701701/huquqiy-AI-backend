@@ -587,6 +587,8 @@ const DRAFT_KINDS = {
   jinoyat: "a CRIME REPORT from the victim (jinoyat haqida ariza / заявление о преступлении) to the internal affairs body or the prosecutor: what happened, when, where, who did it if known, witnesses, the harm and losses, the request to open a criminal case and recognise the person as a victim; end with the usual line that the person is aware of liability for a knowingly false report."
 };
 function draftTask(lang, kind) {
+  if (kind === "tahlil") return `Write ${DRAFT_KINDS.tahlil} Base it only on the person's situation in <case_data>. ${DRAFT_TASK[lang] || DRAFT_TASK.uz}
+FORMAT: plain text, no Markdown, no asterisks. First line the title in CAPITAL LETTERS, then the numbered CAPITAL headings with short paragraphs or "- " points under each. Do NOT write a statement of claim, application or any other court document here.`;
   const what = DRAFT_KINDS[kind] ? "Write " + DRAFT_KINDS[kind] : "Prepare a ready-to-edit DRAFT of the single document this person most needs now (choose the right kind: ariza/application, shikoyat/complaint, da’vo arizasi/statement of claim, talabnoma/demand letter, tushuntirish xati, iltimosnoma).";
   return `${what} Base it only on the person's situation in <case_data>. ${DRAFT_TASK[lang] || DRAFT_TASK.uz}
 FORMAT (plain text, no Markdown, no asterisks, no tables):
@@ -598,22 +600,29 @@ FORMAT (plain text, no Markdown, no asterisks, no tables):
 - Every fact that the conversation does not give (names, addresses, dates, amounts, case numbers, passport details) must be a placeholder in square brackets, e.g. [F.I.Sh.], [manzil], [sana]. Never invent facts, names, amounts, case numbers or articles.
 - No explanations before or after the document: output only the document text.`;
 }
+// One draft for the site and the Telegram bot. Returns the plain text.
+const DRAFT_ROLES = { plaintiff: "da’vogar (claimant)", defendant: "javobgar (defendant)", admin: "davlat organi qarori ustidan shikoyatchi", victim: "jinoyatdan jabrlanuvchi (victim)" };
+async function makeDraft({ kind = "", role = "", facts = "", doc = "", history = [], lang = "uz" }, callAI) {
+  kind = DRAFT_KINDS[kind] ? String(kind) : "";
+  facts = sanitizeText(String(facts || "").slice(0, 6000)).trim();
+  doc = sanitizeText(String(doc || "").slice(0, MAX_DOC)).trim();
+  const talk = (DRAFT_ROLES[role] ? "ROLE: " + DRAFT_ROLES[role] + "\n\n" : "") + (facts ? "FUQARO VAZIYATI:\n" + facts + "\n\n" : "") +
+    history.map(m => (m.role === "user" ? "FUQARO: " : "VERIUS: ") + m.content).join("\n\n") + (doc ? "\n\nBIRIKTIRILGAN HUJJAT:\n" + doc : "");
+  const ask = kind === "tahlil"
+    ? (lang === "ru" ? "Проанализируй моё дело как опытный адвокат на первой консультации (это анализ, а не документ в суд)." : lang === "en" ? "Assess my case like an experienced advocate at a first consultation (an assessment, not a court document)." : "Ishimni tajribali advokat birinchi maslahatda qilganidek tahlil qiling (bu tahlil, sudga hujjat emas).")
+    : (lang === "ru" ? "Подготовь проект документа по этой ситуации." : lang === "en" ? "Prepare the document draft for this situation." : "Shu vaziyat asosida hujjat loyihasini tayyorlang.");
+  const raw = await callAI(ask, lang, talk.slice(0, 30000), { long: true, task: draftTask(lang, kind), questionTrusted: true });
+  require("./admin-metrics").bump("ai:draft:" + (kind || "chat"));
+  return splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/```[a-z]*|```/gi, "").trim();
+}
 async function draftFromChat(req, res, lang, deps) {
   if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
   const form = await deps.readForm(req);
   const history = parseHistory(form.history);
-  const doc = sanitizeText(String(form.doc || "").slice(0, MAX_DOC)).trim();
-  const kind = DRAFT_KINDS[form.kind] ? String(form.kind) : "";
-  // "Sud yo‘li": the person's own description instead of a chat.
-  const facts = sanitizeText(String(form.facts || "").slice(0, 6000)).trim();
-  const ROLE = { plaintiff: "da’vogar (claimant)", defendant: "javobgar (defendant)", admin: "davlat organi qarori ustidan shikoyatchi", victim: "jinoyatdan jabrlanuvchi (victim)" };
-  if (!history.some(m => m.role === "user") && facts.length < 20 && !doc) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
-  const talk = (ROLE[form.role] ? "ROLE: " + ROLE[form.role] + "\n\n" : "") + (facts ? "FUQARO VAZIYATI:\n" + facts + "\n\n" : "") +
-    history.map(m => (m.role === "user" ? "FUQARO: " : "VERIUS: ") + m.content).join("\n\n") + (doc ? "\n\nBIRIKTIRILGAN HUJJAT:\n" + doc : "");
+  const facts = String(form.facts || ""), doc = String(form.doc || "");
+  if (!history.some(m => m.role === "user") && facts.trim().length < 20 && !doc.trim()) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
   try {
-    const raw = await deps.callAI(lang === "ru" ? "Подготовь проект документа по этой ситуации." : lang === "en" ? "Prepare the document draft for this situation." : "Shu vaziyat asosida hujjat loyihasini tayyorlang.", lang, talk.slice(0, 30000), { long: true, task: draftTask(lang, kind), questionTrusted: true });
-    const text = splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/```[a-z]*|```/gi, "").trim();
-    require("./admin-metrics").bump("ai:draft:" + (kind || "chat"));
+    const text = await makeDraft({ kind: form.kind, role: form.role, facts, doc, history, lang }, deps.callAI);
     deps.sendJson(res, { ok: true, text });
   } catch (error) {
     console.error("AI CHAT DRAFT ERROR:", error && error.message);
@@ -681,4 +690,4 @@ async function streamAnswer(req, res, message, lang, history, hint, deps, doc = 
   return true;
 }
 
-module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, _reset: () => { hits.clear(); globalHits = []; } };
+module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, _reset: () => { hits.clear(); globalHits = []; } };
