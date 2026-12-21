@@ -68,4 +68,28 @@ function handleFont(req, res, pathname) {
   return true;
 }
 
-module.exports = { ICONS, icon, FONT_CSS, TOKENS, CITE_CSS, PRELOAD, SUBSETS, fontUrl, handleFont, BASE_CSS: FONT_CSS + TOKENS + CITE_CSS };
+// GET /assets/js/<file>: Three.js and the 3D scene for the citizens' home. Versioned names, so cached for a year;
+// compressed once in memory (brotli/gzip).
+const JS_FILES = new Set(["three.v170.min.js", "room-env.v170.js", "verius-scales.v1.js"]);
+const jsCache = new Map();
+function handleAsset(req, res, pathname) {
+  const m = /^\/assets\/js\/([a-z0-9.-]+\.js)$/.exec(pathname);
+  if (!m || !JS_FILES.has(m[1]) || (req.method !== "GET" && req.method !== "HEAD")) return false;
+  const zlib = require("zlib");
+  let c = jsCache.get(m[1]);
+  if (!c) {
+    const raw = fs.readFileSync(path.join(__dirname, "assets", "js", m[1]));
+    c = { raw, br: zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), gz: zlib.gzipSync(raw, { level: 9 }) };
+    jsCache.set(m[1], c);
+  }
+  const accept = String(req.headers["accept-encoding"] || "");
+  const enc = /\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gzip" : null;
+  const body = enc === "br" ? c.br : enc === "gzip" ? c.gz : c.raw;
+  const headers = { "Content-Type": "text/javascript; charset=utf-8", "Content-Length": body.length, "Cache-Control": "public, max-age=31536000, immutable", "Vary": "Accept-Encoding" };
+  if (enc) headers["Content-Encoding"] = enc;
+  res.writeHead(200, headers);
+  res.end(req.method === "HEAD" ? undefined : body);
+  return true;
+}
+
+module.exports = { handleAsset, ICONS, icon, FONT_CSS, TOKENS, CITE_CSS, PRELOAD, SUBSETS, fontUrl, handleFont, BASE_CSS: FONT_CSS + TOKENS + CITE_CSS };

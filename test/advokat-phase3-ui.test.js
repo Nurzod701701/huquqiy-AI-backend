@@ -43,10 +43,11 @@ test("navigation preserves the same route for all languages, account entry and a
   }
  }
 });
-test("home retains existing native header language/one account and does not duplicate",()=>{
+test("home uses the one Advokat PRO header (2026 design): language and account appear once, in the section bar",()=>{
  const html=home("uz");
- assert.equal((html.match(/class="apNavAccount"/g)||[]).length,0);
- assert.equal((html.match(/class="apNavLanguages"/g)||[]).length,0);
+ assert.equal((html.match(/class="apNavAccount"/g)||[]).length,1);
+ assert.equal((html.match(/class="apNavLanguages"/g)||[]).length,1);
+ assert.match(html,/<nav class="apUnifiedNav" data-solo="1"/);
  assert.ok(html.includes('class="cabinetLink"'));
  assert.ok(html.includes('href="/advokat-pro?lang=ru"'));
  assert.ok(html.includes('href="/advokat-pro/cases?lang=uz"'));
