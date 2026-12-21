@@ -441,6 +441,30 @@ function renderLegalAnswer(text) {
   return output + esc(source.slice(last));
 }
 
+// Articles an answer cites that exist in the VERIUS law base: shown as cards
+// under the chat answer ("Mehnat kodeksi, 161-modda" + its official title).
+// Only articles found in our copy of LexUZ are returned, never guessed ones.
+function citedArticles(text, lang = 'uz', max = 4) {
+  const source = String(text || ''), out = [], seen = new Set();
+  const token = /\b(\d{1,4})(?:[¹²³⁴⁵⁶⁷⁸⁹])?\s*[-–]?\s*(?:modda(?:si|siga|sining|da|dan)?|стать(?:я|и|е|ю)|article)\b/gi;
+  let match;
+  const lb = require("./law-base");
+  while ((match = token.exec(source)) && out.length < max) {
+    const law = nearestArticleLaw(source.slice(Math.max(0, match.index - 240), match.index));
+    if (!law) continue;
+    const key = law.id + ":" + match[1];
+    if (seen.has(key)) continue;
+    seen.add(key);
+    let a = null;
+    try { a = lb.article(law.id, match[1], lang); } catch (_) { a = null; }
+    const url = a && lb.pageUrl(law.id, match[1], lang);
+    if (!a || !url) continue;
+    const art = lang === 'ru' ? `статья ${a.n}` : lang === 'en' ? `article ${a.n}` : `${a.n}-modda`;
+    out.push({ law: lb.lawName(law.id, lang), article: art, title: String(a.title || '').slice(0, 160), url });
+  }
+  return out;
+}
+
 function legalSourceFooter(text, lang) {
   const items = legalLinksFor(text);
   if (!items.length) return '';
@@ -522,6 +546,57 @@ const CHAT_USER_TURN_RULE = `CHAT CLARIFICATION (applies together with the secur
 - GENERAL QUESTIONS ARE WELCOME: the person may ask about anything (study, technology, business, health basics, writing, translation, everyday advice). Answer non-legal questions directly and helpfully like a knowledgeable assistant, in the same language, without forcing a legal structure, LexUZ links or legal disclaimers. For medical, financial or other high-stakes topics add one short line suggesting a specialist.
 - For legal questions keep every legal rule above (no invented articles, LexUZ links, verification notes).
 - Never answer with only "I cannot answer your request" or a similar refusal. If something is unclear, ask one short question. Greetings and thanks get a short friendly reply.`;
+
+// Gemini sometimes echoes the language instruction as its first line; drop it.
+const LANG_ECHO_RE = /^\s*(?:\*\*)?\s*(?:faqat\s+o[‘'’`ʻ]?zbek\s+tilida\s+javob\s+ber(?:aman|yapman|ilad[ia])?|отвечаю\s+только\s+на\s+русском\s+языке|(?:i\s+will\s+)?answer(?:ing)?\s+only\s+in\s+english)[.!:]?\s*(?:\*\*)?\s*\n+/i;
+
+// Forwards streamed text to onDelta. The opening is held back until its
+// first line is complete so an echoed language instruction never shows.
+function streamEmitter(onDelta) {
+  let head = "", released = false;
+  const fn = piece => {
+    if (!onDelta || !piece) return;
+    fn.started = true;
+    if (released) { onDelta(piece); return; }
+    head += piece;
+    if (!/\n/.test(head) && head.length < 160) return;
+    released = true;
+    const out = head.replace(LANG_ECHO_RE, "");
+    head = "";
+    if (out) onDelta(out);
+  };
+  fn.started = false;
+  fn.flush = () => { if (!released && onDelta) { released = true; const out = head.replace(LANG_ECHO_RE, ""); head = ""; if (out) onDelta(out); } };
+  return fn;
+}
+
+// Reads an OpenAI-compatible SSE stream ("data: {...}" lines) from Gemini.
+async function readGeminiStream(response, emit, controller, deadline) {
+  const timer = setTimeout(() => controller.abort(), Math.max(1000, deadline - Date.now()));
+  const decoder = new TextDecoder();
+  let buffer = "", text = "";
+  try {
+    for await (const chunk of response.body) {
+      buffer += decoder.decode(chunk, { stream: true });
+      let nl;
+      while ((nl = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        let json;
+        try { json = JSON.parse(payload); } catch (_) { continue; }
+        const item = Array.isArray(json) ? json[0] : json;
+        if (item && item.error) throw new Error("AI_STREAM_FAILED");
+        const piece = item?.choices?.[0]?.delta?.content;
+        if (typeof piece === "string" && piece) { text += piece; emit(piece); }
+      }
+    }
+  } finally { clearTimeout(timer); }
+  emit.flush();
+  return text;
+}
 
 async function callAI(question, lang = "uz", context = "", opts = {}) {
   const longTask = Boolean(opts && opts.long);
@@ -708,6 +783,9 @@ Use only provisions actually visible in these excerpts for precise article-numbe
   ];
   let response, data;
   let usedFallbackModel = false;
+  // opts.onDelta(text): stream the answer to the caller as it is written.
+  const streaming = typeof (opts && opts.onDelta) === "function";
+  const emit = streamEmitter(streaming ? opts.onDelta : null);
   const models = [...new Set([AI_MODEL, AI_FALLBACK_MODEL, AI_FALLBACK_MODEL_2].filter(Boolean))];
   const maxTokens = longTask ? Math.max(GEMINI_MAX_TOKENS, GEMINI_LONG_MAX_TOKENS) : GEMINI_MAX_TOKENS;
   const keys = GEMINI_API_KEYS;
@@ -735,11 +813,21 @@ Use only provisions actually visible in these excerpts for precise article-numbe
               Authorization: "Bearer " + apiKey,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ model, messages: geminiMessages, max_tokens: maxTokens, reasoning_effort: "low" })
+            body: JSON.stringify({ model, messages: geminiMessages, max_tokens: maxTokens, reasoning_effort: "low", ...(streaming ? { stream: true } : {}) })
           });
-          try { data = await response.json(); }
-          catch (_) { throw new Error("Gemini noto‘g‘ri formatda javob qaytardi."); }
+          if (streaming && response.ok) {
+            // The answer arrives piece by piece; the per-attempt limit only
+            // covers the wait for the first bytes, the rest uses the overall deadline.
+            clearTimeout(timeout);
+            data = { choices: [{ message: { content: await readGeminiStream(response, emit, controller, deadline) } }] };
+          } else {
+            try { data = await response.json(); }
+            catch (_) { throw new Error("Gemini noto‘g‘ri formatda javob qaytardi."); }
+          }
         } catch (error) {
+          // Once part of a streamed answer is on the user's screen another
+          // model cannot take over silently: fail and let the user resend.
+          if (emit.started) throw new Error(error?.name === "AbortError" ? "AI_TIMEOUT" : "AI_STREAM_FAILED");
           if (error?.name !== "AbortError") throw error;
           console.error("Gemini request timed out:", label, model);
           lastError = new Error("AI_TIMEOUT");
@@ -14331,7 +14419,7 @@ const server =
         if(await require("./ai-assist").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
         // Telegram bot webhook (off unless TELEGRAM_BOT_TOKEN is set; secret header checked inside).
         if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink,accountLoadDb,claimTypes:BOT_CLAIM_TYPES(),generateClaim:BOT_GENERATE_CLAIM,claimDocxBuffer})) return; }
-        if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer})) return;
+        if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer,citedArticles})) return;
         if(req.method==="GET") res.__aiAssist={pathname,lang};
 
         // Gate every additional AI-generating form through a redacted, signed
