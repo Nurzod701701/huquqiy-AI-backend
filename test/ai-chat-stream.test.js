@@ -7,7 +7,7 @@ const { spawn } = require("node:child_process");
 const { setTimeout: delay } = require("node:timers/promises");
 const chat = require("../ai-chat");
 
-const ANSWER = "Faqat o‘zbek tilida javob beraman.\nIsh beruvchi sababsiz bo‘shata olmaydi: **Mehnat kodeksining 161-moddasi**. Bir oy muddat ichida sudga da’vo arizasi bering. Mehnat kodeksining 9999-moddasi.";
+const ANSWER = "Faqat o‘zbek tilida javob beraman.\nIsh beruvchi sababsiz bo‘shata olmaydi: **Mehnat kodeksining 161-moddasi**. Bir oy muddat ichida sudga da’vo arizasi bering. Mehnat kodeksining 9999-moddasi. See Article 99 of the Family Code.";
 
 test("next steps fit the topic and always end with an advocate", () => {
   const s = chat.nextSteps("Ishdan bo'shatishdi", "Mehnat kodeksi bo'yicha sudga da'vo arizasi bering, muddat 1 oy.", "uz");
@@ -67,7 +67,7 @@ test("streamed chat answer against a mock Gemini", { timeout: 60000 }, async () 
     assert.equal(done.t, "done");
     assert.equal(done.ok, true);
     assert.match(done.html, /<strong>/);
-    assert.deepEqual(done.cites.map(c => c.article), ["161-modda"], "only articles that exist in the law base become cards");
+    assert.deepEqual(done.cites.map(c => c.article), ["161-modda", "99-modda"], "only articles that exist in the law base become cards (both \"161-modda\" and \"Article 99 of the Family Code\" forms)");
     assert.match(done.cites[0].url, /\/qonunlar\/mehnat\/161/);
     assert.ok(done.cites[0].title.length > 10);
     assert.equal(done.steps.at(-1).kind, "lawyer");
@@ -76,7 +76,7 @@ test("streamed chat answer against a mock Gemini", { timeout: 60000 }, async () 
     r = await post({ message: "Meni ishdan bo'shatishdi", history: "[]" });
     const json = await r.json();
     assert.equal(json.ok, true);
-    assert.deepEqual(json.cites.map(c => c.article), ["161-modda"]);
+    assert.deepEqual(json.cites.map(c => c.article), ["161-modda", "99-modda"]);
 
     // A stream that breaks after the first words ends with an error line, no silent model switch.
     failMidway = true;

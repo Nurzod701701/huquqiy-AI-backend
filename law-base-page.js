@@ -60,7 +60,7 @@ function indexPage(lang, q) {
   const groups = {};
   for (const l of laws) (groups[l.group] = groups[l.group] || []).push(l);
   const list = Object.keys(GROUPS).filter(g => groups[g]).map(g => '<h2 class="group">' + esc(GROUPS[g][lang] || GROUPS[g].uz) + '</h2><div class="grid">' +
-    groups[g].map(l => '<a class="lawcard" href="/qonunlar/' + l.key + "?lang=" + lang + '"><b>' + esc(l.name[lang] || l.name.uz) + "</b><span>" + l.articles + " " + L(lang, "ta modda", "статей", "articles") + " · " + esc(l.short) + "</span></a>").join("") + "</div>").join("");
+    groups[g].map(l => '<a class="lawcard" href="/qonunlar/' + l.key + "?lang=" + lang + '"><b>' + esc(l.name[lang] || l.name.uz) + "</b><span>" + l.articles + " " + L(lang, "ta modda", "статей", "articles") + (lang === "uz" ? " · " + esc(l.short) : "") + "</span></a>").join("") + "</div>").join("");
   const body = "<h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + "</p>" + searchBox(lang, q) +
     (checked ? '<p class="meta">' + L(lang, "Oxirgi tekshiruv: ", "Последняя проверка: ", "Last checked: ") + dmy(checked) + "</p>" : "") +
     (q ? '<h2 class="group">' + L(lang, "Natijalar", "Результаты", "Results") + "</h2>" + results(lang, q) + plenumResults(lang, q, 3) : plenumCard(lang) + list);
@@ -73,9 +73,12 @@ const head = (n, a) => a && a.lang === "ru" ? "Статья " + n + "." : n + "-
 const textLang = (lang, t) => t === "uz" || t === "ru" ? t : lang === "ru" ? "ru" : "uz";
 function switcher(lang, key, n, a, tl) {
   const has = lb.laws().find(x => x.key === key);
-  if (!has || !has.ru) return "";
+  // English pages: there is no official English text, say which text is shown.
+  const note = lang === "en" ? ' · <span class="textNote">No official English text: showing the official ' + (tl === "ru" ? "Russian" : "Uzbek") + " text</span>" : "";
+  if (!has || !has.ru) return note;
   const other = tl === "ru" ? "uz" : "ru";
-  return ' · <a href="/qonunlar/' + key + (n ? "/" + encodeURIComponent(n) : "") + "?lang=" + lang + "&amp;t=" + other + '">' + (other === "ru" ? "Русский текст" : "O‘zbekcha matn") + "</a>";
+  const label = other === "ru" ? L(lang, "Ruscha matn", "Текст на русском", "Russian text") : L(lang, "O‘zbekcha matn", "Текст на узбекском", "Uzbek text");
+  return note + ' · <a href="/qonunlar/' + key + (n ? "/" + encodeURIComponent(n) : "") + "?lang=" + lang + "&amp;t=" + other + '">' + label + "</a>";
 }
 
 function lawPage(lang, key, q, tl = textLang(lang)) {
