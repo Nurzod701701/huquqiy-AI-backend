@@ -20,6 +20,7 @@ const T = {
     enterHint: "Enter — yuborish, Shift+Enter — yangi qator",
     chips: ["Nikohdan ajratish tartibi qanday?", "Aliment qancha undiriladi?", "Ish haqim kechiktirilyapti, nima qilay?", "Merosni qanday rasmiylashtiraman?", "Qarzni qanday undiraman?", "Ijara shartnomasini bekor qilsam bo‘ladimi?"],
     attach: "Rasm yoki hujjat biriktirish", reading: "o‘qilmoqda…", attached: "o‘qildi", removeAtt: "Olib tashlash", defaultQ: "Shu hujjatni oddiy tilda tushuntiring: bu nima, mendan nima talab qilinadi, muddatlari qanday va nima qilishim kerak?", attErr: { format: "Bu fayl turi qo‘llanmaydi. Rasm (JPG, PNG), PDF yoki Word yuklang.", large: "Fayl 8 MB dan katta.", unreadable: "Hujjat matnini o‘qib bo‘lmadi. Yorug‘ joyda, to‘g‘ridan suratga olib qayta yuklang.", busy: "Juda ko‘p so‘rov. Bir necha daqiqadan keyin urinib ko‘ring.", failed: "Hozir o‘qib bo‘lmadi. Qayta urinib ko‘ring." }, attNote: "Rasm matni o‘qish uchun Google Gemini’ga yuboriladi.",
+    draftBtn: "📝 Shu suhbatdan ariza tayyorlash", drafting: "Hujjat loyihasi tayyorlanmoqda", draftTitle: "Hujjat loyihasi", draftNote: "Bu loyiha. [Kvadrat qavs] ichidagi joylarni to‘ldiring va topshirishdan oldin tekshiring.", word: "Word",
     cites: "Javob tayangan moddalar", openText: "Matnni ochish", steps: "Keyingi qadam", pdf: "PDF", telegram: "Telegram", share: "Ulashish", question: "Savol", answer: "VERIUS javobi", printNote: "Bu dastlabki huquqiy yo‘naltirish. Muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.", stop: "To‘xtatish", stopped: "Javob to‘xtatildi.",
     errors: { privacy: "Xabaringizda parol, kalit yoki karta ma’lumoti kabi maxfiy ma’lumot bor. Uni olib tashlab, qayta yozing.", busy: "Juda ko‘p xabar yuborildi. Bir necha daqiqadan keyin davom eting.", rate: "Gemini hozir band (limit). Birozdan keyin qayta yuboring.", timeout: "Gemini hozir juda band, javob kechikdi. Qayta yuborib ko‘ring.", overload: "Gemini serverlari hozir band (503). Birozdan keyin qayta urinib ko‘ring.", auth: "AI xizmati sozlamasida muammo bor. Administratorga xabar bering.", empty: "Xabar bo‘sh.", failed: "Javob olib bo‘lmadi. Qayta yuborib ko‘ring.", network: "Internet aloqasini tekshiring va qayta yuboring." }
   },
@@ -33,6 +34,7 @@ const T = {
     enterHint: "Enter — отправить, Shift+Enter — новая строка",
     chips: ["Как расторгнуть брак?", "Сколько взыскивают алиментов?", "Задерживают зарплату, что делать?", "Как оформить наследство?", "Как взыскать долг?", "Можно ли расторгнуть договор аренды?"],
     attach: "Прикрепить фото или документ", reading: "читаю…", attached: "прочитан", removeAtt: "Убрать", defaultQ: "Объясните этот документ простыми словами: что это, что от меня требуется, какие сроки и что мне делать?", attErr: { format: "Этот тип файла не поддерживается. Загрузите фото (JPG, PNG), PDF или Word.", large: "Файл больше 8 МБ.", unreadable: "Не удалось прочитать текст. Сфотографируйте документ прямо и при хорошем свете.", busy: "Слишком много запросов. Попробуйте через несколько минут.", failed: "Сейчас не удалось прочитать. Попробуйте ещё раз." }, attNote: "Фото отправляется в Google Gemini для распознавания текста.",
+    draftBtn: "📝 Подготовить заявление по этому разговору", drafting: "Готовлю проект документа", draftTitle: "Проект документа", draftNote: "Это проект. Заполните места в [квадратных скобках] и проверьте перед подачей.", word: "Word",
     cites: "Статьи, на которые опирается ответ", openText: "Открыть текст", steps: "Следующий шаг", pdf: "PDF", telegram: "Telegram", share: "Поделиться", question: "Вопрос", answer: "Ответ VERIUS", printNote: "Это первичная правовая навигация. Перед важным решением сверьтесь с LexUZ и специалистом.", stop: "Остановить", stopped: "Ответ остановлен.",
     errors: { privacy: "В сообщении есть пароль, ключ или данные карты. Удалите их и напишите снова.", busy: "Слишком много сообщений. Продолжите через несколько минут.", rate: "Gemini сейчас занят (лимит). Повторите немного позже.", timeout: "Gemini перегружен, ответ задержался. Попробуйте снова.", overload: "Серверы Gemini сейчас перегружены (503). Попробуйте позже.", auth: "Проблема с настройкой AI. Сообщите администратору.", empty: "Пустое сообщение.", failed: "Не удалось получить ответ. Попробуйте снова.", network: "Проверьте интернет и отправьте снова." }
   },
@@ -46,6 +48,7 @@ const T = {
     enterHint: "Enter to send, Shift+Enter for a new line",
     chips: ["How do I file for divorce?", "How much child support can be claimed?", "My salary is delayed — what can I do?", "How do I register an inheritance?", "How do I recover a debt?", "Can I terminate a lease early?"],
     attach: "Attach a photo or document", reading: "reading…", attached: "read", removeAtt: "Remove", defaultQ: "Explain this document in plain words: what it is, what it requires from me, the deadlines and what I should do.", attErr: { format: "This file type is not supported. Upload a photo (JPG, PNG), PDF or Word file.", large: "The file is larger than 8 MB.", unreadable: "Could not read the text. Take the photo straight on and in good light.", busy: "Too many requests. Try again in a few minutes.", failed: "Could not read it right now. Try again." }, attNote: "The photo is sent to Google Gemini to read the text.",
+    draftBtn: "📝 Draft an application from this chat", drafting: "Preparing the document draft", draftTitle: "Document draft", draftNote: "This is a draft. Fill in the [square brackets] and check it before you file it.", word: "Word",
     cites: "Articles this answer relies on", openText: "Open the text", steps: "Next step", pdf: "PDF", telegram: "Telegram", share: "Share", question: "Question", answer: "VERIUS answer", printNote: "This is initial legal guidance. Check LexUZ and a professional before important decisions.", stop: "Stop", stopped: "Answer stopped.",
     errors: { privacy: "Your message contains a password, key or card data. Remove it and try again.", busy: "Too many messages. Please continue in a few minutes.", rate: "Gemini is busy (limit). Please resend shortly.", timeout: "Gemini is overloaded and timed out. Please resend.", overload: "Gemini servers are overloaded (503). Please try again shortly.", auth: "The AI service is misconfigured. Please notify the administrator.", empty: "The message is empty.", failed: "Could not get an answer. Please resend.", network: "Check your connection and resend." }
   }
@@ -123,6 +126,11 @@ const CSS = `
 .vc-meta{gap:4px 14px;padding-top:8px;border-top:1px dashed #e3e8f0}
 .vc-mini{font-size:12.5px;font-weight:600;color:#4a556c;min-height:28px}
 .vc-mini:hover{color:#2348c4}
+.vc-bot .vc-bubble button.vc-step-draft{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;border:0;background:#2348c4;color:#fff;font:inherit;font-weight:650;font-size:14px;cursor:pointer}
+.vc-bot .vc-bubble button.vc-step-draft:hover{background:#1a3796}
+.vc-bubble.vc-draftbox{max-width:min(92%,760px);white-space:normal}
+.vc-paper{margin-top:6px;padding:22px 24px;background:#fff;border:1px solid #dce2ec;border-radius:8px;box-shadow:0 1px 0 #dce2ec,0 6px 0 -3px #fff,0 7px 0 -3px #dce2ec;font:15px/1.7 "Times New Roman",Georgia,serif;color:#16213a;white-space:pre-wrap}
+@media(max-width:640px){.vc-paper{padding:16px 14px;font-size:14.5px}}
 .vc-caret{display:inline-block;width:7px;height:16px;margin-left:2px;vertical-align:-2px;background:#2348c4;border-radius:1px;animation:vc-blink 1s steps(2) infinite}
 @keyframes vc-blink{50%{opacity:0}}
 .vc-send.vc-stop{background:#16213a;font-size:14px}
@@ -222,7 +230,8 @@ function clientMain(C) {
     var b = r.querySelector(".vc-bubble"); b.innerHTML = m.html;
     if (m.notes && m.notes.length) m.notes.forEach(function (n) { var s = document.createElement("small"); s.className = "vc-note"; s.textContent = n; b.appendChild(s); });
     if (m.cites && m.cites.length) b.appendChild(cites(m.cites));
-    if (m.steps && m.steps.length) b.appendChild(steps(m.steps));
+    if (m.steps && m.steps.length) { var sb = steps(m.steps), db = document.createElement("button"); db.type = "button"; db.className = "vc-step vc-step-draft"; db.textContent = T.draftBtn; db.onclick = function () { draft(); }; sb.querySelector(".vc-step-row").insertBefore(db, sb.querySelector(".vc-step-row").firstChild); b.appendChild(sb); }
+    if (m.draft) { b.classList.add("vc-draftbox"); }
     var meta = document.createElement("div"); meta.className = "vc-meta";
     if (isError && retryText) {
       meta.appendChild(mini("↻ " + T.retry, function () { r.remove(); ask(retryText, true, r.__doc); }));
@@ -241,6 +250,38 @@ function clientMain(C) {
     }
     b.appendChild(meta);
   }
+  // 📝 Draft document: shown on a "paper" card with Word / copy / print.
+  function fillDraft(r, text) {
+    r.className = "vc-row vc-bot";
+    r.innerHTML = '<div class="vc-av">§</div><div class="vc-bubble vc-draftbox"><div class="vc-sub"></div><div class="vc-paper"></div><small class="vc-note"></small></div>';
+    r.querySelector(".vc-sub").textContent = "📝 " + T.draftTitle;
+    r.querySelector(".vc-paper").textContent = text;
+    r.querySelector(".vc-note").textContent = T.draftNote;
+    var b = r.querySelector(".vc-bubble"), meta = document.createElement("div"); meta.className = "vc-meta";
+    meta.appendChild(mini("⤓ " + T.word, function () {
+      var f = document.createElement("form"); f.method = "POST"; f.action = "/ai-chat/draft.docx?lang=" + encodeURIComponent(C.lang); f.style.display = "none";
+      var i = document.createElement("textarea"); i.name = "text"; i.value = text; f.appendChild(i); document.body.appendChild(f); f.submit(); setTimeout(function () { f.remove(); }, 1000);
+    }));
+    var cb = mini("⧉ " + T.copy, function () { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { cb.textContent = "✓ " + T.copied; }); });
+    meta.appendChild(cb);
+    meta.appendChild(mini("⤓ " + T.pdf, function () { var p = document.createElement("div"); p.textContent = text; printAnswer("", p, []); }));
+    b.appendChild(meta);
+  }
+  function addDraft(text) { var r = row("vc-bot"); fillDraft(r, text); log.appendChild(r); scroll(); return r; }
+  function draft() {
+    if (busy || reading) return;
+    busy = true; grow();
+    var t = row("vc-bot"); t.innerHTML = '<div class="vc-av">§</div><div class="vc-bubble">' + esc(T.drafting) + '<span class="vc-dots"><i></i><i></i><i></i></span></div>';
+    log.appendChild(t); scroll();
+    var past = history.filter(function (m) { return !m.draft; }).map(function (m) { return { role: m.role, content: m.text + (m.doc ? "\n\n[Hujjat matni]\n" + m.doc : "") }; }).slice(-12);
+    fetch("/ai-chat/draft?lang=" + encodeURIComponent(C.lang), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ history: JSON.stringify(past) }).toString() })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "failed" }; }); })
+      .then(function (res) {
+        if (res && res.ok) { history.push({ role: "assistant", text: res.text, draft: true }); save(); fillDraft(t, res.text); }
+        else fillBot(t, { html: esc(T.errors[(res && res.error)] || T.errors.failed) }, "", true);
+      }, function () { fillBot(t, { html: esc(T.errors.network) }, "", true); })
+      .then(function () { busy = false; grow(); scroll(); });
+  }
   function addBot(m, question, isError, retryText) {
     var r = row("vc-bot"); fillBot(r, m, question, isError, retryText); log.appendChild(r); scroll(); return r;
   }
@@ -250,6 +291,7 @@ function clientMain(C) {
     var lastQ = "";
     history.forEach(function (m) {
       if (m.role === "user") { lastQ = m.text; addUser(m.text); }
+      else if (m.draft) addDraft(m.text);
       else addBot({ html: m.html || esc(m.text), notes: (m.notes || []).filter(function (n) { return /^⚠/.test(n); }), cites: m.cites, steps: m.steps }, lastQ);
     });
   }
@@ -300,7 +342,7 @@ function clientMain(C) {
     if (!text || busy || reading) return;
     var w = document.getElementById("vc-welcome"); if (w) w.remove();
     // Earlier attached documents stay in the context (their opening part).
-    var past = history.map(function (m) { return { role: m.role, content: m.text + (m.doc ? "\n\n[Hujjat matni]\n" + m.doc : "") }; }).slice(-12);
+    var past = history.filter(function (m) { return !m.draft; }).map(function (m) { return { role: m.role, content: m.text + (m.doc ? "\n\n[Hujjat matni]\n" + m.doc : "") }; }).slice(-12);
     var shown = (doc ? "📎 " + doc.name + "\n" : "") + text;
     if (!isRetry || !history.length || history[history.length - 1].text !== shown || history[history.length - 1].role !== "user") {
       addUser(shown); history.push(doc ? { role: "user", text: shown, doc: doc.text.slice(0, 3000) } : { role: "user", text: shown }); save();
@@ -379,7 +421,7 @@ function page(lang, appLayout) {
   const t = T[lang] || T.uz;
   lang = T[lang] ? lang : "uz";
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped, attach: t.attach, reading: t.reading, attached: t.attached, removeAtt: t.removeAtt, defaultQ: t.defaultQ, attErr: t.attErr, attNote: t.attNote } }).replace(/</g, "\\u003c");
+  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped, attach: t.attach, reading: t.reading, attached: t.attached, removeAtt: t.removeAtt, defaultQ: t.defaultQ, attErr: t.attErr, attNote: t.attNote, draftBtn: t.draftBtn, drafting: t.drafting, draftTitle: t.draftTitle, draftNote: t.draftNote, word: t.word } }).replace(/</g, "\\u003c");
   const content = `<style>${CSS}</style>
 <section class="vc-wrap" aria-label="${esc(t.title)}">
   <header class="vc-head"><div class="vc-brand"><div class="vc-logo">§</div><div><b>VERIUS</b><small>${esc(t.description)}</small></div></div>
@@ -526,8 +568,54 @@ async function readAttachment(req, res, deps) {
   return true;
 }
 
+// 📝 A document draft (application, complaint, claim, demand letter) from the
+// conversation so far. The conversation is data; the instructions are ours.
+const DRAFT_TASK = {
+  uz: "Faqat o‘zbek tilida (lotin) yozing.", ru: "Пиши только на русском языке.", en: "Write only in English."
+};
+function draftTask(lang) {
+  return `You prepare a ready-to-edit DRAFT of the single document this person most needs now, based only on the conversation in <case_data> (choose the right kind: ariza/application, shikoyat/complaint, da’vo arizasi/statement of claim, talabnoma/demand letter, tushuntirish xati, iltimosnoma). ${DRAFT_TASK[lang] || DRAFT_TASK.uz}
+FORMAT (plain text, no Markdown, no asterisks, no tables):
+- First lines: the addressee block (to whom: the organisation, court or official, with address if known), then "from" block (the person) — each on its own line.
+- Then the document title in CAPITAL LETTERS on its own line (e.g. ARIZA, SHIKOYAT, DA’VO ARIZASI, TALABNOMA).
+- Then the body: the facts in clear order with dates, what was violated, the legal basis (only laws and articles you are sure of, written as "<law name> N-moddasi"), and the request in numbered points ("1.", "2.").
+- Then "Ilovalar:" (attachments) as a list, if any are relevant.
+- End with date and signature lines, e.g. "Sana: [kun.oy.yil]" and "Imzo: ________ [F.I.Sh.]".
+- Every fact that the conversation does not give (names, addresses, dates, amounts, case numbers, passport details) must be a placeholder in square brackets, e.g. [F.I.Sh.], [manzil], [sana]. Never invent facts, names, amounts, case numbers or articles.
+- No explanations before or after the document: output only the document text.`;
+}
+async function draftFromChat(req, res, lang, deps) {
+  if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
+  const form = await deps.readForm(req);
+  const history = parseHistory(form.history);
+  const doc = sanitizeText(String(form.doc || "").slice(0, MAX_DOC)).trim();
+  if (!history.some(m => m.role === "user")) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
+  const talk = history.map(m => (m.role === "user" ? "FUQARO: " : "VERIUS: ") + m.content).join("\n\n") + (doc ? "\n\nBIRIKTIRILGAN HUJJAT:\n" + doc : "");
+  try {
+    const raw = await deps.callAI(lang === "ru" ? "Подготовь проект документа по этому разговору." : lang === "en" ? "Prepare the document draft from this conversation." : "Shu suhbat asosida hujjat loyihasini tayyorlang.", lang, talk.slice(0, 30000), { long: true, task: draftTask(lang), questionTrusted: true });
+    const text = splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/```[a-z]*|```/gi, "").trim();
+    require("./admin-metrics").bump("ai:chat_draft");
+    deps.sendJson(res, { ok: true, text });
+  } catch (error) {
+    console.error("AI CHAT DRAFT ERROR:", error && error.message);
+    deps.sendJson(res, { ok: false, error: errorCode(error) }, 502);
+  }
+  return true;
+}
+async function draftDocx(req, res, deps) {
+  const form = await deps.readForm(req);
+  const text = String(form.text || "").slice(0, 30000).trim();
+  if (!text) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
+  const buf = await require("./doc-render").docx(text);
+  res.writeHead(200, { "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Content-Disposition": 'attachment; filename="VERIUS_hujjat_loyihasi.docx"', "Cache-Control": "no-store" });
+  res.end(buf);
+  return true;
+}
+
 async function handle(req, res, pathname, lang, deps) {
   if (pathname === "/ai-chat/read" && req.method === "POST") return readAttachment(req, res, deps);
+  if (pathname === "/ai-chat/draft" && req.method === "POST") return draftFromChat(req, res, lang, deps);
+  if (pathname === "/ai-chat/draft.docx" && req.method === "POST") return draftDocx(req, res, deps);
   if (pathname !== "/ai-chat") return false;
   const { readForm, sendJson, callAI, renderLegalAnswer } = deps;
   if (req.method !== "POST") { sendJson(res, { ok: false, error: "failed" }, 405); return true; }

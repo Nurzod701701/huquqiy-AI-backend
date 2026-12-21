@@ -170,7 +170,8 @@ function adminLawyersPage(lang, db, { notice = "", edit = null } = {}) {
     const listed = l.active && l.paidUntil && l.paidUntil >= t;
     return `<tr><td><b>${esc(l.fullName)}</b><br><span class="accountMuted">${esc(l.license)}</span></td><td>${esc(l.region)}</td><td>${esc((l.areas || []).map(a => areaName(a, lang)).join(", "))}</td><td>${esc(l.phone)}</td>
       <td>${esc(l.paidUntil || "—")}<br><span class="accountBadge ${listed ? "good" : "bad"}">${listed ? L(lang, "Ro‘yxatda", "В списке", "Listed") : !l.active ? L(lang, "O‘chirilgan", "Отключён", "Off") : L(lang, "Obuna tugagan", "Подписка истекла", "Subscription ended")}</span></td>
-      <td><a class="accountButton small light" href="/admin/advokatlar?lang=${lang}&edit=${esc(l.id)}#form">${L(lang, "Tahrirlash", "Изменить", "Edit")}</a></td></tr>`;
+      <td><a class="accountButton small light" href="/admin/advokatlar?lang=${lang}&edit=${esc(l.id)}#form">${L(lang, "Tahrirlash", "Изменить", "Edit")}</a>
+      <button type="button" class="accountButton small light" data-copy="${esc(require("./subscriptions").payLink(l.id, lang))}" onclick="var b=this;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='✓ ${L(lang, "Nusxalandi", "Скопировано", "Copied")}'})">🔗 ${L(lang, "To‘lov havolasi", "Ссылка на оплату", "Payment link")}</button></td></tr>`;
   }).join("");
   return `<section class="accountPanel"><h1>${L(lang, "Advokatlar", "Адвокаты", "Advocates")}</h1>
     <p class="accountMuted">${L(lang, "Advokatni qo‘shishdan oldin guvohnoma (litsenziya) raqamini Advokatlar palatasi reyestridan tekshiring. Fuqarolarga faqat faol va obuna muddati tugamagan advokatlar ko‘rinadi.", "Перед добавлением проверьте номер удостоверения (лицензии) в реестре Палаты адвокатов. Гражданам видны только активные адвокаты с действующей подпиской.", "Before adding, check the licence number in the Chamber of Advocates register. Citizens see only active advocates whose subscription has not ended.")} <a href="/admin/murojaatlar?lang=${lang}">${L(lang, "← Murojaatlar", "← Обращения", "← Requests")}</a></p>
@@ -190,7 +191,7 @@ function adminLawyersPage(lang, db, { notice = "", edit = null } = {}) {
     <label style="grid-column:1/-1">${L(lang, "Qisqacha (fuqarolarga ko‘rinadi)", "Кратко (видно гражданам)", "Short note (shown to citizens)")}<input name="about" maxlength="300" value="${v("about")}"></label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" value="on" style="width:auto"${e.active !== false ? " checked" : ""}> ${L(lang, "Faol", "Активен", "Active")}</label>
     <button class="accountButton gold" type="submit">${L(lang, "Saqlash", "Сохранить", "Save")}</button>
-  </form></section>`;
+  </form></section>${require("./subscriptions").adminBox(lang, db)}`;
 }
 // Admin add/edit of an advocate: returns { error } or { lawyer }.
 function saveLawyer(db, f, now = new Date()) {
@@ -277,7 +278,14 @@ async function handleAdmin(req, res, pathname, lang, user, deps, url) {
       return true;
     }
     if (req.method === "POST") {
-      const f = await deps.readForm(req), r = saveLawyer(db, f);
+      const f = await deps.readForm(req);
+      if (f.op === "price") {
+        const ok = require("./subscriptions").setPrice(db, f.price);
+        if (ok) { deps.accountAudit(db, user.id, "subscription_price", { price: String(f.price) }); await deps.accountSaveDb(db); }
+        deps.sendHtml(res, deps.accountAppPage(lang, user, "admin-lawyers", title, adminLawyersPage(lang, db, { notice: ok ? L(lang, "Narx saqlandi.", "Цена сохранена.", "Price saved.") : "!" + L(lang, "Narxni so‘mda kiriting (kamida 1 000).", "Укажите цену в сумах (не меньше 1 000).", "Enter the price in soum (at least 1,000).") })), ok ? 200 : 400);
+        return true;
+      }
+      const r = saveLawyer(db, f);
       if (r.error) { deps.sendHtml(res, deps.accountAppPage(lang, user, "admin-lawyers", title, adminLawyersPage(lang, db, { notice: "!" + (LAWYER_ERR[r.error] || LAWYER_ERR.name)[Math.max(0, LANGS.indexOf(lang))], edit: f })), 400); return true; }
       deps.accountAudit(db, user.id, "lawyer_saved", { id: r.lawyer.id });
       await deps.accountSaveDb(db);
