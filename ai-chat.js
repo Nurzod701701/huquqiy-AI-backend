@@ -19,6 +19,7 @@ const T = {
     privacy: "Xabarlar Google Gemini AI’ga yuboriladi. Pasport, telefon, karta kabi shaxsiy ma’lumotlar avtomatik yashiriladi. AI javobi dastlabki huquqiy yo‘naltirish — muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.",
     enterHint: "Enter — yuborish, Shift+Enter — yangi qator",
     chips: ["Nikohdan ajratish tartibi qanday?", "Aliment qancha undiriladi?", "Ish haqim kechiktirilyapti, nima qilay?", "Merosni qanday rasmiylashtiraman?", "Qarzni qanday undiraman?", "Ijara shartnomasini bekor qilsam bo‘ladimi?"],
+    attach: "Rasm yoki hujjat biriktirish", reading: "o‘qilmoqda…", attached: "o‘qildi", removeAtt: "Olib tashlash", defaultQ: "Shu hujjatni oddiy tilda tushuntiring: bu nima, mendan nima talab qilinadi, muddatlari qanday va nima qilishim kerak?", attErr: { format: "Bu fayl turi qo‘llanmaydi. Rasm (JPG, PNG), PDF yoki Word yuklang.", large: "Fayl 8 MB dan katta.", unreadable: "Hujjat matnini o‘qib bo‘lmadi. Yorug‘ joyda, to‘g‘ridan suratga olib qayta yuklang.", busy: "Juda ko‘p so‘rov. Bir necha daqiqadan keyin urinib ko‘ring.", failed: "Hozir o‘qib bo‘lmadi. Qayta urinib ko‘ring." }, attNote: "Rasm matni o‘qish uchun Google Gemini’ga yuboriladi.",
     cites: "Javob tayangan moddalar", openText: "Matnni ochish", steps: "Keyingi qadam", pdf: "PDF", telegram: "Telegram", share: "Ulashish", question: "Savol", answer: "VERIUS javobi", printNote: "Bu dastlabki huquqiy yo‘naltirish. Muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.", stop: "To‘xtatish", stopped: "Javob to‘xtatildi.",
     errors: { privacy: "Xabaringizda parol, kalit yoki karta ma’lumoti kabi maxfiy ma’lumot bor. Uni olib tashlab, qayta yozing.", busy: "Juda ko‘p xabar yuborildi. Bir necha daqiqadan keyin davom eting.", rate: "Gemini hozir band (limit). Birozdan keyin qayta yuboring.", timeout: "Gemini hozir juda band, javob kechikdi. Qayta yuborib ko‘ring.", overload: "Gemini serverlari hozir band (503). Birozdan keyin qayta urinib ko‘ring.", auth: "AI xizmati sozlamasida muammo bor. Administratorga xabar bering.", empty: "Xabar bo‘sh.", failed: "Javob olib bo‘lmadi. Qayta yuborib ko‘ring.", network: "Internet aloqasini tekshiring va qayta yuboring." }
   },
@@ -31,6 +32,7 @@ const T = {
     privacy: "Сообщения отправляются в Google Gemini AI. Паспорт, телефон, данные карт и т.п. скрываются автоматически. Ответ AI — первичная правовая навигация: перед важным решением сверьтесь с LexUZ и специалистом.",
     enterHint: "Enter — отправить, Shift+Enter — новая строка",
     chips: ["Как расторгнуть брак?", "Сколько взыскивают алиментов?", "Задерживают зарплату, что делать?", "Как оформить наследство?", "Как взыскать долг?", "Можно ли расторгнуть договор аренды?"],
+    attach: "Прикрепить фото или документ", reading: "читаю…", attached: "прочитан", removeAtt: "Убрать", defaultQ: "Объясните этот документ простыми словами: что это, что от меня требуется, какие сроки и что мне делать?", attErr: { format: "Этот тип файла не поддерживается. Загрузите фото (JPG, PNG), PDF или Word.", large: "Файл больше 8 МБ.", unreadable: "Не удалось прочитать текст. Сфотографируйте документ прямо и при хорошем свете.", busy: "Слишком много запросов. Попробуйте через несколько минут.", failed: "Сейчас не удалось прочитать. Попробуйте ещё раз." }, attNote: "Фото отправляется в Google Gemini для распознавания текста.",
     cites: "Статьи, на которые опирается ответ", openText: "Открыть текст", steps: "Следующий шаг", pdf: "PDF", telegram: "Telegram", share: "Поделиться", question: "Вопрос", answer: "Ответ VERIUS", printNote: "Это первичная правовая навигация. Перед важным решением сверьтесь с LexUZ и специалистом.", stop: "Остановить", stopped: "Ответ остановлен.",
     errors: { privacy: "В сообщении есть пароль, ключ или данные карты. Удалите их и напишите снова.", busy: "Слишком много сообщений. Продолжите через несколько минут.", rate: "Gemini сейчас занят (лимит). Повторите немного позже.", timeout: "Gemini перегружен, ответ задержался. Попробуйте снова.", overload: "Серверы Gemini сейчас перегружены (503). Попробуйте позже.", auth: "Проблема с настройкой AI. Сообщите администратору.", empty: "Пустое сообщение.", failed: "Не удалось получить ответ. Попробуйте снова.", network: "Проверьте интернет и отправьте снова." }
   },
@@ -43,6 +45,7 @@ const T = {
     privacy: "Messages are sent to Google Gemini AI. Passport, phone and card details are redacted automatically. AI answers are initial legal guidance — check LexUZ and a professional before important decisions.",
     enterHint: "Enter to send, Shift+Enter for a new line",
     chips: ["How do I file for divorce?", "How much child support can be claimed?", "My salary is delayed — what can I do?", "How do I register an inheritance?", "How do I recover a debt?", "Can I terminate a lease early?"],
+    attach: "Attach a photo or document", reading: "reading…", attached: "read", removeAtt: "Remove", defaultQ: "Explain this document in plain words: what it is, what it requires from me, the deadlines and what I should do.", attErr: { format: "This file type is not supported. Upload a photo (JPG, PNG), PDF or Word file.", large: "The file is larger than 8 MB.", unreadable: "Could not read the text. Take the photo straight on and in good light.", busy: "Too many requests. Try again in a few minutes.", failed: "Could not read it right now. Try again." }, attNote: "The photo is sent to Google Gemini to read the text.",
     cites: "Articles this answer relies on", openText: "Open the text", steps: "Next step", pdf: "PDF", telegram: "Telegram", share: "Share", question: "Question", answer: "VERIUS answer", printNote: "This is initial legal guidance. Check LexUZ and a professional before important decisions.", stop: "Stop", stopped: "Answer stopped.",
     errors: { privacy: "Your message contains a password, key or card data. Remove it and try again.", busy: "Too many messages. Please continue in a few minutes.", rate: "Gemini is busy (limit). Please resend shortly.", timeout: "Gemini is overloaded and timed out. Please resend.", overload: "Gemini servers are overloaded (503). Please try again shortly.", auth: "The AI service is misconfigured. Please notify the administrator.", empty: "The message is empty.", failed: "Could not get an answer. Please resend.", network: "Check your connection and resend." }
   }
@@ -87,6 +90,17 @@ const CSS = `
 .vc-box{display:flex;gap:10px;align-items:flex-end;border:1.5px solid #c7cfdc;border-radius:14px;padding:8px 8px 8px 14px;background:#fff;transition:border-color .15s,box-shadow .15s}
 .vc-box:focus-within{border-color:#2348c4;box-shadow:0 0 0 4px #e9eefb}
 .vc-wrap .vc-input{flex:1;width:auto!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;resize:none;font:16px/1.55 "Onest",Inter,system-ui,"Segoe UI",Arial,sans-serif;color:#12263a;max-height:200px;min-height:24px!important;height:auto;overflow-y:hidden;-webkit-appearance:none;appearance:none;margin:0!important;padding:6px 0!important;background:transparent!important}
+.vc-clip{flex:none;display:grid;place-items:center;width:38px;height:42px;margin-left:-6px;border:0;border-radius:10px;background:none;font-size:19px;cursor:pointer;color:#4a556c}
+.vc-clip:hover{background:#e9eefb}
+.vc-clip[disabled]{opacity:.4;cursor:not-allowed}
+.vc-att{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px 8px 12px;border:1px solid #c7cfdc;border-radius:10px;background:#f4f6fa;font-size:13.5px;color:#16213a}
+.vc-att[hidden]{display:none}
+.vc-att .att-t{flex:1;min-width:0}
+.vc-att b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-att small{display:block;font-size:12px;line-height:1.4;color:#4a556c}
+.vc-att.err small{color:#8a2a1f}
+.vc-att.err{background:#fff4f2;border-color:#f3c7c2;color:#8a2a1f}
+.vc-att .x{flex:none;border:0;background:none;font-size:16px;cursor:pointer;color:#4a556c;min-width:32px;min-height:32px}
 .vc-send{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:10px;background:#2348c4;color:#fff;cursor:pointer;font-size:18px;font-weight:900}
 .vc-send[disabled]{opacity:.45;cursor:not-allowed}
 .vc-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:11.5px;line-height:1.5;color:#7a8a9b}
@@ -125,6 +139,8 @@ function clientMain(C) {
   var T = C.t, log = document.getElementById("vc-log"), input = document.getElementById("vc-input"), send = document.getElementById("vc-send");
   try { var pre = new URLSearchParams(location.search).get("q"); if (pre && input && !input.value) input.value = pre.slice(0, 1500); } catch (e) {}
   var KEY = "verius-chat-v1", history = [], busy = false, ctrl = null;
+  // 📎 attachment: {name, text} once read; reading while the server reads it.
+  var att = null, reading = false, attBox = document.getElementById("vc-att"), clip = document.getElementById("vc-clip"), file = document.getElementById("vc-file");
   var canStream = !!(window.fetch && window.TextDecoder && window.ReadableStream && window.AbortController);
   try { history = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { history = []; }
   if (!Array.isArray(history)) history = [];
@@ -209,7 +225,7 @@ function clientMain(C) {
     if (m.steps && m.steps.length) b.appendChild(steps(m.steps));
     var meta = document.createElement("div"); meta.className = "vc-meta";
     if (isError && retryText) {
-      meta.appendChild(mini("↻ " + T.retry, function () { r.remove(); ask(retryText, true); }));
+      meta.appendChild(mini("↻ " + T.retry, function () { r.remove(); ask(retryText, true, r.__doc); }));
     } else if (!isError) {
       var cb = mini("⧉ " + T.copy, function () {
         if (navigator.clipboard) navigator.clipboard.writeText(shareText(question, b)).then(function () { cb.textContent = "✓ " + T.copied; });
@@ -239,7 +255,8 @@ function clientMain(C) {
   }
   function grow() {
     input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; input.style.overflowY = input.scrollHeight > 200 ? "auto" : "hidden";
-    send.disabled = busy ? false : !input.value.trim();
+    send.disabled = busy ? false : reading || (!input.value.trim() && !att);
+    if (clip) clip.disabled = busy || reading;
     send.classList.toggle("vc-stop", busy);
     send.setAttribute("aria-label", busy ? T.stop : send.getAttribute("data-label"));
     send.title = busy ? T.stop : send.getAttribute("data-label");
@@ -252,21 +269,52 @@ function clientMain(C) {
     } else fillBot(t, { html: esc(T.errors[(res && res.error) || "failed"] || T.errors.failed) }, text, true, text);
   }
   function finish() { busy = false; ctrl = null; grow(); input.focus(); }
-  function ask(text, isRetry) {
+  function showAtt(kind, name, msg) {
+    if (!attBox) return;
+    if (!kind) { attBox.hidden = true; attBox.innerHTML = ""; return; }
+    attBox.hidden = false; attBox.className = "vc-att" + (kind === "err" ? " err" : "");
+    attBox.innerHTML = '<span>📎</span><div class="att-t"><b></b><small></small></div>';
+    attBox.querySelector("b").textContent = name; attBox.querySelector("small").textContent = msg;
+    if (kind !== "reading") { var x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", T.removeAtt); x.onclick = function () { att = null; showAtt(null); grow(); }; attBox.appendChild(x); }
+  }
+  if (clip && file) {
+    clip.addEventListener("click", function () { if (!busy && !reading) file.click(); });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0]; file.value = "";
+      if (!f) return;
+      att = null; reading = true; showAtt("reading", f.name, T.reading); grow();
+      var fd = new FormData(); fd.append("file", f, f.name);
+      fetch("/ai-chat/read?lang=" + encodeURIComponent(C.lang), { method: "POST", credentials: "same-origin", body: fd })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: "failed" }; }); })
+        .then(function (res) {
+          if (res && res.ok) { att = { name: f.name, text: res.text }; showAtt("ok", f.name, "✓ " + T.attached + " · " + T.attNote); input.focus(); }
+          else showAtt("err", f.name, T.attErr[(res && res.error)] || T.attErr.failed);
+        }, function () { showAtt("err", f.name, T.attErr.failed); })
+        .then(function () { reading = false; grow(); });
+    });
+  }
+  function ask(text, isRetry, retryDoc) {
     text = String(text || "").trim();
-    if (!text || busy) return;
+    var doc = retryDoc || (att && !isRetry ? att : null);
+    if (!text && doc) text = T.defaultQ;
+    if (!text || busy || reading) return;
     var w = document.getElementById("vc-welcome"); if (w) w.remove();
-    var past = history.map(function (m) { return { role: m.role, content: m.text }; }).slice(-12);
-    if (!isRetry || !history.length || history[history.length - 1].text !== text || history[history.length - 1].role !== "user") {
-      addUser(text); history.push({ role: "user", text: text }); save();
+    // Earlier attached documents stay in the context (their opening part).
+    var past = history.map(function (m) { return { role: m.role, content: m.text + (m.doc ? "\n\n[Hujjat matni]\n" + m.doc : "") }; }).slice(-12);
+    var shown = (doc ? "📎 " + doc.name + "\n" : "") + text;
+    if (!isRetry || !history.length || history[history.length - 1].text !== shown || history[history.length - 1].role !== "user") {
+      addUser(shown); history.push(doc ? { role: "user", text: shown, doc: doc.text.slice(0, 3000) } : { role: "user", text: shown }); save();
     } else { past = past.slice(0, -1); }
+    if (doc && !isRetry) { att = null; showAtt(null); }
     input.value = ""; busy = true; grow();
     var t = row("vc-bot"); t.innerHTML = '<div class="vc-av">§</div><div class="vc-bubble">' + esc(T.typing) + '<span class="vc-dots"><i></i><i></i><i></i></span></div>';
     log.appendChild(t); scroll();
     ctrl = window.AbortController ? new AbortController() : null;
     var myCtrl = ctrl, timer = ctrl ? setTimeout(function () { myCtrl.abort(); }, 115000) : null;
     var params = { message: text, history: JSON.stringify(past) };
+    if (doc) params.doc = doc.text;
     if (canStream) params.stream = "1";
+    t.__doc = doc;
     var raw = "", got = false, frame = 0, bubble = t.querySelector(".vc-bubble");
     function paint() {
       frame = 0; var stick = nearBottom();
@@ -331,14 +379,15 @@ function page(lang, appLayout) {
   const t = T[lang] || T.uz;
   lang = T[lang] ? lang : "uz";
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped } }).replace(/</g, "\\u003c");
+  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped, attach: t.attach, reading: t.reading, attached: t.attached, removeAtt: t.removeAtt, defaultQ: t.defaultQ, attErr: t.attErr, attNote: t.attNote } }).replace(/</g, "\\u003c");
   const content = `<style>${CSS}</style>
 <section class="vc-wrap" aria-label="${esc(t.title)}">
   <header class="vc-head"><div class="vc-brand"><div class="vc-logo">§</div><div><b>VERIUS</b><small>${esc(t.description)}</small></div></div>
   <button type="button" class="vc-new" id="vc-new">＋ ${esc(t.newChat)}</button></header>
   <div class="vc-log" id="vc-log" aria-live="polite"></div>
   <div class="vc-compose">
-    <div class="vc-box"><textarea id="vc-input" class="vc-input" rows="1" maxlength="${MAX_MESSAGE}" placeholder="${esc(t.placeholder)}" aria-label="${esc(t.placeholder)}"></textarea>
+    <div class="vc-att" id="vc-att" hidden></div>
+    <div class="vc-box"><button type="button" class="vc-clip" id="vc-clip" aria-label="${esc(t.attach)}" title="${esc(t.attach)}. ${esc(t.attNote)}">📎</button><input type="file" id="vc-file" accept="image/*,.pdf,.docx" hidden><textarea id="vc-input" class="vc-input" rows="1" maxlength="${MAX_MESSAGE}" placeholder="${esc(t.placeholder)}" aria-label="${esc(t.placeholder)}"></textarea>
     <button type="button" class="vc-send" id="vc-send" aria-label="${esc(t.send)}" title="${esc(t.send)}">➤</button></div>
     <div class="vc-foot"><span>${esc(t.privacy)}</span><span>${esc(t.enterHint)}</span></div>
   </div>
@@ -457,7 +506,28 @@ function finalPayload(raw, message, lang, deps) {
   return { ok: true, text, html: toChatHtml(body, deps.renderLegalAnswer), notes, cites, steps: nextSteps(message, body, lang) };
 }
 
+// 📎 A photo, PDF (scans too) or Word file for the chat: its text, redacted,
+// goes back to the browser and is sent along with the next question.
+const MAX_DOC = 12000;
+async function readAttachment(req, res, deps) {
+  const ins = require("./doc-insight");
+  if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
+  try {
+    const input = await ins.readUpload(req, []);
+    if (!input.upload) { deps.sendJson(res, { ok: false, error: "nofile" }, 400); return true; }
+    const text = sanitizeText(String((await ins.extract(input)).text || "")).replace(/\n{3,}/g, "\n\n").trim();
+    if (text.replace(/\s+/g, "").length < 20) { deps.sendJson(res, { ok: false, error: "unreadable" }, 422); return true; }
+    require("./admin-metrics").bump("ai:chat_attach:" + (/^(jpg|jpeg|png|webp)$/.test(input.upload.ext) ? "image" : input.upload.ext));
+    deps.sendJson(res, { ok: true, text: text.slice(0, MAX_DOC), cut: text.length > MAX_DOC });
+  } catch (e) {
+    const m = String(e && e.message || "");
+    deps.sendJson(res, { ok: false, error: m === "UNSUPPORTED_FORMAT" ? "format" : m === "FILE_TOO_LARGE" ? "large" : /^AI_/.test(m) ? "failed" : "unreadable" }, 400);
+  }
+  return true;
+}
+
 async function handle(req, res, pathname, lang, deps) {
+  if (pathname === "/ai-chat/read" && req.method === "POST") return readAttachment(req, res, deps);
   if (pathname !== "/ai-chat") return false;
   const { readForm, sendJson, callAI, renderLegalAnswer } = deps;
   if (req.method !== "POST") { sendJson(res, { ok: false, error: "failed" }, 405); return true; }
@@ -467,9 +537,11 @@ async function handle(req, res, pathname, lang, deps) {
   if (limited(req)) { sendJson(res, { ok: false, error: "busy" }, 429); return true; }
   const history = parseHistory(form.history);
   const hint = history.filter(m => m.role === "user").map(m => m.content).join(" ");
-  if (String(form.stream || "") === "1") return streamAnswer(req, res, message, lang, history, hint, deps);
+  // Text of an attached document (already redacted when it was read; redacted again here).
+  const doc = sanitizeText(String(form.doc || "").slice(0, MAX_DOC)).trim();
+  if (String(form.stream || "") === "1") return streamAnswer(req, res, message, lang, history, hint, deps, doc);
   try {
-    const raw = await callAI(message, lang, "", { chat: true, history, retrievalHint: hint });
+    const raw = await callAI(message, lang, doc, { chat: true, history, retrievalHint: hint });
     require("./admin-metrics").bump("ai:chat");
     sendJson(res, finalPayload(raw, message, lang, deps));
   } catch (error) {
@@ -484,12 +556,12 @@ async function handle(req, res, pathname, lang, deps) {
 // Streamed answer: one JSON object per line. {"t":"d","d":text} pieces while
 // Gemini writes, then {"t":"done",...same fields as the JSON answer} or
 // {"t":"error","error":code}. Proxies must not buffer or compress it.
-async function streamAnswer(req, res, message, lang, history, hint, deps) {
+async function streamAnswer(req, res, message, lang, history, hint, deps, doc = "") {
   res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" });
   if (res.flushHeaders) res.flushHeaders();
   const write = obj => { if (!res.writableEnded && !res.destroyed) { try { res.write(JSON.stringify(obj) + "\n"); } catch (_) {} } };
   try {
-    const raw = await deps.callAI(message, lang, "", { chat: true, history, retrievalHint: hint, onDelta: d => write({ t: "d", d }) });
+    const raw = await deps.callAI(message, lang, doc, { chat: true, history, retrievalHint: hint, onDelta: d => write({ t: "d", d }) });
     require("./admin-metrics").bump("ai:chat");
     write({ t: "done", ...finalPayload(raw, message, lang, deps) });
   } catch (error) {

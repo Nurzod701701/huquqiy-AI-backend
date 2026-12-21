@@ -95,6 +95,26 @@ async function save(chatId, lang, data, send, now = Date.now()) {
     "🔔 Saved: <b>" + (rule.title.en || rule.title.uz) + "</b> — " + fmt(due) + (hourly ? " " + fmtTime(due) : "") + ".\nI’ll write on: " + (when || "the last day") + ". List: /eslatmalar"));
 }
 
+// Website link t.me/<bot>?start=rm_<rule>_<YYYYMMDD>[HHMM][_ru|_en]: the start
+// date (and time) of a period; the bot works out the deadline and saves it.
+const START_RE = /^rm_([a-z][a-z-]{2,30})_(\d{4})(\d{2})(\d{2})(?:(\d{2})(\d{2}))?(?:_(uz|ru|en))?$/;
+function fromSiteArg(arg) {
+  const m = START_RE.exec(String(arg || ""));
+  const rule = m && RULES.find(r => r.id === m[1]);
+  if (!rule) return null;
+  return { rule, date: m[2] + "-" + m[3] + "-" + m[4], time: m[5] != null ? m[5] + ":" + m[6] : "", lang: m[7] || null };
+}
+async function saveFromSite(chatId, lang, arg, send, now = Date.now()) {
+  const x = fromSiteArg(arg);
+  if (!x) return send(chatId, L(lang, "Havola noto‘g‘ri. Muddatni qayta hisoblang: /muddat", "Ссылка неверна. Рассчитайте срок заново: /muddat", "The link is not valid. Work out the deadline again: /muddat"));
+  const res = require("./deadline-rules").computeDeadline(x.rule, x.date, x.time);
+  if (!res || res.ok === false) return send(chatId, L(lang, "Sanani o‘qib bo‘lmadi. Muddatni qayta hisoblang: /muddat", "Не удалось прочитать дату. Рассчитайте срок заново: /muddat", "Could not read the date. Work out the deadline again: /muddat"));
+  const hourly = x.rule.unit === "hours";
+  const d = hourly ? res.legal : res.safe;
+  metrics.bump("tg:reminder_from_site");
+  return save(chatId, lang, buttonData(x.rule.id, d.y, d.m, d.d, hourly ? d.hh : null, hourly ? d.mm : null), send, now);
+}
+
 async function showList(chatId, lang, send) {
   const list = await store.list(chatId);
   if (!list.length) return send(chatId, L(lang, "🔔 Eslatmalar yo‘q. Muddatni hisoblagach («⏱ Muddat» yoki «⚖️ Sud qarori keldi») «🔔 Eslatib tur» tugmasini bosing.", "🔔 Напоминаний нет. После расчёта срока нажмите «🔔 Напомнить».", "🔔 No reminders. After computing a deadline, tap “🔔 Remind me”."));
@@ -139,4 +159,4 @@ function start(send) {
   if (timer.unref) timer.unref();
 }
 
-module.exports = { buttonData, button, save, showList, remove, tick, start, points, dueMs, store, _memory: memory };
+module.exports = { buttonData, button, save, saveFromSite, fromSiteArg, showList, remove, tick, start, points, dueMs, store, _memory: memory };

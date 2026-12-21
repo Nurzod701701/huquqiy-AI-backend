@@ -32,6 +32,7 @@ const UI = {
     hayit: "Ro‘za va Qurbon hayit kunlari hamda Prezident farmoni bilan ko‘chirilgan dam olish kunlari hisobga olinmagan. Oxirgi kun shunday kunga to‘g‘ri kelsa, uni ham dam olish kuni deb hisoblang.",
     law: "Qonun asosi", start: "Hisob boshlanadigan voqea",
     ics: "Kalendarga qo‘shish (.ics)", google: "Google Calendar", copy: "Nusxa olish", copied: "Nusxa olindi",
+    tg: "Telegram’da eslatib turish", tgHint: "Telegram bot ham o‘zi yozib eslatadi.",
     remind: "Kalendar 3 kun va 1 kun oldin eslatadi.", remindHours: "Kalendar 12 soat va 2 soat oldin eslatadi.",
     disclaimer: "Bu hisob-kitob ma’lumot uchun. Aniq ishingizda muddat boshqacha hisoblanishi mumkin (masalan, nusxa kechikib topshirilgan bo‘lsa). Muddatni oxirgi kunga qoldirmang; shubha bo‘lsa, advokat bilan maslahatlashing.",
     errDate: "To‘g‘ri sanani kiriting.", errTime: "Vaqtni soat:daqiqa ko‘rinishida kiriting.",
@@ -52,6 +53,7 @@ const UI = {
     hayit: "Дни Рамазан- и Курбан-хайита и выходные, перенесённые указом Президента, не учтены. Если последний день приходится на такой день, считайте его нерабочим.",
     law: "Правовое основание", start: "С какого события считается",
     ics: "Добавить в календарь (.ics)", google: "Google Календарь", copy: "Копировать", copied: "Скопировано",
+    tg: "Напоминать в Telegram", tgHint: "Telegram-бот тоже сам напомнит.",
     remind: "Календарь напомнит за 3 дня и за 1 день.", remindHours: "Календарь напомнит за 12 и за 2 часа.",
     disclaimer: "Расчёт носит справочный характер. В вашем деле срок может считаться иначе (например, при позднем вручении копии). Не откладывайте на последний день; при сомнениях обратитесь к адвокату.",
     errDate: "Введите корректную дату.", errTime: "Введите время в формате часы:минуты.",
@@ -72,6 +74,7 @@ const UI = {
     hayit: "Eid al-Fitr and Eid al-Adha and rest days moved by Presidential decree are not included. If the last day falls on one, treat it as a day off.",
     law: "Legal basis", start: "Counted from",
     ics: "Add to calendar (.ics)", google: "Google Calendar", copy: "Copy", copied: "Copied",
+    tg: "Remind me in Telegram", tgHint: "The Telegram bot will also remind you.",
     remind: "Your calendar will remind you 3 days and 1 day before.", remindHours: "Your calendar will remind you 12 and 2 hours before.",
     disclaimer: "This is for information. In your case the period may run differently (e.g. if a copy was handed over late). Do not leave it to the last day; if in doubt, consult a lawyer.",
     errDate: "Enter a valid date.", errTime: "Enter the time as hh:mm.",
@@ -95,7 +98,7 @@ function deadlinePage(lang = "uz", selected = "") {
     refs: r.refs.map(([law, n]) => refLink(law, n, lang))
   }));
   const ui = { until: t.until, exactly: t.exactly, shiftedTpl: t.shifted("{S}", "{L}"), offTpl: t.offNoShift("{S}"), hayit: t.hayit, law: t.law, start: t.start,
-    ics: t.ics, google: t.google, phoneHint: t.phoneHint, copy: t.copy, copied: t.copied, remind: t.remind, remindHours: t.remindHours, errDate: t.errDate, errTime: t.errTime,
+    ics: t.ics, google: t.google, phoneHint: t.phoneHint, copy: t.copy, copied: t.copied, remind: t.remind, tg: t.tg, tgHint: t.tgHint, remindHours: t.remindHours, errDate: t.errDate, errTime: t.errTime,
     week: t.week, ev: t.ev, resTitle: t.resTitle,
     left: [t.left(2).replace("2", "{N}"), t.left(1), t.left(0), t.left(-1)], hoursLeft: [t.hoursLeft(2).replace("2", "{N}"), t.hoursLeft(0)], leftLegal: t.leftLegal("{D}") };
   const langs = ["uz", "ru", "en"].map(l => '<a href="/deadlines?lang=' + l + '"' + (l === lang ? ' aria-current="page"' : "") + ">" + l.toUpperCase() + "</a>").join("");
@@ -155,7 +158,9 @@ function render(){
   const android=/Android/i.test(navigator.userAgent);
   const icsBtn='<a class="btn '+(android?"ghost":"primary")+'" id="ics" href="'+safe(icsUrl)+'">📅 '+safe(UI.ics)+'</a>';
   const gBtn='<a class="btn '+(android?"primary":"ghost")+'" id="gcal" target="_blank" rel="noopener noreferrer" href="'+safe(g)+'">'+safe(UI.google)+' ↗</a>';
-  h+='<div class="actions">'+(android?gBtn+icsBtn:icsBtn+gBtn)+'<button type="button" class="ghost" id="copy">⧉ '+safe(UI.copy)+'</button></div><p class="muted">'+safe(r.unit==="hours"?UI.remindHours:UI.remind)+' '+safe(UI.phoneHint)+'</p>';
+  const tg="https://t.me/verius_uz_bot?start=rm_"+r.id+"_"+$("date").value.replace(/-/g,"")+(r.unit==="hours"?$("time").value.replace(":",""):"")+(LANG==="uz"?"":"_"+LANG);
+  const tgBtn=/^\\d{4}-\\d{2}-\\d{2}$/.test($("date").value)&&!over?'<a class="btn ghost" id="tgRemind" target="_blank" rel="noopener" href="'+safe(tg)+'">🔔 '+safe(UI.tg)+'</a>':"";
+  h+='<div class="actions">'+(android?gBtn+icsBtn:icsBtn+gBtn)+tgBtn+'<button type="button" class="ghost" id="copy">⧉ '+safe(UI.copy)+'</button></div><p class="muted">'+safe(r.unit==="hours"?UI.remindHours:UI.remind)+' '+(tgBtn?safe(UI.tgHint)+' ':'')+safe(UI.phoneHint)+'</p>';
   out.hidden=false;out.innerHTML=h;
   $("copy").addEventListener("click",()=>{const txt=details(r,res);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$("copy").textContent="✓ "+UI.copied;}).catch(()=>{});});
 }
@@ -238,9 +243,15 @@ function icsFor(lang, ruleId, date, time) {
   return ev ? { filename: "verius-muddat-" + ev.id + ".ics", body: icsBody(ev) } : null;
 }
 // Links for any page or the bot: .ics (iPhone, most calendars) and Google (Android).
+// 🔔 Telegram reminder: the bot gets the rule and the start date and saves the deadline.
+const BOT = "verius_uz_bot";
+function tgLink(lang, rule, date, time) {
+  if (!rule || !/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return "";
+  return "https://t.me/" + BOT + "?start=rm_" + rule + "_" + date.replace(/-/g, "") + (time ? String(time).replace(":", "") : "") + (lang === "ru" || lang === "en" ? "_" + lang : "");
+}
 function calLinks(lang, q, base = "") {
   const qs = ["lang=" + encodeURIComponent(lang)].concat(q.kind === "hearing" ? ["kind=hearing"] : ["rule=" + encodeURIComponent(q.rule)], ["date=" + encodeURIComponent(q.date || "")], q.time ? ["time=" + encodeURIComponent(q.time)] : []).join("&");
-  return { ics: base + "/deadlines/ics?" + qs, gcal: base + "/deadlines/gcal?" + qs };
+  return { ics: base + "/deadlines/ics?" + qs, gcal: base + "/deadlines/gcal?" + qs, tg: q.kind === "hearing" ? "" : tgLink(lang, q.rule, q.date, q.time) };
 }
 // HTML buttons with an optional "when did you get it?" date field; a tiny
 // script keeps both links in step with the date (pages work without it too).
@@ -250,9 +261,11 @@ function calButtons(lang, q, opts = {}) {
   const id = "cal" + require("node:crypto").randomBytes(3).toString("hex");
   const e = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const pick = opts.pickDate ? '<label class="calpick" for="' + id + '">' + e(opts.pickLabel || L3("Nusxani qachon oldingiz?", "Когда получили копию?", "When did you receive it?")) + ' <input type="date" id="' + id + '" value="' + e(q.date) + '" data-cal="' + id + '"></label>' : "";
-  return '<div class="cal" data-cal-box="' + id + '">' + pick + '<div class="actions"><a class="btn primary" data-cal-ics href="' + e(l.ics) + '">📅 ' + L3("Telefon kalendariga qo‘shish", "Добавить в календарь телефона", "Add to phone calendar") + '</a><a class="btn ghost" data-cal-g target="_blank" rel="noopener" href="' + e(l.gcal) + '">Google Calendar ↗</a></div><p class="muted calhint">' +
-    e(L3("Kalendar muddatdan 3 kun va 1 kun oldin, hamda o‘sha kuni eslatadi. iPhone — birinchi tugma; Android — Google Calendar.", "Календарь напомнит за 3 дня, за 1 день и в сам день. iPhone — первая кнопка; Android — Google Calendar.", "Your calendar reminds you 3 days and 1 day before and on the day. iPhone — first button; Android — Google Calendar.")) + "</p></div>" +
-    (opts.pickDate ? '<script>(function(){var i=document.getElementById("' + id + '");if(!i)return;var M=' + JSON.stringify(opts.bigId && q.rule ? lastDays(q.rule, q.date) : {}) + ',big=' + (opts.bigId ? 'document.getElementById(' + JSON.stringify(opts.bigId) + ')' : "null") + ';var b=document.querySelector(\'[data-cal-box="' + id + '"]\');i.addEventListener("change",function(){b.querySelectorAll("a[data-cal-ics],a[data-cal-g]").forEach(function(a){a.href=a.href.replace(/date=[^&]*/,"date="+encodeURIComponent(i.value));});if(big&&M[i.value])big.textContent=M[i.value];});})();</script>' : "");
+  return '<div class="cal" data-cal-box="' + id + '">' + pick + '<div class="actions"><a class="btn primary" data-cal-ics href="' + e(l.ics) + '">📅 ' + L3("Telefon kalendariga qo‘shish", "Добавить в календарь телефона", "Add to phone calendar") + '</a><a class="btn ghost" data-cal-g target="_blank" rel="noopener" href="' + e(l.gcal) + '">Google Calendar ↗</a>' +
+    (l.tg ? '<a class="btn ghost" data-cal-tg target="_blank" rel="noopener" href="' + e(l.tg) + '">🔔 ' + L3("Telegram’da eslatib turish", "Напоминать в Telegram", "Remind me in Telegram") + '</a>' : "") + '</div><p class="muted calhint">' +
+    e(L3("Kalendar muddatdan 3 kun va 1 kun oldin, hamda o‘sha kuni eslatadi. iPhone — birinchi tugma; Android — Google Calendar.", "Календарь напомнит за 3 дня, за 1 день и в сам день. iPhone — первая кнопка; Android — Google Calendar.", "Your calendar reminds you 3 days and 1 day before and on the day. iPhone — first button; Android — Google Calendar.")) +
+    (l.tg ? " " + e(L3("Telegram bot ham 3 kun va 1 kun oldin, hamda o‘sha kuni o‘zi yozadi.", "Telegram-бот тоже сам напишет за 3 дня, за 1 день и в последний день.", "The Telegram bot also writes 3 days and 1 day before and on the last day.")) : "") + "</p></div>" +
+    (opts.pickDate ? '<script>(function(){var i=document.getElementById("' + id + '");if(!i)return;var M=' + JSON.stringify(opts.bigId && q.rule ? lastDays(q.rule, q.date) : {}) + ',big=' + (opts.bigId ? 'document.getElementById(' + JSON.stringify(opts.bigId) + ')' : "null") + ';var b=document.querySelector(\'[data-cal-box="' + id + '"]\');i.addEventListener("change",function(){b.querySelectorAll("a[data-cal-ics],a[data-cal-g]").forEach(function(a){a.href=a.href.replace(/date=[^&]*/,"date="+encodeURIComponent(i.value));});b.querySelectorAll("a[data-cal-tg]").forEach(function(a){if(/^\\d{4}-\\d{2}-\\d{2}$/.test(i.value))a.href=a.href.replace(/(start=rm_[a-z-]+_)\\d{8}/,"$1"+i.value.replace(/-/g,""));});if(big&&M[i.value])big.textContent=M[i.value];});})();</script>' : "");
 }
 // last legal day for each start date in the 60 days up to `upTo` (for the date picker)
 function lastDays(ruleId, upTo) {

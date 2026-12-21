@@ -44,7 +44,7 @@ test("phone calendar: deadline rules and court hearings, no personal data in lin
   assert.equal(dp.calEvent("uz", { kind: "hearing", date: "2026-13-40" }), null);
   const d = dp.calEvent("ru", { rule: "adm-complaint", date: "2026-12-17" });
   assert.match(dp.icsBody(d), /TRIGGER:-P3D/);
-  assert.deepEqual(dp.calLinks("uz", { rule: "adm-complaint", date: "2026-12-17" }, "https://verius.uz"), { ics: "https://verius.uz/deadlines/ics?lang=uz&rule=adm-complaint&date=2026-12-17", gcal: "https://verius.uz/deadlines/gcal?lang=uz&rule=adm-complaint&date=2026-12-17" });
+  assert.deepEqual(dp.calLinks("uz", { rule: "adm-complaint", date: "2026-12-17" }, "https://verius.uz"), { ics: "https://verius.uz/deadlines/ics?lang=uz&rule=adm-complaint&date=2026-12-17", gcal: "https://verius.uz/deadlines/gcal?lang=uz&rule=adm-complaint&date=2026-12-17", tg: "https://t.me/verius_uz_bot?start=rm_adm-complaint_20261217" });
   assert.deepEqual(docs.calendarFor("jarimaga-shikoyat", { received: "2026-12-12", applicant_name: "Aliyev" }), { rule: "adm-complaint", date: "2026-12-12" });
   assert.deepEqual(docs.calendarFor("sud-iltimosnoma", { hearing_date: "2026-12-25", hearing_time: "10:00" }, "2026-12-17"), { kind: "hearing", date: "2026-12-25", time: "10:00" });
   assert.equal(docs.calendarFor("sud-iltimosnoma", { hearing_date: "2026-12-01" }, "2026-12-17"), null, "past hearing");

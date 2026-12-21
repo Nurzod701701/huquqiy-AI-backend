@@ -61,6 +61,32 @@ async function ocrImage(buffer, mime) {
   return text.slice(0, MAX_TEXT);
 }
 
+// Scanned PDF (pages are pictures) -> text. The OpenAI-compatible endpoint
+// takes only images, so this uses Gemini's own API with the PDF inline.
+async function ocrPdf(buffer) {
+  const keys = KEYS();
+  if (!keys.length) throw new Error("AI_UNAVAILABLE");
+  const base = API_BASE().replace(/\/openai$/, "");
+  const prompt = "PDF hujjatning barcha sahifalaridagi matnni aynan, o‘zgartirmasdan, qanday tilda bo‘lsa shunday ko‘chirib yozing. Faqat matnni qaytaring, izoh qo‘shmang. Matn o‘qilmasa, bo‘sh javob qaytaring.";
+  let last = new Error("AI_UNAVAILABLE");
+  for (const model of MODELS()) for (const key of keys) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000);
+    try {
+      const r = await fetch(base + "/models/" + encodeURIComponent(model) + ":generateContent", { method: "POST", signal: ctrl.signal, headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: "application/pdf", data: buffer.toString("base64") } }] }], generationConfig: { maxOutputTokens: 8000 } }) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        const text = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+        if (text) return text.slice(0, MAX_TEXT);
+        last = new Error("AI_EMPTY");
+      } else last = new Error(r.status === 429 ? "AI_RATE" : "AI_ERROR_" + r.status);
+    } catch (e) { last = new Error(e && e.name === "AbortError" ? "AI_TIMEOUT" : "AI_ERROR"); }
+    finally { clearTimeout(timer); }
+  }
+  throw last;
+}
+
 // ---- upload (multipart) ----
 function magicOk(ext, b) {
   if (ext === "pdf") return b.slice(0, 5).toString() === "%PDF-";
@@ -97,8 +123,12 @@ function readUpload(req, allowedFields) {
 async function extract({ fields, upload }) {
   if (upload) {
     if (IMAGE[upload.ext]) return { text: await ocrImage(upload.buffer, IMAGE[upload.ext]), source: "image" };
-    try { return { text: String(await require("./safe-doc-parse").extractText(upload.ext, upload.buffer) || "").slice(0, MAX_TEXT), source: upload.ext }; }
-    catch (e) { if (/NO_EXTRACTABLE_TEXT/.test(String(e && e.message))) return { text: "", source: upload.ext }; throw e; }
+    let text = "";
+    try { text = String(await require("./safe-doc-parse").extractText(upload.ext, upload.buffer) || "").slice(0, MAX_TEXT); }
+    catch (e) { if (!/NO_EXTRACTABLE_TEXT/.test(String(e && e.message))) throw e; }
+    // A PDF with (almost) no text layer is a scan: read its pages as pictures.
+    if (upload.ext === "pdf" && text.replace(/\s+/g, "").length < 60) return { text: await ocrPdf(upload.buffer), source: "pdf-scan" };
+    return { text, source: upload.ext };
   }
   return { text: String(fields.text || "").slice(0, MAX_TEXT), source: "text" };
 }
@@ -228,4 +258,4 @@ async function analyzeContract(text, lang) {
   return c;
 }
 
-module.exports = { gemini, parseJson, ocrImage, readUpload, extract, analyzeDecision, analyzeContract, appealDraft, ruleFor, cleanDecision, cleanContract, stash, unstash, magicOk, KINDS, DOC_TYPES };
+module.exports = { gemini, parseJson, ocrImage, ocrPdf, readUpload, extract, analyzeDecision, analyzeContract, appealDraft, ruleFor, cleanDecision, cleanContract, stash, unstash, magicOk, KINDS, DOC_TYPES };
