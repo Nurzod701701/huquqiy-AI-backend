@@ -60,6 +60,7 @@ const PREP_HEARING = S(
     ["Majlis bayonnomasi bilan tanishib, noto‘g‘ri yozilgan joyga yozma mulohaza berishingiz mumkin.", "Можно ознакомиться с протоколом заседания и подать письменные замечания на неточности.", "You can read the hearing record and file written remarks on any errors."]
   ],
   ["practice", "laws", "cases"], ["majlis", "iltimosnoma"]);
+PREP_HEARING.hearing = true; // gets the 🎭 rehearsal and the hearing reminder
 
 const DECISION = (appealRules) => S(
   ["Qaror chiqdi: tushunish va shikoyat", "Решение вынесено: понять и обжаловать", "The decision is out: understand and appeal"],
@@ -194,7 +195,7 @@ function draftButtons(lang, kinds) {
 function page(lang = "uz") {
   lang = LANGS.includes(lang) ? lang : "uz";
   const roles = Object.entries(PATHS).map(([key, p]) => `<button type="button" class="cpRole" data-role="${key}"><span class="cpIcon">${p.icon}</span><b>${esc(p.name[lang])}</b><small>${esc(p.hint[lang])}</small></button>`).join("");
-  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2><ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
+  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2><ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}${s.hearing ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Mashq", "Репетиция", "Rehearsal")}</span><button type="button" class="cpRehearse">🎭 ${esc(T(lang, "Sud majlisini mashq qilish (AI sudya)", "Отрепетировать заседание (AI-судья)", "Rehearse the hearing (AI judge)"))}</button></div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
   const title = T(lang, "Sud yo‘li: advokatsiz sudga tayyorlanish", "Путь в суде: подготовка без адвоката", "Court path: going to court without an advocate");
   const C = {
     lang,
@@ -204,6 +205,12 @@ function page(lang = "uz") {
       hearingIn: T(lang, "Sud majlisigacha: {n} kun", "До заседания: {n} дн.", "Hearing in {n} days"), hearingToday: T(lang, "Sud majlisi bugun!", "Заседание сегодня!", "The hearing is today!"),
       hearingPast: T(lang, "Majlis sanasi o‘tgan — natijaga qarab keyingi bosqichni tanlang.", "Дата заседания прошла — выберите следующий этап по итогам.", "The hearing date has passed — pick the next stage based on the outcome."),
       cal: T(lang, "Kalendarga qo‘shish", "Добавить в календарь", "Add to calendar"),
+      tgHearing: T(lang, "🔔 Telegram’da eslatish", "🔔 Напомнить в Telegram", "🔔 Remind me in Telegram"),
+      rhTitle: T(lang, "🎭 Sud majlisi mashqi", "🎭 Репетиция заседания", "🎭 Hearing rehearsal"), rhHint: T(lang, "AI sudya savol beradi — o‘zingiz javob bering", "AI-судья задаёт вопросы — отвечайте сами", "The AI judge asks — you answer"),
+      rhSend: T(lang, "Javob berish", "Ответить", "Answer"), rhFinish: T(lang, "🏁 Yakunlash va baho olish", "🏁 Завершить и получить оценку", "🏁 Finish and get feedback"),
+      rhAgain: T(lang, "↻ Qaytadan boshlash", "↻ Начать заново", "↻ Start again"), rhWait: T(lang, "Sudya o‘ylamoqda…", "Судья думает…", "The judge is thinking…"),
+      rhNeed: T(lang, "Mashq uchun avval “Mening ishim”da vaziyatingizni yozing (kamida 2–3 gap).", "Для репетиции сначала опишите ситуацию в «Моём деле» (хотя бы 2–3 предложения).", "Before rehearsing, describe your situation in “My case” (at least 2–3 sentences)."),
+      rhPlaceholder: T(lang, "Sudyaga javobingiz…", "Ваш ответ судье…", "Your answer to the judge…"),
       factsNeed: T(lang, "Avval vaziyatingizni kamida 2–3 gapda yozing: kim, nima, qachon, qancha.", "Сначала опишите ситуацию хотя бы в 2–3 предложениях: кто, что, когда, сколько.", "First describe your situation in at least 2–3 sentences: who, what, when, how much."),
       drafting: T(lang, "Tayyorlanmoqda", "Готовлю", "Preparing"),
       note: T(lang, "Bu loyiha. [Kvadrat qavs] ichidagi joylarni to‘ldiring, faktlar va moddalarni tekshiring.", "Это проект. Заполните [квадратные скобки], проверьте факты и статьи.", "This is a draft. Fill in the [square brackets] and check the facts and articles."),
@@ -246,6 +253,17 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,s
 .cpRule,.cpTool{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--v-line2);background:#fff;color:var(--v-ink);text-decoration:none;font-size:14px}
 .cpRule{border-color:#f0c9a8;background:#fff8f1}.cpTool:hover,.cpRule:hover{border-color:var(--v-cobalt)}
 .cpDraft{min-height:40px;padding:8px 14px;border-radius:10px;border:0;background:var(--v-cobalt);color:#fff;font:inherit;font-weight:650;font-size:14px;cursor:pointer}.cpDraft:hover{background:var(--v-cobalt-ink)}
+.cpRehearse{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--v-ink);background:#fff;color:var(--v-ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}.cpRehearse:hover{background:var(--v-ink);color:#fff}
+.cpRh{margin-top:12px;border:1px solid var(--v-line);border-radius:14px;background:#fbfcfe;overflow:hidden}
+.cpRhTop{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--v-ink);color:#fff;font-weight:650;font-size:14.5px}.cpRhTop span{margin-left:auto;font-weight:500;opacity:.8;font-size:13px}
+.cpRhLog{max-height:420px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cpRhMsg{max-width:85%;padding:10px 13px;border-radius:12px;line-height:1.5;font-size:15px;white-space:pre-wrap}
+.cpRhMsg.judge{align-self:flex-start;background:#fff;border:1px solid var(--v-line);font-family:"Times New Roman",Georgia,serif;font-size:16px}
+.cpRhMsg.me{align-self:flex-end;background:var(--v-cobalt);color:#fff}
+.cpRhIn{display:flex;gap:8px;padding:10px;border-top:1px solid var(--v-line);background:#fff}
+.cpRhIn textarea{flex:1;min-height:46px;max-height:140px;border:1px solid var(--v-line2);border-radius:10px;padding:9px 11px;font:inherit;resize:vertical}
+.cpRhIn button{border:0;border-radius:10px;background:var(--v-cobalt);color:#fff;font:inherit;font-weight:650;padding:0 16px;cursor:pointer}
+.cpRhBar{display:flex;flex-wrap:wrap;gap:10px;padding:0 10px 10px;background:#fff}.cpRhBar button{border:0;background:none;color:var(--v-cobalt-ink);font:inherit;font-weight:650;font-size:14px;cursor:pointer;min-height:34px}
 .cpOut{margin-top:12px}.cpPaper{padding:22px 24px;background:#fff;border:1px solid var(--v-line);border-radius:8px;font:15px/1.7 "Times New Roman",Georgia,serif;white-space:pre-wrap}
 .cpOutBar{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.cpOutBar button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--v-cobalt-ink);cursor:pointer;min-height:32px}
 .cpNote{display:block;color:var(--v-ink2);font-size:13px;margin-top:6px}.cpErr{color:var(--v-muhr);font-size:14px;margin-top:8px}
@@ -327,7 +345,8 @@ function client(C) {
       var days = Math.round((new Date(d + "T00:00:00") - new Date(new Date().toDateString())) / 86400000);
       var when = days > 0 ? T.hearingIn.replace("{n}", days) : days === 0 ? T.hearingToday : T.hearingPast;
       var q = "lang=" + C.lang + "&kind=hearing&date=" + d + (tm ? "&time=" + encodeURIComponent(tm) : "");
-      h += '<div class="cpWhen">⏳ <span class="w"></span>' + (days >= 0 ? ' · <a href="/deadlines/ics?' + q + '">📅 ' + T.cal + '</a><a target="_blank" rel="noopener" href="/deadlines/gcal?' + q + '">Google ↗</a>' : "") + "</div>";
+      var tgArg = "hr_" + d.replace(/-/g, "") + (tm || "09:00").replace(":", "") + (C.lang === "uz" ? "" : "_" + C.lang);
+      h += '<div class="cpWhen">⏳ <span class="w"></span>' + (days >= 0 ? ' · <a href="/deadlines/ics?' + q + '">📅 ' + T.cal + '</a><a target="_blank" rel="noopener" href="/deadlines/gcal?' + q + '">Google ↗</a><a target="_blank" rel="noopener" href="https://t.me/verius_uz_bot?start=' + tgArg + '">' + T.tgHearing + "</a>" : "") + "</div>";
       nextBox.innerHTML = h; nextBox.querySelector(".w").textContent = when;
     } else nextBox.innerHTML = h;
     nextBox.querySelector("b").textContent = (i + 1) + ". " + title;
@@ -355,6 +374,45 @@ function client(C) {
     if (!box || !box.classList.contains("cpOut")) { box = document.createElement("div"); box.className = "cpOut"; row.parentNode.insertBefore(box, row.nextSibling); }
     box.innerHTML = html; return box;
   }
+  // 🎭 Rehearsal: the AI judge asks one question at a time.
+  Array.prototype.forEach.call(document.querySelectorAll(".cpRehearse"), function (btn) {
+    btn.addEventListener("click", function () {
+      var row = btn.parentNode, box = row.nextElementSibling;
+      if (box && box.classList.contains("cpRh")) { box.querySelector("textarea").focus(); return; }
+      if (text.value.trim().length < 30 && !doc) { out(btn, '<p class="cpErr"></p>').firstChild.textContent = T.rhNeed; text.focus(); return; }
+      box = document.createElement("div"); box.className = "cpRh";
+      box.innerHTML = '<div class="cpRhTop">' + T.rhTitle + '<span></span></div><div class="cpRhLog" aria-live="polite"></div><div class="cpRhIn"><textarea rows="2"></textarea><button type="button"></button></div><div class="cpRhBar"><button type="button" data-a="finish"></button><button type="button" data-a="again"></button></div>';
+      row.parentNode.insertBefore(box, row.nextSibling);
+      box.querySelector(".cpRhTop span").textContent = T.rhHint;
+      var log = box.querySelector(".cpRhLog"), ta = box.querySelector("textarea"), send = box.querySelector(".cpRhIn button");
+      ta.placeholder = T.rhPlaceholder; send.textContent = T.rhSend;
+      box.querySelector('[data-a="finish"]').textContent = T.rhFinish; box.querySelector('[data-a="again"]').textContent = T.rhAgain;
+      var turns = [], busy = false;
+      function add(who, t) { var m = document.createElement("div"); m.className = "cpRhMsg " + who; m.textContent = t; log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
+      function call(finish) {
+        if (busy) return; busy = true; send.disabled = true;
+        var wait = add("judge", T.rhWait);
+        var role = currentRole();
+        var b = new URLSearchParams({ role: role, facts: text.value.trim(), turns: JSON.stringify(turns), finish: finish ? "1" : "0" });
+        if (doc) b.append("doc", doc);
+        fetch("/ai-chat/rehearse?lang=" + C.lang, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() })
+          .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+          .then(function (r) {
+            wait.remove();
+            if (!r || !r.ok) { add("judge", T.fail); return; }
+            if (finish) { var p = document.createElement("div"); p.className = "cpPaper"; p.textContent = r.text; log.appendChild(p); log.scrollTop = log.scrollHeight; return; }
+            turns.push({ who: "judge", text: r.text }); add("judge", r.text); ta.focus();
+          }, function () { wait.remove(); add("judge", T.fail); })
+          .then(function () { busy = false; send.disabled = false; });
+      }
+      function answer() { var v = ta.value.trim(); if (!v || busy) return; turns.push({ who: "me", text: v }); add("me", v); ta.value = ""; call(false); }
+      send.onclick = answer;
+      ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); answer(); } });
+      box.querySelector('[data-a="finish"]').onclick = function () { if (turns.length) call(true); };
+      box.querySelector('[data-a="again"]').onclick = function () { if (busy) return; turns = []; log.innerHTML = ""; call(false); };
+      call(false);
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll(".cpDraft"), function (btn) {
     btn.addEventListener("click", function () {
       var facts = text.value.trim();

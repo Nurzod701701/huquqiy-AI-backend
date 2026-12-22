@@ -17,7 +17,13 @@ const fmtTime = ms => { const d = new Date(ms + TZ); return pad(d.getUTCHours())
 // Deadline moment: the date (Tashkent) at 23:59, or an exact hour.
 function dueMs(y, m, d, hh = 23, mm = 59) { return Date.UTC(y, m - 1, d, hh, mm) - TZ; }
 // When to write: [{id, at}] (UTC ms).
-function points(due, hourly) {
+// ⚖️ A court hearing (rule_id "hearing"): 3 days and 1 day before at 09:00, and 3 hours before.
+const HEARING = "hearing";
+function points(due, hourly, ruleId) {
+  if (ruleId === HEARING) {
+    const day = new Date(due + TZ), nine = k => Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() - k, 9, 0) - TZ;
+    return [{ id: "d3", at: nine(3) }, { id: "d1", at: nine(1) }, { id: "h3", at: due - 3 * H }];
+  }
   if (hourly) return [{ id: "h24", at: due - 24 * H }, { id: "h3", at: due - 3 * H }];
   const day = new Date(due + TZ); const nine = (k) => Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() - k, 9, 0) - TZ;
   return [{ id: "d3", at: nine(3) }, { id: "d1", at: nine(1) }, { id: "d0", at: nine(0) }];
@@ -118,7 +124,7 @@ async function saveFromSite(chatId, lang, arg, send, now = Date.now()) {
 async function showList(chatId, lang, send) {
   const list = await store.list(chatId);
   if (!list.length) return send(chatId, L(lang, "🔔 Eslatmalar yo‘q. Muddatni hisoblagach («⏱ Muddat» yoki «⚖️ Sud qarori keldi») «🔔 Eslatib tur» tugmasini bosing.", "🔔 Напоминаний нет. После расчёта срока нажмите «🔔 Напомнить».", "🔔 No reminders. After computing a deadline, tap “🔔 Remind me”."));
-  const title = r => { const x = RULES.find(q => q.id === r.ruleId); return x ? (x.title[lang] || x.title.uz) : r.ruleId; };
+  const title = r => { if (r.ruleId === HEARING) return L(lang, "⚖️ Sud majlisi", "⚖️ Судебное заседание", "⚖️ Court hearing"); const x = RULES.find(q => q.id === r.ruleId); return x ? (x.title[lang] || x.title.uz) : r.ruleId; };
   return send(chatId, L(lang, "🔔 <b>Eslatmalaringiz</b>", "🔔 <b>Ваши напоминания</b>", "🔔 <b>Your reminders</b>") + "\n\n" + list.map((r, i) => (i + 1) + ". " + title(r) + " — <b>" + fmt(r.due) + (r.hourly ? " " + fmtTime(r.due) : "") + "</b>").join("\n"),
     { reply_markup: { inline_keyboard: list.map((r, i) => [{ text: "🗑 " + (i + 1) + ". " + fmt(r.due), callback_data: "rmd:" + r.id }]) } });
 }
@@ -128,7 +134,38 @@ async function remove(chatId, lang, id, send) {
   return send(chatId, L(lang, "🗑 O‘chirildi.", "🗑 Удалено.", "🗑 Removed."));
 }
 
+function hearingText(r, pointId) {
+  const lang = r.lang;
+  const left = pointId === "d3" ? L(lang, "3 kun qoldi", "осталось 3 дня", "in 3 days") : pointId === "d1" ? L(lang, "ertaga", "завтра", "tomorrow") : L(lang, "BUGUN, 3 soatdan keyin", "СЕГОДНЯ, через 3 часа", "TODAY, in 3 hours");
+  return "⚖️ <b>" + L(lang, "Sud majlisi", "Судебное заседание", "Court hearing") + "</b> — <b>" + fmt(r.due) + " " + fmtTime(r.due) + "</b> (" + left + ").\n\n" +
+    L(lang, "Oling: pasport, dalillarning asl nusxasi va nusxalari, chaqiruv qog‘ozi. 20–30 daqiqa oldin boring.\nTayyorgarlik varaqasi va majlis mashqi: /sud",
+      "Возьмите: паспорт, оригиналы и копии доказательств, повестку. Приходите за 20–30 минут.\nПамятка и репетиция заседания: /sud",
+      "Bring: passport, originals and copies of your evidence, the summons. Arrive 20–30 minutes early.\nPreparation sheet and rehearsal: /sud");
+}
+// Website link t.me/<bot>?start=hr_<YYYYMMDDHHMM>[_ru|_en] and the bot's own form.
+const HEARING_RE = /^hr_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(?:_(uz|ru|en))?$/;
+function hearingArg(arg) {
+  const m = HEARING_RE.exec(String(arg || ""));
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31 || +m[4] > 23 || +m[5] > 59) return null;
+  return { y: +m[1], m: +m[2], d: +m[3], hh: +m[4], mm: +m[5], lang: m[6] || null };
+}
+async function saveHearing(chatId, lang, x, send, now = Date.now()) {
+  if (!x) return send(chatId, L(lang, "Sana noto‘g‘ri. Masalan: 12.01.2027 10:00", "Неверная дата. Например: 12.01.2027 10:00", "Invalid date. For example: 12.01.2027 10:00"));
+  const due = dueMs(x.y, x.m, x.d, x.hh, x.mm);
+  if (due < now) return send(chatId, L(lang, "Bu sana allaqachon o‘tgan.", "Эта дата уже прошла.", "This date has already passed."));
+  if (due - now > 400 * D) return send(chatId, L(lang, "Sana juda uzoq. Tekshirib qayta yozing.", "Дата слишком далеко. Проверьте.", "The date is too far ahead. Please check it."));
+  const list = await store.list(chatId);
+  if (list.some(r => r.ruleId === HEARING && r.due === due)) return send(chatId, L(lang, "🔔 Bu majlis allaqachon saqlangan. Ro‘yxat: /eslatmalar", "🔔 Это заседание уже сохранено. Список: /eslatmalar", "🔔 This hearing is already saved. List: /eslatmalar"));
+  if (list.length >= MAX_PER_CHAT) return send(chatId, L(lang, "Eslatmalar soni 20 tadan oshmaydi. Keraksizlarini /eslatmalar orqali o‘chiring.", "Не более 20 напоминаний. Удалите лишние через /eslatmalar.", "At most 20 reminders. Remove some via /eslatmalar."));
+  await store.add(chatId, { due, ruleId: HEARING, hourly: true, lang });
+  metrics.bump("tg:hearing_saved");
+  const when = points(due, true, HEARING).filter(p => p.at > now).map(p => fmt(p.at) + " " + fmtTime(p.at)).join(", ");
+  return send(chatId, "🔔 " + L(lang, "Saqlandi: <b>sud majlisi</b> — ", "Сохранено: <b>судебное заседание</b> — ", "Saved: <b>court hearing</b> — ") + fmt(due) + " " + fmtTime(due) + ".\n" +
+    L(lang, "Yozaman: ", "Напишу: ", "I’ll write on: ") + (when || L(lang, "majlis kuni", "в день заседания", "the day of the hearing")) + ". " + L(lang, "Ro‘yxat: /eslatmalar", "Список: /eslatmalar", "List: /eslatmalar"));
+}
+
 function reminderText(r, pointId, now) {
+  if (r.ruleId === HEARING) return hearingText(r, pointId);
   const rule = RULES.find(q => q.id === r.ruleId), lang = r.lang;
   const title = rule ? (rule.title[lang] || rule.title.uz) : r.ruleId;
   const left = pointId === "d3" ? L(lang, "3 kun qoldi", "осталось 3 дня", "3 days left") : pointId === "d1" ? L(lang, "ertaga oxirgi kun", "завтра последний день", "tomorrow is the last day") : pointId === "d0" ? L(lang, "BUGUN oxirgi kun", "СЕГОДНЯ последний день", "TODAY is the last day") : pointId === "h24" ? L(lang, "24 soat qoldi", "осталось 24 часа", "24 hours left") : L(lang, "3 soat qoldi", "осталось 3 часа", "3 hours left");
@@ -141,7 +178,7 @@ async function tick(send, now = Date.now()) {
   let rows; try { rows = await store.all(); } catch (e) { return 0; }
   let n = 0;
   for (const r of rows) {
-    for (const p of points(r.due, r.hourly)) {
+    for (const p of points(r.due, r.hourly, r.ruleId)) {
       if (r.sent.has(p.id) || now < p.at) continue;
       await store.markSent(r, p.id).catch(() => {});
       if (now - p.at > 6 * H || now > r.due) continue; // stale (server was down) or already over
@@ -159,4 +196,4 @@ function start(send) {
   if (timer.unref) timer.unref();
 }
 
-module.exports = { buttonData, button, save, saveFromSite, fromSiteArg, showList, remove, tick, start, points, dueMs, store, _memory: memory };
+module.exports = { buttonData, button, save, saveFromSite, fromSiteArg, saveHearing, hearingArg, showList, remove, tick, start, points, dueMs, store, _memory: memory };

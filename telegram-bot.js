@@ -532,6 +532,12 @@ async function handleUpdate(update, deps) {
     const arg = cmd && cmd[1].toLowerCase() === "start" ? (text.split(/\s+/)[1] || "") : "";
     const fromSite = /^sos_(\d{9,11})$/.exec(arg);
     // 🔔 "Remind me in Telegram" from the website (works before registration too).
+    // ⚖️ "Remind me of the hearing" from the website's "Mening ishim".
+    if (/^hr_/.test(arg)) {
+      const R = require("./telegram-reminders"), x = R.hearingArg(arg);
+      if (x && x.lang && !s.registered) s.lang = x.lang;
+      return R.saveHearing(chatId, s.lang, x, send);
+    }
     if (/^rm_/.test(arg)) {
       const R = require("./telegram-reminders"), x = R.fromSiteArg(arg);
       if (x && x.lang && !s.registered) s.lang = x.lang;

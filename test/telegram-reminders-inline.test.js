@@ -106,3 +106,13 @@ test("bot: save a reminder from the deadline calculator, receive it, list and de
     assert.ok(await waitFor(x => /Eslatmalar yo‘q/.test(x.body.text || "")));
   } finally { child.kill(); tgMock.close(); }
 });
+
+test("court hearing reminders: 3 days, 1 day at 09:00 and 3 hours before", () => {
+  const R = require("../telegram-reminders");
+  const x = R.hearingArg("hr_202701121030_ru");
+  assert.deepEqual(x, { y: 2027, m: 1, d: 12, hh: 10, mm: 30, lang: "ru" });
+  assert.equal(R.hearingArg("hr_202713121030"), null);
+  const due = R.dueMs(2027, 1, 12, 10, 30);
+  const p = R.points(due, true, "hearing").map(q => [q.id, new Date(q.at + 5 * 3600000).toISOString().slice(0, 16)]);
+  assert.deepEqual(p, [["d3", "2027-01-09T09:00"], ["d1", "2027-01-11T09:00"], ["h3", "2027-01-12T07:30"]]);
+});
