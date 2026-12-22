@@ -29,6 +29,8 @@ test("bot court path: stages, assessment and an objection from a photo", { timeo
       if (Array.isArray(body.messages[0].content) || body.messages.some(m => Array.isArray(m.content))) content = "DA’VO ARIZASI. Da’vogar Karimov javobgar Aliyevdan 5 000 000 so‘m qarz undirishni so‘raydi.";
       else if (/CASE ASSESSMENT/.test(all)) content = "ISH TAHLILI\n1. VAZIYAT QISQACHA\nQarz 15 mln.\n2. HUQUQIY BAHO\nQarz shartnomasi.";
       else if (/OBJECTION to the claim/.test(all)) content = "Sudga\nDA’VOGA E’TIROZ\nQarz qaytarilgan, kvitansiya bor.";
+      else if (/Step out of the role now and coach/.test(all)) content = "MASHQ NATIJASI\n1. YAXSHI CHIQQAN JOYLAR\nAniq summa aytildi.";
+      else if (/Play the presiding JUDGE/.test(all)) content = "Sudya: Qarz qachon berilgan va buni nima tasdiqlaydi?\nqo‘shimcha qator";
       res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ choices: [{ message: { content } }] }));
     });
   });
@@ -103,6 +105,43 @@ test("bot court path: stages, assessment and an objection from a photo", { timeo
     assert.match(doc2.raw.toString("latin1"), /VERIUS_etiroz\.docx/);
     const p2 = prompts.find(b => /OBJECTION to the claim/.test(JSON.stringify(b.messages)));
     assert.match(JSON.stringify(p2.messages), /BIRIKTIRILGAN HUJJAT[\s\S]*DA’VO ARIZASI|BIRIKTIRILGAN HUJJAT[\s\S]*DA\\u2019VO/);
+
+    // 🎭 rehearsal: judge line, answer, next line, finish with feedback
+    sent.length = 0;
+    await cb("cp:s:plaintiff:2");
+    const hearing = await waitFor(x => /Sud majlisiga tayyorgarlik/.test(x.body.text || "") && x.body.reply_markup);
+    assert.ok(flat(hearing).some(b => b.callback_data === "cp:m"));
+    assert.ok(flat(hearing).some(b => b.callback_data === "cp:h"));
+    sent.length = 0;
+    await cb("cp:m");
+    const q1 = await waitFor(x => /^⚖️ Sudya: Qarz qachon/.test(x.body.text || ""), 30000);
+    assert.ok(q1, "first judge line");
+    assert.doesNotMatch(q1.body.text, /qo‘shimcha qator/, "only one line is shown");
+    sent.length = 0;
+    await msg("Martda berdim, tilxat bor.");
+    assert.ok(await waitFor(x => /^⚖️ Sudya:/.test(x.body.text || ""), 30000));
+    const judgeCall = prompts.filter(b => /Play the presiding JUDGE/.test(JSON.stringify(b.messages))).pop();
+    assert.match(JSON.stringify(judgeCall.messages), /FUQARO: Martda berdim/);
+    sent.length = 0;
+    await cb("cp:mf");
+    assert.ok(await waitFor(x => /MASHQ NATIJASI/.test(x.body.text || ""), 30000));
+
+    // 🔔 hearing reminder typed in the bot and from the website link
+    // dates a month and two months ahead, so the test does not age
+    const ahead = days => { const d = new Date(Date.now() + days * 86400000); return { dd: String(d.getUTCDate()).padStart(2, "0"), mo: String(d.getUTCMonth() + 1).padStart(2, "0"), y: d.getUTCFullYear() }; };
+    const a1 = ahead(30), a2 = ahead(60);
+    sent.length = 0;
+    await cb("cp:h");
+    await waitFor(x => /Sud majlisi qachon/.test(x.body.text || ""));
+    await msg(`${a1.dd}.${a1.mo}.${a1.y} 10:30`);
+    assert.ok(await waitFor(x => (x.body.text || "").includes(`Saqlandi: <b>sud majlisi</b> — ${a1.dd}.${a1.mo}.${a1.y} 10:30`)));
+    sent.length = 0;
+    await msg(`/start hr_${a2.y}${a2.mo}${a2.dd}1400_ru`);
+    // a registered user keeps their own language; the link's "_ru" only helps new users
+    assert.ok(await waitFor(x => (x.body.text || "").includes(`Saqlandi: <b>sud majlisi</b> — ${a2.dd}.${a2.mo}.${a2.y} 14:00`)));
+    sent.length = 0;
+    await msg("/eslatmalar");
+    assert.ok(await waitFor(x => /Sud majlisi|Судебное заседание/.test(x.body.text || "")));
   } finally {
     child.kill("SIGTERM"); tgMock.close(); gemini.close();
   }

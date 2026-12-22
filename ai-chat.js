@@ -615,6 +615,50 @@ async function makeDraft({ kind = "", role = "", facts = "", doc = "", history =
   require("./admin-metrics").bump("ai:draft:" + (kind || "chat"));
   return splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/```[a-z]*|```/gi, "").trim();
 }
+// 🎭 Hearing rehearsal: AI plays the judge (and sometimes the other side),
+// one question at a time; at the end it steps out of the role and coaches.
+const COURT_BY_ROLE = { plaintiff: "civil court (fuqarolik ishlari bo‘yicha sud) where the person is the claimant", defendant: "civil court where the person is the defendant", admin: "administrative court where the person challenges a decision or a fine", victim: "criminal court where the person is the victim (jabrlanuvchi)" };
+const MAX_TURNS = 24;
+function cleanTurns(turns) {
+  return (Array.isArray(turns) ? turns : []).slice(-MAX_TURNS).filter(t => t && (t.who === "judge" || t.who === "me") && typeof t.text === "string")
+    .map(t => ({ who: t.who, text: sanitizeText(t.text.slice(0, 1500)).trim() })).filter(t => t.text);
+}
+async function rehearseTurn({ role = "", facts = "", doc = "", turns = [], finish = false, lang = "uz" }, callAI) {
+  facts = sanitizeText(String(facts || "").slice(0, 6000)).trim();
+  doc = sanitizeText(String(doc || "").slice(0, MAX_DOC)).trim();
+  turns = cleanTurns(turns);
+  const label = { judge: lang === "ru" ? "СУДЬЯ" : lang === "en" ? "JUDGE" : "SUDYA", me: lang === "ru" ? "ГРАЖДАНИН" : lang === "en" ? "CITIZEN" : "FUQARO" };
+  const transcript = turns.map(t => label[t.who] + ": " + t.text).join("\n");
+  const data = "CASE:\n" + facts + (doc ? "\n\nCASE PAPERS:\n" + doc : "") + "\n\nTRANSCRIPT SO FAR:\n" + (transcript || "(the hearing has not started)");
+  const court = COURT_BY_ROLE[role] || "court in Uzbekistan";
+  const langRule = DRAFT_TASK[lang] || DRAFT_TASK.uz;
+  const task = finish
+    ? `You were rehearsing a court hearing (${court}) with a citizen who will represent themselves. Step out of the role now and coach them on the transcript in <case_data>. ${langRule}
+Plain text, no Markdown, no asterisks. Title line: MASHQ NATIJASI / ИТОГИ РЕПЕТИЦИИ / REHEARSAL RESULTS. Then numbered CAPITAL headings (translated): 1. YAXSHI CHIQQAN JOYLAR, 2. TUZATISH KERAK (for each weak or risky answer: what was wrong, then "Yaxshiroq javob:" with a better answer in the first person, short), 3. YANA TAYYORLANING (questions likely to come that were not practised), 4. MAJLISDA ESLATMA (4–6 practical tips: manners, evidence to bring, what not to say). Be honest and kind; never invent facts or articles.`
+    : `You are rehearsing a court hearing with a citizen who will represent themselves. Play the presiding JUDGE of a ${court} in Uzbekistan: realistic, polite, demanding. ${langRule}
+From the case and the transcript in <case_data>, write ONLY the next single line said in the courtroom: either the judge's next question, or (now and then, clearly labelled) a short objection or question from the other side. ${turns.length ? "Follow up on weak or vague answers, ask for evidence, dates and amounts, and test the person's position the way a real judge would." : "Open the hearing in one short sentence and ask the person to state their position."}
+Start the line with "${lang === "ru" ? "Судья:" : lang === "en" ? "Judge:" : "Sudya:"}" or "${lang === "ru" ? "Другая сторона:" : lang === "en" ? "Other side:" : "Qarshi taraf:"}". At most 45 words. No advice, no evaluation, nothing else.`;
+  const raw = await callAI(finish ? (lang === "ru" ? "Дай оценку репетиции." : lang === "en" ? "Give feedback on the rehearsal." : "Mashqqa baho bering.") : (lang === "ru" ? "Следующая реплика в зале суда." : lang === "en" ? "The next line in the courtroom." : "Sud zalidagi keyingi gap."), lang, data.slice(0, 30000), { long: !!finish, task, questionTrusted: true });
+  require("./admin-metrics").bump(finish ? "ai:rehearse_finish" : "ai:rehearse_turn");
+  const text = splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").trim();
+  return finish ? text : text.split("\n").map(x => x.trim()).filter(Boolean)[0] || text;
+}
+async function rehearse(req, res, lang, deps) {
+  if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
+  const form = await deps.readForm(req);
+  let turns = [];
+  try { turns = JSON.parse(String(form.turns || "[]")); } catch (_) { turns = []; }
+  if (String(form.facts || "").trim().length < 20 && !String(form.doc || "").trim()) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
+  try {
+    const text = await rehearseTurn({ role: form.role, facts: form.facts, doc: form.doc, turns, finish: form.finish === "1", lang }, deps.callAI);
+    deps.sendJson(res, { ok: true, text });
+  } catch (error) {
+    console.error("AI REHEARSE ERROR:", error && error.message);
+    deps.sendJson(res, { ok: false, error: errorCode(error) }, 502);
+  }
+  return true;
+}
+
 async function draftFromChat(req, res, lang, deps) {
   if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
   const form = await deps.readForm(req);
@@ -643,6 +687,7 @@ async function draftDocx(req, res, deps) {
 async function handle(req, res, pathname, lang, deps) {
   if (pathname === "/ai-chat/read" && req.method === "POST") return readAttachment(req, res, deps);
   if (pathname === "/ai-chat/draft" && req.method === "POST") return draftFromChat(req, res, lang, deps);
+  if (pathname === "/ai-chat/rehearse" && req.method === "POST") return rehearse(req, res, lang, deps);
   if (pathname === "/ai-chat/draft.docx" && req.method === "POST") return draftDocx(req, res, deps);
   if (pathname !== "/ai-chat") return false;
   const { readForm, sendJson, callAI, renderLegalAnswer } = deps;
@@ -690,4 +735,4 @@ async function streamAnswer(req, res, message, lang, history, hint, deps, doc = 
   return true;
 }
 
-module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, _reset: () => { hits.clear(); globalHits = []; } };
+module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, rehearseTurn, _reset: () => { hits.clear(); globalHits = []; } };

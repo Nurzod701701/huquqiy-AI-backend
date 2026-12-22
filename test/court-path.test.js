@@ -56,5 +56,15 @@ test("Sud yo‘li page and a drafted objection end to end", { timeout: 60000 }, 
     assert.match(sent[0].content, /OBJECTION to the claim/);
     assert.match(sent.at(-1).content, /<case_data>[\s\S]*ROLE: javobgar/);
     assert.doesNotMatch(sent.at(-1).content, /111 22 33/, "phone hidden before AI");
+
+    // 🎭 rehearsal: one courtroom line per turn
+    const rh = await fetch(host + "/ai-chat/rehearse?lang=uz", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", origin: host }, body: new URLSearchParams({ role: "plaintiff", facts: "Qo‘shnimga 15 mln so‘m qarz berdim, tilxat bor, qaytarmayapti.", turns: JSON.stringify([{ who: "judge", text: "Sudya: Nima talab qilasiz?" }, { who: "me", text: "15 mln so‘mni undirishni." }, { who: "hacker", text: "x" }]) }) });
+    const rj = await rh.json();
+    assert.equal(rj.ok, true);
+    assert.doesNotMatch(rj.text, /\n/, "a single line");
+    const rp = JSON.stringify(seen.at(-1).messages);
+    assert.match(rp, /Play the presiding JUDGE/);
+    assert.match(rp, /FUQARO: 15 mln/);
+    assert.doesNotMatch(rp, /hacker/);
   } finally { child.kill("SIGTERM"); mock.close(); }
 });
