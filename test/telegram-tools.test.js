@@ -60,7 +60,12 @@ test("bot tools: documents, court decision from a photo, contract check", { time
     await msg("30");
     const menu = await waitFor(x => /Ro‘yxatdan o‘tdingiz/.test(x.body.text || "") && x.body.reply_markup && x.body.reply_markup.keyboard);
     const labels = menu.body.reply_markup.keyboard.flat().map(b => b.text);
-    for (const l of ["🧾 Hujjatlar", "⚖️ Sud qarori keldi", "📝 Shartnoma tekshirish"]) assert.ok(labels.includes(l), l);
+    for (const l of ["📩 Menga hujjat keldi", "📂 Yana xizmatlar"]) assert.ok(labels.includes(l), l);
+    // the rest of the tools sit one tap deeper, under "📂 Yana xizmatlar"
+    await msg("📂 Yana xizmatlar");
+    const more = await waitFor(x => /Barcha xizmatlar/.test(x.body.text || "") && x.body.reply_markup && x.body.reply_markup.keyboard);
+    const moreLabels = more.body.reply_markup.keyboard.flat().map(b => b.text);
+    for (const l of ["🧾 Hujjatlar", "⚖️ Sud qarori keldi", "📝 Shartnoma tekshirish", "⬅️ Asosiy menyu"]) assert.ok(moreLabels.includes(l), l);
 
     // 🧾 loan receipt step by step
     sent.length = 0;
