@@ -14453,6 +14453,7 @@ const server =
         if(pathname==="/advokat-pro/sud-zali"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./courtroom").page(lang))); return; }
         if(pathname==="/advokat-pro/sud-yoli"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./court-path").page(lang))); return; }
         if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer,citedArticles})) return;
+        if(await require("./settle-room").handle(req,res,pathname,lang,{readForm,callAI,tgSend:(chat,text,url,label)=>require("./telegram-bot")._tg("sendMessage",{chat_id:chat,text,parse_mode:"HTML",disable_web_page_preview:true,...(url?{reply_markup:{inline_keyboard:[[{text:label||"🤝",url}]]}}:{})})})) return;
         if(req.method==="GET") res.__aiAssist={pathname,lang};
 
         // Gate every additional AI-generating form through a redacted, signed

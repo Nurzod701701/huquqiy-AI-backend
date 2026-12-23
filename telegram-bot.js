@@ -565,6 +565,14 @@ async function handleUpdate(update, deps) {
     const fromSite = /^sos_(\d{9,11})$/.exec(arg);
     // 🔔 "Remind me in Telegram" from the website (works before registration too).
     // ⚖️ "Remind me of the hearing" from the website's "Mening ishim".
+    // 🤝 "Kelishuv xonasi": get updates for a settlement room in Telegram.
+    if (/^kx_[A-Za-z0-9_-]{24}$/.test(arg)) {
+      const token = arg.slice(3), r = await require("./settle-room").linkTelegram(token, chatId, s.lang).catch(() => ({ ok: false }));
+      if (!r.ok) return send(chatId, L3(s.lang, "🤝 Kelishuv xonasi topilmadi yoki muddati tugagan.", "🤝 Комната примирения не найдена или истекла.", "🤝 The settlement room was not found or has expired."));
+      const url = PUBLIC_URL() + "/kelishuv/x/" + token + "?lang=" + r.room.lang;
+      return send(chatId, L3(s.lang, "🔔 Tayyor! Kelishuv xonasidagi yangi taklif va xabarlar shu yerga keladi.", "🔔 Готово! Новые предложения и сообщения из комнаты примирения будут приходить сюда.", "🔔 Done! New offers and messages from the settlement room will arrive here."),
+        { reply_markup: { inline_keyboard: [[{ text: L3(s.lang, "🤝 Xonani ochish", "🤝 Открыть комнату", "🤝 Open the room"), url }]] } });
+    }
     if (/^hr_/.test(arg)) {
       const R = require("./telegram-reminders"), x = R.hearingArg(arg);
       if (x && x.lang && !s.registered) s.lang = x.lang;

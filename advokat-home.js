@@ -30,6 +30,7 @@ uz:{h:"Sizda qanday muammo bor?",p:"Vaziyatingizni tanlang — VERIUS keyingi qa
 ["🚨","Yaqinim ushlandi","Jinoyat ishi: huquqlar, iltimosnoma, birinchi qadamlar","/advokat-pro/criminal/workbench",""],
 ["✓","Hujjatimni tekshirib bering","Tayyor ariza yoki shartnomadagi kamchiliklarni topish","/advokat-pro/check",""],
 ["✎","Ariza yoki shikoyat yozish","Namunani to‘ldirib, Word faylini yuklab olish","/advokat-pro/documents",""],
+["🤝","Sudsiz kelishmoqchiman","Ikkinchi taraf bilan onlayn kelishuv xonasi: taklif, AI vositachi, tayyor bitim","/kelishuv",""],
 ["📅","Sud sanamni eslatib turing","Majlis sanasini kiriting — Telegramga eslatma keladi","/advokat-pro/sud-yoli","#cpDate"]],
 tools:[["Mening ishlarim","/advokat-pro/cases"],["Sud sanalari","/advokat-pro/calendar"],["Qonun bo‘yicha javob","/advokat-pro/grounded"],["O‘xshash sud qarorlari","/advokat-pro/court-practice"],["AI yordamchi","/ai"]]},
 ru:{h:"Какая у вас проблема?",p:"Выберите ситуацию — VERIUS покажет следующие шаги, нужный документ и подготовку к суду. Даже без адвоката.",more:"Другие инструменты",pro:"Вы адвокат? Нажмите «⚖ Адвокат» вверху.",items:[
@@ -40,6 +41,7 @@ ru:{h:"Какая у вас проблема?",p:"Выберите ситуац�
 ["🚨","Задержали близкого","Уголовное дело: права, ходатайства, первые шаги","/advokat-pro/criminal/workbench",""],
 ["✓","Проверьте мой документ","Найти недостатки в готовом иске или договоре","/advokat-pro/check",""],
 ["✎","Написать заявление или жалобу","Заполнить образец и скачать Word","/advokat-pro/documents",""],
+["🤝","Хочу договориться без суда","Онлайн-комната с другой стороной: предложения, AI-посредник, готовое соглашение","/kelishuv",""],
 ["📅","Напомните о дате суда","Введите дату заседания — напоминание придёт в Telegram","/advokat-pro/sud-yoli","#cpDate"]],
 tools:[["Мои дела","/advokat-pro/cases"],["Даты суда","/advokat-pro/calendar"],["Ответ по закону","/advokat-pro/grounded"],["Похожие решения","/advokat-pro/court-practice"],["AI-помощник","/ai"]]},
 en:{h:"What is your problem?",p:"Pick your situation — VERIUS shows the next steps, the document you need and how to prepare for court. Even without a lawyer.",more:"Other tools",pro:"Are you a lawyer? Tap “⚖ Advocate” at the top.",items:[
@@ -50,6 +52,7 @@ en:{h:"What is your problem?",p:"Pick your situation — VERIUS shows the next s
 ["🚨","A relative was detained","Criminal case: rights, motions, first steps","/advokat-pro/criminal/workbench",""],
 ["✓","Check my document","Find gaps in a ready claim or contract","/advokat-pro/check",""],
 ["✎","Write a claim or complaint","Fill in a template and download Word","/advokat-pro/documents",""],
+["🤝","I want to settle without court","An online room with the other side: offers, an AI mediator, a ready agreement","/kelishuv",""],
 ["📅","Remind me of my court date","Enter the hearing date — get a Telegram reminder","/advokat-pro/sud-yoli","#cpDate"]],
 tools:[["My cases","/advokat-pro/cases"],["Court dates","/advokat-pro/calendar"],["Answer by law","/advokat-pro/grounded"],["Similar decisions","/advokat-pro/court-practice"],["AI assistant","/ai"]]}};
 const citCss="\n.citHome{display:none}html.apCit .citHome{display:block}html.apCit .hero,html.apCit #modules,html.apCit .citHide{display:none}"+

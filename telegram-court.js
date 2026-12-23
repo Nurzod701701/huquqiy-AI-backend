@@ -36,6 +36,7 @@ function create(deps) {
       { reply_markup: { inline_keyboard: [
         [{ text: "📝 " + cp.DRAFTS.kelishuv_xat[i], callback_data: "cp:k:kelishuv_xat" }],
         [{ text: "📝 " + cp.DRAFTS.kelishuv_shartnoma[i], callback_data: "cp:k:kelishuv_shartnoma" }],
+        [{ text: L(lang, "🤝 Ikkinchi taraf bilan onlayn kelishish", "🤝 Договориться онлайн с другой стороной", "🤝 Negotiate online with the other side"), url: site("/kelishuv", lang) }],
         [{ text: L(lang, "🗣 Qarshi taraf bilan muzokara mashqi", "🗣 Тренировка переговоров", "🗣 Practise talking to the other side"), callback_data: "cp:n" }],
         ...(s.court && s.court.role ? [[{ text: L(lang, "📋 Bosqichlarga qaytish", "📋 К этапам", "📋 Back to the stages"), callback_data: "cp:r:" + s.court.role }]] : [])
       ] } });
