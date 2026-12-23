@@ -31,7 +31,7 @@ test("cases and calendar display pending save status and avoid blind navigation 
    assert.match(code,/beforeunload/);
    assert.match(code,/if\(serverMode&&pendingSaves>0\)/);
    assert.match(code,/new URLSearchParams\(\{data:snapshot,version:String\(serverVersion\)\}\)/);
-   assert.match(code,/Neon bazasida saqlandi/);
+   assert.match(code,/Kabinetga saqlandi/);
    for(const id of ["caseForm","taskForm","import","export","clear"])assert.ok(html.includes('id="'+id+'"'));
   }
  }
