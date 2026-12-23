@@ -33,7 +33,7 @@ const T = {
     thinking: "⏳ Javob tayyorlanmoqda…", busy: "Juda ko‘p so‘rov. 10 daqiqadan so‘ng qayta urinib ko‘ring.",
     failed: "Hozir javob bera olmadim. Birozdan so‘ng qayta urinib ko‘ring yoki verius.uz saytidan foydalaning.",
     privacy: "Xabarda maxfiy ma’lumot (parol, kalit va h.k.) bor ko‘rinadi — u AI’ga yuborilmadi. Uni olib tashlab qayta yozing.",
-    tooLong: "Xabar juda uzun. Iltimos, 1500 belgidan qisqaroq yozing.", onlyText: "Hozircha faqat matnli xabarlarni tushunaman.",
+    tooLong: "Xabar juda uzun. Iltimos, 1500 belgidan qisqaroq yozing.", onlyText: "Hozircha matnli va 🎙 ovozli xabarlarni tushunaman.",
     footer: "ℹ️ Umumiy ma’lumot, advokat maslahati emas. Batafsil: verius.uz",
     reset: "Yangi suhbat boshlandi. Savolingizni yozing.", lang: "Tilni tanlang:", langSet: "Til: O‘zbekcha ✅",
     pickGroup: "Qaysi soha bo‘yicha muddat?", pickRule: "Qaysi muddat?",
@@ -94,7 +94,7 @@ const T = {
     thinking: "⏳ Готовлю ответ…", busy: "Слишком много запросов. Попробуйте через 10 минут.",
     failed: "Сейчас не удалось ответить. Попробуйте позже или воспользуйтесь сайтом verius.uz.",
     privacy: "В сообщении похоже есть секретные данные (пароль, ключ и т. п.) — оно не отправлено в AI. Уберите их и напишите снова.",
-    tooLong: "Сообщение слишком длинное. Пожалуйста, до 1500 символов.", onlyText: "Пока я понимаю только текстовые сообщения.",
+    tooLong: "Сообщение слишком длинное. Пожалуйста, до 1500 символов.", onlyText: "Пока я понимаю текстовые и 🎙 голосовые сообщения.",
     footer: "ℹ️ Справочная информация, не консультация адвоката. Подробнее: verius.uz",
     reset: "Начат новый диалог. Напишите вопрос.", lang: "Выберите язык:", langSet: "Язык: Русский ✅",
     pickGroup: "Срок в какой сфере?", pickRule: "Какой срок?",
@@ -149,7 +149,7 @@ const T = {
     thinking: "⏳ Preparing an answer…", busy: "Too many requests. Please try again in 10 minutes.",
     failed: "I could not answer right now. Please try again later or use verius.uz.",
     privacy: "Your message seems to contain a secret (password, key, etc.) — it was not sent to the AI. Remove it and write again.",
-    tooLong: "The message is too long. Please keep it under 1500 characters.", onlyText: "For now I understand text messages only.",
+    tooLong: "The message is too long. Please keep it under 1500 characters.", onlyText: "For now I understand text and 🎙 voice messages.",
     footer: "ℹ️ General information, not legal advice. More: verius.uz",
     reset: "New conversation started. Write your question.", lang: "Choose a language:", langSet: "Language: English ✅",
     pickGroup: "Deadline in which area?", pickRule: "Which deadline?",
@@ -516,6 +516,26 @@ async function handleUpdate(update, deps) {
   metrics.tgSeen(chatId, s.lang).catch(() => {});
   const t = T[s.lang];
   const text = typeof msg.text === "string" ? msg.text.trim() : "";
+  // 🎙 Voice message: turned into text and then handled exactly like a typed message.
+  if (!text && (msg.voice || msg.audio) && !msg.__voice) {
+    await loadProfile(chatId, s);
+    if (!s.registered) return send(chatId, L3(s.lang, "🎙 Ovoz bilan savol berish uchun avval /start ni bosib ro‘yxatdan o‘ting.", "🎙 Чтобы задавать вопросы голосом, сначала нажмите /start и зарегистрируйтесь.", "🎙 To ask by voice, first tap /start and register."));
+    const f = msg.voice || msg.audio, now = Date.now();
+    s.voiceAt = (s.voiceAt || []).filter(x => now - x < 600000);
+    if (s.voiceAt.length >= 10) return send(chatId, L3(s.lang, "🎙 Ovozli xabarlar limiti vaqtincha tugadi. 10 daqiqadan so‘ng urinib ko‘ring yoki yozib yuboring.", "🎙 Лимит голосовых сообщений временно исчерпан. Попробуйте через 10 минут или напишите текстом.", "🎙 Voice message limit reached for now. Try again in 10 minutes or type your message."));
+    if ((f.duration || 0) > 120 || (f.file_size || 0) > 3 * 1024 * 1024) return send(chatId, L3(s.lang, "🎙 Ovozli xabar 2 daqiqadan oshmasin. Qisqaroq yuboring.", "🎙 Голосовое сообщение — не длиннее 2 минут.", "🎙 Please keep voice messages under 2 minutes."));
+    s.voiceAt.push(now);
+    tg("sendChatAction", { chat_id: chatId, action: "typing" }).catch(() => {});
+    let heard = "";
+    try {
+      const buf = await tgFile(f.file_id);
+      heard = String(await require("./doc-insight").transcribeAudio(buf, f.mime_type || "audio/ogg") || "").replace(/\s+/g, " ").trim().slice(0, 1500);
+    } catch (_) { heard = ""; }
+    if (heard.length < 2) return send(chatId, L3(s.lang, "🎙 Ovozni tushuna olmadim. Qaytadan, aniqroq gapiring yoki yozib yuboring.", "🎙 Не удалось разобрать голос. Повторите чётче или напишите текстом.", "🎙 I could not make out the voice. Please try again more clearly or type it."));
+    metrics.bump("tg:voice");
+    await send(chatId, "🎙 <i>" + escHtml(heard) + "</i>");
+    return handleUpdate({ message: { ...msg, voice: undefined, audio: undefined, text: heard, __voice: true } }, deps);
+  }
   if (!text && (msg.photo || msg.document)) {
     await loadProfile(chatId, s);
     if (s.registered && courtMode(deps).wants(s)) return courtMode(deps).file(chatId, s, msg);

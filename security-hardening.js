@@ -70,7 +70,7 @@ function applySecurityHeaders(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(self), geolocation=(self)");
   // Baseline CSP. Pages still use inline <script>/<style>/onclick, so
   // 'unsafe-inline' remains for now, but every external origin, plugin,
   // <base> hijack, foreign form target and framing is blocked. The only

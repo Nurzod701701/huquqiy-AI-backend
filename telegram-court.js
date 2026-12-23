@@ -36,6 +36,7 @@ function create(deps) {
     const lines = p.stages.map((st, i) => `${i + 1}. ${esc(st.title[s.lang])}`).join("\n");
     const rows = p.stages.map((st, i) => [{ text: `${i + 1}. ${st.title[s.lang]}`, callback_data: `cp:s:${role}:${i}` }]);
     rows.unshift([{ text: L(s.lang, "🔍 Ishimni advokatdek tahlil qilish", "🔍 Разобрать моё дело как адвокат", "🔍 Assess my case like an advocate"), callback_data: "cp:k:tahlil" }]);
+    if (cp.BRING[role]) rows.push([{ text: L(s.lang, "📋 Sudga nima olib borish kerak", "📋 Что взять с собой в суд", "📋 What to bring to court"), callback_data: "cp:b:" + role }]);
     rows.push([{ text: L(s.lang, "⬅️ Boshqa vaziyat", "⬅️ Другая ситуация", "⬅️ Another situation"), callback_data: "cp:start" }, { text: "🌐", url: site("/advokat-pro/sud-yoli?role=" + role, s.lang) }]);
     return send(chatId, `${p.icon} <b>${esc(p.name[s.lang])}</b>\n\n${L(s.lang, "Bosqichlar:", "Этапы:", "Stages:")}\n${lines}\n\n${L(s.lang, "Qaysi bosqichdasiz? Bosing — nima qilishni ko‘rsataman.", "На каком вы этапе? Нажмите — покажу, что делать.", "Which stage are you at? Tap it and I’ll show what to do.")}`,
       { reply_markup: { inline_keyboard: rows } });
@@ -170,6 +171,11 @@ function create(deps) {
     if (parts[1] === "h") return askHearing(chatId, s);
     if (parts[1] === "start") return start(chatId, s);
     if (parts[1] === "r") return pathView(chatId, s, parts[2]);
+    if (parts[1] === "b" && cp.BRING[parts[2]]) {
+      const li = cp.BRING[parts[2]].map(x => "☐ " + esc(x[LI(s.lang)])).join("\n");
+      return send(chatId, "📋 <b>" + L(s.lang, "Sudga nima olib borish kerak", "Что взять с собой в суд", "What to bring to court") + "</b>\n\n" + li + "\n\n<i>" + L(s.lang, "Umumiy ro‘yxat: aniq talab ishingiz va sudga qarab farq qilishi mumkin.", "Общий список: точные требования зависят от дела и суда.", "A general list: exact requirements depend on your case and court.") + "</i>",
+        { reply_markup: { inline_keyboard: [[{ text: L(s.lang, "📋 Bosqichlarga qaytish", "📋 К этапам", "📋 Back to the stages"), callback_data: "cp:r:" + parts[2] }]] } });
+    }
     if (parts[1] === "s") return stageView(chatId, s, parts[2], Number(parts[3]) || 0);
     if (parts[1] === "k" && cp.DRAFTS[parts[2]]) return askFacts(chatId, s, parts[2]);
     if (parts[1] === "use" && s.wizard && s.wizard.kind === "court" && s.court && s.court.facts) return run(chatId, s, {});

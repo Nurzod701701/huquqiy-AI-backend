@@ -85,6 +85,7 @@ function nav(lang,pathname,{includeLanguages=true,includeAccount=true,solo=false
 function helpBanner(lang,pathname){
  lang=clean(lang);
  const key=pathname.startsWith("/advokat-pro/criminal/")?"/advokat-pro/criminal/workbench":pathname;
+ if(key==="/advokat-pro")return ""; // the citizen home has its own situation picker
  const c=CITIZEN[key];if(!c||!c[1])return "";
  const i=["uz","ru","en"].indexOf(lang),go=["⚖ Sud yo‘lini boshlash","⚖ Начать «Путь в суде»","⚖ Start the court path"][i];
  return '<aside class="apHelp"><p>'+c[1][i]+'</p>'+(key==="/advokat-pro/sud-yoli"?"":'<a href="/advokat-pro/sud-yoli?lang='+lang+'">'+go+'</a>')+(key==="/advokat-pro/criminal/workbench"?'<a class="apHelpSos" href="/sos?lang='+lang+'">SOS</a>':"")+'</aside>';
@@ -99,6 +100,8 @@ function enhance(lang,pathname,html,options={}){
  const existingAccountLink=out.includes('href="/account?lang='+clean(lang)+'"');
  const solo=options.includeLanguages!==false;
  const help=helpBanner(lang,pathname);
+ const citHelp=require("./advokat-citizen-help").script(clean(lang),pathname);
+ if(citHelp){const eb=out.toLowerCase().lastIndexOf("</body>");out=eb>=0?out.slice(0,eb)+citHelp+out.slice(eb):out+citHelp}
  const toolbar=nav(lang,pathname,{...options,solo,includeAccount:solo?true:options.includeAccount===undefined?!existingAccountLink:options.includeAccount})+help;
  const endHeader=out.toLowerCase().indexOf("</header>");
  if(endHeader>=0)return out.slice(0,endHeader+9)+toolbar+out.slice(endHeader+9);

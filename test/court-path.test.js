@@ -68,3 +68,15 @@ test("Sud yo‘li page and a drafted objection end to end", { timeout: 60000 }, 
     assert.doesNotMatch(rp, /hacker/);
   } finally { child.kill("SIGTERM"); mock.close(); }
 });
+
+test("Sud yo‘li: what-to-bring checklist for every role, costs tool linked", () => {
+  const cp = require("../court-path");
+  for (const lang of ["uz", "ru", "en"]) {
+    const html = cp.page(lang);
+    for (const role of Object.keys(cp.PATHS)) {
+      assert.ok(cp.BRING[role] && cp.BRING[role].length >= 5, role);
+      assert.match(html, new RegExp('class="cpBring" data-bring="' + role + '"'));
+    }
+    assert.match(html, /\/court-costs\?lang=/);
+  }
+});

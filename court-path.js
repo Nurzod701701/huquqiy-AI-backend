@@ -33,6 +33,7 @@ const DRAFTS = {
 // Tools: [href, uz, ru, en]
 const TOOLS = {
   claim: ["/claim", "Da’vo arizasi konstruktori (sud va davlat boji bilan)", "Конструктор иска (суд и госпошлина)", "Claim builder (court and state duty)"],
+  costs: ["/court-costs", "Davlat boji va sud xarajatlarini hisoblash", "Расчёт госпошлины и судебных расходов", "State duty and court costs calculator"],
   court: ["/court", "Qaysi sud: sudlar va MIB manzillari", "Какой суд: суды и адреса БПИ", "Which court: courts and enforcement offices"],
   esud: ["https://my.sud.uz", "my.sud.uz — sudga elektron murojaat ↗", "my.sud.uz — электронное обращение в суд ↗", "my.sud.uz — e-filing to court ↗"],
   incoming: ["/hujjat-keldi", "Kelgan hujjatni tushuntirish (rasm yoki PDF)", "Разобрать пришедший документ (фото или PDF)", "Explain a document you received (photo or PDF)"],
@@ -91,7 +92,7 @@ const PATHS = {
           ["Qaysi sud: odatda javobgar yashaydigan (joylashgan) hududdagi sud; ayrim ishlarda (masalan, aliment) o‘z hududingizdagi sudga ham berish mumkin. Konstruktor sudni tanlashga yordam beradi.", "Какой суд: обычно по месту жительства (нахождения) ответчика; по некоторым делам (например, алименты) можно в свой суд. Конструктор поможет выбрать.", "Which court: usually where the defendant lives or is based; for some cases (e.g. alimony) you may file in your own area. The builder helps choose."],
           ["Davlat bojini to‘lang (konstruktor hisoblab beradi); ba’zi ishlarda — masalan, ish haqi yoki aliment undirishda — da’vogar bojdan ozod qilinadi.", "Оплатите госпошлину (конструктор рассчитает); по некоторым делам — например, о зарплате или алиментах — истец освобождён.", "Pay the state duty (the builder calculates it); in some cases — e.g. wages or alimony — the claimant is exempt."],
           ["Topshirish: my.sud.uz orqali elektron (OneID bilan kirib) yoki sud devonxonasiga qog‘ozda; nusxalarni javobgarlar soniga qarab qo‘shing va qabul qilinganini tasdiqlovchi hujjatni saqlang.", "Подача: через my.sud.uz (вход через OneID) или в канцелярию на бумаге; приложите копии по числу ответчиков и сохраните подтверждение приёма.", "Filing: online at my.sud.uz (sign in with OneID) or on paper at the court office; add copies for each defendant and keep proof of filing."]
-        ], ["claim", "court", "esud"], ["davo"]),
+        ], ["claim", "costs", "court", "esud"], ["davo"]),
       PREP_HEARING,
       DECISION(["civ-appeal", "civ-appeal-simplified", "civ-cassation"]),
       S(["Ijro: qarorni bajartirish", "Исполнение решения", "Enforcing the decision"],
@@ -146,7 +147,7 @@ const PATHS = {
           ["Shikoyatni yuqori turuvchi organga yoki sudga berish mumkin. Sudga — odatda ma’muriy ishlar bo‘yicha sudga.", "Жалобу можно подать в вышестоящий орган или в суд — обычно в суд по административным делам.", "You can complain to the higher authority or to court — usually the administrative court."],
           ["Shikoyatda: qaror raqami va sanasi, nima noto‘g‘ri (fakt yoki qonun), dalillar va aniq so‘rov (bekor qilish, o‘zgartirish).", "В жалобе: номер и дата решения, что неверно (факты или закон), доказательства и чёткая просьба (отменить, изменить).", "In the complaint: number and date of the decision, what is wrong (facts or law), evidence and a clear request (cancel or change)."],
           ["Muddat o‘tgan bo‘lsa — sababini ko‘rsatib, muddatni tiklash haqida iltimos qo‘shing.", "Если срок пропущен — добавьте просьбу о восстановлении срока с причиной.", "If you missed the deadline, add a request to restore it with the reason."]
-        ], ["esud", "laws"], ["mamuriy", "iltimosnoma"], ["adm-complaint"]),
+        ], ["esud", "costs", "laws"], ["mamuriy", "iltimosnoma"], ["adm-complaint"]),
       PREP_HEARING,
       DECISION(["adm-court-appeal"])
     ]
@@ -192,10 +193,53 @@ function draftButtons(lang, kinds) {
   return kinds.map(k => `<button type="button" class="cpDraft" data-kind="${k}">📝 ${esc(DRAFTS[k][i])}</button>`).join("");
 }
 
+
+// 📋 What to bring: a general per-role checklist (the exact list depends on the
+// case and the court). Ticks are kept in the browser only.
+const BRING = {
+  plaintiff: [
+    ["Da’vo arizasi — sud uchun va har bir javobgar uchun bittadan nusxa", "Исковое заявление — для суда и по копии каждому ответчику", "The claim — one for the court and a copy for each defendant"],
+    ["Davlat boji to‘langan kvitansiya (yoki bojdan ozod qilish asosi)", "Квитанция об уплате госпошлины (или основание освобождения)", "Receipt for the state duty (or the ground for exemption)"],
+    ["Talabni tasdiqlovchi dalillar: shartnoma, tilxat, to‘lov hujjatlari, yozishmalar", "Доказательства требования: договор, расписка, платёжные документы, переписка", "Evidence for the claim: contract, receipt, payment records, messages"],
+    ["Pul talab qilinsa — summaning hisob-kitobi", "Если требуете деньги — расчёт суммы", "If you claim money — how the amount is calculated"],
+    ["Javobgarga talabnoma yuborilgan bo‘lsa — uning nusxasi va yuborilgani isboti", "Если направляли претензию — её копия и подтверждение отправки", "If you sent a demand letter — its copy and proof of sending"],
+    ["Pasport (yoki ID-karta) va uning nusxasi", "Паспорт (или ID-карта) и копия", "Passport (or ID card) and a copy"]
+  ],
+  defendant: [
+    ["Sudga chaqiruv va da’vo arizasining nusxasi", "Повестка и копия искового заявления", "The summons and the copy of the claim"],
+    ["Yozma e’tiroz (izoh) — sud uchun va da’vogar uchun nusxa", "Письменные возражения (отзыв) — для суда и копия истцу", "Written objections — for the court and a copy for the claimant"],
+    ["E’tirozni tasdiqlovchi dalillar: to‘lov cheklari, shartnoma, yozishmalar", "Доказательства возражений: чеки, договор, переписка", "Evidence for your objections: receipts, contract, messages"],
+    ["Guvohlar bo‘lsa — ularning ism-familiyasi va manzili (chaqirish iltimosnomasi uchun)", "Если есть свидетели — их ФИО и адреса (для ходатайства о вызове)", "Witnesses, if any — names and addresses (for a motion to call them)"],
+    ["Pasport (yoki ID-karta)", "Паспорт (или ID-карта)", "Passport (or ID card)"],
+    ["Vakil qatnashsa — notarial ishonchnoma", "Если участвует представитель — нотариальная доверенность", "If someone represents you — a notarised power of attorney"]
+  ],
+  admin: [
+    ["Shikoyat qilinayotgan qaror yoki bayonnoma nusxasi", "Копия обжалуемого постановления или протокола", "A copy of the decision or report you are challenging"],
+    ["Shikoyat arizasi — nusxalari bilan", "Жалоба — с копиями", "The complaint — with copies"],
+    ["Qarorni qachon olganingiz isboti (konvert, SMS, my.gov.uz xabari)", "Доказательство даты получения решения (конверт, SMS, уведомление my.gov.uz)", "Proof of when you received the decision (envelope, SMS, my.gov.uz notice)"],
+    ["Dalillar: foto, video, guvohlar, hujjatlar", "Доказательства: фото, видео, свидетели, документы", "Evidence: photos, video, witnesses, documents"],
+    ["Kerak bo‘lsa — davlat boji kvitansiyasi", "Если требуется — квитанция госпошлины", "If required — the state duty receipt"],
+    ["Pasport (yoki ID-karta)", "Паспорт (или ID-карта)", "Passport (or ID card)"]
+  ],
+  victim: [
+    ["Jinoyat haqida arizangiz nusxasi va qabul qilingani haqidagi talon", "Копия заявления о преступлении и талон о принятии", "A copy of your crime report and the acceptance slip"],
+    ["Jabrlanuvchi deb topish haqidagi qaror (berilgan bo‘lsa)", "Постановление о признании потерпевшим (если выдано)", "The decision recognising you as a victim (if issued)"],
+    ["Zarar miqdorini tasdiqlovchi hujjatlar: cheklar, baholash, ekspertiza", "Документы о размере ущерба: чеки, оценка, экспертиза", "Proof of the damage: receipts, valuation, expert report"],
+    ["Tan jarohati bo‘lsa — tibbiy hujjatlar", "При телесных повреждениях — медицинские документы", "If you were injured — medical records"],
+    ["Guvohlar ro‘yxati va ularning aloqa ma’lumotlari", "Список свидетелей и их контакты", "A list of witnesses and their contacts"],
+    ["Pasport (yoki ID-karta)", "Паспорт (или ID-карта)", "Passport (or ID card)"]
+  ]
+};
+function bringBox(lang, key) {
+  const list = BRING[key] || [];
+  if (!list.length) return "";
+  return `<details class="cpBring" data-bring="${key}"><summary>📋 ${esc(T(lang, "Sudga nima olib borish kerak", "Что взять с собой в суд", "What to bring to court"))} <span class="cpBringN">0/${list.length}</span></summary><ul>${list.map((x, i) => `<li><label><input type="checkbox" data-i="${i}"> ${esc(x[LANGS.indexOf(lang)])}</label></li>`).join("")}</ul><p class="cpBringNote">${esc(T(lang, "Umumiy ro‘yxat: aniq talab ishingiz va sudga qarab farq qilishi mumkin. Belgilar faqat shu qurilmada saqlanadi.", "Общий список: точные требования зависят от дела и суда. Отметки хранятся только на этом устройстве.", "A general list: exact requirements depend on your case and court. Ticks stay on this device only."))}</p></details>`;
+}
+
 function page(lang = "uz") {
   lang = LANGS.includes(lang) ? lang : "uz";
   const roles = Object.entries(PATHS).map(([key, p]) => `<button type="button" class="cpRole" data-role="${key}"><span class="cpIcon">${p.icon}</span><b>${esc(p.name[lang])}</b><small>${esc(p.hint[lang])}</small></button>`).join("");
-  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2><ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}${s.hearing ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Mashq", "Репетиция", "Rehearsal")}</span><button type="button" class="cpRehearse">🎭 ${esc(T(lang, "Sud majlisini mashq qilish (AI sudya)", "Отрепетировать заседание (AI-судья)", "Rehearse the hearing (AI judge)"))}</button></div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
+  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2>${bringBox(lang, key)}<ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}${s.hearing ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Mashq", "Репетиция", "Rehearsal")}</span><button type="button" class="cpRehearse">🎭 ${esc(T(lang, "Sud majlisini mashq qilish (AI sudya)", "Отрепетировать заседание (AI-судья)", "Rehearse the hearing (AI judge)"))}</button></div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
   const title = T(lang, "Sud yo‘li: advokatsiz sudga tayyorlanish", "Путь в суде: подготовка без адвоката", "Court path: going to court without an advocate");
   const C = {
     lang,
@@ -244,7 +288,7 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,s
 .cpNext .cpWhen{margin-top:6px;font-size:14.5px}.cpNext a{color:var(--v-cobalt-ink);font-weight:600;margin-right:14px}
 .cpMain{margin-top:16px}.cpBig{min-height:50px;padding:10px 20px;font-size:16px}.cpFacts textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--v-line2);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
 .cpFacts .cpHint{color:var(--v-ink2);font-size:13.5px;margin:6px 0 0}.cpAttach{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--v-cobalt-ink);cursor:pointer;font-weight:600}
-.cpPath h2{font-size:22px;margin:0 0 12px}.cpSteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cpPath h2{font-size:22px;margin:0 0 12px}.cpBring{margin:0 0 14px;background:#fff;border:1.5px solid #c9d5f5;border-radius:14px;padding:4px 16px}.cpBring summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:16px;list-style-position:inside}.cpBring summary:focus-visible{outline:3px solid #2f55d4;outline-offset:2px;border-radius:6px}.cpBringN{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#eef2fd;color:#2f55d4;font-size:13px}.cpBringN.done{background:#e3f4ea;color:#1f7a45}.cpBring ul{list-style:none;margin:0;padding:0 0 4px;display:grid;gap:8px}.cpBring label{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.cpBring input{width:19px;height:19px;margin-top:2px;flex:none;accent-color:#2f55d4}.cpBringNote{font-size:13px;color:#56627a;margin:10px 0 12px}.cpSteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cpStep{background:#fff;border:1px solid var(--v-line);border-radius:14px;overflow:hidden}
 .cpHead{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;font:inherit;font-weight:700;font-size:17px;color:var(--v-ink);cursor:pointer;text-align:left}
 .cpNum{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--v-ink);color:#fff;font-size:14px}
@@ -310,7 +354,7 @@ function client(C) {
     try { history.replaceState(null, "", location.pathname + "?lang=" + C.lang + "&role=" + role); localStorage.setItem("verius-court-role", role); } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll(".cpRole"), function (b) {
-    b.addEventListener("click", function () { pick(b.getAttribute("data-role")); facts.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    b.addEventListener("click", function () { pick(b.getAttribute("data-role")); if (wantDate) { wantDate = false; goDate(); } else facts.scrollIntoView({ behavior: "smooth", block: "start" }); });
   });
   Array.prototype.forEach.call(document.querySelectorAll(".cpHead"), function (h) {
     h.addEventListener("click", function () { var li = h.parentNode, body = li.querySelector(".cpBody"), open = body.hidden; body.hidden = !open; h.setAttribute("aria-expanded", String(open)); if (open) li.setAttribute("open", ""); else li.removeAttribute("open"); });
@@ -356,9 +400,33 @@ function client(C) {
   }
   Object.keys(F).forEach(function (k) { document.getElementById(F[k]).addEventListener("change", store); document.getElementById(F[k]).addEventListener("input", store); });
   stageSel.addEventListener("change", function () { store(); openStage(currentRole(), Number(stageSel.value) || 0); });
+  var wantDate = location.hash === "#cpDate", startQs = location.search; // pick() rewrites the URL
+  function goDate() { var d = document.getElementById("cpDate"); if (!d) return; d.scrollIntoView({ behavior: "smooth", block: "center" }); try { d.focus({ preventScroll: true }); } catch (e) {} }
   var start = null;
   try { start = new URLSearchParams(location.search).get("role") || localStorage.getItem("verius-court-role"); } catch (e) {}
   if (start && document.querySelector('.cpRole[data-role="' + start + '"]')) pick(start);
+  // 📋 checklist ticks, per role, in this browser only
+  Array.prototype.forEach.call(document.querySelectorAll(".cpBring"), function (box) {
+    var k = "verius-court-bring-" + box.getAttribute("data-bring"), boxes = box.querySelectorAll("input[type=checkbox]"), n = box.querySelector(".cpBringN");
+    var saved = []; try { saved = JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) {}
+    function count() { var c = 0; Array.prototype.forEach.call(boxes, function (b) { if (b.checked) c++; }); n.textContent = c + "/" + boxes.length; n.classList.toggle("done", c === boxes.length); }
+    Array.prototype.forEach.call(boxes, function (b) {
+      b.checked = saved.indexOf(Number(b.getAttribute("data-i"))) >= 0;
+      b.addEventListener("change", function () { var on = []; Array.prototype.forEach.call(boxes, function (x) { if (x.checked) on.push(Number(x.getAttribute("data-i"))); }); try { localStorage.setItem(k, JSON.stringify(on)); } catch (e) {} count(); });
+    });
+    count();
+  });
+  // Links from "Hujjat keldi" carry the court, case number and hearing date: fill empty fields only.
+  try {
+    var qp = new URLSearchParams(startQs), filled = false;
+    [["court", "cpCourt", /^.{2,120}$/], ["num", "cpNumIn", /^.{1,60}$/], ["date", "cpDate", /^\d{4}-\d{2}-\d{2}$/], ["time", "cpTime", /^\d{1,2}:\d{2}$/]].forEach(function (x) {
+      var v = qp.get(x[0]), el = document.getElementById(x[1]);
+      if (v && el && !el.value && x[2].test(v)) { el.value = x[0] === "time" && v.length === 4 ? "0" + v : v; filled = true; }
+    });
+    if (filled && currentRole()) store();
+  } catch (e) {}
+  // Link from the citizen home ("remind me of my court date") lands on #cpDate.
+  if (wantDate) { if (document.getElementById("cpDate").offsetParent) { wantDate = false; setTimeout(goDate, 60); } else { var r0 = document.querySelector(".cpRole"); if (r0) setTimeout(function () { r0.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }
   try { var saved = localStorage.getItem("verius-court-facts"); if (saved && !text.value) text.value = saved; } catch (e) {}
   text.addEventListener("input", function () { try { localStorage.setItem("verius-court-facts", text.value.slice(0, 6000)); } catch (e) {} });
   var file = document.getElementById("cpFile"), label = document.getElementById("cpAttLabel"), base = label.textContent;
@@ -439,4 +507,4 @@ function client(C) {
   });
 }
 
-module.exports = { page, PATHS, DRAFTS, TOOLS };
+module.exports = { page, PATHS, DRAFTS, TOOLS, BRING };
