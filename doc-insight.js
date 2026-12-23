@@ -67,19 +67,35 @@ async function ocrImage(buffer, mime) {
 // several times faster), the main model only if it fails.
 const OCR_MODELS = () => [...MODELS()].reverse();
 async function ocrPdf(buffer) {
+  const prompt = "PDF hujjatning barcha sahifalaridagi matnni aynan, o‘zgartirmasdan, qanday tilda bo‘lsa shunday ko‘chirib yozing. Faqat matnni qaytaring, izoh qo‘shmang. Matn o‘qilmasa, bo‘sh javob qaytaring.";
+  return geminiInline(prompt, buffer, "application/pdf", { maxTokens: 8000, totalMs: 80000 });
+}
+
+// Voice question -> text (Uzbek, Russian or English, dialects included).
+const AUDIO_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav", "audio/aac", "audio/x-m4a"];
+async function transcribeAudio(buffer, mime) {
+  const type = String(mime || "").split(";")[0].trim().toLowerCase();
+  if (!AUDIO_TYPES.includes(type)) throw new Error("UNSUPPORTED_FORMAT");
+  const prompt = "Bu audioda odam huquqiy savol yoki vaziyatini aytyapti (o‘zbek, rus yoki ingliz tilida, sheva bo‘lishi mumkin). Aytilganini o‘sha tilda, adabiy imloda, so‘zma-so‘z matnga aylantiring. O‘zbekcha bo‘lsa lotin yozuvida yozing. Faqat matnni qaytaring, izoh qo‘shmang. Nutq eshitilmasa, bo‘sh javob qaytaring.";
+  const text = await geminiInline(prompt, buffer, type === "audio/x-m4a" ? "audio/mp4" : type, { maxTokens: 2000, totalMs: 45000 });
+  return text.slice(0, 4000);
+}
+
+// One Gemini generateContent call with a file inline. The light model goes first
+// (copying text needs no deep reasoning), the main model only if it fails.
+async function geminiInline(prompt, buffer, mime, opts) {
   const keys = KEYS();
   if (!keys.length) throw new Error("AI_UNAVAILABLE");
   const base = API_BASE().replace(/\/openai$/, "");
-  const prompt = "PDF hujjatning barcha sahifalaridagi matnni aynan, o‘zgartirmasdan, qanday tilda bo‘lsa shunday ko‘chirib yozing. Faqat matnni qaytaring, izoh qo‘shmang. Matn o‘qilmasa, bo‘sh javob qaytaring.";
   let last = new Error("AI_UNAVAILABLE");
-  const deadline = Date.now() + 80000;
+  const deadline = Date.now() + opts.totalMs;
   for (const model of OCR_MODELS()) for (const key of keys) {
     const left = deadline - Date.now();
     if (left < 3000) throw new Error("AI_TIMEOUT");
     const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), Math.min(left, 45000));
     try {
       const call = thinking => fetch(base + "/models/" + encodeURIComponent(model) + ":generateContent", { method: "POST", signal: ctrl.signal, headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: "application/pdf", data: buffer.toString("base64") } }] }], generationConfig: { maxOutputTokens: 8000, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) } }) });
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: buffer.toString("base64") } }] }], generationConfig: { maxOutputTokens: opts.maxTokens, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) } }) });
       // Least thinking ("low"); a model that does not take the setting is asked again without it.
       let r = await call(true), data = await r.json().catch(() => ({}));
       if (r.status === 400 && /thinking/i.test(JSON.stringify(data))) { r = await call(false); data = await r.json().catch(() => ({})); }
@@ -266,4 +282,4 @@ async function analyzeContract(text, lang) {
   return c;
 }
 
-module.exports = { gemini, parseJson, ocrImage, ocrPdf, readUpload, extract, analyzeDecision, analyzeContract, appealDraft, ruleFor, cleanDecision, cleanContract, stash, unstash, magicOk, KINDS, DOC_TYPES };
+module.exports = { gemini, parseJson, ocrImage, ocrPdf, transcribeAudio, AUDIO_TYPES, readUpload, extract, analyzeDecision, analyzeContract, appealDraft, ruleFor, cleanDecision, cleanContract, stash, unstash, magicOk, KINDS, DOC_TYPES };

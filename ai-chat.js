@@ -19,7 +19,7 @@ const T = {
     privacy: "Xabarlar Google Gemini AI’ga yuboriladi. Pasport, telefon, karta kabi shaxsiy ma’lumotlar avtomatik yashiriladi. AI javobi dastlabki huquqiy yo‘naltirish — muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.",
     enterHint: "Enter — yuborish, Shift+Enter — yangi qator",
     chips: ["Nikohdan ajratish tartibi qanday?", "Aliment qancha undiriladi?", "Ish haqim kechiktirilyapti, nima qilay?", "Merosni qanday rasmiylashtiraman?", "Qarzni qanday undiraman?", "Ijara shartnomasini bekor qilsam bo‘ladimi?"],
-    attach: "Rasm yoki hujjat biriktirish", reading: "o‘qilmoqda…", attached: "o‘qildi", removeAtt: "Olib tashlash", defaultQ: "Shu hujjatni oddiy tilda tushuntiring: bu nima, mendan nima talab qilinadi, muddatlari qanday va nima qilishim kerak?", attErr: { format: "Bu fayl turi qo‘llanmaydi. Rasm (JPG, PNG), PDF yoki Word yuklang.", large: "Fayl 8 MB dan katta.", unreadable: "Hujjat matnini o‘qib bo‘lmadi. Yorug‘ joyda, to‘g‘ridan suratga olib qayta yuklang.", busy: "Juda ko‘p so‘rov. Bir necha daqiqadan keyin urinib ko‘ring.", failed: "Hozir o‘qib bo‘lmadi. Qayta urinib ko‘ring." }, attNote: "Rasm matni o‘qish uchun Google Gemini’ga yuboriladi.",
+    mic: "Ovoz bilan savol berish", recording: "🎙 Yozilmoqda", tapStop: "to‘xtatish uchun 🎙 ni bosing", transcribing: "Ovoz matnga aylantirilmoqda…", micDone: "✓ Matnga aylandi — tekshirib, yuboring", micErr: { denied: "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.", short: "Ovoz eshitilmadi. Qaytadan, aniqroq gapiring.", failed: "Ovozni matnga aylantirib bo‘lmadi. Qayta urinib ko‘ring yoki yozib yuboring.", busy: "Juda ko‘p so‘rov. Birozdan so‘ng urinib ko‘ring." }, attach: "Rasm yoki hujjat biriktirish", reading: "o‘qilmoqda…", attached: "o‘qildi", removeAtt: "Olib tashlash", defaultQ: "Shu hujjatni oddiy tilda tushuntiring: bu nima, mendan nima talab qilinadi, muddatlari qanday va nima qilishim kerak?", attErr: { format: "Bu fayl turi qo‘llanmaydi. Rasm (JPG, PNG), PDF yoki Word yuklang.", large: "Fayl 8 MB dan katta.", unreadable: "Hujjat matnini o‘qib bo‘lmadi. Yorug‘ joyda, to‘g‘ridan suratga olib qayta yuklang.", busy: "Juda ko‘p so‘rov. Bir necha daqiqadan keyin urinib ko‘ring.", failed: "Hozir o‘qib bo‘lmadi. Qayta urinib ko‘ring." }, attNote: "Rasm matni o‘qish uchun Google Gemini’ga yuboriladi.",
     draftBtn: "📝 Shu suhbatdan ariza tayyorlash", drafting: "Hujjat loyihasi tayyorlanmoqda", draftTitle: "Hujjat loyihasi", draftNote: "Bu loyiha. [Kvadrat qavs] ichidagi joylarni to‘ldiring va topshirishdan oldin tekshiring.", word: "Word",
     cites: "Javob tayangan moddalar", openText: "Matnni ochish", steps: "Keyingi qadam", pdf: "PDF", telegram: "Telegram", share: "Ulashish", question: "Savol", answer: "VERIUS javobi", printNote: "Bu dastlabki huquqiy yo‘naltirish. Muhim qarordan oldin LexUZ va mutaxassis bilan tekshiring.", stop: "To‘xtatish", stopped: "Javob to‘xtatildi.",
     errors: { privacy: "Xabaringizda parol, kalit yoki karta ma’lumoti kabi maxfiy ma’lumot bor. Uni olib tashlab, qayta yozing.", busy: "Juda ko‘p xabar yuborildi. Bir necha daqiqadan keyin davom eting.", rate: "Gemini hozir band (limit). Birozdan keyin qayta yuboring.", timeout: "Gemini hozir juda band, javob kechikdi. Qayta yuborib ko‘ring.", overload: "Gemini serverlari hozir band (503). Birozdan keyin qayta urinib ko‘ring.", auth: "AI xizmati sozlamasida muammo bor. Administratorga xabar bering.", empty: "Xabar bo‘sh.", failed: "Javob olib bo‘lmadi. Qayta yuborib ko‘ring.", network: "Internet aloqasini tekshiring va qayta yuboring." }
@@ -33,7 +33,7 @@ const T = {
     privacy: "Сообщения отправляются в Google Gemini AI. Паспорт, телефон, данные карт и т.п. скрываются автоматически. Ответ AI — первичная правовая навигация: перед важным решением сверьтесь с LexUZ и специалистом.",
     enterHint: "Enter — отправить, Shift+Enter — новая строка",
     chips: ["Как расторгнуть брак?", "Сколько взыскивают алиментов?", "Задерживают зарплату, что делать?", "Как оформить наследство?", "Как взыскать долг?", "Можно ли расторгнуть договор аренды?"],
-    attach: "Прикрепить фото или документ", reading: "читаю…", attached: "прочитан", removeAtt: "Убрать", defaultQ: "Объясните этот документ простыми словами: что это, что от меня требуется, какие сроки и что мне делать?", attErr: { format: "Этот тип файла не поддерживается. Загрузите фото (JPG, PNG), PDF или Word.", large: "Файл больше 8 МБ.", unreadable: "Не удалось прочитать текст. Сфотографируйте документ прямо и при хорошем свете.", busy: "Слишком много запросов. Попробуйте через несколько минут.", failed: "Сейчас не удалось прочитать. Попробуйте ещё раз." }, attNote: "Фото отправляется в Google Gemini для распознавания текста.",
+    mic: "Задать вопрос голосом", recording: "🎙 Запись", tapStop: "нажмите 🎙, чтобы остановить", transcribing: "Перевожу голос в текст…", micDone: "✓ Готово — проверьте текст и отправьте", micErr: { denied: "Нет доступа к микрофону. Разрешите его в настройках браузера.", short: "Голос не слышен. Попробуйте ещё раз, чётче.", failed: "Не удалось распознать голос. Попробуйте ещё раз или напишите.", busy: "Слишком много запросов. Попробуйте позже." }, attach: "Прикрепить фото или документ", reading: "читаю…", attached: "прочитан", removeAtt: "Убрать", defaultQ: "Объясните этот документ простыми словами: что это, что от меня требуется, какие сроки и что мне делать?", attErr: { format: "Этот тип файла не поддерживается. Загрузите фото (JPG, PNG), PDF или Word.", large: "Файл больше 8 МБ.", unreadable: "Не удалось прочитать текст. Сфотографируйте документ прямо и при хорошем свете.", busy: "Слишком много запросов. Попробуйте через несколько минут.", failed: "Сейчас не удалось прочитать. Попробуйте ещё раз." }, attNote: "Фото отправляется в Google Gemini для распознавания текста.",
     draftBtn: "📝 Подготовить заявление по этому разговору", drafting: "Готовлю проект документа", draftTitle: "Проект документа", draftNote: "Это проект. Заполните места в [квадратных скобках] и проверьте перед подачей.", word: "Word",
     cites: "Статьи, на которые опирается ответ", openText: "Открыть текст", steps: "Следующий шаг", pdf: "PDF", telegram: "Telegram", share: "Поделиться", question: "Вопрос", answer: "Ответ VERIUS", printNote: "Это первичная правовая навигация. Перед важным решением сверьтесь с LexUZ и специалистом.", stop: "Остановить", stopped: "Ответ остановлен.",
     errors: { privacy: "В сообщении есть пароль, ключ или данные карты. Удалите их и напишите снова.", busy: "Слишком много сообщений. Продолжите через несколько минут.", rate: "Gemini сейчас занят (лимит). Повторите немного позже.", timeout: "Gemini перегружен, ответ задержался. Попробуйте снова.", overload: "Серверы Gemini сейчас перегружены (503). Попробуйте позже.", auth: "Проблема с настройкой AI. Сообщите администратору.", empty: "Пустое сообщение.", failed: "Не удалось получить ответ. Попробуйте снова.", network: "Проверьте интернет и отправьте снова." }
@@ -47,7 +47,7 @@ const T = {
     privacy: "Messages are sent to Google Gemini AI. Passport, phone and card details are redacted automatically. AI answers are initial legal guidance — check LexUZ and a professional before important decisions.",
     enterHint: "Enter to send, Shift+Enter for a new line",
     chips: ["How do I file for divorce?", "How much child support can be claimed?", "My salary is delayed — what can I do?", "How do I register an inheritance?", "How do I recover a debt?", "Can I terminate a lease early?"],
-    attach: "Attach a photo or document", reading: "reading…", attached: "read", removeAtt: "Remove", defaultQ: "Explain this document in plain words: what it is, what it requires from me, the deadlines and what I should do.", attErr: { format: "This file type is not supported. Upload a photo (JPG, PNG), PDF or Word file.", large: "The file is larger than 8 MB.", unreadable: "Could not read the text. Take the photo straight on and in good light.", busy: "Too many requests. Try again in a few minutes.", failed: "Could not read it right now. Try again." }, attNote: "The photo is sent to Google Gemini to read the text.",
+    mic: "Ask by voice", recording: "🎙 Recording", tapStop: "tap 🎙 to stop", transcribing: "Turning your voice into text…", micDone: "✓ Done — check the text and send", micErr: { denied: "Microphone access was blocked. Allow it in your browser settings.", short: "No speech heard. Please try again, more clearly.", failed: "Could not turn the voice into text. Try again or type it.", busy: "Too many requests. Please try again shortly." }, attach: "Attach a photo or document", reading: "reading…", attached: "read", removeAtt: "Remove", defaultQ: "Explain this document in plain words: what it is, what it requires from me, the deadlines and what I should do.", attErr: { format: "This file type is not supported. Upload a photo (JPG, PNG), PDF or Word file.", large: "The file is larger than 8 MB.", unreadable: "Could not read the text. Take the photo straight on and in good light.", busy: "Too many requests. Try again in a few minutes.", failed: "Could not read it right now. Try again." }, attNote: "The photo is sent to Google Gemini to read the text.",
     draftBtn: "📝 Draft an application from this chat", drafting: "Preparing the document draft", draftTitle: "Document draft", draftNote: "This is a draft. Fill in the [square brackets] and check it before you file it.", word: "Word",
     cites: "Articles this answer relies on", openText: "Open the text", steps: "Next step", pdf: "PDF", telegram: "Telegram", share: "Share", question: "Question", answer: "VERIUS answer", printNote: "This is initial legal guidance. Check LexUZ and a professional before important decisions.", stop: "Stop", stopped: "Answer stopped.",
     errors: { privacy: "Your message contains a password, key or card data. Remove it and try again.", busy: "Too many messages. Please continue in a few minutes.", rate: "Gemini is busy (limit). Please resend shortly.", timeout: "Gemini is overloaded and timed out. Please resend.", overload: "Gemini servers are overloaded (503). Please try again shortly.", auth: "The AI service is misconfigured. Please notify the administrator.", empty: "The message is empty.", failed: "Could not get an answer. Please resend.", network: "Check your connection and resend." }
@@ -96,6 +96,7 @@ const CSS = `
 .vc-clip{flex:none;display:grid;place-items:center;width:38px;height:42px;margin-left:-6px;border:0;border-radius:10px;background:none;font-size:19px;cursor:pointer;color:#4a556c}
 .vc-clip:hover{background:#e9eefb}
 .vc-clip[disabled]{opacity:.4;cursor:not-allowed}
+.vc-mic{margin-left:-10px}.vc-mic.rec{background:#fde8e6;color:#b4261a;animation:vcPulse 1.2s ease-in-out infinite}@keyframes vcPulse{50%{background:#f9cfca}}@media(prefers-reduced-motion:reduce){.vc-mic.rec{animation:none}}
 .vc-att{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px 8px 12px;border:1px solid #c7cfdc;border-radius:10px;background:#f4f6fa;font-size:13.5px;color:#16213a}
 .vc-att[hidden]{display:none}
 .vc-att .att-t{flex:1;min-width:0}
@@ -299,6 +300,7 @@ function clientMain(C) {
     input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; input.style.overflowY = input.scrollHeight > 200 ? "auto" : "hidden";
     send.disabled = busy ? false : reading || (!input.value.trim() && !att);
     if (clip) clip.disabled = busy || reading;
+    var micEl = document.getElementById("vc-mic"); if (micEl) micEl.disabled = busy || (reading && !micEl.classList.contains("rec"));
     send.classList.toggle("vc-stop", busy);
     send.setAttribute("aria-label", busy ? T.stop : send.getAttribute("data-label"));
     send.title = busy ? T.stop : send.getAttribute("data-label");
@@ -311,11 +313,11 @@ function clientMain(C) {
     } else fillBot(t, { html: esc(T.errors[(res && res.error) || "failed"] || T.errors.failed) }, text, true, text);
   }
   function finish() { busy = false; ctrl = null; grow(); input.focus(); }
-  function showAtt(kind, name, msg) {
+  function showAtt(kind, name, msg, icon) {
     if (!attBox) return;
     if (!kind) { attBox.hidden = true; attBox.innerHTML = ""; return; }
     attBox.hidden = false; attBox.className = "vc-att" + (kind === "err" ? " err" : "");
-    attBox.innerHTML = '<span>📎</span><div class="att-t"><b></b><small></small></div>';
+    attBox.innerHTML = '<span></span><div class="att-t"><b></b><small></small></div>'; attBox.querySelector("span").textContent = icon || "📎";
     attBox.querySelector("b").textContent = name; attBox.querySelector("small").textContent = msg;
     if (kind !== "reading") { var x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", T.removeAtt); x.onclick = function () { att = null; showAtt(null); grow(); }; attBox.appendChild(x); }
   }
@@ -333,6 +335,46 @@ function clientMain(C) {
           else showAtt("err", f.name, T.attErr[(res && res.error)] || T.attErr.failed);
         }, function () { showAtt("err", f.name, T.attErr.failed); })
         .then(function () { reading = false; grow(); });
+    });
+  }
+  // 🎙 Voice question: record in the browser, the server turns it into text,
+  // the person checks the text and sends it like a typed question.
+  var mic = document.getElementById("vc-mic"), rec = null, recTimer = null;
+  if (mic && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    mic.hidden = false;
+    var stopRec = function () { if (rec && rec.state === "recording") rec.stop(); };
+    mic.addEventListener("click", function () {
+      if (rec && rec.state === "recording") { stopRec(); return; }
+      if (busy || reading) return;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var types = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"], type = "";
+        for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { type = types[i]; break; }
+        var chunks = [], started = Date.now();
+        rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearInterval(recTimer); stream.getTracks().forEach(function (t) { t.stop(); });
+          mic.classList.remove("rec"); mic.setAttribute("aria-pressed", "false");
+          var blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
+          rec = null;
+          if (Date.now() - started < 800 || blob.size < 1500) { reading = false; showAtt("err", T.mic, T.micErr.short, "🎙"); grow(); return; }
+          showAtt("reading", T.mic, T.transcribing, "🎙");
+          fetch("/ai-chat/voice?lang=" + encodeURIComponent(C.lang), { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob })
+            .then(function (r) { return r.json().catch(function () { return { ok: false, error: "failed" }; }); })
+            .then(function (res) {
+              if (res && res.ok && res.text) {
+                input.value = (input.value.trim() ? input.value.trim() + " " : "") + res.text;
+                showAtt("ok", T.mic, T.micDone, "🎙"); setTimeout(function () { if (!att) showAtt(null); }, 6000);
+                input.focus();
+              } else showAtt("err", T.mic, T.micErr[(res && res.error)] || T.micErr.failed, "🎙");
+            }, function () { showAtt("err", T.mic, T.micErr.failed, "🎙"); })
+            .then(function () { reading = false; grow(); });
+        };
+        reading = true; grow(); rec.start();
+        mic.classList.add("rec"); mic.setAttribute("aria-pressed", "true"); mic.disabled = false;
+        var tick = function () { var sec = Math.floor((Date.now() - started) / 1000); showAtt("reading", T.recording + " " + Math.floor(sec / 60, "🎙") + ":" + ("0" + sec % 60).slice(-2), T.tapStop); if (sec >= 90) stopRec(); };
+        tick(); recTimer = setInterval(tick, 500);
+      }, function () { showAtt("err", T.mic, T.micErr.denied, "🎙"); });
     });
   }
   function ask(text, isRetry, retryDoc) {
@@ -421,7 +463,7 @@ function page(lang, appLayout) {
   const t = T[lang] || T.uz;
   lang = T[lang] ? lang : "uz";
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped, attach: t.attach, reading: t.reading, attached: t.attached, removeAtt: t.removeAtt, defaultQ: t.defaultQ, attErr: t.attErr, attNote: t.attNote, draftBtn: t.draftBtn, drafting: t.drafting, draftTitle: t.draftTitle, draftNote: t.draftNote, word: t.word } }).replace(/</g, "\\u003c");
+  const config = JSON.stringify({ lang, t: { hello: t.hello, helloText: t.helloText, chips: t.chips, copy: t.copy, copied: t.copied, typing: t.typing, retry: t.retry, errors: t.errors, cites: t.cites, openText: t.openText, steps: t.steps, pdf: t.pdf, telegram: t.telegram, share: t.share, question: t.question, answer: t.answer, printNote: t.printNote, stop: t.stop, stopped: t.stopped, attach: t.attach, reading: t.reading, attached: t.attached, removeAtt: t.removeAtt, defaultQ: t.defaultQ, attErr: t.attErr, attNote: t.attNote, draftBtn: t.draftBtn, drafting: t.drafting, draftTitle: t.draftTitle, draftNote: t.draftNote, word: t.word, mic: t.mic, recording: t.recording, tapStop: t.tapStop, transcribing: t.transcribing, micDone: t.micDone, micErr: t.micErr } }).replace(/</g, "\\u003c");
   const content = `<style>${CSS}</style>
 <section class="vc-wrap" aria-label="${esc(t.title)}">
   <header class="vc-head"><div class="vc-brand"><div class="vc-logo">§</div><div><b>VERIUS</b><small>${esc(t.description)}</small></div></div>
@@ -429,7 +471,7 @@ function page(lang, appLayout) {
   <div class="vc-log" id="vc-log" aria-live="polite"></div>
   <div class="vc-compose">
     <div class="vc-att" id="vc-att" hidden></div>
-    <div class="vc-box"><button type="button" class="vc-clip" id="vc-clip" aria-label="${esc(t.attach)}" title="${esc(t.attach)}. ${esc(t.attNote)}">📎</button><input type="file" id="vc-file" accept="image/*,.pdf,.docx" hidden><textarea id="vc-input" class="vc-input" rows="1" maxlength="${MAX_MESSAGE}" placeholder="${esc(t.placeholder)}" aria-label="${esc(t.placeholder)}"></textarea>
+    <div class="vc-box"><button type="button" class="vc-clip" id="vc-clip" aria-label="${esc(t.attach)}" title="${esc(t.attach)}. ${esc(t.attNote)}">📎</button><input type="file" id="vc-file" accept="image/*,.pdf,.docx" hidden><button type="button" class="vc-clip vc-mic" id="vc-mic" aria-label="${esc(t.mic)}" title="${esc(t.mic)}" hidden>🎙</button><textarea id="vc-input" class="vc-input" rows="1" maxlength="${MAX_MESSAGE}" placeholder="${esc(t.placeholder)}" aria-label="${esc(t.placeholder)}"></textarea>
     <button type="button" class="vc-send" id="vc-send" aria-label="${esc(t.send)}" title="${esc(t.send)}">➤</button></div>
     <div class="vc-foot"><span>${esc(t.privacy)}</span><span>${esc(t.enterHint)}</span></div>
   </div>
@@ -564,6 +606,35 @@ function finalPayload(raw, message, lang, deps) {
 // 📎 A photo, PDF (scans too) or Word file for the chat: its text, redacted,
 // goes back to the browser and is sent along with the next question.
 const MAX_DOC = 12000;
+// 🎙 A recorded voice question (raw audio body, at most ~2 minutes) -> text.
+const MAX_VOICE = 3 * 1024 * 1024;
+async function readVoice(req, res, deps, opts = {}) {
+  const ins = require("./doc-insight");
+  if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
+  const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+  if (!ins.AUDIO_TYPES.includes(type)) { deps.sendJson(res, { ok: false, error: "failed" }, 415); return true; }
+  const chunks = []; let size = 0, tooBig = false;
+  try {
+    await new Promise((resolve, reject) => {
+      req.on("data", c => { size += c.length; if (size > MAX_VOICE) { tooBig = true; req.destroy(); resolve(); } else chunks.push(c); });
+      req.on("end", resolve); req.on("error", reject);
+    });
+  } catch (_) { deps.sendJson(res, { ok: false, error: "failed" }, 400); return true; }
+  if (tooBig) { deps.sendJson(res, { ok: false, error: "failed" }, 413); return true; }
+  const buf = Buffer.concat(chunks);
+  if (buf.length < 1000) { deps.sendJson(res, { ok: false, error: "short" }, 422); return true; }
+  try {
+    const text = sanitizeText(await (opts.transcribe || ins.transcribeAudio)(buf, type)).replace(/\s+/g, " ").trim();
+    if (text.length < 2) { deps.sendJson(res, { ok: false, error: "short" }, 422); return true; }
+    require("./admin-metrics").bump("ai:chat_voice");
+    deps.sendJson(res, { ok: true, text: text.slice(0, MAX_MESSAGE) });
+  } catch (e) {
+    const m = String(e && e.message || "");
+    deps.sendJson(res, { ok: false, error: m === "AI_RATE" ? "busy" : m === "AI_EMPTY" ? "short" : "failed" }, 400);
+  }
+  return true;
+}
+
 async function readAttachment(req, res, deps) {
   const ins = require("./doc-insight");
   if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
@@ -699,6 +770,7 @@ async function draftDocx(req, res, deps) {
 
 async function handle(req, res, pathname, lang, deps) {
   if (pathname === "/ai-chat/read" && req.method === "POST") return readAttachment(req, res, deps);
+  if (pathname === "/ai-chat/voice" && req.method === "POST") return readVoice(req, res, deps);
   if (pathname === "/ai-chat/draft" && req.method === "POST") return draftFromChat(req, res, lang, deps);
   if (pathname === "/ai-chat/rehearse" && req.method === "POST") return rehearse(req, res, lang, deps);
   if (pathname === "/ai-chat/draft.docx" && req.method === "POST") return draftDocx(req, res, deps);
@@ -748,4 +820,4 @@ async function streamAnswer(req, res, message, lang, history, hint, deps, doc = 
   return true;
 }
 
-module.exports = { page, handle, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, rehearseTurn, _reset: () => { hits.clear(); globalHits = []; } };
+module.exports = { page, handle, readVoice, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, rehearseTurn, _reset: () => { hits.clear(); globalHits = []; } };
