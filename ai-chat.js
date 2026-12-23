@@ -710,6 +710,8 @@ const DRAFT_TASK = {
 // Kinds asked for from "Sud yo‘li" (court-path.js): which document to write.
 const DRAFT_KINDS = {
   tahlil: "a CASE ASSESSMENT for the person, the way an experienced advocate would assess the case at a first consultation (this is advice to the person, not a document for the court). Title: ISH TAHLILI / АНАЛИЗ ДЕЛА / CASE ASSESSMENT. Use these numbered CAPITAL headings (translated into the answer language): 1. VAZIYAT QISQACHA (the facts that matter, in 3–5 lines), 2. HUQUQIY BAHO (which area of law and which laws apply; cite an article only when you are sure of it), 3. KUCHLI TOMONLARINGIZ, 4. ZAIF TOMONLAR VA XAVFLAR (including what the other side is likely to argue), 5. YETISHMAYOTGAN DALILLAR (what to collect and how to get each item), 6. NIMA TALAB QILISH MUMKIN (realistic requests; state duty or exemption if relevant), 7. HARAKAT REJASI (numbered steps in order, with deadlines that apply), 8. ADVOKAT KERAKMI (honest answer: when the person can manage alone and when an advocate is needed). Be concrete and honest about the chances; never promise an outcome.",
+  kelishuv_xat: "a friendly SETTLEMENT PROPOSAL LETTER to the other side (not a threat): a calm summary of the dispute, what the person proposes (amount, instalments with dates, return of property or other concrete terms), a reasonable reply deadline, and the offer to meet or use a mediator; mention politely that otherwise the person will have to go to court. Keep it respectful and short. Title: KELISHUV TAKLIFI / ПРЕДЛОЖЕНИЕ О МИРНОМ УРЕГУЛИРОВАНИИ / SETTLEMENT PROPOSAL.",
+  kelishuv_shartnoma: "a SETTLEMENT AGREEMENT between the two sides (kelishuv bitimi / соглашение об урегулировании спора), to sign out of court or to submit to the court as an amicable agreement (kelishuv bitimi / мировое соглашение) if a case is already open: date and place, the parties with blanks for passport data, a short description of the dispute, the numbered terms (what, how much, by which date, payment method, instalment schedule if any), what happens if a term is broken, that the parties have no further claims on this dispute once it is performed, court costs, number of copies, signatures. Use ______ for anything unknown. Title: KELISHUV BITIMI / СОГЛАШЕНИЕ ОБ УРЕГУЛИРОВАНИИ СПОРА / SETTLEMENT AGREEMENT.",
   talabnoma: "a pre-trial DEMAND LETTER (talabnoma / претензия) to the other side: what they must do or pay, by which date, and that the person will go to court otherwise. Title: TALABNOMA / ПРЕТЕНЗИЯ / DEMAND LETTER.",
   davo: "a STATEMENT OF CLAIM (da’vo arizasi / исковое заявление) to the court of first instance: court, claimant, defendant, the claim value if money, facts, evidence, legal basis, numbered requests to the court, list of attachments (copies for the defendant, state duty receipt or exemption).",
   etiroz: "a written OBJECTION to the claim (da’voga e’tiroz / возражение на исковое заявление) from the DEFENDANT: case number, answer to each request of the claim (agree / disagree and why), evidence, time-limit defence if facts show it, and the request to dismiss the claim fully or in part.",
@@ -757,7 +759,8 @@ function cleanTurns(turns) {
   return (Array.isArray(turns) ? turns : []).slice(-MAX_TURNS).filter(t => t && (t.who === "judge" || t.who === "me") && typeof t.text === "string")
     .map(t => ({ who: t.who, text: sanitizeText(t.text.slice(0, 1500)).trim() })).filter(t => t.text);
 }
-async function rehearseTurn({ role = "", facts = "", doc = "", turns = [], finish = false, lang = "uz" }, callAI) {
+async function rehearseTurn({ role = "", facts = "", doc = "", turns = [], finish = false, lang = "uz", mode = "" }, callAI) {
+  if (mode === "negotiate") return negotiateTurn({ role, facts, doc, turns, finish, lang }, callAI);
   facts = sanitizeText(String(facts || "").slice(0, 6000)).trim();
   doc = sanitizeText(String(doc || "").slice(0, MAX_DOC)).trim();
   turns = cleanTurns(turns);
@@ -777,6 +780,28 @@ Start the line with "${lang === "ru" ? "Судья:" : lang === "en" ? "Judge:" 
   const text = splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").trim();
   return finish ? text : text.split("\n").map(x => x.trim()).filter(Boolean)[0] || text;
 }
+// 🤝 Negotiation practice: the AI plays the OTHER SIDE of the dispute before court.
+async function negotiateTurn({ role = "", facts = "", doc = "", turns = [], finish = false, lang = "uz" }, callAI) {
+  facts = sanitizeText(String(facts || "").slice(0, 6000)).trim();
+  doc = sanitizeText(String(doc || "").slice(0, MAX_DOC)).trim();
+  turns = cleanTurns(turns);
+  const other = lang === "ru" ? "ДРУГАЯ СТОРОНА" : lang === "en" ? "OTHER SIDE" : "QARSHI TARAF";
+  const me = lang === "ru" ? "ГРАЖДАНИН" : lang === "en" ? "CITIZEN" : "FUQARO";
+  const transcript = turns.map(t => (t.who === "judge" ? other : me) + ": " + t.text).join("\n");
+  const data = "DISPUTE:\n" + facts + (doc ? "\n\nPAPERS:\n" + doc : "") + "\n\nCONVERSATION SO FAR:\n" + (transcript || "(the talk has not started)");
+  const langRule = DRAFT_TASK[lang] || DRAFT_TASK.uz;
+  const side = role === "defendant" ? "the person who is claiming from the citizen (the claimant)" : "the person the citizen has a claim against (the debtor / defendant)";
+  const label = lang === "ru" ? "Другая сторона:" : lang === "en" ? "Other side:" : "Qarshi taraf:";
+  const task = finish
+    ? `You were role-playing an out-of-court negotiation with a citizen in Uzbekistan. Step out of the role and coach them on the conversation in <case_data>. ${langRule}
+Plain text, no Markdown, no asterisks. Title line: MUZOKARA NATIJASI / ИТОГИ ПЕРЕГОВОРОВ / NEGOTIATION RESULTS. Then numbered CAPITAL headings (translated): 1. YAXSHI CHIQQAN JOYLAR, 2. TUZATISH KERAK (what to say instead, with an example sentence), 3. ADOLATLI KELISHUV VARIANTI (concrete realistic terms both sides could accept: amount, instalments, dates), 4. KELISHUVNI QANDAY MUSTAHKAMLASH (put it in a signed written settlement agreement; if a case is already in court, ask the court to approve it as an amicable agreement; a mediator can help). Do not promise outcomes.`
+    : `You are role-playing an out-of-court NEGOTIATION with a citizen in Uzbekistan so they can practise before the real talk. Play ${side}: a realistic person with your own interests and excuses (no money right now, disputing the amount, asking for more time), not a villain; you can be persuaded by fair offers and calm arguments, and you agree only to reasonable terms. ${langRule}
+From the dispute and the conversation in <case_data>, write ONLY your next single reply in the conversation. Start it with "${label}". At most 45 words. If the talk has not started, open it the way this person realistically would.`;
+  const raw = await callAI(finish ? (lang === "ru" ? "Дай оценку переговорам." : lang === "en" ? "Give feedback on the negotiation." : "Muzokaraga baho bering.") : (lang === "ru" ? "Следующая реплика." : lang === "en" ? "Next line." : "Keyingi gap."), lang, data.slice(0, 30000), { long: !!finish, task, questionTrusted: true });
+  require("./admin-metrics").bump(finish ? "ai:negotiate_finish" : "ai:negotiate_turn");
+  const text = splitNotices(raw).body.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").trim();
+  return finish ? text : text.split("\n").map(x => x.trim()).filter(Boolean)[0] || text;
+}
 async function rehearse(req, res, lang, deps) {
   if (limited(req)) { deps.sendJson(res, { ok: false, error: "busy" }, 429); return true; }
   const form = await deps.readForm(req);
@@ -784,7 +809,7 @@ async function rehearse(req, res, lang, deps) {
   try { turns = JSON.parse(String(form.turns || "[]")); } catch (_) { turns = []; }
   if (String(form.facts || "").trim().length < 20 && !String(form.doc || "").trim()) { deps.sendJson(res, { ok: false, error: "empty" }, 400); return true; }
   try {
-    const text = await rehearseTurn({ role: form.role, facts: form.facts, doc: form.doc, turns, finish: form.finish === "1", lang }, deps.callAI);
+    const text = await rehearseTurn({ role: form.role, facts: form.facts, doc: form.doc, turns, finish: form.finish === "1", lang, mode: form.mode === "negotiate" ? "negotiate" : "" }, deps.callAI);
     deps.sendJson(res, { ok: true, text });
   } catch (error) {
     console.error("AI REHEARSE ERROR:", error && error.message);
