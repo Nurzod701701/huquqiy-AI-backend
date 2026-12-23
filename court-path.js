@@ -37,7 +37,7 @@ const TOOLS = {
   court: ["/court", "Qaysi sud: sudlar va MIB manzillari", "Какой суд: суды и адреса БПИ", "Which court: courts and enforcement offices"],
   esud: ["https://my.sud.uz", "my.sud.uz — sudga elektron murojaat ↗", "my.sud.uz — электронное обращение в суд ↗", "my.sud.uz — e-filing to court ↗"],
   incoming: ["/hujjat-keldi", "Kelgan hujjatni tushuntirish (rasm yoki PDF)", "Разобрать пришедший документ (фото или PDF)", "Explain a document you received (photo or PDF)"],
-  decision: ["/qaror", "Sud qarorini oddiy tilda tushuntirish", "Объяснить решение суда простыми словами", "Explain a court decision in plain words"],
+  decision: ["/qaror", "Qaror rasmini yuklang: oddiy tilda tushuntiradi, shikoyat muddatini hisoblaydi va Telegramga eslatadi", "Загрузите фото решения: объяснит простыми словами, посчитает срок обжалования и напомнит в Telegram", "Upload a photo of the decision: plain-words explanation, appeal deadline and a Telegram reminder"],
   ai: ["/ai", "AI huquqiy yordamchi (savol-javob)", "AI-помощник (вопросы и ответы)", "AI legal assistant (Q&A)"],
   laws: ["/qonunlar", "Qonunlar bazasi: moddani o‘qish", "База законов: прочитать статью", "Law base: read the article"],
   practice: ["/advokat-pro/court-practice", "Sud amaliyoti: o‘xshash qarorlar", "Судебная практика: похожие решения", "Court practice: similar decisions"],
