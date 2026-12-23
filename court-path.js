@@ -310,7 +310,7 @@ function client(C) {
     try { history.replaceState(null, "", location.pathname + "?lang=" + C.lang + "&role=" + role); localStorage.setItem("verius-court-role", role); } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll(".cpRole"), function (b) {
-    b.addEventListener("click", function () { pick(b.getAttribute("data-role")); facts.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    b.addEventListener("click", function () { pick(b.getAttribute("data-role")); if (wantDate) { wantDate = false; goDate(); } else facts.scrollIntoView({ behavior: "smooth", block: "start" }); });
   });
   Array.prototype.forEach.call(document.querySelectorAll(".cpHead"), function (h) {
     h.addEventListener("click", function () { var li = h.parentNode, body = li.querySelector(".cpBody"), open = body.hidden; body.hidden = !open; h.setAttribute("aria-expanded", String(open)); if (open) li.setAttribute("open", ""); else li.removeAttribute("open"); });
@@ -356,9 +356,13 @@ function client(C) {
   }
   Object.keys(F).forEach(function (k) { document.getElementById(F[k]).addEventListener("change", store); document.getElementById(F[k]).addEventListener("input", store); });
   stageSel.addEventListener("change", function () { store(); openStage(currentRole(), Number(stageSel.value) || 0); });
+  var wantDate = location.hash === "#cpDate";
+  function goDate() { var d = document.getElementById("cpDate"); if (!d) return; d.scrollIntoView({ behavior: "smooth", block: "center" }); try { d.focus({ preventScroll: true }); } catch (e) {} }
   var start = null;
   try { start = new URLSearchParams(location.search).get("role") || localStorage.getItem("verius-court-role"); } catch (e) {}
   if (start && document.querySelector('.cpRole[data-role="' + start + '"]')) pick(start);
+  // Link from the citizen home ("remind me of my court date") lands on #cpDate.
+  if (wantDate) { if (document.getElementById("cpDate").offsetParent) { wantDate = false; setTimeout(goDate, 60); } else { var r0 = document.querySelector(".cpRole"); if (r0) setTimeout(function () { r0.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }
   try { var saved = localStorage.getItem("verius-court-facts"); if (saved && !text.value) text.value = saved; } catch (e) {}
   text.addEventListener("input", function () { try { localStorage.setItem("verius-court-facts", text.value.slice(0, 6000)); } catch (e) {} });
   var file = document.getElementById("cpFile"), label = document.getElementById("cpAttLabel"), base = label.textContent;
