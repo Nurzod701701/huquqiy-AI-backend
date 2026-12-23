@@ -356,11 +356,20 @@ function client(C) {
   }
   Object.keys(F).forEach(function (k) { document.getElementById(F[k]).addEventListener("change", store); document.getElementById(F[k]).addEventListener("input", store); });
   stageSel.addEventListener("change", function () { store(); openStage(currentRole(), Number(stageSel.value) || 0); });
-  var wantDate = location.hash === "#cpDate";
+  var wantDate = location.hash === "#cpDate", startQs = location.search; // pick() rewrites the URL
   function goDate() { var d = document.getElementById("cpDate"); if (!d) return; d.scrollIntoView({ behavior: "smooth", block: "center" }); try { d.focus({ preventScroll: true }); } catch (e) {} }
   var start = null;
   try { start = new URLSearchParams(location.search).get("role") || localStorage.getItem("verius-court-role"); } catch (e) {}
   if (start && document.querySelector('.cpRole[data-role="' + start + '"]')) pick(start);
+  // Links from "Hujjat keldi" carry the court, case number and hearing date: fill empty fields only.
+  try {
+    var qp = new URLSearchParams(startQs), filled = false;
+    [["court", "cpCourt", /^.{2,120}$/], ["num", "cpNumIn", /^.{1,60}$/], ["date", "cpDate", /^\d{4}-\d{2}-\d{2}$/], ["time", "cpTime", /^\d{1,2}:\d{2}$/]].forEach(function (x) {
+      var v = qp.get(x[0]), el = document.getElementById(x[1]);
+      if (v && el && !el.value && x[2].test(v)) { el.value = x[0] === "time" && v.length === 4 ? "0" + v : v; filled = true; }
+    });
+    if (filled && currentRole()) store();
+  } catch (e) {}
   // Link from the citizen home ("remind me of my court date") lands on #cpDate.
   if (wantDate) { if (document.getElementById("cpDate").offsetParent) { wantDate = false; setTimeout(goDate, 60); } else { var r0 = document.querySelector(".cpRole"); if (r0) setTimeout(function () { r0.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }
   try { var saved = localStorage.getItem("verius-court-facts"); if (saved && !text.value) text.value = saved; } catch (e) {}

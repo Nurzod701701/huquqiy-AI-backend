@@ -14564,7 +14564,7 @@ const server =
         }
         if(req.method === "GET" && pathname === "/fuqarolar"){
           const homeAuth=url.searchParams.get("classic")==="1"?null:await accountSession(req);
-          return sendHtml(res, url.searchParams.get("classic")==="1" ? homePage(lang) : require("./citizen-home")(lang,homeAuth?homeAuth.user:null));
+          return sendHtml(res, url.searchParams.get("classic")==="1" ? homePage(lang) : require("./case-banner").inject(lang, require("./citizen-home")(lang,homeAuth?homeAuth.user:null)));
         }
 
 
@@ -14580,7 +14580,7 @@ const server =
           // Messenger-style Gemini chat (ai-chat.js); the old one-shot form remains in aiPage().
           return sendHtml(
             res,
-            require("./ai-chat").page(lang, appLayout)
+            require("./case-banner").inject(lang, require("./ai-chat").page(lang, appLayout))
           );
 
         }

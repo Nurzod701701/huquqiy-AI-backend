@@ -524,15 +524,28 @@ const STEPS = {
   deadline: { href: "/deadlines", uz: "Muddatni hisoblash", ru: "Рассчитать срок", en: "Calculate the deadline", test: /muddat|kun ichida|oy ichida|срок|в течение|deadline|within \d+ days/i },
   contract: { href: "/shartnoma-tekshirish", uz: "Shartnomani tekshirish", ru: "Проверить договор", en: "Check a contract", test: /shartnoma|договор|contract/i },
   letter: { href: "/hujjatlar", uz: "Ariza yoki shikoyat yozish", ru: "Написать заявление или жалобу", en: "Write an application or complaint", test: /ariza|shikoyat|talabnoma|заявлени|жалоб|претензи|complaint|application/i },
+  court: { href: "/advokat-pro/sud-yoli", uz: "⚖ Sudga o‘zim tayyorlanaman", ru: "⚖ Подготовиться к суду самому", en: "⚖ Prepare for court myself", test: /\bsud(ga|da|ning|i|lar)?\b|sud majlis|da.vo|javobgar|суд|иск|ответчик|court|hearing|lawsuit|sued/i },
   lawyer: { href: "/account/advokatga-murojaat", uz: "Advokatga murojaat", ru: "Обратиться к адвокату", en: "Ask an advocate" }
 };
+// Which "Sud yo‘li" path fits the chat: sued → defendant, state body → admin, crime victim → victim.
+function courtRole(text) {
+  if (/menga qarshi|ustimdan da.vo|javobgar|chaqiruv|на меня подал|ответчик|повестк|i (have been|was|got) sued|defendant|summons/i.test(text)) return "&role=defendant";
+  if (/hokimlik|soliq|jarima|davlat organ|yhxb|ma.muriy|хокимият|налогов|штраф|госорган|административн|fine|tax office|state body/i.test(text)) return "&role=admin";
+  if (/jabrlan|o.g.irla|aldab|firibgar|urib|потерпевш|украл|мошенни|избил|victim|stole|fraud|assault/i.test(text)) return "&role=victim";
+  return "&role=plaintiff";
+}
 function nextSteps(question, answer, lang) {
   const all = String(question || "") + "\n" + String(answer || "");
   if (!looksLegal(all)) return [];
   const l = ["uz", "ru", "en"].includes(lang) ? lang : "uz";
   const picked = ["sos", "doc", "claim", "alimony", "deadline", "contract", "letter"].filter(k => STEPS[k].test.test(all)).slice(0, 2);
+  if (STEPS.court.test.test(all)) {
+    // Someone who was sued needs a defence, not a new claim.
+    if (courtRole(all) === "&role=defendant") { const i = picked.indexOf("claim"); if (i >= 0) picked.splice(i, 1); }
+    picked.push("court");
+  }
   picked.push("lawyer");
-  return picked.map(k => ({ href: STEPS[k].href + "?lang=" + l, label: STEPS[k][l], kind: k }));
+  return picked.map(k => ({ href: STEPS[k].href + "?lang=" + l + (k === "court" ? courtRole(all) : ""), label: STEPS[k][l], kind: k }));
 }
 
 function finalPayload(raw, message, lang, deps) {

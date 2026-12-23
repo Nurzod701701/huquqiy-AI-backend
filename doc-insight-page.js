@@ -154,6 +154,20 @@ function replyCard(lang, p, token, sit) {
   if (!ai && !tpl) return "";
   return '<section class="card reply"><h2>' + L(lang, "Javob tayyorlash", "Подготовить ответ", "Prepare a reply") + '</h2><div class="choices">' + ai + tpl + "</div></section>";
 }
+// Court-related documents lead straight into "Sud yo‘li" with the court, case
+// number and hearing date already filled in.
+function courtPathCard(lang, a) {
+  const role = ["claim", "summons", "court_order", "court_decision"].includes(a.type) ? "defendant" : ["adm_protocol", "adm_decision"].includes(a.type) ? "admin" : (a.court ? "defendant" : "");
+  if (!role) return "";
+  const q = new URLSearchParams({ lang, role });
+  if (a.court) q.set("court", String(a.court).slice(0, 120));
+  if (a.caseNumber) q.set("num", String(a.caseNumber).slice(0, 60));
+  if (a.hearingDate) q.set("date", a.hearingDate);
+  if (a.hearingTime) q.set("time", a.hearingTime);
+  const title = role === "admin" ? L(lang, "Bu qarordan sudga shikoyat qilmoqchimisiz?", "Хотите обжаловать это решение в суде?", "Want to challenge this decision in court?") : L(lang, "Sudga o‘zingiz tayyorlanmoqchimisiz?", "Хотите подготовиться к суду сами?", "Want to prepare for court yourself?");
+  const text = role === "admin" ? L(lang, "“Sud yo‘li” shikoyat bosqichlarini, muddatlarni va kerakli hujjatlarni ko‘rsatadi.", "«Путь в суде» покажет этапы обжалования, сроки и нужные документы.", "The court path shows the appeal stages, deadlines and documents you need.") : L(lang, "“Sud yo‘li” javobgar sifatida har bir bosqichni ko‘rsatadi: e’tiroz, dalillar, sud majlisiga tayyorgarlik va AI sudya bilan mashq. Sud va ish ma’lumotlari o‘zi to‘ldiriladi.", "«Путь в суде» проведёт по каждому этапу для ответчика: возражения, доказательства, подготовка к заседанию и тренировка с AI-судьёй. Данные суда и дела подставятся сами.", "The court path walks you through every stage as a defendant: objections, evidence, hearing preparation and a rehearsal with an AI judge. Court and case details are filled in for you.");
+  return '<section class="card"><h2>⚖ ' + title + "</h2><p>" + text + '</p><div class="actions"><a class="btn primary" href="/advokat-pro/sud-yoli?' + esc(q.toString()) + '">' + L(lang, "Sud yo‘lini ochish", "Открыть «Путь в суде»", "Open the court path") + " →</a></div></section>";
+}
 function incomingResult(lang, a, p, token, sit) {
   const inc = require("./incoming-docs");
   const meta = [a.court || a.from, a.caseNumber && "№ " + a.caseNumber, a.number && !a.caseNumber && "№ " + a.number, a.docDate && a.docDate.split("-").reverse().join(".")].filter(Boolean).map(esc).join(" · ");
@@ -169,6 +183,7 @@ function incomingResult(lang, a, p, token, sit) {
   const risks = a.risks.length ? '<h2 style="margin-top:16px">' + L(lang, "Hech narsa qilmasangiz", "Если ничего не делать", "If you do nothing") + "</h2>" + li(a.risks) : "";
   return shell(lang, INC.path, p.title, "", '<p class="kick">📩 ' + L(lang, "Menga hujjat keldi", "Мне пришёл документ", "I received a document") + "</p><h1>" + esc(p.title) + '</h1><p class="lead">' + meta + "</p>" + actBox +
     '<section class="card"><h2>' + L(lang, "Qisqacha", "Кратко", "In short") + "</h2><p>" + esc(a.summary) + "</p>" + (a.role ? '<p class="muted">' + esc(a.role) + "</p>" : "") + demands + risks + "</section>" +
+    courtPathCard(lang, a) +
     (sit && sit.r ? situationBlock(lang, sit.r) : "") + replyCard(lang, p, token, sit) + facts +
     (a.nextSteps.length ? '<section class="card"><h2>' + L(lang, "Keyingi qadamlar", "Следующие шаги", "Next steps") + "</h2>" + li(a.nextSteps) + "</section>" : "") +
     '<p><a href="' + INC.path + "?lang=" + lang + '">' + L(lang, "← Boshqa hujjat yuklash", "← Загрузить другой документ", "← Upload another document") + "</a></p>");
