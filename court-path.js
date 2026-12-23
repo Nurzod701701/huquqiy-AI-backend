@@ -19,6 +19,8 @@ const tri = a => ({ uz: a[0], ru: a[1], en: a[2] });
 // Drafts AI can prepare. Their instructions live in ai-chat.js (DRAFT_KINDS).
 const DRAFTS = {
   tahlil: ["Ishimni advokatdek tahlil qilish", "Проанализировать моё дело как адвокат", "Assess my case like an advocate"],
+  kelishuv_xat: ["Kelishuv taklifi xati", "Письмо с предложением мира", "Settlement proposal letter"],
+  kelishuv_shartnoma: ["Kelishuv bitimi loyihasi", "Проект соглашения об урегулировании", "Settlement agreement draft"],
   talabnoma: ["Talabnoma (sudgacha)", "Претензия (до суда)", "Demand letter (before court)"],
   davo: ["Da’vo arizasi (tezkor loyiha)", "Исковое заявление (быстрый проект)", "Statement of claim (quick draft)"],
   etiroz: ["Da’voga e’tiroz (qarshi fikr)", "Возражение на иск", "Objection to the claim"],
@@ -33,6 +35,7 @@ const DRAFTS = {
 // Tools: [href, uz, ru, en]
 const TOOLS = {
   claim: ["/claim", "Da’vo arizasi konstruktori (sud va davlat boji bilan)", "Конструктор иска (суд и госпошлина)", "Claim builder (court and state duty)"],
+  zal: ["/advokat-pro/sud-zali", "🏛 Sud zalida yordamchi: majlis paytida telefonda", "🏛 Помощник в зале суда: на телефоне во время заседания", "🏛 Courtroom helper: on your phone during the hearing"],
   costs: ["/court-costs", "Davlat boji va sud xarajatlarini hisoblash", "Расчёт госпошлины и судебных расходов", "State duty and court costs calculator"],
   court: ["/court", "Qaysi sud: sudlar va MIB manzillari", "Какой суд: суды и адреса БПИ", "Which court: courts and enforcement offices"],
   esud: ["https://my.sud.uz", "my.sud.uz — sudga elektron murojaat ↗", "my.sud.uz — электронное обращение в суд ↗", "my.sud.uz — e-filing to court ↗"],
@@ -60,7 +63,7 @@ const PREP_HEARING = S(
     ["Guvoh, qo‘shimcha dalil yoki ekspertiza kerak bo‘lsa — oldindan yozma iltimosnoma tayyorlang.", "Если нужны свидетель, новые доказательства или экспертиза — заранее подготовьте письменное ходатайство.", "If you need a witness, more evidence or an expert opinion, prepare a written motion in advance."],
     ["Majlis bayonnomasi bilan tanishib, noto‘g‘ri yozilgan joyga yozma mulohaza berishingiz mumkin.", "Можно ознакомиться с протоколом заседания и подать письменные замечания на неточности.", "You can read the hearing record and file written remarks on any errors."]
   ],
-  ["practice", "laws", "cases"], ["majlis", "iltimosnoma"]);
+  ["zal", "practice", "laws", "cases"], ["majlis", "iltimosnoma"]);
 PREP_HEARING.hearing = true; // gets the 🎭 rehearsal and the hearing reminder
 
 const DECISION = (appealRules) => S(
@@ -236,10 +239,17 @@ function bringBox(lang, key) {
   return `<details class="cpBring" data-bring="${key}"><summary>📋 ${esc(T(lang, "Sudga nima olib borish kerak", "Что взять с собой в суд", "What to bring to court"))} <span class="cpBringN">0/${list.length}</span></summary><ul>${list.map((x, i) => `<li><label><input type="checkbox" data-i="${i}"> ${esc(x[LANGS.indexOf(lang)])}</label></li>`).join("")}</ul><p class="cpBringNote">${esc(T(lang, "Umumiy ro‘yxat: aniq talab ishingiz va sudga qarab farq qilishi mumkin. Belgilar faqat shu qurilmada saqlanadi.", "Общий список: точные требования зависят от дела и суда. Отметки хранятся только на этом устройстве.", "A general list: exact requirements depend on your case and court. Ticks stay on this device only."))}</p></details>`;
 }
 
+// 🤝 Settle without court: letter, agreement and a practice talk with the other side.
+const SETTLE_ROLES = ["plaintiff", "defendant"];
+function settleBox(lang, key) {
+  if (!SETTLE_ROLES.includes(key)) return "";
+  return `<section class="cpSettle"><h3>🤝 ${esc(T(lang, "Kelishuv yo‘li: sudsiz hal qilish", "Мирный путь: решить без суда", "Settle it without court"))}</h3><p>${esc(T(lang, "Ko‘p nizolar sudgacha kelishuv bilan tugaydi: tezroq, arzonroq va munosabat buzilmaydi. AI muloyim taklif xatini va imzolanadigan kelishuv bitimini tayyorlaydi, qarshi taraf bilan gaplashishni oldindan mashq qilasiz. Ish sudda bo‘lsa ham, kelishuv bitimini sudga tasdiqlatish mumkin.", "Многие споры заканчиваются миром ещё до суда: быстрее, дешевле и без испорченных отношений. AI подготовит вежливое письмо и соглашение для подписи, а переговоры можно отрепетировать. Если дело уже в суде, мировое соглашение утверждает суд.", "Many disputes end in a deal before court: faster, cheaper and without burning bridges. The AI drafts a polite proposal and an agreement to sign, and you can rehearse the talk. If a case is already in court, the court can approve the agreement."))}</p><div class="cpRow">${draftButtons(lang, ["kelishuv_xat", "kelishuv_shartnoma"])}<button type="button" class="cpRehearse" data-mode="negotiate">🗣 ${esc(T(lang, "Qarshi taraf bilan muzokara mashqi", "Тренировка переговоров с другой стороной", "Practise talking to the other side"))}</button></div></section>`;
+}
+
 function page(lang = "uz") {
   lang = LANGS.includes(lang) ? lang : "uz";
   const roles = Object.entries(PATHS).map(([key, p]) => `<button type="button" class="cpRole" data-role="${key}"><span class="cpIcon">${p.icon}</span><b>${esc(p.name[lang])}</b><small>${esc(p.hint[lang])}</small></button>`).join("");
-  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2>${bringBox(lang, key)}<ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}${s.hearing ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Mashq", "Репетиция", "Rehearsal")}</span><button type="button" class="cpRehearse">🎭 ${esc(T(lang, "Sud majlisini mashq qilish (AI sudya)", "Отрепетировать заседание (AI-судья)", "Rehearse the hearing (AI judge)"))}</button></div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
+  const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2>${bringBox(lang, key)}${settleBox(lang, key)}<ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}${s.hearing ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Mashq", "Репетиция", "Rehearsal")}</span><button type="button" class="cpRehearse">🎭 ${esc(T(lang, "Sud majlisini mashq qilish (AI sudya)", "Отрепетировать заседание (AI-судья)", "Rehearse the hearing (AI judge)"))}</button></div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
   const title = T(lang, "Sud yo‘li: advokatsiz sudga tayyorlanish", "Путь в суде: подготовка без адвоката", "Court path: going to court without an advocate");
   const C = {
     lang,
@@ -250,6 +260,7 @@ function page(lang = "uz") {
       hearingPast: T(lang, "Majlis sanasi o‘tgan — natijaga qarab keyingi bosqichni tanlang.", "Дата заседания прошла — выберите следующий этап по итогам.", "The hearing date has passed — pick the next stage based on the outcome."),
       cal: T(lang, "Kalendarga qo‘shish", "Добавить в календарь", "Add to calendar"),
       tgHearing: T(lang, "🔔 Telegram’da eslatish", "🔔 Напомнить в Telegram", "🔔 Remind me in Telegram"),
+      ngTitle: T(lang, "🗣 Muzokara mashqi", "🗣 Тренировка переговоров", "🗣 Negotiation practice"), ngHint: T(lang, "AI qarshi taraf bo‘lib gapiradi — kelishuvga erishishga harakat qiling", "AI играет другую сторону — попробуйте договориться", "The AI plays the other side — try to reach a deal"),
       rhTitle: T(lang, "🎭 Sud majlisi mashqi", "🎭 Репетиция заседания", "🎭 Hearing rehearsal"), rhHint: T(lang, "AI sudya savol beradi — o‘zingiz javob bering", "AI-судья задаёт вопросы — отвечайте сами", "The AI judge asks — you answer"),
       rhSend: T(lang, "Javob berish", "Ответить", "Answer"), rhFinish: T(lang, "🏁 Yakunlash va baho olish", "🏁 Завершить и получить оценку", "🏁 Finish and get feedback"),
       rhAgain: T(lang, "↻ Qaytadan boshlash", "↻ Начать заново", "↻ Start again"), rhWait: T(lang, "Sudya o‘ylamoqda…", "Судья думает…", "The judge is thinking…"),
@@ -288,7 +299,7 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,s
 .cpNext .cpWhen{margin-top:6px;font-size:14.5px}.cpNext a{color:var(--v-cobalt-ink);font-weight:600;margin-right:14px}
 .cpMain{margin-top:16px}.cpBig{min-height:50px;padding:10px 20px;font-size:16px}.cpFacts textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--v-line2);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
 .cpFacts .cpHint{color:var(--v-ink2);font-size:13.5px;margin:6px 0 0}.cpAttach{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--v-cobalt-ink);cursor:pointer;font-weight:600}
-.cpPath h2{font-size:22px;margin:0 0 12px}.cpBring{margin:0 0 14px;background:#fff;border:1.5px solid #c9d5f5;border-radius:14px;padding:4px 16px}.cpBring summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:16px;list-style-position:inside}.cpBring summary:focus-visible{outline:3px solid #2f55d4;outline-offset:2px;border-radius:6px}.cpBringN{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#eef2fd;color:#2f55d4;font-size:13px}.cpBringN.done{background:#e3f4ea;color:#1f7a45}.cpBring ul{list-style:none;margin:0;padding:0 0 4px;display:grid;gap:8px}.cpBring label{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.cpBring input{width:19px;height:19px;margin-top:2px;flex:none;accent-color:#2f55d4}.cpBringNote{font-size:13px;color:#56627a;margin:10px 0 12px}.cpSteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cpPath h2{font-size:22px;margin:0 0 12px}.cpSettle{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#effaf3;border:1.5px solid #b9e3c8}.cpSettle h3{margin:0 0 6px;font-size:17px}.cpSettle p{margin:0 0 10px;line-height:1.5;color:#24412f}.cpBring{margin:0 0 14px;background:#fff;border:1.5px solid #c9d5f5;border-radius:14px;padding:4px 16px}.cpBring summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:16px;list-style-position:inside}.cpBring summary:focus-visible{outline:3px solid #2f55d4;outline-offset:2px;border-radius:6px}.cpBringN{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#eef2fd;color:#2f55d4;font-size:13px}.cpBringN.done{background:#e3f4ea;color:#1f7a45}.cpBring ul{list-style:none;margin:0;padding:0 0 4px;display:grid;gap:8px}.cpBring label{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.cpBring input{width:19px;height:19px;margin-top:2px;flex:none;accent-color:#2f55d4}.cpBringNote{font-size:13px;color:#56627a;margin:10px 0 12px}.cpSteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cpStep{background:#fff;border:1px solid var(--v-line);border-radius:14px;overflow:hidden}
 .cpHead{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;font:inherit;font-weight:700;font-size:17px;color:var(--v-ink);cursor:pointer;text-align:left}
 .cpNum{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--v-ink);color:#fff;font-size:14px}
@@ -448,10 +459,11 @@ function client(C) {
       var row = btn.parentNode, box = row.nextElementSibling;
       if (box && box.classList.contains("cpRh")) { box.querySelector("textarea").focus(); return; }
       if (text.value.trim().length < 30 && !doc) { out(btn, '<p class="cpErr"></p>').firstChild.textContent = T.rhNeed; text.focus(); return; }
+      var neg = btn.getAttribute("data-mode") === "negotiate";
       box = document.createElement("div"); box.className = "cpRh";
-      box.innerHTML = '<div class="cpRhTop">' + T.rhTitle + '<span></span></div><div class="cpRhLog" aria-live="polite"></div><div class="cpRhIn"><textarea rows="2"></textarea><button type="button"></button></div><div class="cpRhBar"><button type="button" data-a="finish"></button><button type="button" data-a="again"></button></div>';
+      box.innerHTML = '<div class="cpRhTop">' + (neg ? T.ngTitle : T.rhTitle) + '<span></span></div><div class="cpRhLog" aria-live="polite"></div><div class="cpRhIn"><textarea rows="2"></textarea><button type="button"></button></div><div class="cpRhBar"><button type="button" data-a="finish"></button><button type="button" data-a="again"></button></div>';
       row.parentNode.insertBefore(box, row.nextSibling);
-      box.querySelector(".cpRhTop span").textContent = T.rhHint;
+      box.querySelector(".cpRhTop span").textContent = neg ? T.ngHint : T.rhHint;
       var log = box.querySelector(".cpRhLog"), ta = box.querySelector("textarea"), send = box.querySelector(".cpRhIn button");
       ta.placeholder = T.rhPlaceholder; send.textContent = T.rhSend;
       box.querySelector('[data-a="finish"]').textContent = T.rhFinish; box.querySelector('[data-a="again"]').textContent = T.rhAgain;
@@ -462,6 +474,7 @@ function client(C) {
         var wait = add("judge", T.rhWait);
         var role = currentRole();
         var b = new URLSearchParams({ role: role, facts: text.value.trim(), turns: JSON.stringify(turns), finish: finish ? "1" : "0" });
+        if (neg) b.append("mode", "negotiate");
         if (doc) b.append("doc", doc);
         fetch("/ai-chat/rehearse?lang=" + C.lang, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() })
           .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })

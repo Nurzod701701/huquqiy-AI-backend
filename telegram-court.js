@@ -29,6 +29,17 @@ function create(deps) {
       { reply_markup: { inline_keyboard: rows } });
   }
 
+  // 🤝 Settle without court: letter, agreement draft, negotiation practice.
+  function settleView(chatId, s) {
+    const lang = s.lang, i = LI(lang);
+    return send(chatId, L(lang, "🤝 <b>Kelishuv yo‘li: sudsiz hal qilish</b>\n\nKo‘p nizolar sudgacha kelishuv bilan tugaydi: tezroq, arzonroq va munosabat buzilmaydi. Ish sudda bo‘lsa ham, kelishuv bitimini sud tasdiqlashi mumkin.", "🤝 <b>Мирный путь: решить без суда</b>\n\nМногие споры заканчиваются миром ещё до суда: быстрее, дешевле и без испорченных отношений. Если дело уже в суде, мировое соглашение утверждает суд.", "🤝 <b>Settle it without court</b>\n\nMany disputes end in a deal before court: faster, cheaper and without burning bridges. If a case is already in court, the court can approve the agreement."),
+      { reply_markup: { inline_keyboard: [
+        [{ text: "📝 " + cp.DRAFTS.kelishuv_xat[i], callback_data: "cp:k:kelishuv_xat" }],
+        [{ text: "📝 " + cp.DRAFTS.kelishuv_shartnoma[i], callback_data: "cp:k:kelishuv_shartnoma" }],
+        [{ text: L(lang, "🗣 Qarshi taraf bilan muzokara mashqi", "🗣 Тренировка переговоров", "🗣 Practise talking to the other side"), callback_data: "cp:n" }],
+        ...(s.court && s.court.role ? [[{ text: L(lang, "📋 Bosqichlarga qaytish", "📋 К этапам", "📋 Back to the stages"), callback_data: "cp:r:" + s.court.role }]] : [])
+      ] } });
+  }
   function pathView(chatId, s, role) {
     const p = cp.PATHS[role];
     if (!p) return start(chatId, s);
@@ -36,6 +47,7 @@ function create(deps) {
     const lines = p.stages.map((st, i) => `${i + 1}. ${esc(st.title[s.lang])}`).join("\n");
     const rows = p.stages.map((st, i) => [{ text: `${i + 1}. ${st.title[s.lang]}`, callback_data: `cp:s:${role}:${i}` }]);
     rows.unshift([{ text: L(s.lang, "🔍 Ishimni advokatdek tahlil qilish", "🔍 Разобрать моё дело как адвокат", "🔍 Assess my case like an advocate"), callback_data: "cp:k:tahlil" }]);
+    if (role === "plaintiff" || role === "defendant") rows.push([{ text: L(s.lang, "🤝 Kelishuv yo‘li: sudsiz hal qilish", "🤝 Мирный путь: без суда", "🤝 Settle without court"), callback_data: "cp:st" }]);
     if (cp.BRING[role]) rows.push([{ text: L(s.lang, "📋 Sudga nima olib borish kerak", "📋 Что взять с собой в суд", "📋 What to bring to court"), callback_data: "cp:b:" + role }]);
     rows.push([{ text: L(s.lang, "⬅️ Boshqa vaziyat", "⬅️ Другая ситуация", "⬅️ Another situation"), callback_data: "cp:start" }, { text: "🌐", url: site("/advokat-pro/sud-yoli?role=" + role, s.lang) }]);
     return send(chatId, `${p.icon} <b>${esc(p.name[s.lang])}</b>\n\n${L(s.lang, "Bosqichlar:", "Этапы:", "Stages:")}\n${lines}\n\n${L(s.lang, "Qaysi bosqichdasiz? Bosing — nima qilishni ko‘rsataman.", "На каком вы этапе? Нажмите — покажу, что делать.", "Which stage are you at? Tap it and I’ll show what to do.")}`,
@@ -116,8 +128,13 @@ function create(deps) {
 
   // 🎭 Rehearsal: one AI judge line per turn; "cp:mf" or 10 questions ends it with feedback.
   const MAX_Q = 10;
-  async function rehearseStart(chatId, s) {
+  async function rehearseStart(chatId, s, neg = false) {
     const lang = s.lang;
+    if (neg && !(s.court && s.court.facts)) {
+      s.wizard = { kind: "court", mode: "rehearse", await: "facts", neg: true };
+      return send(chatId, L(lang, "🗣 <b>Muzokara mashqi</b>\n\nAI qarshi taraf rolini o‘ynaydi, siz kelishuvga erishishga harakat qilasiz. Oxirida baho va adolatli kelishuv varianti beriladi.\n\nAvval nizoni bitta xabarda yozing: kim, nima, qancha, qachon.", "🗣 <b>Тренировка переговоров</b>\n\nAI играет другую сторону, вы пытаетесь договориться. В конце — оценка и справедливый вариант соглашения.\n\nСначала опишите спор одним сообщением: кто, что, сколько, когда.", "🗣 <b>Negotiation practice</b>\n\nThe AI plays the other side and you try to reach a deal. At the end you get feedback and a fair settlement option.\n\nFirst describe the dispute in one message: who, what, how much, when."),
+        { reply_markup: { inline_keyboard: [[{ text: L(lang, "❌ Bekor qilish", "❌ Отменить", "❌ Cancel"), callback_data: "cp:x" }]] } });
+    }
     if (!(s.court && s.court.facts)) {
       s.wizard = { kind: "court", mode: "rehearse", await: "facts" };
       return send(chatId, L(lang, "🎭 <b>Sud majlisi mashqi</b>\n\nAI sudya rolini o‘ynaydi va ishingiz bo‘yicha savol beradi, siz javob berasiz. Oxirida baho va yaxshiroq javoblarni olasiz.\n\nAvval vaziyatingizni bitta xabarda yozing: kim, nima, qachon, qancha, qanday dalillar bor.",
@@ -127,7 +144,8 @@ function create(deps) {
     }
     if (!aiAllowed(s)) return send(chatId, L(lang, "Bir soatda 5 tagacha tahlil yoki mashq mumkin. Birozdan so‘ng qayta urinib ko‘ring.", "Не более 5 анализов или репетиций в час. Попробуйте позже.", "Up to 5 assessments or rehearsals per hour. Try again later."));
     s.aiRuns.push(Date.now());
-    s.wizard = { kind: "court", mode: "rehearse", await: "busy", turns: [] };
+    s.wizard = { kind: "court", mode: "rehearse", await: "busy", turns: [], neg };
+    if (neg) { await send(chatId, L(lang, "🗣 Muzokara boshlandi. Qarshi taraf bilan haqiqiy suhbatdagidek gaplashing. Tugatish uchun «🏁 Yakunlash» tugmasini bosing.", "🗣 Переговоры начались. Говорите с другой стороной как в жизни. Чтобы закончить, нажмите «🏁 Завершить».", "🗣 The talk has started. Speak to the other side as you would in real life. Tap «🏁 Finish» to end.")); return judgeTurn(chatId, s, false); }
     await send(chatId, L(lang, "🎭 Mashq boshlandi. Sudyaga haqiqiy majlisdagidek javob bering. Tugatish uchun «🏁 Yakunlash» tugmasini bosing.", "🎭 Репетиция началась. Отвечайте судье как на настоящем заседании. Чтобы закончить, нажмите «🏁 Завершить».", "🎭 The rehearsal has started. Answer the judge as in a real hearing. Tap “🏁 Finish” to end."));
     return judgeTurn(chatId, s, false);
   }
@@ -136,16 +154,16 @@ function create(deps) {
     w.await = "busy";
     typing(chatId);
     try {
-      const line = await require("./ai-chat").rehearseTurn({ role: s.court && s.court.role, facts: s.court && s.court.facts, turns: w.turns, finish, lang }, callAI);
+      const line = await require("./ai-chat").rehearseTurn({ role: s.court && s.court.role, facts: s.court && s.court.facts, turns: w.turns, finish, lang, mode: w.neg ? "negotiate" : "" }, callAI);
       if (finish) {
         s.wizard = null;
         metrics.bump("tg:rehearse_done");
         await send(chatId, esc(line));
-        return send(chatId, L(lang, "Yana mashq qilasizmi?", "Ещё раз?", "Practise again?"), { reply_markup: { inline_keyboard: [[{ text: L(lang, "🎭 Qaytadan", "🎭 Заново", "🎭 Again"), callback_data: "cp:m" }], [{ text: L(lang, "📝 Tayyorgarlik varaqasi", "📝 Памятка к заседанию", "📝 Preparation sheet"), callback_data: "cp:k:majlis" }]] } });
+        return send(chatId, L(lang, "Yana mashq qilasizmi?", "Ещё раз?", "Practise again?"), { reply_markup: { inline_keyboard: [[{ text: L(lang, "🎭 Qaytadan", "🎭 Заново", "🎭 Again"), callback_data: w.neg ? "cp:n" : "cp:m" }], [{ text: L(lang, "📝 Tayyorgarlik varaqasi", "📝 Памятка к заседанию", "📝 Preparation sheet"), callback_data: "cp:k:majlis" }]] } });
       }
       w.turns.push({ who: "judge", text: line });
       w.await = "answer";
-      return send(chatId, "⚖️ " + esc(line), { reply_markup: { inline_keyboard: [[{ text: L(lang, "🏁 Yakunlash va baho olish", "🏁 Завершить и получить оценку", "🏁 Finish and get feedback"), callback_data: "cp:mf" }]] } });
+      return send(chatId, (w.neg ? "🗣 " : "⚖️ ") + esc(line), { reply_markup: { inline_keyboard: [[{ text: L(lang, "🏁 Yakunlash va baho olish", "🏁 Завершить и получить оценку", "🏁 Finish and get feedback"), callback_data: "cp:mf" }]] } });
     } catch (e) {
       console.error("TG REHEARSE:", e && e.message);
       w.await = w.turns.length ? "answer" : "busy";
@@ -167,6 +185,8 @@ function create(deps) {
   async function callback(chatId, s, data) {
     const parts = String(data).split(":");
     if (parts[1] === "m") return rehearseStart(chatId, s);
+    if (parts[1] === "n") return rehearseStart(chatId, s, true);
+    if (parts[1] === "st") return settleView(chatId, s);
     if (parts[1] === "mf") { if (s.wizard && s.wizard.mode === "rehearse" && s.wizard.turns && s.wizard.turns.length && s.wizard.await !== "busy") return judgeTurn(chatId, s, true); return; }
     if (parts[1] === "h") return askHearing(chatId, s);
     if (parts[1] === "start") return start(chatId, s);
@@ -204,7 +224,7 @@ function create(deps) {
     if (s.wizard.mode === "rehearse" && s.wizard.await === "facts") {
       if (String(input || "").trim().length < 30) { await send(chatId, L(s.lang, "Biroz batafsilroq yozing: kim, nima, qachon, qancha (kamida 2–3 gap).", "Опишите подробнее: кто, что, когда, сколько (хотя бы 2–3 предложения).", "Please add more detail: who, what, when, how much (at least 2–3 sentences).")); return true; }
       s.court = { ...(s.court || {}), facts: String(input).trim().slice(0, 6000) };
-      await rehearseStart(chatId, s);
+      await rehearseStart(chatId, s, !!s.wizard.neg);
       return true;
     }
     if (String(input || "").trim().length < 30) { await send(chatId, L(s.lang, "Biroz batafsilroq yozing: kim, nima, qachon, qancha (kamida 2–3 gap).", "Опишите подробнее: кто, что, когда, сколько (хотя бы 2–3 предложения).", "Please add more detail: who, what, when, how much (at least 2–3 sentences).")); return true; }

@@ -23,7 +23,7 @@ const CITIZEN={
  "/advokat-pro/court-practice":[["O‘xshash sud qarorlari","Похожие решения судов","Similar court decisions"],["Ishingizga o‘xshash ishlarda sudlar qanday qaror chiqarganini toping: bu dalil yig‘ish va sudga nutq tayyorlashga yordam beradi.","Найдите, как суды решали похожие дела: это помогает собрать доказательства и подготовить речь.","Find how courts decided cases like yours: it helps you gather evidence and prepare what to say."]],
  "/advokat-pro/criminal/workbench":[["Jinoyat ishi","Уголовное дело","Criminal case"],["Jinoyat ishida: huquqlar, iltimosnomalar, dalillarni tekshirish va hujjatlar. Yaqiningiz hozir ushlangan bo‘lsa — avval SOS sahifasiga o‘ting.","Уголовное дело: права, ходатайства, проверка доказательств и документы. Если близкого задержали сейчас — сначала откройте SOS.","Criminal case: rights, motions, checking evidence and documents. If a relative has just been detained, open the SOS page first."]]
 };
-const EXTRA_ROUTES=new Set(["/advokat-pro/criminal/evidence-review","/advokat-pro/criminal/draft","/advokat-pro/criminal/advisor","/advokat-pro/criminal"]);
+const EXTRA_ROUTES=new Set(["/advokat-pro/sud-zali","/advokat-pro/criminal/evidence-review","/advokat-pro/criminal/draft","/advokat-pro/criminal/advisor","/advokat-pro/criminal"]);
 const labels={
  uz:{nav:"Advokat PRO bo‘limlari",lang:"Til",account:"Shaxsiy kabinet"},
  ru:{nav:"Разделы Адвокат PRO",lang:"Язык",account:"Личный кабинет"},
