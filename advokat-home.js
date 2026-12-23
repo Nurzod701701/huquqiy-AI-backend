@@ -63,14 +63,18 @@ const citCss="\n.citHome{display:none}html.apCit .citHome{display:block}html.apC
 ".citIc{flex:0 0 42px;height:42px;border-radius:12px;background:#eef2fd;display:grid;place-items:center;font-size:21px}.citCard b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.citCard span{font-size:14px;line-height:1.45;color:#56627a}"+
 ".citMore{margin-top:30px}.citMore h2{font-size:17px;margin:0 0 10px}.citTools{display:flex;flex-wrap:wrap;gap:8px}.citTools a{padding:9px 14px;border:1px solid #d6deef;border-radius:999px;background:#fff;color:#1c2a4a;text-decoration:none;font-size:14.5px}.citTools a:hover{border-color:#2f55d4}"+
 ".citPro{margin-top:26px;font-size:14px;color:#56627a}@media(max-width:560px){.citHome{padding:24px 0 44px}.citGrid{grid-template-columns:1fr}.citCard{min-height:0}}";
+const MOD_ICON={"/advokat-pro/documents":"doc","/claim":"filePlus","/advokat-pro/check":"check","/sources":"book","/advokat-pro/cases":"list","/advokat-pro/calendar":"clock","/advokat-pro/grounded":"search","/advokat-pro/court-practice":"gavel","/advokat-pro/criminal/workbench":"pillars"};
+function modIcon(path,sym){const n=MOD_ICON[String(path||"").split("?")[0]];return n?require("./verius-design").icon(n):esc(sym)}
+const CIT_ICON={"📝": "filePlus", "🛡": "inbox", "🏛": "pillars", "⚠": "alert", "🚨": "person", "✓": "check", "✎": "doc", "🤝": "chat", "📅": "clock"};
+function citIcon(e){return require("./verius-design").icon(CIT_ICON[e]||"doc")}
 function citHome(lang,q){const c=CIT[lang];
- const items=c.items.map(x=>{const href=x[3]+(x[4].startsWith("#")?q+x[4]:x[4]?q+"&"+x[4]:q);return '<a class="citCard" href="'+href+'"><span class="citIc" aria-hidden="true">'+x[0]+'</span><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></a>'}).join("");
+ const items=c.items.map(x=>{const href=x[3]+(x[4].startsWith("#")?q+x[4]:x[4]?q+"&"+x[4]:q);return '<a class="citCard" href="'+href+'"><span class="citIc" aria-hidden="true">'+citIcon(x[0])+'</span><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></a>'}).join("");
  const tools=c.tools.map(x=>'<a href="'+x[1]+q+'">'+esc(x[0])+'</a>').join("");
  return '<section class="citHome"><div class="wrap"><h1>'+esc(c.h)+'</h1><p>'+esc(c.p)+'</p><div class="citGrid">'+items+'</div><div class="citMore"><h2>'+esc(c.more)+'</h2><div class="citTools">'+tools+'</div></div><p class="citPro">'+esc(c.pro)+'</p></div></section>';}
 function home(lang){
  lang=["uz","ru","en"].includes(lang)?lang:"uz";const t=data[lang],q="?lang="+lang;
  const cabinetLabel=lang==="ru"?"Личный кабинет":lang==="en"?"Personal account":"Shaxsiy kabinet";
- const cards=modules[lang].map(c=>'<article class="card'+(c[3]?'':' planned')+'"><div class="sym">'+c[0]+'</div><h3>'+esc(c[1])+'</h3><p>'+esc(c[2])+'</p><strong class="open">'+(c[3]?t.ready+' →':t.planned)+'</strong>'+(c[3]?'<a href="'+c[3]+q+'" aria-label="'+esc(c[1])+'"></a>':'')+'</article>').join("");
+ const cards=modules[lang].map(c=>'<article class="card'+(c[3]?'':' planned')+'"><div class="sym" aria-hidden="true">'+modIcon(c[3],c[0])+'</div><h3>'+esc(c[1])+'</h3><p>'+esc(c[2])+'</p><strong class="open">'+(c[3]?t.ready+' →':t.planned)+'</strong>'+(c[3]?'<a href="'+c[3]+q+'" aria-label="'+esc(c[1])+'"></a>':'')+'</article>').join("");
  const steps=t.steps.map((s,i)=>'<div class="step"><b>0'+(i+1)+'</b><p>'+esc(s)+'</p></div>').join("");
  const faq=t.questions.map(p=>'<details><summary>'+esc(p[0])+'</summary><p>'+esc(p[1])+'</p></details>').join("");
  const langs=["uz","ru","en"].map(x=>'<a href="/advokat-pro?lang='+x+'"'+(x===lang?' aria-current="page"':'')+'>'+x.toUpperCase()+'</a>').join("");

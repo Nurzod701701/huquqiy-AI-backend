@@ -67,6 +67,53 @@ const pageCss=
 "body:has(#advokatWorkspace) .appHeader{display:none!important}#advokatWorkspace .ap-hero small{display:none!important}html body #advokatWorkspace .ap-stats div{background:#fff!important;border:1px solid var(--v-line)!important;box-shadow:none!important}html body #advokatWorkspace .ap-stats b{color:var(--v-ink)!important;font-family:var(--v-font)!important;font-weight:700!important}html body #advokatWorkspace .ap-stats small{color:var(--v-ink2)!important}html body #advokatWorkspace .ap-side b{color:#9fb4f0!important;letter-spacing:.02em!important}html body #advokatWorkspace .ap-side .ap-active,html body #advokatWorkspace .ap-side a:hover{background:rgba(255,255,255,.1)!important;border-left-color:#9fb4f0!important}#advokatWorkspace .ap-card:before{display:none!important}#advokatWorkspace .ap-hero .ap-back{color:#dbe4fb!important;border-color:rgba(255,255,255,.3)!important}"+
 "@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}";
 
+// Formal look for every Advokat PRO page: serif headings, ink navy, hairline borders,
+// square corners, monochrome line icons, a thin bronze rule under the page title.
+// No pastel tints, pill shapes, soft shadows or emoji.
+const officialCss=design.SERIF_CSS+
+":root{--o-ink:#0f1e3a;--o-ink2:#3a465e;--o-mute:#5d6779;--o-line:#d3d9e3;--o-line2:#b9c2d0;--o-paper:#f4f5f7;--o-accent:#1e3f86;--o-accent-ink:#152f66;--o-rule:#94743a;--o-ok:#1d5e3b;--o-serif:\"Source Serif 4\",Georgia,\"Times New Roman\",serif}"+
+"html body{background:var(--o-paper)!important;color:var(--o-ink)}"+
+"html body :is(h1,h2,h3,.title,.heroTitle):not(:is(.paper,.docPaper,.claimDocument,#claimPrintable,#contractEditor,.preview,.draftPreview,.docPreview,.cpPaper,.kpaper,[contenteditable]) *){font-family:var(--o-serif)!important;font-weight:600!important;letter-spacing:-.005em!important;color:inherit}"+
+"html body :is(.citHome,.cpWrap,.zw,.hero,.apHero) h1{font-size:clamp(30px,4.4vw,46px)!important;line-height:1.12!important}"+
+"html body :is(.citHome,.cpWrap,.zw) h1::after,html body .hero h1::after{content:\"\";display:block;width:56px;height:2px;background:var(--o-rule);margin-top:16px}"+
+/* nav */
+".apUnifiedNav{border-bottom:1px solid var(--o-line)!important;box-shadow:0 1px 0 rgba(15,30,58,.04)}.apBrand i{border-radius:3px!important;background:var(--o-ink)!important;font-family:var(--o-serif)}.apBrand small{border-radius:2px!important;background:transparent!important;color:var(--o-rule)!important;border:1px solid var(--o-rule);letter-spacing:.08em}"+
+".apUnifiedNav .apNavLink[aria-current=\"page\"]::after{background:var(--o-ink)!important;height:2px!important;border-radius:0!important}"+
+".apMode,.apNavLanguages{border-radius:4px!important;border-color:var(--o-line2)!important}.apMode button,.apNavLanguages a{border-radius:2px!important}"+
+"html.apCit .apMode [data-mode=citizen],html:not(.apCit) .apMode [data-mode=pro]{background:var(--o-ink)!important}.apNavLanguages a[aria-current=\"page\"]{background:var(--o-ink)!important;color:#fff!important}.apNavAccount{border-radius:4px!important;background:var(--o-ink)!important}"+
+/* surfaces: square corners, hairlines, no shadows */
+"html body :is(.citCard,.citTools a,.card,.panel,.box,.surface,.tool,.serviceCard,.module,.apHelp,.apHelp a,[class^=\"cp\"],[class*=\" cp\"],.zc,.znotes,.zcase,.zbig button,.kcard,.kshare,.kask,.kdone,.kev,.kturn,.vCase,.apCitBar button,.apMoreBtn){border-radius:4px!important;box-shadow:none!important}"+
+"html body :is(button,input,select,textarea,.btn,a.btn):not(.apMode button){border-radius:4px!important}"+
+"html body :is(.citCard,.card,.cpRole,.cpStep,.cpTool,.zc){border:1px solid var(--o-line)!important;background:#fff!important}"+
+"html body :is(.citCard,.cpRole,.cpStep,.cpTool):hover{border-color:var(--o-ink)!important;box-shadow:inset 3px 0 0 var(--o-ink)!important}"+
+"html body .cpRole[aria-pressed=\"true\"]{border-color:var(--o-ink)!important;background:#fff!important;box-shadow:inset 4px 0 0 var(--o-ink)!important}"+
+"html body .cpStep[aria-current],html body .cpStep.on,html body .cpStep[aria-pressed=\"true\"]{border-color:var(--o-ink)!important;box-shadow:inset 0 -3px 0 var(--o-ink)!important}"+
+/* icons: monochrome line icons in a hairline square */
+"html body :is(.citIc,.cpIcon,.zi){background:transparent!important;border:1px solid var(--o-line2)!important;color:var(--o-ink)!important;border-radius:3px!important;display:inline-grid!important;place-items:center;width:40px!important;height:40px!important;flex:0 0 40px!important}"+
+"html body :is(.citIc,.cpIcon,.zi) svg{width:20px;height:20px;stroke:currentColor}"+
+"html body .cpOverview li{border-radius:4px!important;border-color:var(--o-line)!important}html body .cpOverview li::before{border-radius:2px!important;background:transparent!important;border:1px solid var(--o-ink);color:var(--o-ink)!important;font-family:var(--o-serif)}"+
+"html body .card .sym{width:44px!important;height:44px!important;background:transparent!important;border:1px solid var(--o-line2)!important;color:var(--o-ink)!important;border-radius:3px!important;transform:none!important}html body .card .sym svg{width:22px;height:22px}"+
+"html body .card{border-top:1px solid var(--o-line)!important}html body .card::before{background:var(--o-ink)!important;height:2px!important;border-radius:0!important}html body .card:hover{border-color:var(--o-ink)!important;transform:none!important}"+
+"html body :is(.card,.panel,.box,.surface,.tool,.serviceCard,.module):not(.apUnifiedNav){border-radius:4px!important}"+
+"html body .card h3{color:var(--o-ink)!important;font-size:23px!important}html body .card p{color:var(--o-ink2)!important}html body .card .open{background:transparent!important;color:var(--o-ink)!important;border:1px solid var(--o-ink);border-radius:3px!important;align-self:flex-start;min-width:0!important}html body .card:hover .open{background:var(--o-ink)!important;color:#fff!important}html body .card::after{opacity:.05!important;color:var(--o-ink)!important}"+
+"html body .hero :is(a,button):first-of-type{background:#fff!important;color:var(--o-ink)!important}"+
+"html body .cpNum{background:transparent!important;border:1px solid var(--o-ink)!important;color:var(--o-ink)!important;border-radius:2px!important;font-family:var(--o-serif)}"+
+/* tinted boxes become plain paper with a left rule */
+"html body :is(.apHelp,.cpSettle,.cpNext,.cpBring,.zcase,.kshare,.vCase){background:#fff!important;border:1px solid var(--o-line)!important;border-left:3px solid var(--o-ink)!important}"+
+"html body .cpSettle{border-left-color:var(--o-ok)!important}html body .cpWarn{border-left:3px solid var(--o-rule)!important}"+
+"html body :is(.apHelp a,.cpRoom,.kbtn:not(.ghost)){background:var(--o-ink)!important;color:#fff!important}html body .apHelp a.apHelpSos{background:#8c1d18!important}"+
+"html body :is(.citTools a){background:#fff!important;border:1px solid var(--o-line2)!important;color:var(--o-ink)!important}"+
+"html body .cpBringN{background:transparent!important;border:1px solid var(--o-line2);color:var(--o-ink)!important;border-radius:2px!important}"+
+/* primary actions in ink, links in accent blue */
+"html body :is(.btnGold,.btnPrimary,.gold,.primary,.cta,.btn-primary):not(.apNavLink){background:var(--o-ink)!important}html body :is(.btnGold,.btnPrimary,.gold,.primary,.cta):not(.apNavLink):hover{background:#1c2f55!important}"+
+"html body main a:not([class]){color:var(--o-accent)}"+
+"html body input:focus,html body select:focus,html body textarea:focus{border-color:var(--o-ink)!important;box-shadow:0 0 0 3px rgba(15,30,58,.14)!important}"+
+"html body :is(.hero,.appHeader,.apHero):not(.apUnifiedNav){background:var(--o-ink)!important}";
+
+// Emoji read as playful; the PRO pages use words and line icons instead.
+const EMOJI=/(?:[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B00}-\u{2BFF}\u{231A}-\u{23FF}][\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]*)+ ?/gu;
+const KEEP=/[\u2713\u2714\u2190-\u21FF\u2022\u00A7]/u; // ticks, arrows, bullets and § stay
+function stripEmoji(html){return html.replace(EMOJI,m=>KEEP.test(m)?m:"")}
 function clean(lang){return ["uz","ru","en"].includes(lang)?lang:"uz"}
 function nav(lang,pathname,{includeLanguages=true,includeAccount=true,solo=false}={}){
  lang=clean(lang);
@@ -92,21 +139,22 @@ function helpBanner(lang,pathname){
 }
 function enhance(lang,pathname,html,options={}){
  if(!PAGES.some(x=>x[0]===pathname)&&!EXTRA_ROUTES.has(pathname))return String(html);
- let out=String(html);
+ let out=stripEmoji(String(html));
  if(out.includes('class="apUnifiedNav"'))return out;
- const style='<style id="advokat-unified-shell-style">'+css+pageCss+modeCss+'</style>';
+ const style='<style id="advokat-unified-shell-style">'+css+pageCss+modeCss+officialCss+'</style>';
  const head=out.toLowerCase().indexOf("</head>");
  if(head!==-1)out=out.slice(0,head)+style+out.slice(head);
  const existingAccountLink=out.includes('href="/account?lang='+clean(lang)+'"');
  const solo=options.includeLanguages!==false;
  const help=helpBanner(lang,pathname);
- const citHelp=require("./advokat-citizen-help").script(clean(lang),pathname);
+ const citHelp=stripEmoji(require("./advokat-citizen-help").script(clean(lang),pathname));
  if(citHelp){const eb=out.toLowerCase().lastIndexOf("</body>");out=eb>=0?out.slice(0,eb)+citHelp+out.slice(eb):out+citHelp}
  const toolbar=nav(lang,pathname,{...options,solo,includeAccount:solo?true:options.includeAccount===undefined?!existingAccountLink:options.includeAccount})+help;
  const endHeader=out.toLowerCase().indexOf("</header>");
- if(endHeader>=0)return out.slice(0,endHeader+9)+toolbar+out.slice(endHeader+9);
+ const tb=stripEmoji(toolbar);
+ if(endHeader>=0)return out.slice(0,endHeader+9)+tb+out.slice(endHeader+9);
  const body=out.toLowerCase().indexOf("<body");
- if(body>=0){const p=out.indexOf(">",body);return out.slice(0,p+1)+toolbar+out.slice(p+1)}
- return toolbar+out;
+ if(body>=0){const p=out.indexOf(">",body);return out.slice(0,p+1)+tb+out.slice(p+1)}
+ return tb+out;
 }
 module.exports={PAGES,EXTRA_ROUTES,CITIZEN,labels,nav,css,pageCss,enhance,helpBanner};

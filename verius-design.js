@@ -7,6 +7,8 @@ const fs = require("fs");
 const path = require("path");
 
 const FONT_DIR = path.join(__dirname, "assets", "fonts", "onest");
+// Source Serif 4 (OFL): headings of the Advokat PRO pages, for a formal, document-like tone.
+const SERIF_DIR = path.join(__dirname, "assets", "fonts", "serif");
 const FONT_VERSION = "v1";
 const SUBSETS = {
   "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
@@ -60,9 +62,9 @@ const icon = (name, cls = "ico") => '<svg class="' + cls + '" viewBox="0 0 24 24
 
 // GET /assets/fonts/onest-<subset>.v1.woff2
 function handleFont(req, res, pathname) {
-  const m = /^\/assets\/fonts\/onest-(latin|latin-ext|cyrillic|cyrillic-ext)\.v1\.woff2$/.exec(pathname);
+  const m = /^\/assets\/fonts\/(onest|sourceserif)-(latin|latin-ext|cyrillic|cyrillic-ext)\.v1\.woff2$/.exec(pathname);
   if (!m || (req.method !== "GET" && req.method !== "HEAD")) return false;
-  const buf = fs.readFileSync(path.join(FONT_DIR, "onest-" + m[1] + ".woff2"));
+  const buf = fs.readFileSync(path.join(m[1] === "onest" ? FONT_DIR : SERIF_DIR, m[1] + "-" + m[2] + ".woff2"));
   res.writeHead(200, { "Content-Type": "font/woff2", "Content-Length": buf.length, "Cache-Control": "public, max-age=31536000, immutable", "Access-Control-Allow-Origin": "*" });
   res.end(req.method === "HEAD" ? undefined : buf);
   return true;
@@ -92,4 +94,5 @@ function handleAsset(req, res, pathname) {
   return true;
 }
 
-module.exports = { handleAsset, ICONS, icon, FONT_CSS, TOKENS, CITE_CSS, PRELOAD, SUBSETS, fontUrl, handleFont, BASE_CSS: FONT_CSS + TOKENS + CITE_CSS };
+const SERIF_CSS = Object.entries(SUBSETS).map(([k, r]) => `@font-face{font-family:"Source Serif 4";font-style:normal;font-display:swap;font-weight:200 900;src:url(/assets/fonts/sourceserif-${k}.v1.woff2) format("woff2");unicode-range:${r}}`).join("");
+module.exports = { SERIF_CSS, handleAsset, ICONS, icon, FONT_CSS, TOKENS, CITE_CSS, PRELOAD, SUBSETS, fontUrl, handleFont, BASE_CSS: FONT_CSS + TOKENS + CITE_CSS };

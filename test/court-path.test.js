@@ -44,7 +44,7 @@ test("Sud yo‘li page and a drafted objection end to end", { timeout: 60000 }, 
     const page = await (await fetch(host + "/advokat-pro/sud-yoli?lang=ru")).text();
     assert.match(page, /Готовьтесь к суду сами/);
     assert.match(page, /class="apUnifiedNav"/, "inside the Advokat PRO shell");
-    assert.match(page, /aria-current="page"><span class="apLp">⚖ Путь в суде[^<]*<\/span><span class="apLc">⚖ Путь в суде/);
+    assert.match(page, /aria-current="page"><span class="apLp">Путь в суде[^<]*<\/span><span class="apLc">Путь в суде/);
     const home = await (await fetch(host + "/fuqarolar?lang=uz")).text();
     assert.match(home, /href="\/advokat-pro\/sud-yoli\?lang=uz"/);
 
