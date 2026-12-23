@@ -201,8 +201,9 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     await post(msg("34"));
     const done = await waitFor(x => x.method === "sendMessage" && /Ro‘yxatdan o‘tdingiz/.test(x.body.text));
     assert.equal(done.body.reply_markup.keyboard[0][0].text, "🆘 Yaqinim ushlandi");
-    assert.equal(done.body.reply_markup.keyboard[6][0].text, "💰 Aliment");
-    assert.equal(done.body.reply_markup.keyboard[1][0].text, "🧑‍⚖️ Sudga o‘zim boraman");
+    assert.equal(done.body.reply_markup.keyboard[3][0].text, "🧮 Hisob-kitob");
+    assert.equal(done.body.reply_markup.keyboard[3][1].text, "📂 Yana xizmatlar");
+    assert.equal(done.body.reply_markup.keyboard[1][1].text, "🧑‍⚖️ Sudga o‘zim boraman");
     assert.equal(done.body.reply_markup.keyboard[2][0].text, "📩 Menga hujjat keldi");
 
     // aliment: menu button -> children -> income
@@ -223,8 +224,8 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     const cy = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.keyboard);
     assert.ok(cy, "language set");
     assert.match(cy.body.text, /[ўқғҳ]/i, "Cyrillic text: " + cy.body.text);
-    const cyMenu = cy.body.reply_markup.keyboard[8][0].text;
-    assert.equal(cyMenu, "📖 Қонунлар");
+    assert.match(cy.body.reply_markup.keyboard[3][1].text, /Яна хизматлар/);
+    const cyMenu = "📖 Қонунлар";
     sent.length = 0;
     await post(msg(cyMenu));
     const cyLaw = await waitFor(x => x.method === "sendMessage" && /Қонунлар базаси/.test(x.body.text));
@@ -234,10 +235,9 @@ test("bot speaks Uzbek by default and runs the menu calculators", { timeout: 900
     sent.length = 0;
     await post(cb("l:uz"));
     const back = await waitFor(x => x.method === "sendMessage" && x.body.reply_markup && x.body.reply_markup.keyboard);
-    assert.equal(back.body.reply_markup.keyboard[8][0].text, "📖 Qonunlar", "back to Latin");
+    assert.equal(back.body.reply_markup.keyboard[3][1].text, "📂 Yana xizmatlar", "back to Latin");
 
     // 📖 law base: menu -> article number -> article text with LexUZ + site + navigation; topic search -> list
-    assert.equal(done.body.reply_markup.keyboard[8][0].text, "📖 Qonunlar");
     sent.length = 0;
     await post(msg("📖 Qonunlar"));
     assert.ok(await waitFor(x => x.method === "sendMessage" && /Qonunlar bazasi/.test(x.body.text)));
