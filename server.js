@@ -14846,12 +14846,6 @@ const server =
           const section=pathname.endsWith("/calendar")?"calendar":"cases";
           return sendHtml(res, require("./advokat-language")(lang, pathname, require("./advokat-cases-calendar")(lang, section)));
         }
-        if(req.method === "GET" && pathname === "/advokat-pro/public-judgments"){
-          const category=url.searchParams.get("category")||"civil";
-          const search=url.searchParams.get("search")||"";
-          const result=await require("./public-judgments").list(category,search);
-          return sendJson(res,result,result.state==="invalid_category"?400:200);
-        }
 
         // ------------------------------------------------
         // CLAIM FORM
