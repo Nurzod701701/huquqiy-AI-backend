@@ -78,7 +78,7 @@ const DECISION = (appealRules) => S(
 
 const PATHS = {
   plaintiff: {
-    icon: "⚖",
+    icon: "⚖", svg: "filePlus",
     name: tri(["Men sudga murojaat qilmoqchiman", "Я хочу подать в суд", "I want to take someone to court"]),
     hint: tri(["Qarz, shartnoma, mehnat, oila, aliment, iste’molchi, meros, uy-joy", "Долг, договор, труд, семья, алименты, потребитель, наследство, жильё", "Debt, contract, employment, family, alimony, consumer, inheritance, housing"]),
     stages: [
@@ -107,7 +107,7 @@ const PATHS = {
     ]
   },
   defendant: {
-    icon: "🛡",
+    icon: "🛡", svg: "inbox",
     name: tri(["Menga qarshi da’vo qilishdi", "На меня подали в суд", "Someone has sued me"]),
     hint: tri(["Chaqiruv, da’vo nusxasi yoki sud buyrug‘i keldi", "Пришли повестка, копия иска или судебный приказ", "You got a summons, a copy of a claim or a court order"]),
     stages: [
@@ -135,7 +135,7 @@ const PATHS = {
     ]
   },
   admin: {
-    icon: "🏛",
+    icon: "🏛", svg: "pillars",
     name: tri(["Davlat organi qarori yoki jarimaga shikoyat", "Жалоба на решение органа или штраф", "Complaint against an authority or a fine"]),
     hint: tri(["Jarima, bayonnoma, rad javobi, hokimlik yoki inspeksiya qarori", "Штраф, протокол, отказ, решение хокимията или инспекции", "A fine, a report, a refusal, a decision of a khokimiyat or inspectorate"]),
     stages: [
@@ -156,7 +156,7 @@ const PATHS = {
     ]
   },
   victim: {
-    icon: "🚨",
+    icon: "🚨", svg: "alert",
     name: tri(["Jinoyatdan jabrlandim", "Я пострадал от преступления", "I am a victim of a crime"]),
     hint: tri(["O‘g‘irlik, firibgarlik, tan jarohati, tahdid va boshqalar", "Кража, мошенничество, телесные повреждения, угрозы и др.", "Theft, fraud, bodily harm, threats and more"]),
     stages: [
@@ -248,7 +248,7 @@ function settleBox(lang, key) {
 
 function page(lang = "uz") {
   lang = LANGS.includes(lang) ? lang : "uz";
-  const roles = Object.entries(PATHS).map(([key, p]) => `<button type="button" class="cpRole" data-role="${key}"><span class="cpIcon">${p.icon}</span><b>${esc(p.name[lang])}</b><small>${esc(p.hint[lang])}</small></button>`).join("");
+  const roles = Object.entries(PATHS).map(([key, p]) => `<button type="button" class="cpRole" data-role="${key}"><span class="cpIcon" aria-hidden="true">${require("./verius-design").icon(p.svg || "doc")}</span><b>${esc(p.name[lang])}</b><small>${esc(p.hint[lang])}</small></button>`).join("");
   const paths = Object.entries(PATHS).map(([key, p]) => `<section class="cpPath" data-path="${key}" hidden><h2>${p.icon} ${esc(p.name[lang])}</h2>${bringBox(lang, key)}${settleBox(lang, key)}<ol class="cpSteps">${p.stages.map((s, n) => `<li class="cpStep"${n === 0 ? " open" : ""}><button type="button" class="cpHead" aria-expanded="${n === 0}"><span class="cpNum">${n + 1}</span><span>${esc(s.title[lang])}</span></button><div class="cpBody"${n === 0 ? "" : " hidden"}><ul>${s.do.map(d => `<li>${esc(d[lang])}</li>`).join("")}</ul>${s.rules.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Muddatlar", "Сроки", "Deadlines")}</span>${ruleLinks(lang, s.rules)}</div>` : ""}${s.tools.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Yordam beradi", "Поможет", "Helpful tools")}</span>${toolLinks(lang, s.tools)}</div>` : ""}${s.drafts.length ? `<div class="cpRow"><span class="cpLabel">${T(lang, "AI tayyorlaydi", "AI подготовит", "AI drafts")}</span>${draftButtons(lang, s.drafts)}</div>` : ""}${s.hearing ? `<div class="cpRow"><span class="cpLabel">${T(lang, "Mashq", "Репетиция", "Rehearsal")}</span><button type="button" class="cpRehearse">🎭 ${esc(T(lang, "Sud majlisini mashq qilish (AI sudya)", "Отрепетировать заседание (AI-судья)", "Rehearse the hearing (AI judge)"))}</button></div>` : ""}</div></li>`).join("")}</ol></section>`).join("");
   const title = T(lang, "Sud yo‘li: advokatsiz sudga tayyorlanish", "Путь в суде: подготовка без адвоката", "Court path: going to court without an advocate");
   const C = {

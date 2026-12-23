@@ -53,11 +53,12 @@ const CARDS = [
     []]
 ];
 
+const ZI = {"🔔": "clock", "❓": "chat", "📄": "doc", "😤": "alert", "🗂": "list", "🗣": "gavel", "⚖": "pillars", "🏁": "check"};
 function page(lang = "uz") {
   lang = LANGS.includes(lang) ? lang : "uz";
   const i = LANGS.indexOf(lang), q = "?lang=" + lang;
   const cards = CARDS.map(([icon, title, points, phrases], n) =>
-    `<details class="zc"${n === 0 ? " open" : ""}><summary><span class="zi" aria-hidden="true">${icon}</span>${esc(title[i])}</summary><ul>${points.map(p => `<li>${esc(p[i])}</li>`).join("")}</ul>${phrases.length ? `<div class="zp"><b>${esc(T(lang, "Shunday deyishingiz mumkin:", "Можно сказать так:", "You can say:"))}</b>${phrases.map(p => `<p class="zq">“${esc(p[i])}”</p>`).join("")}</div>` : ""}</details>`).join("");
+    `<details class="zc"${n === 0 ? " open" : ""}><summary><span class="zi" aria-hidden="true">${design.icon(ZI[icon] || "doc")}</span>${esc(title[i])}</summary><ul>${points.map(p => `<li>${esc(p[i])}</li>`).join("")}</ul>${phrases.length ? `<div class="zp"><b>${esc(T(lang, "Shunday deyishingiz mumkin:", "Можно сказать так:", "You can say:"))}</b>${phrases.map(p => `<p class="zq">“${esc(p[i])}”</p>`).join("")}</div>` : ""}</details>`).join("");
   const title = T(lang, "Sud zalida yordamchi", "Помощник в зале суда", "Courtroom helper");
   return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — VERIUS</title>
 <meta name="description" content="${esc(T(lang, "Sud majlisi paytida telefonda: qanday murojaat qilish, iltimosnoma, dalil ko‘rsatish, yakuniy so‘z va huquqlaringiz.", "В зале суда с телефона: как обращаться, ходатайства, доказательства, заключительное слово и ваши права.", "On your phone during the hearing: how to address the court, requests, evidence, closing statement and your rights."))}">
