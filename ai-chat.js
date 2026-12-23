@@ -896,4 +896,4 @@ async function streamAnswer(req, res, message, lang, history, hint, deps, doc = 
   return true;
 }
 
-module.exports = { page, handle, readVoice, speakAnswer, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, rehearseTurn, _reset: () => { hits.clear(); globalHits = []; } };
+module.exports = { splitNotices, page, handle, readVoice, speakAnswer, parseHistory, toChatHtml, errorCode, looksLegal, nextSteps, DRAFT_KINDS, makeDraft, rehearseTurn, _reset: () => { hits.clear(); globalHits = []; } };
