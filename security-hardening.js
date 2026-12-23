@@ -82,6 +82,7 @@ function applySecurityHeaders(req, res) {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "connect-src 'self'",
+    "media-src 'self' blob:",
     "frame-src https://www.google.com https://maps.google.com",
     "object-src 'none'",
     "base-uri 'self'",
