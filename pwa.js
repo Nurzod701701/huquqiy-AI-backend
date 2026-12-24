@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ICON_DIR = path.join(__dirname, "assets", "icons");
-const ICONS = { "icon-192.png": 1, "icon-512.png": 1, "icon-maskable-512.png": 1, "apple-touch-icon.png": 1, "favicon-48.png": 1 };
+const ICONS = { "icon-192.png": 1, "icon-512.png": 1, "icon-maskable-512.png": 1, "apple-touch-icon.png": 1, "favicon-48.png": 1, "og-uz.png": 1, "og-ru.png": 1, "og-en.png": 1 };
 const VERSION = "v1";
 
 const manifest = () => JSON.stringify({
@@ -38,13 +38,30 @@ const OFFLINE_HTML = `<!doctype html><html lang="uz"><head><meta charset="utf-8"
 const HEAD = '<link rel="manifest" href="/manifest.webmanifest" id="verius-pwa-head"><link rel="icon" type="image/png" href="/icons/favicon-48.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#0f2a44"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VERIUS">';
 const REGISTER = '<script id="verius-pwa-sw">if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>';
 
+// Link previews (Telegram, WhatsApp, Facebook): every page gets a title,
+// description and the VERIUS card in its language, unless it sets its own.
+const OG_DESC = {
+  uz: "Bepul huquqiy yordamchi: qonun moddasini topadi, nima qilishni oddiy tilda tushuntiradi, hujjat tayyorlaydi.",
+  ru: "Бесплатный правовой помощник: найдёт статью закона, объяснит простыми словами, подготовит документ.",
+  en: "A free legal assistant: finds the law, explains what to do in plain words and prepares the document."
+};
+function socialTags(html) {
+  if (/property="og:title"/.test(html)) return "";
+  const attr = s => String(s).replace(/&(?!(?:amp|lt|gt|quot|#\d+);)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const lang = ((/<html[^>]*\blang="(uz|ru|en)/i.exec(html) || [])[1] || "uz").toLowerCase();
+  const title = ((/<title>([^<]{1,200})<\/title>/i.exec(html) || [])[1] || "VERIUS").trim();
+  const desc = ((/<meta name="description" content="([^"]{1,400})"/i.exec(html) || [])[1] || OG_DESC[lang]).trim();
+  const img = (process.env.PUBLIC_BASE_URL || "https://verius.uz").replace(/\/+$/, "") + "/icons/og-" + lang + ".png";
+  return '<meta property="og:type" content="website"><meta property="og:site_name" content="VERIUS"><meta property="og:title" content="' + attr(title) + '"><meta property="og:description" content="' + attr(desc) + '"><meta property="og:image" content="' + img + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="' + ({ uz: "uz_UZ", ru: "ru_RU", en: "en_US" })[lang] + '"><meta name="twitter:card" content="summary_large_image">';
+}
+
 function inject(html) {
   // RU/EN pages: interface text that is still Uzbek-only in the source.
   let out = require("./i18n-fill").apply(String(html || ""));
   if (out.includes('id="verius-pwa-head"')) return out;
   const head = out.toLowerCase().indexOf("</head>");
   if (head < 0) return out;
-  out = out.slice(0, head) + HEAD + out.slice(head);
+  out = out.slice(0, head) + HEAD + socialTags(out) + out.slice(head);
   const body = out.toLowerCase().lastIndexOf("</body>");
   return body >= 0 ? out.slice(0, body) + REGISTER + out.slice(body) : out + REGISTER;
 }

@@ -41,7 +41,7 @@ test("owner/admin link goes to the admin panel; names are escaped", () => {
 
 test("citizen home replaces the generic account pill when signed in", () => {
   const guest = citizen("uz");
-  assert.match(guest, /<a class="pill" href="\/account\?lang=uz">Shaxsiy kabinet<\/a>/);
+  assert.match(guest, /<a class="pill" href="\/account\?lang=uz" aria-label="Shaxsiy kabinet">[\s\S]*?<span>Shaxsiy kabinet<\/span><\/a>/);
   const signed = citizen("uz", { firstName: "Dilnoza", lastName: "Karimova", role: "user" });
   assert.match(signed, /Dilnoza Karimova/);
   assert.doesNotMatch(signed, /<a class="pill" href="\/login/);

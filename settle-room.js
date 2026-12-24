@@ -233,7 +233,7 @@ function ip(req) { return String((req.headers && (req.headers["x-forwarded-for"]
 
 // ---- pages ----
 function shell(lang, title, body, script) {
-  return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${esc(title)} — VERIUS</title>
+  return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${esc(title)} — VERIUS</title><meta name="description" content="${esc(L(lang, "Nizoni sudsiz, kelishuv bilan hal qilish: takliflar, AI vositachi va tayyor kelishuv bitimi.", "Решить спор без суда: предложения, AI-посредник и готовое соглашение.", "Settle a dispute without court: offers, an AI mediator and a ready agreement."))}">
 ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}
 body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,system-ui,"Segoe UI",Arial,sans-serif}
 .kw{max-width:780px;margin:0 auto;padding:18px 16px 70px;box-sizing:border-box}.kw h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:8px 0 8px}
@@ -370,7 +370,7 @@ try{var m=JSON.parse(localStorage.getItem("verius-kx")||"[]");if(!m.some(functio
 async function handle(req, res, pathname, lang, deps) {
   if (pathname !== "/kelishuv" && !pathname.startsWith("/kelishuv/")) return false;
   lang = LANGS.includes(lang) ? lang : "uz";
-  const html = (body, code = 200) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex" }); res.end(body); return true; };
+  const html = (body, code = 200) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex" }); res.end(require("./pwa").inject(body)); return true; };
   const json = (data, code = 200) => { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(JSON.stringify(data)); return true; };
 
   if (pathname === "/kelishuv" && req.method === "GET") { require("./admin-metrics").bump("settle:landing"); return html(landing(lang)); }
