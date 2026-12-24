@@ -48,7 +48,7 @@ test("citizen home replaces the generic account pill when signed in", () => {
 });
 
 test("server passes the session user to the home pages and lands there after sign-in", () => {
-  assert.match(source, /require\("\.\/portal-choice"\)\(lang,homeUser\)/);
+  assert.match(source, /require\("\.\/portal-choice"\)\(lang,homeUser,homeStats\)/);
   assert.match(source, /require\("\.\/citizen-home"\)\(lang,homeUser\)/);
   assert.match(source, /accountAudit\(db,user\.id,"login",\{\}\);[^\n]*accountRedirect\(res,`\/\?lang=\$\{lang\}`\)/);
   assert.match(source, /accountAudit\(db,user\.id,"email_verified",\{\}\);[^\n]*accountRedirect\(res,`\/\?lang=\$\{lang\}`\)/);
