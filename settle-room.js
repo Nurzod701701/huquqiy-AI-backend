@@ -141,6 +141,19 @@ function view(room, side) {
 }
 
 // ---- AI mediator ----
+// Mediator notes and the agreement are not legal answers: drop the source footer.
+function noSources(text) {
+  const lines = String(text || "").split("\n"), out = [];
+  let skip = false;
+  for (const x of lines) {
+    if (/^\s*(Normativ manbalar|Нормативные источники|Legal sources)\b/i.test(x)) { skip = true; continue; }
+    if (skip && (/^\s*[-•]?\s*.*https?:\/\/lex\.uz/i.test(x) || !x.trim())) { if (!x.trim()) skip = false; continue; }
+    skip = false;
+    if (/^\s*(📚|Rasmiy matn:|Официальный текст:|Official text:)/u.test(x)) continue;
+    out.push(x);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
 function fmtMoney(n) { return n == null ? "" : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m"; }
 function transcript(room) {
   const nm = s => room.parties[s].name || (s === "a" ? "A" : "B");
@@ -168,7 +181,7 @@ Under 220 words.`;
   require("./admin-metrics").bump("settle:mediate");
   // The mediator gives no legal citations: drop the source footers the answer pipeline adds.
   const body = require("./ai-chat").splitNotices(String(raw || "")).body;
-  return body.split("\n").filter(x => !/^\s*(📚|Rasmiy matn:|Официальный текст:|Official text:)/u.test(x)).join("\n").replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000);
+  return noSources(body).replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").trim().slice(0, 4000);
 }
 function agreementFacts(room) {
   const offer = room.events.find(e => e.id === room.agreed);
@@ -404,7 +417,7 @@ async function handle(req, res, pathname, lang, deps) {
     if (f.room.agreementText) return out(f.room, f.side, { text: f.room.agreementText });
     if (limited("ai:" + f.room.id, 3, DAY)) return json({ ok: false, error: "LIMIT" }, 429);
     try {
-      const text = await require("./ai-chat").makeDraft({ kind: "kelishuv_shartnoma", facts: agreementFacts(f.room), lang: f.room.lang }, deps.callAI);
+      const text = noSources(await require("./ai-chat").makeDraft({ kind: "kelishuv_shartnoma", facts: agreementFacts(f.room), lang: f.room.lang }, deps.callAI));
       for (let i = 0; i < 3; i++) {
         const g = i ? await find(token) : f;
         g.room.agreementText = text;
@@ -447,4 +460,4 @@ async function handle(req, res, pathname, lang, deps) {
   return json({ ok: false, error: "failed" }, 409);
 }
 
-module.exports = { handle, createRoom, apply, view, mediate, agreementFacts, linkTelegram, find, landing, roomPage, eventNote, TOKEN_RE, _memory: memory, _hits: hits };
+module.exports = { noSources, handle, createRoom, apply, view, mediate, agreementFacts, linkTelegram, find, landing, roomPage, eventNote, TOKEN_RE, _memory: memory, _hits: hits };
