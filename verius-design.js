@@ -61,8 +61,9 @@ const icon = (name, cls = "ico") => '<svg class="' + cls + '" viewBox="0 0 24 24
 // GET /assets/fonts/onest-<subset>.v1.woff2
 function handleFont(req, res, pathname) {
   const m = /^\/assets\/fonts\/onest-(latin|latin-ext|cyrillic|cyrillic-ext)\.v1\.woff2$/.exec(pathname);
-  if (!m || (req.method !== "GET" && req.method !== "HEAD")) return false;
-  const buf = fs.readFileSync(path.join(FONT_DIR, "onest-" + m[1] + ".woff2"));
+  const serif = /^\/assets\/fonts\/ptserif-(latin|latin-ext|cyrillic|cyrillic-ext)-(400|700)\.v1\.woff2$/.exec(pathname); // Advokat PRO headings
+  if ((!m && !serif) || (req.method !== "GET" && req.method !== "HEAD")) return false;
+  const buf = m ? fs.readFileSync(path.join(FONT_DIR, "onest-" + m[1] + ".woff2")) : fs.readFileSync(path.join(__dirname, "assets", "fonts", "ptserif", "ptserif-" + serif[1] + "-" + serif[2] + ".woff2"));
   res.writeHead(200, { "Content-Type": "font/woff2", "Content-Length": buf.length, "Cache-Control": "public, max-age=31536000, immutable", "Access-Control-Allow-Origin": "*" });
   res.end(req.method === "HEAD" ? undefined : buf);
   return true;

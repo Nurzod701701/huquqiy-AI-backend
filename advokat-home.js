@@ -22,7 +22,7 @@ const motionCss="\n/* PRO motion V4: consistent timing without heavy animation. 
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,'"'.charAt(0)?"&quot;":"&quot;");
 
 const CIT={
-uz:{h:"Sizda qanday muammo bor?",p:"Vaziyatingizni tanlang — VERIUS keyingi qadamlarni, kerakli hujjatni va sudga tayyorgarlikni ko‘rsatadi. Advokatsiz ham.",more:"Boshqa vositalar",pro:"Advokatmisiz? Yuqoridagi “⚖ Advokat” tugmasini bosing.",items:[
+uz:{h:"Sizda qanday muammo bor?",p:"Vaziyatingizni tanlang — VERIUS keyingi qadamlarni, kerakli hujjatni va sudga tayyorgarlikni ko‘rsatadi. Advokatsiz ham.",more:"Boshqa vositalar",pro:"Advokatmisiz? Yuqoridagi “Advokat” tugmasini bosing.",items:[
 ["📝","Sudga ariza bermoqchiman","Qarz, ish haqi, aliment, ajrashish va boshqa da’volar","/advokat-pro/sud-yoli","role=plaintiff"],
 ["🛡","Menga qarshi da’vo qilishdi","Sudga chaqiruv keldi — javob va e’tiroz tayyorlash","/advokat-pro/sud-yoli","role=defendant"],
 ["🏛","Davlat organi ustidan shikoyat","Hokimlik, soliq, YHXB qarori yoki jarimadan norozilik","/advokat-pro/sud-yoli","role=admin"],
@@ -33,7 +33,7 @@ uz:{h:"Sizda qanday muammo bor?",p:"Vaziyatingizni tanlang — VERIUS keyingi qa
 ["🤝","Sudsiz kelishmoqchiman","Ikkinchi taraf bilan onlayn kelishuv xonasi: taklif, AI vositachi, tayyor bitim","/kelishuv",""],
 ["📅","Sud sanamni eslatib turing","Majlis sanasini kiriting — Telegramga eslatma keladi","/advokat-pro/sud-yoli","#cpDate"]],
 tools:[["Mening ishlarim","/advokat-pro/cases"],["Sud sanalari","/advokat-pro/calendar"],["Qonun bo‘yicha javob","/advokat-pro/grounded"],["O‘xshash sud qarorlari","/advokat-pro/court-practice"],["AI yordamchi","/ai"]]},
-ru:{h:"Какая у вас проблема?",p:"Выберите ситуацию — VERIUS покажет следующие шаги, нужный документ и подготовку к суду. Даже без адвоката.",more:"Другие инструменты",pro:"Вы адвокат? Нажмите «⚖ Адвокат» вверху.",items:[
+ru:{h:"Какая у вас проблема?",p:"Выберите ситуацию — VERIUS покажет следующие шаги, нужный документ и подготовку к суду. Даже без адвоката.",more:"Другие инструменты",pro:"Вы адвокат? Нажмите «Адвокат» вверху.",items:[
 ["📝","Хочу подать в суд","Долг, зарплата, алименты, развод и другие иски","/advokat-pro/sud-yoli","role=plaintiff"],
 ["🛡","На меня подали в суд","Пришла повестка — подготовить ответ и возражения","/advokat-pro/sud-yoli","role=defendant"],
 ["🏛","Жалоба на госорган","Решение хокимията, налоговой, ГАИ или штраф","/advokat-pro/sud-yoli","role=admin"],
@@ -44,7 +44,7 @@ ru:{h:"Какая у вас проблема?",p:"Выберите ситуац�
 ["🤝","Хочу договориться без суда","Онлайн-комната с другой стороной: предложения, AI-посредник, готовое соглашение","/kelishuv",""],
 ["📅","Напомните о дате суда","Введите дату заседания — напоминание придёт в Telegram","/advokat-pro/sud-yoli","#cpDate"]],
 tools:[["Мои дела","/advokat-pro/cases"],["Даты суда","/advokat-pro/calendar"],["Ответ по закону","/advokat-pro/grounded"],["Похожие решения","/advokat-pro/court-practice"],["AI-помощник","/ai"]]},
-en:{h:"What is your problem?",p:"Pick your situation — VERIUS shows the next steps, the document you need and how to prepare for court. Even without a lawyer.",more:"Other tools",pro:"Are you a lawyer? Tap “⚖ Advocate” at the top.",items:[
+en:{h:"What is your problem?",p:"Pick your situation — VERIUS shows the next steps, the document you need and how to prepare for court. Even without a lawyer.",more:"Other tools",pro:"Are you a lawyer? Tap “Advocate” at the top.",items:[
 ["📝","I want to sue","Debt, wages, alimony, divorce and other claims","/advokat-pro/sud-yoli","role=plaintiff"],
 ["🛡","I have been sued","Got a summons — prepare a response and objections","/advokat-pro/sud-yoli","role=defendant"],
 ["🏛","Complaint against a state body","A khokimiyat, tax, traffic police decision or a fine","/advokat-pro/sud-yoli","role=admin"],
@@ -63,8 +63,9 @@ const citCss="\n.citHome{display:none}html.apCit .citHome{display:block}html.apC
 ".citIc{flex:0 0 42px;height:42px;border-radius:12px;background:#eef2fd;display:grid;place-items:center;font-size:21px}.citCard b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.citCard span{font-size:14px;line-height:1.45;color:#56627a}"+
 ".citMore{margin-top:30px}.citMore h2{font-size:17px;margin:0 0 10px}.citTools{display:flex;flex-wrap:wrap;gap:8px}.citTools a{padding:9px 14px;border:1px solid #d6deef;border-radius:999px;background:#fff;color:#1c2a4a;text-decoration:none;font-size:14.5px}.citTools a:hover{border-color:#2f55d4}"+
 ".citPro{margin-top:26px;font-size:14px;color:#56627a}@media(max-width:560px){.citHome{padding:24px 0 44px}.citGrid{grid-template-columns:1fr}.citCard{min-height:0}}";
+const CIT_ICON={"📝":"filePlus","🛡":"inbox","🏛":"pillars","⚠":"alert","🚨":"person","✓":"check","✎":"doc","🤝":"family","📅":"clock"};
 function citHome(lang,q){const c=CIT[lang];
- const items=c.items.map(x=>{const href=x[3]+(x[4].startsWith("#")?q+x[4]:x[4]?q+"&"+x[4]:q);return '<a class="citCard" href="'+href+'"><span class="citIc" aria-hidden="true">'+x[0]+'</span><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></a>'}).join("");
+ const items=c.items.map(x=>{const href=x[3]+(x[4].startsWith("#")?q+x[4]:x[4]?q+"&"+x[4]:q);return '<a class="citCard" href="'+href+'"><span class="citIc" aria-hidden="true">'+require("./verius-design").icon(CIT_ICON[x[0]]||"doc")+'</span><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></a>'}).join("");
  const tools=c.tools.map(x=>'<a href="'+x[1]+q+'">'+esc(x[0])+'</a>').join("");
  return '<section class="citHome"><div class="wrap"><h1>'+esc(c.h)+'</h1><p>'+esc(c.p)+'</p><div class="citGrid">'+items+'</div><div class="citMore"><h2>'+esc(c.more)+'</h2><div class="citTools">'+tools+'</div></div><p class="citPro">'+esc(c.pro)+'</p></div></section>';}
 function home(lang){

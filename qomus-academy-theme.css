@@ -6,7 +6,7 @@
 :root{--navy:#16213a;--navy2:#16213a;--navy3:#24304d;--gold:#2348c4;--gold2:#e9eefb;--gold3:#2348c4;--goldSoft:#e9eefb;--ink:#16213a;--muted:#4a556c;--bg:#f4f6fa;--surface:#fff;--line:#dce2ec;--line2:#c7cfdc;--shadow:none;--shadowStrong:none}
 body{background:var(--v-paper)!important;color:var(--v-ink);font-family:var(--v-font)!important}
 :is(button,input,select,textarea){font-family:var(--v-font)}
-:is(h1,h2,h3,h4,.heroTitle,.sectionTitle,.locTitle,.homeLongCopy h3,.accountAuth h1,.accountPanel h1,.appHeader h1):not(:is(.claimDocument,#claimPrintable,#contractEditor,.paper) *){font-family:var(--v-font)!important;letter-spacing:-.02em!important;font-weight:700!important}
+:is(h1,h2,h3,h4,.heroTitle,.sectionTitle,.locTitle,.homeLongCopy h3,.accountAuth h1,.accountPanel h1,.appHeader h1):not(:is(.claimDocument,#claimPrintable,#contractEditor,.paper) *){font-family:var(--ofHead,var(--v-font))!important;letter-spacing:-.02em!important;font-weight:700!important}
 
 /* header */
 .nav,.huquqiyMainNav{background:#fff!important;border-bottom:1px solid var(--v-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important}

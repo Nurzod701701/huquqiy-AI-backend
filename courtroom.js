@@ -53,11 +53,12 @@ const CARDS = [
     []]
 ];
 
+const ZI = ["clock", "chat", "doc", "alert", "list", "send", "pillars", "check"];
 function page(lang = "uz") {
   lang = LANGS.includes(lang) ? lang : "uz";
   const i = LANGS.indexOf(lang), q = "?lang=" + lang;
   const cards = CARDS.map(([icon, title, points, phrases], n) =>
-    `<details class="zc"${n === 0 ? " open" : ""}><summary><span class="zi" aria-hidden="true">${icon}</span>${esc(title[i])}</summary><ul>${points.map(p => `<li>${esc(p[i])}</li>`).join("")}</ul>${phrases.length ? `<div class="zp"><b>${esc(T(lang, "Shunday deyishingiz mumkin:", "Можно сказать так:", "You can say:"))}</b>${phrases.map(p => `<p class="zq">“${esc(p[i])}”</p>`).join("")}</div>` : ""}</details>`).join("");
+    `<details class="zc"${n === 0 ? " open" : ""}><summary><span class="zi" aria-hidden="true">${require("./verius-design").icon(ZI[n] || "doc")}</span>${esc(title[i])}</summary><ul>${points.map(p => `<li>${esc(p[i])}</li>`).join("")}</ul>${phrases.length ? `<div class="zp"><b>${esc(T(lang, "Shunday deyishingiz mumkin:", "Можно сказать так:", "You can say:"))}</b>${phrases.map(p => `<p class="zq">“${esc(p[i])}”</p>`).join("")}</div>` : ""}</details>`).join("");
   const title = T(lang, "Sud zalida yordamchi", "Помощник в зале суда", "Courtroom helper");
   return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — VERIUS</title>
 <meta name="description" content="${esc(T(lang, "Sud majlisi paytida telefonda: qanday murojaat qilish, iltimosnoma, dalil ko‘rsatish, yakuniy so‘z va huquqlaringiz.", "В зале суда с телефона: как обращаться, ходатайства, доказательства, заключительное слово и ваши права.", "On your phone during the hearing: how to address the court, requests, evidence, closing statement and your rights."))}">
@@ -83,7 +84,7 @@ html.zl body{font-size:20px}html.zl .zc summary{font-size:21px}html.zl .zq{font-
 @media (prefers-reduced-motion:no-preference){.zc[open] summary .zi{background:#dfe7fc}}
 </style></head><body><main class="zw" id="main">
 <p class="zlinks"><a href="/advokat-pro/sud-yoli${q}">← ${esc(T(lang, "Sud yo‘li", "Путь в суде", "Court path"))}</a></p>
-<h1>🏛 ${esc(title)}</h1>
+<h1>${esc(title)}</h1>
 <p class="zlead">${esc(T(lang, "Majlis paytida telefoningizda oching: kerakli kartochkani bosing. Sahifa ochilgandan keyin internetsiz ham ishlaydi.", "Откройте на телефоне во время заседания и нажмите нужную карточку. Открытая страница работает и без интернета.", "Open it on your phone during the hearing and tap the card you need. Once open, the page works offline."))}</p>
 <div class="zcase" id="zCase" hidden></div>
 <div class="zbig"><button type="button" id="zBig">🔍 ${esc(T(lang, "Kattaroq yozuv", "Крупнее", "Bigger text"))}</button><button type="button" id="zAll">📖 ${esc(T(lang, "Hammasini ochish", "Открыть всё", "Open all"))}</button></div>
