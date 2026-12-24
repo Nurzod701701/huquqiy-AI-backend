@@ -90,11 +90,12 @@ test("stack traces are shown only in explicit development mode", () => {
 test("CSP header blocks foreign scripts, plugins, base hijack and framing", () => {
   const { applySecurityHeaders } = require("../security-hardening");
   const headers = {};
-  applySecurityHeaders({ headers: {}, socket: {} }, { setHeader: (k, v) => { headers[k.toLowerCase()] = v; } });
+  applySecurityHeaders({ url: "/account", headers: {}, socket: {} }, { setHeader: (k, v) => { headers[k.toLowerCase()] = v; } });
   const csp = headers["content-security-policy"];
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /object-src 'none'/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /form-action 'self'/);
-  assert.doesNotMatch(csp, /script-src[^;]*https?:/);
+  // the only foreign script origin is Telegram's Mini App SDK
+  assert.deepEqual((/script-src([^;]*)/.exec(csp)[1].match(/https?:\S+/g) || []), ["https://telegram.org"]);
 });

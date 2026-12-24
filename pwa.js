@@ -55,6 +55,11 @@ function socialTags(html) {
   return '<meta property="og:type" content="website"><meta property="og:site_name" content="VERIUS"><meta property="og:title" content="' + attr(title) + '"><meta property="og:description" content="' + attr(desc) + '"><meta property="og:image" content="' + img + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="' + ({ uz: "uz_UZ", ru: "ru_RU", en: "en_US" })[lang] + '"><meta name="twitter:card" content="summary_large_image">';
 }
 
+// Pages opened from the Telegram Mini App (/tg) get Telegram's Back button and
+// colours; everywhere else this does nothing.
+const IN_TELEGRAM = '<script data-tgapp>(function(){var on=false;try{on=sessionStorage.getItem("verius-tgapp")==="1"}catch(e){}if(!on||location.pathname==="/tg")return;' +
+  'function go(){var W=window.Telegram&&Telegram.WebApp;if(!W||!W.initData)return;W.ready();W.expand();try{W.setHeaderColor("bg_color")}catch(e){}W.BackButton.show();W.BackButton.onClick(function(){if(history.length>1)history.back();else location.href="/tg"});document.documentElement.classList.add("inTg");var st=document.createElement("style");st.textContent="html.inTg .pwaInstall,html.inTg [data-pwa-install]{display:none!important}";document.head.appendChild(st)}' +
+  'if(window.Telegram&&Telegram.WebApp)go();else{var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=go;document.head.appendChild(s)}})();</script>';
 function inject(html) {
   // RU/EN pages: interface text that is still Uzbek-only in the source.
   let out = require("./i18n-fill").apply(String(html || ""));
@@ -63,7 +68,7 @@ function inject(html) {
   if (head < 0) return out;
   out = out.slice(0, head) + HEAD + socialTags(out) + out.slice(head);
   const body = out.toLowerCase().lastIndexOf("</body>");
-  return body >= 0 ? out.slice(0, body) + REGISTER + out.slice(body) : out + REGISTER;
+  return body >= 0 ? out.slice(0, body) + REGISTER + IN_TELEGRAM + out.slice(body) : out + REGISTER + IN_TELEGRAM;
 }
 
 // "Install on your phone" card for the citizens home page. Android/Chrome use
