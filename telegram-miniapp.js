@@ -13,17 +13,17 @@ const TEXT = {
   uz: { hi: "Assalomu alaykum", lead: "Huquqiy muammongizni yozing yoki kerakli bo‘limni tanlang.", ask: "Savolingizni yozing…", send: "So‘rash",
     main: "Asosiy", more: "Hisob-kitob va boshqalar", sos: "Yaqinim ushlandi", sosT: "Darhol nima qilish kerak",
     tiles: [["chat", "AI yordamchi", "Savolga qonun moddasi bilan javob", "/ai"], ["gavel", "Sudga o‘zim boraman", "Bosqichlar, hujjatlar, majlis mashqi", "/advokat-pro/sud-yoli"], ["family", "Sudsiz kelishish", "Ikkinchi taraf bilan onlayn kelishuv", "/kelishuv"], ["inbox", "Menga hujjat keldi", "Chaqiruv, talabnoma, jarima", "/hujjat-keldi"]],
-    tools: [["doc", "Sud qarori keldi", "/qaror"], ["clock", "Muddatni hisoblash", "/deadlines"], ["family", "Aliment", "/family"], ["coin", "Davlat boji", "/court-costs"], ["filePlus", "Da’vo arizasi", "/documents"], ["pillars", "Sud zalida yordamchi", "/advokat-pro/sud-zali"], ["book", "Qonunlar", "/qonunlar"], ["shield", "Advokat PRO", "/advokat-pro"]],
+    tools: [["doc", "Sud qarori keldi", "/qaror"], ["clock", "Muddatni hisoblash", "/deadlines"], ["family", "Aliment", "/family"], ["wallet", "Davlat boji", "/court-costs"], ["filePlus", "Da’vo arizasi", "/documents"], ["pillars", "Sud zalida yordamchi", "/advokat-pro/sud-zali"], ["book", "Qonunlar", "/qonunlar"], ["work", "Advokat PRO", "/advokat-pro"]],
     site: "Saytda ochish", note: "VERIUS umumiy huquqiy ma’lumot beradi va advokat maslahati o‘rnini bosmaydi." },
   ru: { hi: "Здравствуйте", lead: "Опишите правовую проблему или выберите раздел.", ask: "Напишите ваш вопрос…", send: "Спросить",
     main: "Главное", more: "Расчёты и другое", sos: "Задержали близкого", sosT: "Что делать прямо сейчас",
     tiles: [["chat", "AI-помощник", "Ответ со статьёй закона", "/ai"], ["gavel", "Иду в суд сам", "Этапы, документы, тренировка", "/advokat-pro/sud-yoli"], ["family", "Договориться без суда", "Онлайн-соглашение с другой стороной", "/kelishuv"], ["inbox", "Пришёл документ", "Повестка, претензия, штраф", "/hujjat-keldi"]],
-    tools: [["doc", "Пришло решение суда", "/qaror"], ["clock", "Расчёт срока", "/deadlines"], ["family", "Алименты", "/family"], ["coin", "Госпошлина", "/court-costs"], ["filePlus", "Исковое заявление", "/documents"], ["pillars", "Помощник в зале суда", "/advokat-pro/sud-zali"], ["book", "Законы", "/qonunlar"], ["shield", "Advokat PRO", "/advokat-pro"]],
+    tools: [["doc", "Пришло решение суда", "/qaror"], ["clock", "Расчёт срока", "/deadlines"], ["family", "Алименты", "/family"], ["wallet", "Госпошлина", "/court-costs"], ["filePlus", "Исковое заявление", "/documents"], ["pillars", "Помощник в зале суда", "/advokat-pro/sud-zali"], ["book", "Законы", "/qonunlar"], ["work", "Advokat PRO", "/advokat-pro"]],
     site: "Открыть на сайте", note: "VERIUS даёт общую правовую информацию и не заменяет консультацию адвоката." },
   en: { hi: "Hello", lead: "Describe your legal problem or pick a section.", ask: "Type your question…", send: "Ask",
     main: "Main", more: "Calculators and more", sos: "Someone close was detained", sosT: "What to do right now",
     tiles: [["chat", "AI assistant", "Answers with the article of law", "/ai"], ["gavel", "Going to court myself", "Stages, documents, practice", "/advokat-pro/sud-yoli"], ["family", "Settle without court", "Agree online with the other side", "/kelishuv"], ["inbox", "I got a document", "Summons, demand, fine", "/hujjat-keldi"]],
-    tools: [["doc", "A court decision came", "/qaror"], ["clock", "Deadline calculator", "/deadlines"], ["family", "Alimony", "/family"], ["coin", "State duty", "/court-costs"], ["filePlus", "Statement of claim", "/documents"], ["pillars", "Courtroom helper", "/advokat-pro/sud-zali"], ["book", "Laws", "/qonunlar"], ["shield", "Advokat PRO", "/advokat-pro"]],
+    tools: [["doc", "A court decision came", "/qaror"], ["clock", "Deadline calculator", "/deadlines"], ["family", "Alimony", "/family"], ["wallet", "State duty", "/court-costs"], ["filePlus", "Statement of claim", "/documents"], ["pillars", "Courtroom helper", "/advokat-pro/sud-zali"], ["book", "Laws", "/qonunlar"], ["work", "Advokat PRO", "/advokat-pro"]],
     site: "Open on the website", note: "VERIUS gives general legal information and does not replace an advocate’s advice." }
 };
 
@@ -68,7 +68,7 @@ var u=W.initDataUnsafe&&W.initDataUnsafe.user,L=${JSON.stringify(lang)};
 if(u&&u.language_code&&!/[?&]lang=/.test(location.search)){var c=/^ru/.test(u.language_code)?"ru":/^en/.test(u.language_code)?"en":"uz";if(c!==L){location.replace("/tg?lang="+c);return}}
 if(u&&u.first_name){var h=document.getElementById("hi");h.textContent=h.textContent.replace(/!$/,", "+u.first_name.slice(0,40)+"!")}
 document.getElementById("site").addEventListener("click",function(e){e.preventDefault();W.openLink(this.href)});
-W.BackButton.hide();})();</script>
+W.BackButton.hide();document.querySelectorAll('a.tl,a.tr,a.sos').forEach(function(a){a.addEventListener('click',function(){try{W.HapticFeedback.impactOccurred('light')}catch(e){}})});})();</script>
 </body></html>`;
 }
 
