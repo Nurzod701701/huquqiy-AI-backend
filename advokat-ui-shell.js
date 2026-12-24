@@ -1,7 +1,7 @@
 "use strict";
 const PAGES=[
  ["/advokat-pro",["Bosh sahifa","Главная","Overview"]],
- ["/advokat-pro/sud-yoli",["⚖ Sud yo‘li (fuqarolar)","⚖ Путь в суде (гражданам)","⚖ Court path (citizens)"]],
+ ["/advokat-pro/sud-yoli",["Sud yo‘li (fuqarolar)","Путь в суде (гражданам)","Court path (citizens)"]],
  ["/advokat-pro/documents",["Hujjatlar","Документы","Documents"]],
  ["/advokat-pro/cases",["Ishlar","Дела","Matters"]],
  ["/advokat-pro/calendar",["Kalendar","Календарь","Calendar"]],
@@ -14,7 +14,7 @@ const PAGES=[
 // about what it is for. Advocates switch to "⚖ Advokat" and see the usual names.
 const CITIZEN={
  "/advokat-pro":[["Bosh sahifa","Главная","Home"],["Advokat PRO endi fuqarolar uchun ham. Sudga o‘zingiz tayyorlanmoqchi bo‘lsangiz, “Sud yo‘li”dan boshlang: vaziyatingizni tanlang — VERIUS ishingizni advokatdek tahlil qiladi, har bir qadamni ko‘rsatadi va hujjatlarni tayyorlaydi.","Адвокат PRO теперь и для граждан. Если готовитесь к суду сами, начните с «Пути в суде»: выберите ситуацию — VERIUS разберёт дело как адвокат, покажет каждый шаг и подготовит документы.","Advokat PRO is now for citizens too. If you are preparing for court yourself, start with the “Court path”: pick your situation — VERIUS assesses your case like an advocate, shows every step and drafts the documents."]],
- "/advokat-pro/sud-yoli":[["⚖ Sud yo‘li","⚖ Путь в суде","⚖ Court path"],null],
+ "/advokat-pro/sud-yoli":[["Sud yo‘li","Путь в суде","Court path"],null],
  "/advokat-pro/documents":[["Hujjat tayyorlash","Подготовка документа","Draft a document"],["Sudga yoki tashkilotga yoziladigan hujjatni bosqichma-bosqich to‘ldirasiz: ariza, shikoyat, iltimosnoma. ⚠ belgilari nima yetishmayotganini ko‘rsatadi. Osonroq yo‘l: “Sud yo‘li”da vaziyatingizni yozing — AI hujjatni o‘zi tayyorlaydi.","Заполняете документ для суда или организации по шагам: заявление, жалоба, ходатайство. Значки ⚠ показывают, чего не хватает. Проще: опишите ситуацию в «Пути в суде» — AI подготовит документ сам.","Fill in a document for a court or an organisation step by step: application, complaint, motion. The ⚠ marks show what is missing. Easier: describe your situation in the “Court path” and AI drafts it for you."]],
  "/advokat-pro/cases":[["Mening ishlarim","Мои дела","My cases"],["Ishingizni shu yerda yuritib boring: taraflar, sud, muddatlar va holat. Har bir o‘zgarishni yozib borsangiz, keyingi qadamni unutmaysiz.","Ведите здесь своё дело: стороны, суд, сроки и статус. Записывая каждое изменение, вы не забудете следующий шаг.","Keep your case here: parties, court, deadlines and status. Writing down each change keeps the next step in view."]],
  "/advokat-pro/calendar":[["Sud sanalari","Даты суда","Court dates"],["Sud majlislari va muddatlarni bir joyda ko‘ring va telefoningiz kalendariga qo‘shing.","Заседания и сроки в одном месте — добавьте их в календарь телефона.","See hearings and deadlines in one place and add them to your phone calendar."]],
@@ -57,7 +57,7 @@ const modeCss=
 const pageCss=
 "header:has(+ .apUnifiedNav[data-solo]){display:none!important}body:has(.apUnifiedNav) .vnav{display:none!important}body:has(.apUnifiedNav) .appLayout>aside.sidebar{display:none!important}body:has(.apUnifiedNav) .appLayout{grid-template-columns:minmax(0,1fr)!important}body:has(.apUnifiedNav) .appTop{display:none!important}"+
 "body{background:var(--v-paper)!important;color:var(--v-ink);font-family:var(--v-font)!important}:is(button,input,select,textarea){font-family:var(--v-font)}"+
-":is(h1,h2,h3,h4,.title,.heroTitle):not(:is(.paper,.docPaper,.claimDocument,#claimPrintable,#contractEditor,.preview,.draftPreview,.docPreview,[contenteditable]) *){font-family:var(--v-font)!important;letter-spacing:-.02em!important;font-weight:700!important}"+
+":is(h1,h2,h3,h4,.title,.heroTitle):not(:is(.paper,.docPaper,.claimDocument,#claimPrintable,#contractEditor,.preview,.draftPreview,.docPreview,[contenteditable]) *){font-family:var(--ofHead,var(--v-font))!important;letter-spacing:-.02em!important;font-weight:700!important}"+
 ":is(.hero,.appHeader,.apHero):not(.apUnifiedNav){background:var(--v-ink)!important;color:#fff!important;box-shadow:none!important;border-color:transparent!important}:is(.hero,.appHeader) :is(h1,h2){color:#fff!important}:is(.hero,.appHeader) p{color:#c9d2e3!important}:is(.hero,.appHeader) :is(em,.gold,.accent,i){color:inherit!important;font-style:normal!important;background:none!important;-webkit-text-fill-color:currentColor!important}"+
 ":is(.hero,.appHeader)::before,:is(.hero,.appHeader)::after{display:none!important}.eyebrow,.kicker,.hero small,.appHeader small,.appHeaderSmall{display:none!important}"+
 ":is(.btnGold,.btnPrimary,.gold,.primary,.btn.gold,button.gold,.cta,.goldBtn,.btn-primary):not(.apNavLink){background:var(--v-cobalt)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important}"+
@@ -72,7 +72,7 @@ function nav(lang,pathname,{includeLanguages=true,includeAccount=true,solo=false
  lang=clean(lang);
  const t=labels[lang],index=["uz","ru","en"].indexOf(lang);
  const links=PAGES.map(([url,names])=>{const c=CITIZEN[url];return '<a class="apNavLink" href="'+url+'?lang='+lang+'"'+((pathname===url||(url==="/advokat-pro/criminal/workbench"&&pathname.startsWith("/advokat-pro/criminal/")))?' aria-current="page"':'')+'>'+(c?'<span class="apLp">'+names[index]+'</span><span class="apLc">'+c[0][index]+'</span>':names[index])+'</a>';}).join("");
- const modeL=[["👤 Fuqaro","👤 Гражданин","👤 Citizen"],["⚖ Advokat","⚖ Адвокат","⚖ Advocate"],["Rejim: fuqaro yoki advokat","Режим: гражданин или адвокат","Mode: citizen or advocate"]];
+ const modeL=[["Fuqaro","Гражданин","Citizen"],["Advokat","Адвокат","Advocate"],["Rejim: fuqaro yoki advokat","Режим: гражданин или адвокат","Mode: citizen or advocate"]];
  // Mode is kept on this device; citizens are the default.
  const mode='<div class="apMode" role="group" aria-label="'+modeL[2][index]+'"><button type="button" data-mode="citizen">'+modeL[0][index]+'</button><button type="button" data-mode="pro">'+modeL[1][index]+'</button></div><script data-ap-mode>(function(){var d=document.documentElement,m="citizen";try{m=localStorage.getItem("verius-pro-mode")||"citizen"}catch(e){}d.classList.toggle("apCit",m!=="pro");document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".apMode button");if(!b)return;var v=b.getAttribute("data-mode");try{localStorage.setItem("verius-pro-mode",v)}catch(e){}d.classList.toggle("apCit",v!=="pro")})})();</script>';
  const languages=["uz","ru","en"].map(l=>'<a href="'+pathname+'?lang='+l+'" lang="'+l+'"'+(lang===l?' aria-current="page"':'')+'>'+l.toUpperCase()+'</a>').join("");
@@ -87,14 +87,15 @@ function helpBanner(lang,pathname){
  const key=pathname.startsWith("/advokat-pro/criminal/")?"/advokat-pro/criminal/workbench":pathname;
  if(key==="/advokat-pro")return ""; // the citizen home has its own situation picker
  const c=CITIZEN[key];if(!c||!c[1])return "";
- const i=["uz","ru","en"].indexOf(lang),go=["⚖ Sud yo‘lini boshlash","⚖ Начать «Путь в суде»","⚖ Start the court path"][i];
+ const i=["uz","ru","en"].indexOf(lang),go=["Sud yo‘lini boshlash","Начать «Путь в суде»","Start the court path"][i];
  return '<aside class="apHelp"><p>'+c[1][i]+'</p>'+(key==="/advokat-pro/sud-yoli"?"":'<a href="/advokat-pro/sud-yoli?lang='+lang+'">'+go+'</a>')+(key==="/advokat-pro/criminal/workbench"?'<a class="apHelpSos" href="/sos?lang='+lang+'">SOS</a>':"")+'</aside>';
 }
 function enhance(lang,pathname,html,options={}){
  if(!PAGES.some(x=>x[0]===pathname)&&!EXTRA_ROUTES.has(pathname))return String(html);
  let out=String(html);
  if(out.includes('class="apUnifiedNav"'))return out;
- const style='<style id="advokat-unified-shell-style">'+css+pageCss+modeCss+'</style>';
+ const style='<style id="advokat-unified-shell-style">'+css+pageCss+modeCss+require("./advokat-official").CSS+'</style>';
+ out=out.replace(/<html(?![^>]*data-ap-official)/i,'<html data-ap-official');
  const head=out.toLowerCase().indexOf("</head>");
  if(head!==-1)out=out.slice(0,head)+style+out.slice(head);
  const existingAccountLink=out.includes('href="/account?lang='+clean(lang)+'"');

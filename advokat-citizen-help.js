@@ -6,7 +6,7 @@
 
 const L = ["uz", "ru", "en"];
 const UI = {
-  sample: ["✍ Namuna bilan to‘ldirish", "✍ Заполнить образцом", "✍ Fill with a sample"],
+  sample: ["Namuna bilan to‘ldirish", "Заполнить образцом", "Fill with a sample"],
   sampled: ["Namuna qo‘yildi — endi o‘z ma’lumotlaringiz bilan almashtiring.", "Образец вставлен — замените его своими данными.", "Sample added — now replace it with your own details."],
   more: ["＋ Qo‘shimcha maydonlar (shart emas)", "＋ Дополнительные поля (необязательно)", "＋ More fields (optional)"],
   less: ["− Qo‘shimcha maydonlarni yashirish", "− Скрыть дополнительные поля", "− Hide optional fields"]
