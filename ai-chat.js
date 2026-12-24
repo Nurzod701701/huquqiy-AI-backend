@@ -84,7 +84,7 @@ const CSS = `
 .vc-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
 .vc-mini{border:0;background:none;color:#6f7f91;font-size:12px;cursor:pointer;padding:2px 0}
 .vc-mini:hover{color:#12263a}
-.vc-note{display:block;margin-top:8px;font-size:11.5px;line-height:1.5;color:#7a8a9b;white-space:normal}
+.vc-note{display:block;margin-top:8px;font-size:11.5px;line-height:1.5;color:#5c6b7d;white-space:normal}
 .vc-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
 .vc-dots i{width:6px;height:6px;border-radius:50%;background:#2348c4;animation:vc-b 1.2s infinite ease-in-out}
 .vc-dots i:nth-child(2){animation-delay:.15s}.vc-dots i:nth-child(3){animation-delay:.3s}
@@ -107,7 +107,7 @@ const CSS = `
 .vc-att .x{flex:none;border:0;background:none;font-size:16px;cursor:pointer;color:#4a556c;min-width:32px;min-height:32px}
 .vc-send{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:10px;background:#2348c4;color:#fff;cursor:pointer;font-size:18px;font-weight:900}
 .vc-send[disabled]{opacity:.45;cursor:not-allowed}
-.vc-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:11.5px;line-height:1.5;color:#7a8a9b}
+.vc-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:11.5px;line-height:1.5;color:#5c6b7d}
 .vc-foot span:last-child{flex:none}
 .vc-bubble .vc-cites,.vc-bubble .vc-steps,.vc-bubble .vc-meta{white-space:normal}
 .vc-sub{font-size:12.5px;font-weight:650;color:#4a556c;margin:0 0 8px}

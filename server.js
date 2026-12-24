@@ -3714,7 +3714,7 @@ const CSS_APP = `
 .footerBrand p{
   margin:0;
 
-  color:#8191a2;
+  color:#5c6b7d;
 
   font-size:11px;
 
@@ -4032,7 +4032,7 @@ const CSS_APP = `
 
   gap:9px;
 
-  color:#708298;
+  color:#9aa8bb;
 
   font-size:8px;
 
@@ -4094,7 +4094,7 @@ const CSS_APP = `
 
   gap:8px;
 
-  color:#8794a2;
+  color:#5f6b7c;
 
   font-size:9px;
 
