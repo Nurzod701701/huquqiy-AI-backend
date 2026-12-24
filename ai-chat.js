@@ -140,7 +140,7 @@ const CSS = `
 /* The chat has its own title bar; the generic page hero would push the input below the fold. */
 .appMain:has(.vc-wrap)>.appHeader{display:none}
 @media(max-width:980px){.appLayout:has(.vc-wrap)>.sidebar{display:none}}
-@media(max-width:640px){.vc-wrap{border-radius:0;border-left:0;border-right:0;height:calc(100vh - 130px);height:calc(100dvh - 130px);min-height:420px}.vc-log{padding:16px 12px 8px}.vc-bubble{max-width:86%;font-size:14.5px}.vc-head{padding:12px 14px}.vc-foot span:last-child{display:none}.vc-av{display:none}}
+@media(max-width:640px){.vc-brand{display:none}.vc-head{justify-content:flex-end;padding:6px 12px!important;border-bottom:0}.vc-wrap{border-radius:0;border-left:0;border-right:0;height:calc(100vh - 130px);height:calc(100dvh - 130px);min-height:420px}.vc-log{padding:16px 12px 8px}.vc-bubble{max-width:86%;font-size:14.5px}.vc-head{padding:12px 14px}.vc-foot span:last-child{display:none}.vc-av{display:none}}
 `;
 
 // Runs in the browser (ES5-compatible).
@@ -479,7 +479,14 @@ function clientMain(C) {
   document.getElementById("vc-new").addEventListener("click", function () { if (busy) return; history = []; save(); render(); input.focus(); });
   var pre = new URLSearchParams(location.search).get("q");
   render(); grow();
-  if (pre && !history.length) { input.value = pre; grow(); }
+  if (pre && !history.length) {
+    input.value = pre; grow();
+    // From the home page ask box (?go=1): send right away instead of making the person press again.
+    try {
+      var sp = new URLSearchParams(location.search);
+      if (sp.get("go") === "1") { sp.delete("go"); sp.delete("q"); window.history.replaceState(null, "", location.pathname + (sp.toString() ? "?" + sp : "")); setTimeout(function () { if (!busy) ask(pre); }, 60); }
+    } catch (e) {}
+  }
   // Phones: bring the whole chat window right under the sticky site header and
   // do not pop the keyboard; desktops: focus the input without jumping.
   if (window.innerWidth <= 980) {
