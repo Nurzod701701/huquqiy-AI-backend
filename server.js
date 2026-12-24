@@ -14544,7 +14544,8 @@ const server =
           if(url.searchParams.get("portal") === "fuqarolar"){
             return sendHtml(res, require("./citizen-home")(lang,homeUser));
           }
-          return sendHtml(res, require("./portal-choice")(lang,homeUser));
+          const homeStats=await require("./admin-metrics").publicTotals().catch(()=>null);
+          return sendHtml(res, require("./portal-choice")(lang,homeUser,homeStats));
         }
         if((req.method === "GET" || req.method === "HEAD") && pathname === QOMUS_ACADEMY_THEME_PATH){
           return sendCompressed(res, 200, { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" }, QOMUS_ACADEMY_THEME_CSS);

@@ -275,9 +275,26 @@ async function tgRegisteredList({ q = "", limit = 500 } = {}) {
   return { total: rows.length, rows: filtered.slice(0, limit), all: filtered, groups };
 }
 
+// Public, all-time totals for the home page (cached for an hour). The page only
+// shows them once they are large enough to mean something.
+let publicCache = null;
+async function publicTotals() {
+  if (publicCache && Date.now() - publicCache.at < 3600000) return publicCache.v;
+  let v = { answers: 0, botUsers: 0 };
+  const p = getPool();
+  if (p) {
+    try {
+      await ready;
+      const r = await p.query("SELECT (SELECT coalesce(sum(n),0) FROM verius_daily_metrics WHERE key IN ('ai:chat','tg:messages'))::bigint AS answers, (SELECT count(*) FROM verius_tg_chats)::bigint AS bot");
+      v = { answers: Number(r.rows[0].answers), botUsers: Number(r.rows[0].bot) };
+    } catch (e) { lastError = e.code || "READ_ERROR"; }
+  }
+  publicCache = { at: Date.now(), v };
+  return v;
+}
 function status() {
   return { mode: usePostgres() ? "postgres" : "memory", lastFlush, lastError, pending: pending.size };
 }
 
-module.exports = { ping, bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgSetScript, tgCyrlChats, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
+module.exports = { publicTotals, ping, bump, unique, flush, start, series, status, today, tgSeen, tgSetFlag, tgSummary, tgRecipients, tgSetAdmin, tgAdmins, tgSetScript, tgCyrlChats, tgUnlinkAllAdmins, tgProfile, tgRegister, tgDeleteProfile, tgRegisteredList,
   _reset: () => { pending.clear(); memoryTotals.clear(); uniques.clear(); tgMemory.clear(); tgTouched.clear(); } };
