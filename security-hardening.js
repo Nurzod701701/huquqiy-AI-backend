@@ -66,9 +66,15 @@ const AUTH_POST_ROUTES = new Set([
   "/resend-verification", "/forgot-password", "/reset-password", "/reset-password/new"
 ]);
 
+// Telegram Web (web.telegram.org) shows the VERIUS Mini App inside a frame, so
+// public pages may be framed by Telegram only. Sign-in, account and admin pages
+// still refuse every frame.
+const NEVER_FRAMED = /^\/(admin|account|login|register|verify-email|resend-verification|forgot-password|reset-password)(\/|$)/;
 function applySecurityHeaders(req, res) {
+  const path = String(req.url || "/").split("?")[0];
+  const telegramFrame = !NEVER_FRAMED.test(path);
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  if (!telegramFrame) res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(self), geolocation=(self)");
   // Baseline CSP. Pages still use inline <script>/<style>/onclick, so
@@ -77,7 +83,7 @@ function applySecurityHeaders(req, res) {
   // embedded third party is the Google Maps court map.
   res.setHeader("Content-Security-Policy", [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://telegram.org",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
@@ -87,7 +93,7 @@ function applySecurityHeaders(req, res) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'"
+    telegramFrame ? "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org" : "frame-ancestors 'none'"
   ].join("; "));
   // Next step: move inline JS/CSS to files or nonces and drop 'unsafe-inline'.
   // Add a nonce-based CSP only after migrating and testing those assets.
