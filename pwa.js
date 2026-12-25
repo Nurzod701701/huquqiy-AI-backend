@@ -63,7 +63,7 @@ const IN_TELEGRAM = '<script data-tgapp>(function(){var on=false;try{on=sessionS
 // Search engines: a description, one canonical address and the uz/ru/en
 // alternates for every public page that does not set its own (law pages do).
 // Search Console / Webmaster ownership codes (not secrets: they are public meta tags).
-const SITE_VERIFICATION = { google: "", yandex: "" };
+const SITE_VERIFICATION = { google: "yYyvuX1mkqml_jnr8aY5s2GQipGF13EtJ7VOJZDaPAo", yandex: "" };
 const SEO_SKIP = /^\/(account|admin|login|register|verify-email|resend-verification|forgot-password|reset-password|tg|kelishuv\/x|kelishuv\/api|ai-chat|script)(\/|$)/;
 function seoTags(html, url) {
   if (!url) return "";
