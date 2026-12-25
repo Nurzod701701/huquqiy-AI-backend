@@ -104,6 +104,8 @@ function page(lang) {
   const S = {
     title: T(lang, "Huquqingni bil: test", "Знай свои права: тест", "Know your rights: quiz"),
     lead: T(lang, "Kundalik vaziyatlar bo‘yicha 10 ta savol. Har bir javobdan keyin qonun nima deyishini va qayerda yordam olishni ko‘rasiz.", "10 вопросов о жизненных ситуациях. После каждого ответа — что говорит закон и где получить помощь.", "10 questions about everyday situations. After each answer you'll see what the law says and where to get help."),
+    topics: T(lang, ["Ish va ish haqi", "Qarz va ijara", "Aliment", "Ushlanganda", "Jarima va sud"], ["Работа и зарплата", "Долг и аренда", "Алименты", "При задержании", "Штрафы и суд"], ["Work and wages", "Debts and rent", "Child support", "If detained", "Fines and court"]),
+    time: T(lang, "Taxminan 3 daqiqa · ro‘yxatdan o‘tish shart emas", "Около 3 минут · без регистрации", "About 3 minutes · no sign-up"),
     start: T(lang, "Testni boshlash", "Начать тест", "Start the quiz"),
     of: T(lang, "Savol {n} / {t}", "Вопрос {n} из {t}", "Question {n} of {t}"),
     right: T(lang, "To‘g‘ri!", "Верно!", "Correct!"),
@@ -150,12 +152,14 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:17px/1.6 Onest,s
 .qres p{margin:10px 0 0}.qbest{font-size:15px;color:#56627a}
 .qlist{list-style:none;padding:0;margin:0 0 16px}.qlist li{background:#fff;border:1px solid var(--v-line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
 .qlist b{display:block;margin:0 0 2px}.qlist a{color:#2f55d4;font-weight:650;font-size:15px}
+.qtags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}.qtags li{background:#fff;border:1px solid var(--v-line);border-radius:99px;padding:6px 12px;font-size:15px;font-weight:600}
+.qtime{font-size:15px;color:#56627a;margin:10px 0 0;text-align:center}
 .qnote{font-size:14px;color:#56627a;margin-top:18px}
 .qtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1f4d;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.qbar i{transition:none}}
 </style></head><body><main class="qw" id="main">
 <p class="qtop"><a href="/fuqarolar${q}">← ${esc(T(lang, "Fuqarolar uchun", "Для граждан", "For citizens"))}</a></p>
-<div id="qApp"><h1>🎯 ${esc(S.title)}</h1><p class="qlead">${esc(S.lead)}</p><button class="qbtn" type="button" id="qStart">${esc(S.start)}</button><p class="qbest" id="qBest0" hidden></p></div>
+<div id="qApp"><h1>🎯 ${esc(S.title)}</h1><p class="qlead">${esc(S.lead)}</p><ul class="qtags">${S.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul><button class="qbtn" type="button" id="qStart">${esc(S.start)}</button><p class="qtime">${esc(S.time)}</p><p class="qbest" id="qBest0" hidden></p></div>
 <p class="qnote">${esc(S.note)}</p>
 </main>
 <script>(function(){var C=${json},S=C.S,app=document.getElementById("qApp"),pick=[],n=0,score=0,wrong=[];
