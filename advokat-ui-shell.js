@@ -43,7 +43,10 @@ const css=design.FONT_CSS+design.TOKENS+
 ".apUnifiedNav a:focus-visible{outline:3px solid var(--v-cobalt);outline-offset:-3px;border-radius:8px}"+
 "@media(max-width:1500px){.apNavCitizen{display:none}}@media(max-width:1240px){.apBrand small{display:none}}@media(max-width:900px){.apUnifiedNavInner{flex-wrap:wrap;gap:0 10px;padding:8px 14px 0;min-height:0}.apBrand{order:1}.apNavTools{order:2;margin-left:auto}.apNavScroll{order:3;flex-basis:100%;margin:6px -14px 0;padding:0 8px}.apUnifiedNav .apNavLink{min-height:46px}.apNavCitizen{display:none}.apNavAccount{height:38px;padding:0 12px;font-size:13px}}"+
 "@media(max-width:650px){.apNavAccount,.apNavLanguages a{min-height:44px}.apNavLanguages a{height:auto}}"+
-"@media(max-width:420px){.apBrand small{display:none}.apNavLanguages a{min-width:32px}}";
+"@media(max-width:420px){.apBrand small{display:none}.apNavLanguages a{min-width:32px}}"+
+".apNavMode{flex:none;order:0}.apNavAccount .ico{display:none;width:20px;height:20px}"+
+"@media(max-width:900px){.apNavMode{order:3;margin:6px 0 0}.apNavScroll{order:4}.apNavMode .apMode{margin:0}}"+
+"@media(max-width:650px){.apNavAccount{width:42px;height:42px!important;min-height:42px!important;padding:0!important;justify-content:center;border-radius:10px}.apNavAccount span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.apNavAccount .ico{display:block}.apNavTools{gap:6px}}";
 // Page-wide restyle of Advokat PRO pages (their own CSS uses the old navy + gold palette).
 const modeCss=
  /* citizen / advocate mode */
@@ -58,13 +61,17 @@ const pageCss=
 "header:has(+ .apUnifiedNav[data-solo]){display:none!important}body:has(.apUnifiedNav) .vnav{display:none!important}body:has(.apUnifiedNav) .appLayout>aside.sidebar{display:none!important}body:has(.apUnifiedNav) .appLayout{grid-template-columns:minmax(0,1fr)!important}body:has(.apUnifiedNav) .appTop{display:none!important}"+
 "body{background:var(--v-paper)!important;color:var(--v-ink);font-family:var(--v-font)!important}:is(button,input,select,textarea){font-family:var(--v-font)}"+
 ":is(h1,h2,h3,h4,.title,.heroTitle):not(:is(.paper,.docPaper,.claimDocument,#claimPrintable,#contractEditor,.preview,.draftPreview,.docPreview,[contenteditable]) *){font-family:var(--ofHead,var(--v-font))!important;letter-spacing:-.02em!important;font-weight:700!important}"+
-":is(.hero,.appHeader,.apHero):not(.apUnifiedNav){background:var(--v-ink)!important;color:#fff!important;box-shadow:none!important;border-color:transparent!important}:is(.hero,.appHeader) :is(h1,h2){color:#fff!important}:is(.hero,.appHeader) p{color:#c9d2e3!important}:is(.hero,.appHeader) :is(em,.gold,.accent,i){color:inherit!important;font-style:normal!important;background:none!important;-webkit-text-fill-color:currentColor!important}"+
+":is(.hero,.appHeader,.apHero):not(.apUnifiedNav){background:transparent!important;color:var(--v-ink)!important;box-shadow:none!important;border-color:transparent!important;background-image:none!important}html body :is(.hero,.appHeader,.apHero) :is(h1,h2,h3,.heroTitle){color:var(--v-ink)!important;-webkit-text-fill-color:currentColor!important}html body :is(.hero,.appHeader,.apHero) :is(p,a:not([class*=btn]),small,span:not([class*=btn])){color:var(--v-ink2)!important}:is(.hero,.appHeader) :is(em,.gold,.accent,i){color:inherit!important;font-style:normal!important;background:none!important;-webkit-text-fill-color:currentColor!important}"+
 ":is(.hero,.appHeader)::before,:is(.hero,.appHeader)::after{display:none!important}.eyebrow,.kicker,.hero small,.appHeader small,.appHeaderSmall{display:none!important}"+
 ":is(.btnGold,.btnPrimary,.gold,.primary,.btn.gold,button.gold,.cta,.goldBtn,.btn-primary):not(.apNavLink){background:var(--v-cobalt)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important}"+
 ":is(.btnGold,.btnPrimary,.gold,.primary,.cta):not(.apNavLink):hover{background:var(--v-cobalt-ink)!important;transform:none!important;filter:none!important}"+
 ":is(.card,.panel,.box,.surface,.tool,.serviceCard,.statCard,.kpi,.module):not(.apUnifiedNav){border-color:var(--v-line)!important;box-shadow:none!important;border-radius:var(--v-r)!important}"+
 "input:focus,select:focus,textarea:focus{border-color:var(--v-cobalt)!important;box-shadow:0 0 0 4px var(--v-cobalt-tint)!important;outline:none!important}a:focus-visible,button:focus-visible{outline:3px solid var(--v-cobalt)!important;outline-offset:2px}"+
 "body:has(#advokatWorkspace) .appHeader{display:none!important}#advokatWorkspace .ap-hero small{display:none!important}html body #advokatWorkspace .ap-stats div{background:#fff!important;border:1px solid var(--v-line)!important;box-shadow:none!important}html body #advokatWorkspace .ap-stats b{color:var(--v-ink)!important;font-family:var(--v-font)!important;font-weight:700!important}html body #advokatWorkspace .ap-stats small{color:var(--v-ink2)!important}html body #advokatWorkspace .ap-side b{color:#9fb4f0!important;letter-spacing:.02em!important}html body #advokatWorkspace .ap-side .ap-active,html body #advokatWorkspace .ap-side a:hover{background:rgba(255,255,255,.1)!important;border-left-color:#9fb4f0!important}#advokatWorkspace .ap-card:before{display:none!important}#advokatWorkspace .ap-hero .ap-back{color:#dbe4fb!important;border-color:rgba(255,255,255,.3)!important}"+
+// light headers and side menu, like the citizens' portal
+"html body #advokatWorkspace .ap-hero{background:transparent!important;background-image:none!important;color:var(--v-ink)!important;box-shadow:none!important;border:0!important;padding-left:0!important;padding-right:0!important}html body #advokatWorkspace .ap-hero :is(h1,h2,p,a,span){color:var(--v-ink)!important}html body #advokatWorkspace .ap-hero p{color:var(--v-ink2)!important}html body #advokatWorkspace .ap-hero .ap-back{color:var(--v-cobalt)!important;border-color:var(--v-line)!important}"+
+"html body #advokatWorkspace .ap-side{background:#fff!important;background-image:none!important;border:1px solid var(--v-line)!important;box-shadow:none!important;color:var(--v-ink)!important}html body #advokatWorkspace .ap-side :is(a,button,b,span,small,p,h2,h3){color:var(--v-ink)!important}html body #advokatWorkspace .ap-side :is(a,button){background:transparent!important;border-color:var(--v-line)!important}html body #advokatWorkspace .ap-side :is(a,button):is(.active,[aria-current],[aria-selected=true]){background:var(--v-cobalt-tint)!important;color:var(--v-cobalt-ink)!important}"+
+"body:has(.apUnifiedNav)>footer,body:has(.apUnifiedNav) main~footer{background:transparent!important;color:var(--v-ink2)!important}body:has(.apUnifiedNav)>footer a{color:var(--v-cobalt)!important}body:has(.apUnifiedNav) footer :is(p,span,div,small,.footerBottom){color:var(--v-ink2)!important}body:has(.apUnifiedNav) :is(.muted,#results,.source p){color:var(--v-ink2)!important}"+
 "@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}";
 
 function clean(lang){return ["uz","ru","en"].includes(lang)?lang:"uz"}
@@ -78,9 +85,10 @@ function nav(lang,pathname,{includeLanguages=true,includeAccount=true,solo=false
  const languages=["uz","ru","en"].map(l=>'<a href="'+pathname+'?lang='+l+'" lang="'+l+'"'+(lang===l?' aria-current="page"':'')+'>'+l.toUpperCase()+'</a>').join("");
  const brand=solo?'<a class="apBrand" href="/advokat-pro?lang='+lang+'"><i>§</i>VERIUS <small>PRO</small></a>':'';
  const citizens=solo?'<a class="apNavCitizen" href="/fuqarolar?lang='+lang+'">'+(lang==="ru"?"Гражданам":lang==="en"?"Citizens":"Fuqarolar")+'</a>':'';
- return '<nav class="apUnifiedNav"'+(solo?' data-solo="1"':'')+' aria-label="'+t.nav+'"><div class="apUnifiedNavInner">'+brand+'<div class="apNavScroll" role="group" aria-label="'+t.nav+'">'+links+'</div><div class="apNavTools">'+mode+citizens+
+ const acc='<a class="apNavAccount" href="/account?lang='+lang+'" aria-label="'+t.account+'">'+design.icon("person")+'<span>'+t.account+'</span></a>';
+ return '<nav class="apUnifiedNav"'+(solo?' data-solo="1"':'')+' aria-label="'+t.nav+'"><div class="apUnifiedNavInner">'+brand+'<div class="apNavMode">'+mode+'</div><div class="apNavScroll" role="group" aria-label="'+t.nav+'">'+links+'</div><div class="apNavTools">'+citizens+
  (includeLanguages?'<div class="apNavLanguages" role="group" aria-label="'+t.lang+'">'+languages+'</div>':'')+
- (includeAccount?'<a class="apNavAccount" href="/account?lang='+lang+'">'+t.account+'</a>':"")+'</div></div></nav>';
+ (includeAccount?acc:"")+'</div></div></nav>';
 }
 function helpBanner(lang,pathname){
  lang=clean(lang);
@@ -94,8 +102,7 @@ function enhance(lang,pathname,html,options={}){
  if(!PAGES.some(x=>x[0]===pathname)&&!EXTRA_ROUTES.has(pathname))return String(html);
  let out=String(html);
  if(out.includes('class="apUnifiedNav"'))return out;
- const style='<style id="advokat-unified-shell-style">'+css+pageCss+modeCss+require("./advokat-official").CSS+'</style>';
- out=out.replace(/<html(?![^>]*data-ap-official)/i,'<html data-ap-official');
+ const style='<style id="advokat-unified-shell-style">'+css+pageCss+modeCss+'</style>';
  const head=out.toLowerCase().indexOf("</head>");
  if(head!==-1)out=out.slice(0,head)+style+out.slice(head);
  const existingAccountLink=out.includes('href="/account?lang='+clean(lang)+'"');
