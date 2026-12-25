@@ -130,6 +130,12 @@ function page(lang) {
   return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.title)} — VERIUS</title>
 <meta name="description" content="${esc(T(lang, "Huquqlaringizni qanchalik bilasiz? Ish, qarz, aliment, ushlanish va sud muddatlari bo‘yicha 10 savollik bepul test.", "Насколько хорошо вы знаете свои права? Бесплатный тест из 10 вопросов о работе, долгах, алиментах, задержании и судебных сроках.", "How well do you know your rights? A free 10-question quiz on work, debts, child support, detention and court deadlines."))}">
 ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}
+
+.bar{background:#fff;border-bottom:1px solid var(--v-line);position:sticky;top:0;z-index:20}.barin{max-width:1240px;margin:auto;padding:10px 24px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box}
+.bar a{color:inherit;text-decoration:none}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.01em}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-size:18px}
+.navright{display:flex;align-items:center;gap:8px}.lang{display:flex;border:1px solid var(--v-line);border-radius:10px;padding:2px}.lang a{min-width:37px;min-height:40px;display:grid;place-items:center;font-size:13px;font-weight:650;border-radius:8px;color:var(--v-ink2)}.lang a[aria-current]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:10px;background:var(--v-ink);color:#fff!important;font-weight:650;font-size:15px}.pill .ico{width:20px;height:20px}.bar a:focus-visible{outline:3px solid var(--v-cobalt);outline-offset:2px;border-radius:8px}
+@media(max-width:640px){.barin{padding:8px 14px}.pill{width:42px;height:42px;padding:0;justify-content:center}.pill span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lang a{min-width:34px}}
 body{margin:0;background:var(--v-paper);color:var(--v-ink);font:17px/1.6 Onest,system-ui,"Segoe UI",Arial,sans-serif}
 .qw{max-width:680px;margin:0 auto;padding:18px 16px 60px;box-sizing:border-box}
 .qw h1{font-size:clamp(28px,6vw,40px);line-height:1.12;margin:10px 0 8px;letter-spacing:-.01em}
@@ -157,7 +163,7 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:17px/1.6 Onest,s
 .qnote{font-size:14px;color:#56627a;margin-top:18px}
 .qtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1f4d;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.qbar i{transition:none}}
-</style></head><body><main class="qw" id="main">
+</style></head><body><header class="bar"><nav class="barin" aria-label="${esc(T(lang, "Bo‘limlar", "Разделы", "Sections"))}"><a class="brand" href="/fuqarolar${q}"><span class="mark">§</span>VERIUS</a><div class="navright"><div class="lang" aria-label="Language">${LANGS.map(l => `<a href="/huquq-testi?lang=${l}" lang="${l}"${l === lang ? ' aria-current="page"' : ""}>${l.toUpperCase()}</a>`).join("")}</div><a class="pill" href="/account${q}" aria-label="${esc(T(lang, "Shaxsiy kabinet", "Личный кабинет", "Personal account"))}">${design.icon("person")}<span>${esc(T(lang, "Shaxsiy kabinet", "Личный кабинет", "Personal account"))}</span></a></div></nav></header><main class="qw" id="main">
 <p class="qtop"><a href="/fuqarolar${q}">← ${esc(T(lang, "Fuqarolar uchun", "Для граждан", "For citizens"))}</a></p>
 <div id="qApp"><h1>🎯 ${esc(S.title)}</h1><p class="qlead">${esc(S.lead)}</p><ul class="qtags">${S.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul><button class="qbtn" type="button" id="qStart">${esc(S.start)}</button><p class="qtime">${esc(S.time)}</p><p class="qbest" id="qBest0" hidden></p></div>
 <p class="qnote">${esc(S.note)}</p>
