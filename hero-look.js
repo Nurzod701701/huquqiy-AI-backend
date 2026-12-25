@@ -58,6 +58,7 @@ html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag) :is(p,span
 html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag) :is(.kicker,.eyebrow,.brandLine){display:none!important}
 @media(max-width:560px){:where(main,section,div,header,article):has(>.vtag)::after{width:70%;right:-30px;opacity:.16}html body .vtag+h1~p:first-of-type,html body .vtag+h1+p{font-size:16.5px!important}}
 body:has(.vtag) .eyebrow{color:#1a3796!important}
+html body :is(main,section,div,header,article) p.vtag{color:#0f7f78!important;-webkit-text-fill-color:#0f7f78!important;margin:0 0 10px!important;padding:0!important;font-size:15px!important;font-weight:650!important;line-height:1.4!important}
 @media print{.vtag{display:none}}
 </style>`;
 
