@@ -58,7 +58,7 @@ function socialTags(html) {
 // Pages opened from the Telegram Mini App (/tg) get Telegram's Back button and
 // colours; everywhere else this does nothing.
 const IN_TELEGRAM = '<script data-tgapp>(function(){var on=false;try{on=sessionStorage.getItem("verius-tgapp")==="1"}catch(e){}if(!on||location.pathname==="/tg")return;' +
-  'function go(){var W=window.Telegram&&Telegram.WebApp;if(!W||!W.initData)return;W.ready();W.expand();try{W.setHeaderColor("bg_color")}catch(e){}W.BackButton.show();W.BackButton.onClick(function(){if(history.length>1)history.back();else location.href="/tg"});document.documentElement.classList.add("inTg");var st=document.createElement("style");st.textContent="html.inTg .pwaInstall,html.inTg [data-pwa-install]{display:none!important}";document.head.appendChild(st)}' +
+  'function go(){var W=window.Telegram&&Telegram.WebApp;if(!W||!W.initData)return;W.ready();W.expand();try{W.setHeaderColor("#ffffff");W.setBackgroundColor("#f4f6fa")}catch(e){}W.BackButton.show();W.BackButton.onClick(function(){if(history.length>1)history.back();else location.href="/tg"});document.documentElement.classList.add("inTg");var st=document.createElement("style");st.textContent="html.inTg .pwaInstall,html.inTg [data-pwa-install]{display:none!important}";document.head.appendChild(st)}' +
   'if(window.Telegram&&Telegram.WebApp)go();else{var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=go;document.head.appendChild(s)}})();</script>';
 function inject(html) {
   // RU/EN pages: interface text that is still Uzbek-only in the source.

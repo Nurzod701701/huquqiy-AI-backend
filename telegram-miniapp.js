@@ -37,19 +37,23 @@ function page(lang = "uz") {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VERIUS</title>
 <meta name="robots" content="noindex"><script src="https://telegram.org/js/telegram-web-app.js"></script>
 ${design.PRELOAD}<style>${design.FONT_CSS}
-:root{--bg:var(--tg-theme-secondary-bg-color,#f2f4f7);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));--tx:var(--tg-theme-text-color,#0d1b2a);--mut:var(--tg-theme-hint-color,#5c6b7d);--acc:var(--tg-theme-button-color,#2348c4);--acctx:var(--tg-theme-button-text-color,#fff);--line:color-mix(in srgb,var(--mut) 22%,transparent);--feruza:#0f8a82}
+:root{--bg:#f2f4f7;--card:#fff;--tx:#0d1b2a;--mut:#5c6b7d;--line:#e1e5ec;--tint:#eaf0fd;--acc:var(--tg-theme-button-color,#2348c4);--acctx:var(--tg-theme-button-text-color,#fff);--sosb:#f0c4bf;--sost:#b4261a}
+html.dark{--bg:#0f1115;--card:#1c1f26;--tx:#f2f4f7;--mut:#9aa4b2;--line:#2a2f38;--tint:#243150;--sosb:#5a2a26;--sost:#ff8a7a}
+html,html body{background:var(--bg)!important;color:var(--tx)!important}
+html body .vx-script-bar{background:var(--bg)!important;border-color:var(--line)!important;color:var(--mut)!important}html.dark body .vx-script-bar a{background:var(--card)!important;color:var(--tx)!important;border-color:var(--line)!important}
+.tl b,.tr b,h1,.hd b{color:var(--tx)!important}.tl span,.lead,h2,.foot{color:var(--mut)!important}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
 a{color:inherit;text-decoration:none}
 .hd{display:flex;align-items:center;gap:10px;margin:2px 2px 14px}.hd i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#13294b;color:#fff;font-style:normal;font-weight:800;font-size:20px}.hd b{font-size:19px;letter-spacing:.01em}
 h1{font-size:24px;line-height:1.2;margin:0 2px 4px}.lead{margin:0 2px 14px;color:var(--mut)}
-.ask{display:flex;gap:8px;background:var(--card);border-radius:14px;padding:6px;margin:0 0 18px;border:1px solid var(--line)}.ask input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;padding:10px}
+.ask{display:flex;gap:8px;background:var(--card);border-radius:14px;padding:6px;margin:0 0 18px;border:1px solid var(--line)}.ask input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx)!important;font:inherit;font-size:16px;padding:10px}
 .ask button{border:0;border-radius:10px;background:var(--acc);color:var(--acctx);font:inherit;font-weight:700;padding:0 16px;min-height:44px}
 h2{font-size:13px;font-weight:700;color:var(--mut);margin:0 6px 8px;letter-spacing:.02em}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
 .tl{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:14px;padding:14px;min-height:128px;border:1px solid var(--line)}.tl:active{transform:scale(.98)}
-.tl i,.tr i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}.tl i svg,.tr i svg{width:21px;height:21px}
+.tl i,.tr i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--tint);color:var(--acc)}.tl i svg,.tr i svg{width:21px;height:21px}
 .tl b{font-size:15.5px;line-height:1.25}.tl span{font-size:13px;color:var(--mut);line-height:1.35}
-.sos{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #f0c4bf;border-left:4px solid #b4261a;border-radius:14px;padding:12px 14px;margin:0 0 18px}.sos b{color:#b4261a;display:block}.sos span{font-size:13.5px;color:var(--mut)}
+.sos{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--sosb);border-left:4px solid var(--sost);border-radius:14px;padding:12px 14px;margin:0 0 18px}.sos b{color:var(--sost);display:block}.sos span{font-size:13.5px;color:var(--mut)}
 .list{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:0 0 16px}
 .tr{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px}.tr+.tr{border-top:1px solid var(--line)}.tr b{flex:1;font-weight:600;font-size:15.5px}.tr em{font-style:normal;color:var(--mut);font-size:22px}
 .foot{font-size:12.5px;color:var(--mut);text-align:center;margin:8px 10px 0}.foot a{color:var(--acc)}
@@ -63,10 +67,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <h2>${esc(t.more)}</h2><div class="list">${tools}</div>
 <p class="foot">${esc(t.note)}<br><a href="https://verius.uz/${q}" id="site">${esc(t.site)}</a></p>
 <script>(function(){var W=window.Telegram&&Telegram.WebApp;try{sessionStorage.setItem("verius-tgapp","1")}catch(e){}
-if(!W)return;W.ready();W.expand();try{W.setHeaderColor("secondary_bg_color");W.setBackgroundColor("secondary_bg_color")}catch(e){}
-var u=W.initDataUnsafe&&W.initDataUnsafe.user,L=${JSON.stringify(lang)};
-if(u&&u.language_code&&!/[?&]lang=/.test(location.search)){var c=/^ru/.test(u.language_code)?"ru":/^en/.test(u.language_code)?"en":"uz";if(c!==L){location.replace("/tg?lang="+c);return}}
-if(u&&u.first_name){var h=document.getElementById("hi");h.textContent=h.textContent.replace(/!$/,", "+u.first_name.slice(0,40)+"!")}
+if(!W)return;W.ready();W.expand();var dark=W.colorScheme==="dark";document.documentElement.classList.toggle("dark",dark);try{var bg=dark?"#0f1115":"#f2f4f7";W.setHeaderColor(bg);W.setBackgroundColor(bg)}catch(e){}W.onEvent&&W.onEvent("themeChanged",function(){document.documentElement.classList.toggle("dark",W.colorScheme==="dark")});
+var u=W.initDataUnsafe&&W.initDataUnsafe.user;
+var nm=u&&u.first_name&&/\\p{L}/u.test(u.first_name)?u.first_name.replace(/[^\\p{L}\\p{M}\\s'‘’-]/gu,"").trim():"";if(nm){var h=document.getElementById("hi");h.textContent=h.textContent.replace(/!$/,", "+nm.slice(0,40)+"!")}
 document.getElementById("site").addEventListener("click",function(e){e.preventDefault();W.openLink(this.href)});
 W.BackButton.hide();document.querySelectorAll('a.tl,a.tr,a.sos').forEach(function(a){a.addEventListener('click',function(){try{W.HapticFeedback.impactOccurred('light')}catch(e){}})});})();</script>
 </body></html>`;
