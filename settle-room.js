@@ -232,8 +232,8 @@ function limited(key, max, windowMs, now = Date.now()) {
 function ip(req) { return String((req.headers && (req.headers["x-forwarded-for"] || "")).split(",")[0] || (req.socket && req.socket.remoteAddress) || "x").trim(); }
 
 // ---- pages ----
-function shell(lang, title, body, script) {
-  return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${esc(title)} — VERIUS</title><meta name="description" content="${esc(L(lang, "Nizoni sudsiz, kelishuv bilan hal qilish: takliflar, AI vositachi va tayyor kelishuv bitimi.", "Решить спор без суда: предложения, AI-посредник и готовое соглашение.", "Settle a dispute without court: offers, an AI mediator and a ready agreement."))}">
+function shell(lang, title, body, script, index = false) {
+  return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${index ? "" : '<meta name="robots" content="noindex,nofollow">'}<meta name="referrer" content="no-referrer"><title>${esc(title)} — VERIUS</title><meta name="description" content="${esc(L(lang, "Nizoni sudsiz, kelishuv bilan hal qilish: takliflar, AI vositachi va tayyor kelishuv bitimi.", "Решить спор без суда: предложения, AI-посредник и готовое соглашение.", "Settle a dispute without court: offers, an AI mediator and a ready agreement."))}">
 ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}
 body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,system-ui,"Segoe UI",Arial,sans-serif}
 .kw{max-width:780px;margin:0 auto;padding:18px 16px 70px;box-sizing:border-box}.kw h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:8px 0 8px}
@@ -289,7 +289,7 @@ var cbox=document.getElementById("kChips"),ta=f.querySelector("textarea[name=top
 f.addEventListener("submit",function(e){e.preventDefault();err.textContent="";var d=new FormData(f);if(!String(d.get("nameA")).trim()||String(d.get("topic")).trim().length<10||(!String(d.get("terms")).trim()&&!String(d.get("amount")).trim())){err.textContent=T.need;return}
 var b=f.querySelector("button");b.disabled=true;fetch("/kelishuv/new?lang=${lang}",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(d).toString()}).then(function(r){return r.json()}).then(function(r){if(!r.ok)throw 0;try{var m=JSON.parse(localStorage.getItem("verius-kx")||"[]");m.unshift({t:r.a,title:String(d.get("topic")).slice(0,60),at:Date.now()});localStorage.setItem("verius-kx",JSON.stringify(m.slice(0,20)))}catch(e){}location.href="/kelishuv/x/"+r.a+"?lang=${lang}&new=1"}).catch(function(){err.textContent=T.fail;b.disabled=false})});
 try{var m=JSON.parse(localStorage.getItem("verius-kx")||"[]").filter(function(x){return Date.now()-x.at<30*864e5});if(m.length){var box=document.getElementById("kMineList");m.forEach(function(x){var a=document.createElement("a");a.href="/kelishuv/x/"+x.t+"?lang=${lang}";a.textContent="🤝 "+x.title+" — "+T.open;a.style.display="block";a.style.margin="6px 0";box.appendChild(a)});document.getElementById("kMine").hidden=false}}catch(e){}})();`;
-  return shell(lang, L(lang, "Kelishuv xonasi", "Комната примирения", "Settlement room"), body, script);
+  return shell(lang, L(lang, "Kelishuv xonasi", "Комната примирения", "Settlement room"), body, script, true); // the landing page may be found in search; rooms may not
 }
 
 function roomPage(lang, token) {
@@ -370,10 +370,10 @@ try{var m=JSON.parse(localStorage.getItem("verius-kx")||"[]");if(!m.some(functio
 async function handle(req, res, pathname, lang, deps) {
   if (pathname !== "/kelishuv" && !pathname.startsWith("/kelishuv/")) return false;
   lang = LANGS.includes(lang) ? lang : "uz";
-  const html = (body, code = 200) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex" }); res.end(require("./pwa").inject(body)); return true; };
+  const html = (body, code = 200, index = false) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", ...(index ? {} : { "X-Robots-Tag": "noindex" }) }); res.end(require("./pwa").inject(body, index ? "/kelishuv?lang=" + lang : "")); return true; };
   const json = (data, code = 200) => { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(JSON.stringify(data)); return true; };
 
-  if (pathname === "/kelishuv" && req.method === "GET") { require("./admin-metrics").bump("settle:landing"); return html(landing(lang)); }
+  if (pathname === "/kelishuv" && req.method === "GET") { require("./admin-metrics").bump("settle:landing"); return html(landing(lang), 200, true); }
 
   if (pathname === "/kelishuv/new" && req.method === "POST") {
     if (limited("new:" + ip(req), 5, 3600000)) return json({ ok: false, error: "busy" }, 429);

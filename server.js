@@ -191,7 +191,7 @@ body:has(.vnav) .appTop{display:none!important}
 
 function sendHtml(res, html, status = 200) {
 
-  let pageHtml = require("./pwa").inject(String(html || ''));
+  let pageHtml = require("./pwa").inject(String(html || ''), res.req && res.req.method === "GET" ? res.req.url : "");
   // Gemini AI panel on Advokat PRO / criminal advisor tool pages (successful GET only).
   if (status === 200 && res.__aiAssist) pageHtml = require("./ai-assist").inject(pageHtml, res.__aiAssist.pathname, res.__aiAssist.lang);
   // Practical legal guides (verified against LexUZ) on Family and Labour pages.

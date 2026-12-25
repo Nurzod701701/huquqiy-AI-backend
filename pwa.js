@@ -60,13 +60,41 @@ function socialTags(html) {
 const IN_TELEGRAM = '<script data-tgapp>(function(){var on=false;try{on=sessionStorage.getItem("verius-tgapp")==="1"}catch(e){}if(!on||location.pathname==="/tg")return;' +
   'function go(){var W=window.Telegram&&Telegram.WebApp;if(!W||!W.initData)return;W.ready();W.expand();try{W.setHeaderColor("#ffffff");W.setBackgroundColor("#f4f6fa")}catch(e){}W.BackButton.show();W.BackButton.onClick(function(){if(history.length>1)history.back();else location.href="/tg"});document.documentElement.classList.add("inTg");var st=document.createElement("style");st.textContent="html.inTg .pwaInstall,html.inTg [data-pwa-install]{display:none!important}";document.head.appendChild(st)}' +
   'if(window.Telegram&&Telegram.WebApp)go();else{var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=go;document.head.appendChild(s)}})();</script>';
-function inject(html) {
+// Search engines: a description, one canonical address and the uz/ru/en
+// alternates for every public page that does not set its own (law pages do).
+// Search Console / Webmaster ownership codes (not secrets: they are public meta tags).
+const SITE_VERIFICATION = { google: "", yandex: "" };
+const SEO_SKIP = /^\/(account|admin|login|register|verify-email|resend-verification|forgot-password|reset-password|tg|kelishuv\/x|kelishuv\/api|ai-chat|script)(\/|$)/;
+function seoTags(html, url) {
+  if (!url) return "";
+  const u = new URL(url, "https://verius.uz"), path = u.pathname.replace(/\/+$/, "") || "/";
+  if (SEO_SKIP.test(path) || /<meta name="robots" content="noindex/i.test(html)) return "";
+  const lang = ((/<html[^>]*\blang="(uz|ru|en)/i.exec(html) || [])[1] || u.searchParams.get("lang") || "uz").toLowerCase();
+  const base = (process.env.PUBLIC_BASE_URL || "https://verius.uz").replace(/\/+$/, "");
+  const at = l => base + path + "?lang=" + l;
+  let out = "";
+  if (!/<meta name="description"/i.test(html)) out += '<meta name="description" content="' + OG_DESC[lang].replace(/"/g, "&quot;") + '">';
+  if (!/<link rel="canonical"/i.test(html)) out += '<link rel="canonical" href="' + at(lang) + '">';
+  if (!/hreflang=/i.test(html)) out += ["uz", "ru", "en"].map(l => '<link rel="alternate" hreflang="' + l + '" href="' + at(l) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + at("uz") + '">';
+  if (path === "/") {
+    const g = String(process.env.GOOGLE_SITE_VERIFICATION || SITE_VERIFICATION.google || "").replace(/[^A-Za-z0-9_-]/g, "");
+    const y = String(process.env.YANDEX_VERIFICATION || SITE_VERIFICATION.yandex || "").replace(/[^A-Za-z0-9_-]/g, "");
+    if (g) out += '<meta name="google-site-verification" content="' + g + '">';
+    if (y) out += '<meta name="yandex-verification" content="' + y + '">';
+  }
+  if (path === "/" && !/application\/ld\+json/.test(html)) out += '<script type="application/ld+json">' + JSON.stringify({ "@context": "https://schema.org", "@graph": [
+    { "@type": "Organization", "@id": base + "/#org", name: "VERIUS", url: base + "/", logo: base + "/icons/icon-512.png", sameAs: ["https://t.me/verius_uz_bot"] },
+    { "@type": "WebSite", "@id": base + "/#site", name: "VERIUS", url: base + "/", inLanguage: ["uz", "ru", "en"], publisher: { "@id": base + "/#org" } }] }) + "</script>";
+  return out;
+}
+
+function inject(html, url) {
   // RU/EN pages: interface text that is still Uzbek-only in the source.
   let out = require("./i18n-fill").apply(String(html || ""));
   if (out.includes('id="verius-pwa-head"')) return out;
   const head = out.toLowerCase().indexOf("</head>");
   if (head < 0) return out;
-  out = out.slice(0, head) + HEAD + socialTags(out) + out.slice(head);
+  out = out.slice(0, head) + HEAD + socialTags(out) + seoTags(out, url) + out.slice(head);
   const body = out.toLowerCase().lastIndexOf("</body>");
   return body >= 0 ? out.slice(0, body) + REGISTER + IN_TELEGRAM + out.slice(body) : out + REGISTER + IN_TELEGRAM;
 }
