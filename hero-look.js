@@ -47,8 +47,8 @@ function tagFor(path) {
 }
 
 const CSS = `<style id="verius-hero-look">
-.vtag{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:0 0 10px;color:#0f7f78;font:650 15px/1.4 Onest,system-ui,"Segoe UI",Arial,sans-serif;letter-spacing:0;text-transform:none}
-.vtag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#0f7f78}
+.vtag{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:0 0 10px;color:#0c726c;font:650 15px/1.4 Onest,system-ui,"Segoe UI",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.vtag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#0c726c}
 :where(main,section,div,header,article):has(>.vtag){position:relative;isolation:isolate}
 :where(main,section,div,header,article):has(>.vtag)::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:-24px;right:-40px;width:min(56%,560px);height:460px;background:url(${design.GIRIH}) 0 0/132px;opacity:.22;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
 html body .vtag+h1{font-family:Onest,system-ui,"Segoe UI",Arial,sans-serif!important;font-weight:700!important;font-size:clamp(30px,4vw,46px)!important;line-height:1.1!important;letter-spacing:-.03em!important;color:#16213a!important;-webkit-text-fill-color:currentColor!important;text-wrap:balance}
@@ -58,7 +58,7 @@ html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag) :is(p,span
 html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag) :is(.kicker,.eyebrow,.brandLine){display:none!important}
 @media(max-width:560px){:where(main,section,div,header,article):has(>.vtag)::after{width:70%;right:-30px;opacity:.16}html body .vtag+h1~p:first-of-type,html body .vtag+h1+p{font-size:16.5px!important}}
 body:has(.vtag) .eyebrow{color:#1a3796!important}
-html body :is(main,section,div,header,article) p.vtag{color:#0f7f78!important;-webkit-text-fill-color:#0f7f78!important;margin:0 0 10px!important;padding:0!important;font-size:15px!important;font-weight:650!important;line-height:1.4!important}
+html body :is(main,section,div,header,article) p.vtag{color:#0c726c!important;-webkit-text-fill-color:#0c726c!important;margin:0 0 10px!important;padding:0!important;font-size:15px!important;font-weight:650!important;line-height:1.4!important}
 @media print{.vtag{display:none}}
 </style>`;
 
