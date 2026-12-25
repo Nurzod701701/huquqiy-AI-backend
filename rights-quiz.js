@@ -105,7 +105,7 @@ function page(lang) {
     title: T(lang, "Huquqingni bil: test", "Знай свои права: тест", "Know your rights: quiz"),
     lead: T(lang, "Kundalik vaziyatlar bo‘yicha 10 ta savol. Har bir javobdan keyin qonun nima deyishini va qayerda yordam olishni ko‘rasiz.", "10 вопросов о жизненных ситуациях. После каждого ответа — что говорит закон и где получить помощь.", "10 questions about everyday situations. After each answer you'll see what the law says and where to get help."),
     start: T(lang, "Testni boshlash", "Начать тест", "Start the quiz"),
-    of: T(lang, "savol", "вопрос", "question"),
+    of: T(lang, "Savol {n} / {t}", "Вопрос {n} из {t}", "Question {n} of {t}"),
     right: T(lang, "To‘g‘ri!", "Верно!", "Correct!"),
     wrong: T(lang, "Aslida boshqacha", "На самом деле иначе", "Not quite"),
     next: T(lang, "Keyingi savol", "Следующий вопрос", "Next question"),
@@ -166,12 +166,12 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()
 function start(){pick=shuffle(C.d.map(function(_,i){return i})).slice(0,C.N);n=0;score=0;wrong=[];show()}
 function link(href,text){var a=el("a",null,text);a.href=href;return a}
 function show(){var d=C.d[pick[n]];app.innerHTML="";
- var c=el("div","qcount",(n+1)+" / "+C.N+" "+S.of),bar=el("div","qbar"),fill=el("i");fill.style.width=(n/C.N*100)+"%";bar.appendChild(fill);
+ var c=el("div","qcount",S.of.replace("{n}",n+1).replace("{t}",C.N)),bar=el("div","qbar"),fill=el("i");fill.style.width=(n/C.N*100)+"%";bar.appendChild(fill);
  var h=el("h1","qq",d.q);h.tabIndex=-1;app.append(c,bar,h);var btns=[];
- d.o.forEach(function(o,k){var bt=el("button","qo");bt.type="button";bt.append(el("b",null,"ABC"[k]),el("span",null,o));bt.onclick=function(){answer(k,btns,d)};btns.push(bt);app.appendChild(bt)});
+ shuffle([0,1,2]).forEach(function(k,pos){var bt=el("button","qo");bt.type="button";bt.dataset.k=k;bt.append(el("b",null,"ABC"[pos]),el("span",null,d.o[k]));bt.onclick=function(){answer(k,btns,d)};btns.push(bt);app.appendChild(bt)});
  h.focus()}
 function answer(k,btns,d){var ok=k===d.a;if(ok)score++;else wrong.push(pick[n]);
- btns.forEach(function(b,j){b.disabled=true;if(j===d.a)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+ btns.forEach(function(b){var j=+b.dataset.k;b.disabled=true;if(j===d.a)b.classList.add("ok");else if(j===k)b.classList.add("no")});
  if(navigator.vibrate)try{navigator.vibrate(ok?15:[30,40,30])}catch(e){}
  var fb=el("section","qfb "+(ok?"ok":"no"));fb.setAttribute("role","status");fb.append(el("h2",null,(ok?"✅ ":"💡 ")+(ok?S.right:S.wrong)),el("p",null,d.w));
  if(d.l){var lp=el("p","qlaw",S.law+": ");lp.appendChild(link(d.l.u,d.l.t+" ↗")).target="_blank";lp.lastChild.rel="noopener";fb.appendChild(lp)}
