@@ -14553,6 +14553,7 @@ const server =
         if(require("./verius-design").handleFont(req,res,pathname)) return;
         if(require("./verius-design").handleAsset(req,res,pathname)) return;
         if(require("./pwa").handle(req,res,pathname)) return;
+        if(require("./indexnow").handle(req,res,pathname)) return;
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
           return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");
         }
@@ -15246,6 +15247,7 @@ const startServer = () => server.listen(
   PORT,
   "0.0.0.0",
   () => {
+    setTimeout(() => { try { require("./indexnow").announce().catch(() => {}); } catch (_) {} }, 60000).unref();
 
     console.log(
       "===================================="
