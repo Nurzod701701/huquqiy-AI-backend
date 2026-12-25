@@ -131,7 +131,7 @@ async function handle(req, res, pathname, lang, url, deps) {
     const start = Number.isFinite(ts) && ts > 1e9 && ts < 1e11 ? ts * 1000 : null;
     require("./admin-metrics").bump("sos:page");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
-    res.end(require("./pwa").inject(sosPage(lang, start)));
+    res.end(require("./pwa").inject(sosPage(lang, start), req.url));
     return true;
   }
   if (pathname === "/sos/doc" && req.method === "POST") {

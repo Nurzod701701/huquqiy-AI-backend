@@ -201,7 +201,7 @@ function errorMessage(lang, e) {
 
 async function handle(req, res, pathname, lang, url, deps) {
   lang = LANGS.includes(lang) ? lang : "uz";
-  const html = (code, body) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(require("./pwa").inject(body)); return true; };
+  const html = (code, body) => { res.writeHead(code, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }); res.end(require("./pwa").inject(body, req.method === "GET" ? req.url : "")); return true; };
   const metrics = require("./admin-metrics");
   if (pathname === INC.path) {
     if (req.method === "GET") { metrics.bump("insight:incoming_page"); return html(200, incomingForm(lang)); }

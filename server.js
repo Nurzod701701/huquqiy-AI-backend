@@ -2067,7 +2067,7 @@ const CSS = `
   --goldSoft:#fff7e8;
 
   --ink:#12263a;
-  --muted:#6f7f91;
+  --muted:#56657a;
 
   --bg:#f4f6f8;
   --surface:#ffffff;
@@ -3189,7 +3189,7 @@ a{
 .serviceCard p{
   margin:0;
 
-  color:#788696;
+  color:#5c6b7d;
 
   font-size:11px;
 
@@ -3284,7 +3284,7 @@ a{
 .coreItem p{
   margin:0;
 
-  color:#7b8998;
+  color:#5c6b7d;
 
   font-size:11px;
 
@@ -4817,7 +4817,7 @@ const CSS_APP = `
 
   padding-bottom:11px;
 
-  color:#9a743d;
+  color:#7a5a26;
 
   border-bottom:
     1px solid #edf0f2;
@@ -5062,7 +5062,7 @@ const CSS_APP = `
   margin:
     0 0 19px;
 
-  color:#7b8998;
+  color:#5c6b7d;
 
   font-size:10px;
 
@@ -10244,17 +10244,17 @@ function calculatorsPage(lang) {
           <p>${esc(t.alimentText)}</p>
 
           <div class="formGroup">
-            <label>${esc(t.children)}</label>
+            <label for="childrenCount">${esc(t.children)}</label>
             <input id="childrenCount" type="number" min="1" step="1" value="1">
           </div>
 
           <div class="formGroup" style="margin-top:12px;">
-            <label>${esc(t.income)}</label>
+            <label for="alimentIncome">${esc(t.income)}</label>
             <input id="alimentIncome" type="number" min="0" step="any" placeholder="0">
           </div>
 
           <div class="formGroup" style="margin-top:12px;">
-            <label>${esc(t.incomeStatus)}</label>
+            <label for="incomeStatus">${esc(t.incomeStatus)}</label>
             <select id="incomeStatus">
               <option value="official">${esc(t.official)}</option>
               <option value="variable">${esc(t.variable)}</option>
@@ -10262,7 +10262,7 @@ function calculatorsPage(lang) {
           </div>
 
           <div class="formGroup" style="margin-top:12px;">
-            <label>${esc(t.agreement)}</label>
+            <label for="alimentAgreement">${esc(t.agreement)}</label>
             <select id="alimentAgreement">
               <option value="no">${esc(t.no)}</option>
               <option value="yes">${esc(t.yes)}</option>
