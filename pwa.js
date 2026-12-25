@@ -91,6 +91,9 @@ function seoTags(html, url) {
 function inject(html, url) {
   // RU/EN pages: interface text that is still Uzbek-only in the source.
   let out = require("./i18n-fill").apply(String(html || ""));
+  out = require("./hero-look").apply(out, url);
+  // A <label> written right before its field without for="": name the field for screen readers.
+  out = out.replace(/<label>([^<>"]{1,140})<\/label>(\s*)<(input|select|textarea)\b(?![^>]*\baria-label=)/g, (m, text, sp, tag) => `<label>${text}</label>${sp}<${tag} aria-label="${text.trim()}"`);
   if (out.includes('id="verius-pwa-head"')) return out;
   const head = out.toLowerCase().indexOf("</head>");
   if (head < 0) return out;

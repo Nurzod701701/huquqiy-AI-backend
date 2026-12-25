@@ -174,7 +174,7 @@ async function handle(req, res, pathname, lang, url) {
     if (!html) return false;
     require("./admin-metrics").bump(pm[1] ? "laws:plenum" : "laws:plenum_index");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": q ? "no-store" : "public, max-age=3600" });
-    res.end(req.method === "HEAD" ? "" : require("./pwa").inject(html));
+    res.end(req.method === "HEAD" ? "" : require("./pwa").inject(html, req.url));
     return true;
   }
   const m = /^\/qonunlar(?:\/([a-z_]+)(?:\/(\d{1,4}(?:-\d{1,2})?))?)?\/?$/.exec(pathname);
@@ -187,7 +187,7 @@ async function handle(req, res, pathname, lang, url) {
   if (!html) return false;
   require("./admin-metrics").bump(m[2] ? "laws:article" : m[1] ? "laws:law" : q ? "laws:search" : "laws:index");
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": q ? "no-store" : "public, max-age=3600" });
-  res.end(req.method === "HEAD" ? "" : require("./pwa").inject(html));
+  res.end(req.method === "HEAD" ? "" : require("./pwa").inject(html, req.url));
   return true;
 }
 
