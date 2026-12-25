@@ -14451,6 +14451,7 @@ const server =
         if(pathname==="/telegram/webhook"){ const aiChat=require("./ai-chat"); if(await require("./telegram-bot").handle(req,res,pathname,{callAI,renderLegalAnswer,toChatHtml:aiChat.toChatHtml,errorCode:aiChat.errorCode,splitNotices:require("./claim-helpers").splitNotices,refLink:require("./deadline-page").refLink,accountLoadDb,claimTypes:BOT_CLAIM_TYPES(),generateClaim:BOT_GENERATE_CLAIM,claimDocxBuffer})) return; }
         // "Sud yo‘li": Advokat PRO for citizens going to court without an advocate (court-path.js).
         if(pathname==="/tg"&&req.method==="GET"){ sendHtml(res, require("./telegram-miniapp").page(lang)); return; }
+        if(pathname==="/huquq-testi"&&req.method==="GET"){ sendHtml(res, require("./rights-quiz").page(lang)); return; }
         if(pathname==="/advokat-pro/sud-zali"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./courtroom").page(lang))); return; }
         if(pathname==="/advokat-pro/sud-yoli"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./court-path").page(lang))); return; }
         if(await require("./ai-chat").handle(req,res,pathname,lang,{readForm,sendJson,callAI,renderLegalAnswer,citedArticles})) return;
@@ -15223,7 +15224,7 @@ const server =
 
 
 // Admin statistics: which public sections are opened (counts only).
-const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/qonunlar":"law_base","/qaror":"decision_help","/hujjat-keldi":"incoming_doc","/shartnoma-tekshirish":"contract_check","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat"};
+const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/qonunlar":"law_base","/qaror":"decision_help","/hujjat-keldi":"incoming_doc","/shartnoma-tekshirish":"contract_check","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat","/huquq-testi":"rights_quiz"};
 const PV_BOT_UA=/bot|crawl|spider|slurp|monitor|render|curl|wget|python|go-http|headless|lighthouse|preview|facebookexternalhit|telegram/i;
 function trackPageView(req,pathname){
   try{
