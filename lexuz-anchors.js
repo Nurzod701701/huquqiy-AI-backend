@@ -15,7 +15,8 @@ const BASE = {
   mjtk: "https://lex.uz/docs/-97664",
   fpk: "https://lex.uz/docs/-3517337",
   istemolchi: "https://lex.uz/docs/-4704",
-  ijro: "https://lex.uz/docs/-26477"
+  ijro: "https://lex.uz/docs/-26477",
+  notariat: "https://lex.uz/docs/-54458"
 };
 
 // Exact article URL, or null when the article is unknown.

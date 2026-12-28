@@ -104,7 +104,70 @@ module.exports = function problemDocs(h) {
     other: { uz: "meni aldab, pulimni (mol-mulkimni) qo‘lga kiritishdi", ru: "обманом завладели моими деньгами (имуществом)" }
   };
 
+  const IJRO_KIND = {
+    utility: { uz: "kommunal xizmatlar uchun qarz", ru: "за коммунальные услуги" },
+    telecom: { uz: "aloqa xizmatlari uchun qarz", ru: "за услуги связи" },
+    rent: { uz: "ijara haqi bo‘yicha qarz", ru: "по арендной плате" },
+    dues: { uz: "ko‘p kvartirali uy majburiy badallari bo‘yicha qarz", ru: "по обязательным взносам в многоквартирном доме" },
+    notary: { uz: "notarial bitim bo‘yicha qarz", ru: "по нотариальной сделке" }
+  };
+  const IJRO_DOUBT = { uz: "O‘zbekiston Respublikasining “Notariat to‘g‘risida”gi Qonuni 78-moddasiga ko‘ra ijro xati faqat taqdim etilgan hujjatlar qarzdorlikni shubhasiz tasdiqlagan hollarda yoziladi; mening holatimda qarzdorlik nizoli.", ru: "Согласно статье 78 Закона Республики Узбекистан «О нотариате» исполнительная надпись совершается лишь тогда, когда представленные документы бесспорно подтверждают задолженность; в моём случае задолженность спорна." };
+  const IJRO_REASON = {
+    paid: { uz: "qarz men tomonimdan to‘langan", ru: "задолженность мной погашена", uzLaw: IJRO_DOUBT.uz, ruLaw: IJRO_DOUBT.ru },
+    wrong: { uz: "qarz summasi noto‘g‘ri hisoblangan", ru: "сумма задолженности рассчитана неверно", uzLaw: IJRO_DOUBT.uz, ruLaw: IJRO_DOUBT.ru },
+    not_mine: { uz: "bu qarzdorlik menga tegishli emas", ru: "эта задолженность ко мне не относится", uzLaw: IJRO_DOUBT.uz, ruLaw: IJRO_DOUBT.ru },
+    no_service: { uz: "xizmat menga ko‘rsatilmagan (shartnoma bekor qilingan)", ru: "услуга мне не оказывалась (договор расторгнут)", uzLaw: IJRO_DOUBT.uz, ruLaw: IJRO_DOUBT.ru },
+    old: { uz: "talab qilish huquqi vujudga kelganiga uch yildan ko‘p vaqt o‘tgan", ru: "со дня возникновения права требования прошло более трёх лет", uzLaw: "“Notariat to‘g‘risida”gi Qonunning 78-moddasiga ko‘ra ijro xati da’vo qilish huquqi vujudga kelgan kundan boshlab uch yildan ortiq vaqt o‘tmagan bo‘lsagina yoziladi.", ruLaw: "Согласно статье 78 Закона «О нотариате» исполнительная надпись совершается, если со дня возникновения права требования прошло не более трёх лет." },
+    other: { uz: "talab nizoli", ru: "требование является спорным", uzLaw: IJRO_DOUBT.uz, ruLaw: IJRO_DOUBT.ru }
+  };
+
   return {
+    "ijro-xatiga-etiroz": {
+      title: T("Notarius ijro xatiga e’tiroz (bekor qilish to‘g‘risida ariza)", "Возражение на исполнительную надпись нотариуса (заявление об отмене)", "Objection to a notary’s enforcement writ"),
+      seo: T("Notarius ijro xatiga e’tiroz namunasi — kommunal, ijara, uy badali qarzi, 10 kun ichida bekor qilish", "Возражение на исполнительную надпись нотариуса — образец, отмена в течение 10 дней", "Objection to a notary enforcement writ — template (Uzbekistan)"),
+      intro: T("440 mln so‘mgacha bo‘lgan kommunal, aloqa, ijara, ko‘p kvartirali uy badallari va notarial bitim bo‘yicha qarzlar endi sudsiz — notarius yozgan ijro xati bilan undiriladi. Qarz noto‘g‘ri, to‘langan yoki sizniki bo‘lmasa, ijro xati nusxasini olgan yoki u yozilganini bilgan kundan 10 kun ichida o‘sha notariusga asoslantirilgan e’tiroz bering — notarius ijro xatini bekor qilib, qarorini o‘sha kuni MIBga yuboradi (Adliya vazirining 2026-yil 19-yanvardagi 3757-son buyrug‘i bilan tasdiqlangan Nizomning 41-bandi).",
+        "Долги до 440 млн сум за коммунальные услуги, связь, аренду, взносы в многоквартирном доме и по нотариальным сделкам теперь взыскиваются без суда — исполнительной надписью нотариуса. Если долг неверный, оплачен или не ваш, в течение 10 дней со дня получения копии надписи или когда вы о ней узнали подайте этому нотариусу мотивированное возражение — нотариус отменит надпись и в тот же день направит решение в БПИ (п. 41 Положения, утв. приказом Министра юстиции № 3757 от 19.01.2026).",
+        "Debts up to 440 million UZS for utilities, telecoms, rent, apartment-building dues and notarised deals are now collected without court, by a notary’s enforcement writ. If the debt is wrong, paid or not yours, within 10 days of receiving the writ or learning of it file a reasoned objection with that notary; the notary cancels the writ and notifies the enforcement bureau the same day (Regulation No. 3757 of 19.01.2026, para. 41)."),
+      tips: [T("Notariusning ismi va idorasi ijro xati nusxasida yoziladi. Nusxa qo‘lingizda bo‘lmasa, MIBdagi ijro ishi ma’lumotidan yoki undiruvchidan (gaz, svet, boshqaruvchi kompaniya) so‘rab oling.", "Имя нотариуса и контора указаны в копии надписи. Если копии нет, узнайте из сведений об исполнительном производстве в БПИ или у взыскателя (газ, свет, управляющая компания)."),
+        T("Dalil ilova qiling: to‘lov cheklari, hisoblagich ko‘rsatkichi, u manzilda yashamasligingiz haqida ma’lumotnoma, shartnoma bekor qilingani va h.k. E’tiroz asoslantirilgan bo‘lishi kerak.", "Приложите доказательства: квитанции, показания счётчика, справку о том, что вы там не проживаете, расторжение договора и т.п. Возражение должно быть мотивированным."),
+        T("10 kunni uzrli sabab bilan (kasallik, yaqin kishining vafoti, chet elda bo‘lish) o‘tkazib yuborgan bo‘lsangiz, sababini va uni tasdiqlovchi hujjatni ko‘rsating. Notarius rad etsa, uning qarori ustidan notarial idora joylashgan joydagi sudga shikoyat qilasiz (Notariat to‘g‘risidagi Qonun 39-modda).", "Если 10 дней пропущены по уважительной причине (болезнь, смерть близкого, пребывание за границей), укажите её и приложите подтверждение. Отказ нотариуса обжалуется в суд по месту нахождения нотариальной конторы (ст. 39 Закона о нотариате)."),
+        T("Ijro xati bekor qilinsa, undiruvchi sudga oddiy da’vo bilan murojaat qilishi mumkin — dalillaringizni saqlab qo‘ying.", "После отмены взыскатель может подать обычный иск в суд — сохраните доказательства.")],
+      law: [["notariat", "78"], ["notariat", "39"]],
+      fields: [
+        { name: "notary", kind: "input", required: true, label: T("Notarius (F.I.Sh.) va notarial idora", "Нотариус (Ф.И.О.) и нотариальная контора", "Notary (full name) and office"), hint: T("Masalan: Chilonzor tumani xususiy amaliyot bilan shug‘ullanuvchi notarius A.Karimov", "Например: Частному нотариусу Чиланзарского района А.Каримову") },
+        ...person("debtor", T("Siz (qarzdor)", "Вы (должник)", "You (debtor)")),
+        { name: "debtor_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "creditor", kind: "input", required: true, label: T("Undiruvchi (kim undiryapti)", "Взыскатель (кто взыскивает)", "Creditor"), hint: T("Masalan: “Hududgaztaminot” AJ Toshkent shahar filiali", "Например: филиал АО «Худудгазтаъминот» по г. Ташкенту") },
+        { name: "writ", kind: "input", required: false, label: T("Ijro xati: reyestr raqami va sanasi (bo‘lsa)", "Исполнительная надпись: номер по реестру и дата (если есть)", "Writ: register number and date (if known)") },
+        { name: "debt_kind", kind: "select", required: true, label: T("Qanday qarz uchun?", "За что долг?", "What is the debt for?"), options: [["utility", T("Kommunal xizmat (gaz, elektr, suv, chiqindi)", "Коммунальные услуги (газ, свет, вода, мусор)")], ["telecom", T("Aloqa (internet, telefon)", "Связь (интернет, телефон)")], ["rent", T("Ijara haqi", "Арендная плата")], ["dues", T("Ko‘p kvartirali uy badallari", "Взносы в многоквартирном доме")], ["notary", T("Notarial bitim bo‘yicha qarz", "Долг по нотариальной сделке")]] },
+        { name: "amount", kind: "money", required: false, label: T("Ijro xatidagi summa (so‘mda)", "Сумма в надписи (в сумах)", "Amount in the writ (UZS)") },
+        { name: "known", kind: "date", required: true, label: T("Ijro xati nusxasini olgan yoki u haqida bilgan kun", "День получения копии надписи или когда узнали о ней", "Day you received or learned of the writ") },
+        { name: "reason", kind: "select", required: true, label: T("Nega rozi emassiz?", "Почему не согласны?", "Why do you object?"), options: [["paid", T("Qarzni to‘laganman", "Долг оплачен")], ["wrong", T("Summa noto‘g‘ri hisoblangan", "Сумма рассчитана неверно")], ["not_mine", T("Qarz menga tegishli emas (u yerda yashamayman, abonent emasman)", "Долг не мой (не проживаю, не абонент)")], ["no_service", T("Xizmat ko‘rsatilmagan yoki shartnoma bekor qilingan", "Услуга не оказывалась или договор расторгнут")], ["old", T("Qarz 3 yildan eski", "Долгу больше 3 лет")], ["other", T("Boshqa sabab", "Другая причина")]] },
+        { name: "facts", kind: "area", required: true, label: T("Nima noto‘g‘ri? Aniq yozing", "Что не так? Опишите точно", "What is wrong? Be specific"), hint: T("Masalan: 2026-yil noyabr uchun 1 240 000 so‘m 2026-yil 5-dekabrda Click orqali to‘langan, chek ilova qilinadi", "Например: 1 240 000 сум за ноябрь 2026 оплачены 05.12.2026 через Click, чек прилагается") },
+        { name: "late", kind: "input", required: false, label: T("10 kun o‘tgan bo‘lsa — uzrli sabab", "Если 10 дней прошло — уважительная причина", "If 10 days passed — the valid reason") },
+        { name: "evidence", kind: "input", required: false, label: T("Ilova qilinadigan dalillar", "Прилагаемые доказательства", "Evidence attached"), hint: T("Masalan: to‘lov cheklari, hisoblagich surati, ma’lumotnoma", "Например: квитанции, фото счётчика, справка") },
+        PLACE, DATE],
+      build(x, lang) {
+        const ru = lang === "ru", R = IJRO_REASON[x.reason] || IJRO_REASON.other, K = IJRO_KIND[x.debt_kind] || IJRO_KIND.utility;
+        const writ = x.writ ? (ru ? ` (${x.writ})` : ` (${x.writ})`) : "", amt = money(x.amount);
+        if (ru) return [`${v(x.notary)}`, "", `от ${v(x.debtor_name)}`, `адрес: ${v(x.debtor_address)}${x.debtor_phone ? ", тел.: " + x.debtor_phone : ""}`, "", `Взыскатель: ${v(x.creditor)}`, "", "ВОЗРАЖЕНИЕ", "на исполнительную надпись и заявление о её отмене", "",
+          `Вами совершена исполнительная надпись${writ} о взыскании с меня в пользу ${v(x.creditor)} задолженности ${K.ru}${amt ? " в размере " + groupDigits(amt) + " сум" : ""}. О надписи мне стало известно ${ymd(x.known) || BLANK}.`,
+          `С взысканием не согласен(на): ${R.ru}. ${end(x.facts)}`,
+          R.ruLaw,
+          x.late ? `Срок на подачу возражения пропущен по уважительной причине: ${x.late}. Прошу признать причину уважительной.` : null,
+          "Согласно пункту 41 Положения о порядке совершения нотариусами исполнительных надписей (утв. приказом Министра юстиции Республики Узбекистан, рег. № 3757 от 19.01.2026) должник вправе в течение десяти дней со дня получения копии исполнительной надписи или когда ему стало известно о её совершении, выразив возражения, обратиться к нотариусу с просьбой об её отмене; решение об отмене в тот же день направляется в Бюро принудительного исполнения.", "",
+          "ПРОШУ:", "1. Отменить указанную исполнительную надпись.", "2. Направить решение об отмене в Бюро принудительного исполнения и выдать (направить) мне его копию.", "",
+          "Приложение:", ...["Копия исполнительной надписи (если имеется).", x.evidence ? cap(end(x.evidence)) : "Документы, подтверждающие возражение.", "Копия паспорта (ID-карты)."].map((t, i) => `${i + 1}. ${t}`), "", sign(x, x.debtor_name, "ru")].filter(l => l !== null);
+        return [`${v(x.notary)}ga`, "", `${v(x.debtor_name)}dan`, `manzil: ${v(x.debtor_address)}${x.debtor_phone ? ", tel.: " + x.debtor_phone : ""}`, "", `Undiruvchi: ${v(x.creditor)}`, "", "E’TIROZ", "ijro xatiga qarshi va uni bekor qilish to‘g‘risida ariza", "",
+          `Siz tomoningizdan ${v(x.creditor)} foydasiga mendan ${K.uz}${amt ? " sifatida " + groupDigits(amt) + " so‘m" : "ni"} undirish to‘g‘risida ijro xati${writ} yozilgan. Ijro xati haqida ${ymd(x.known) || BLANK} da xabar topdim.`,
+          `Undiruvga roziligim yo‘q, chunki ${R.uz}. ${end(x.facts)}`,
+          R.uzLaw,
+          x.late ? `E’tiroz bildirish muddati uzrli sabab bilan o‘tkazib yuborildi: ${x.late}. Ushbu sababni uzrli deb topishingizni so‘rayman.` : null,
+          "O‘zbekiston Respublikasi Adliya vazirining buyrug‘i bilan tasdiqlangan Notariuslar tomonidan ijro xatlarini yozish tartibi to‘g‘risidagi nizomning (ro‘yxat raqami 3757, 19.01.2026) 41-bandiga ko‘ra qarzdor ijro xati nusxasini olgan yoki ijro xati yozilganligi unga ma’lum bo‘lgan kundan e’tiboran o‘n kunlik muddatda e’tirozlarini bildirib, notariusga ijro xatini bekor qilishni so‘rab murojaat qilishga haqli; bekor qilish haqidagi qaror o‘sha kunning o‘zida Majburiy ijro byurosiga yuboriladi.", "",
+          "SO‘RAYMAN:", "1. Ko‘rsatilgan ijro xatini bekor qilishingizni.", "2. Bekor qilish to‘g‘risidagi qarorni Majburiy ijro byurosiga yuborishingizni va uning nusxasini menga berishingizni (yuborishingizni).", "",
+          "Ilova:", ...["Ijro xati nusxasi (bo‘lsa).", x.evidence ? cap(end(x.evidence)) : "E’tirozni tasdiqlovchi hujjatlar.", "Pasportim (ID-karta) nusxasi."].map((t, i) => `${i + 1}. ${t}`), "", sign(x, x.debtor_name, "uz")].filter(l => l !== null);
+      }
+    },
     "sud-buyrugiga-etiroz": {
       title: T("Sud buyrug‘iga e’tiroz", "Возражение на судебный приказ", "Objection to a court order"),
       seo: T("Sud buyrug‘iga e’tiroz namunasi — kommunal qarz, qarz, ish haqi bo‘yicha buyruqni bekor qilish", "Возражение на судебный приказ — образец, отмена приказа (Узбекистан)", "Objection to a court order template (Uzbekistan)"),
