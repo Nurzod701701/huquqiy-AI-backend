@@ -56,3 +56,19 @@ test("detailed notary guides: steps, sources of documents and FAQ with real arti
   assert.equal(p.guidePage("ijro", "uz"), null, "the writ topic has its own helper");
   assert.ok(!/undefined/.test(p.guidePage("uy", "ru")));
 });
+
+test("notary guides in Russian mirror the Uzbek ones; summaries, examples and checklists work", () => {
+  const { G } = require("../notarius-guides"), { R } = require("../notarius-guides-ru"), X = require("../notarius-extras"), p = require("../notarius-page");
+  for (const id of p.guideIds()) {
+    assert.ok(R[id], "ru " + id);
+    assert.equal(R[id].steps.length, G[id].steps.length, id + " steps");
+    assert.equal(R[id].docs.length, G[id].docs.length, id + " docs");
+    assert.equal(R[id].faq.length, G[id].faq.length, id + " faq");
+    assert.ok(X.SHORT[id], "short " + id);
+  }
+  const ru = p.guidePage("merosg", "ru");
+  assert.match(ru, /Пошагово/); assert.match(ru, /Мой список документов/); assert.ok(!/undefined/.test(ru));
+  assert.equal(X.wizFee("merosg", { prop: ["home", "car", "bank"] }), 440000);
+  assert.equal(X.wizFee("uy", { place: "small", flags: ["rel"] }), 110000);
+  assert.equal(X.wizFee("avto", { kind: "car", flags: ["credit"] }), 132000);
+});

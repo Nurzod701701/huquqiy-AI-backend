@@ -139,21 +139,51 @@ $("hGo").onclick=function(){var sp=$("hSp").checked,ch=num("hCh"),pa=Math.min(2,
 })();</script></body></html>`;
 }
 
+// "Mening ro‘yxatim": a few questions → only the documents this person needs, with a tick box each.
+function wizBox(id, lang) {
+  const { WIZ } = require("./notarius-extras");
+  const W = WIZ[id], i = lang === "uz" ? 0 : 1, t = (uz, ru, en) => T(lang, uz, ru, en);
+  const qs = W.q.map(([key, label, kind, opts]) => `<fieldset><legend>${esc(label[i])}</legend>${opts.map(([v, l], n) => `<label class="o"><input type="${kind === "one" ? "radio" : "checkbox"}" name="w-${key}" value="${v}"${kind === "one" && n === 0 ? " checked" : ""}> <span>${esc(l[i])}</span></label>`).join("")}</fieldset>`).join("");
+  const data = JSON.stringify({ id, i, docs: W.docs, where: W.where[i], bhm: BHM.amount, fee: W.fee || null, sum: t("so‘m", "сум", "UZS"), feeL: t("Taxminiy davlat boji", "Ориентировочная госпошлина", "Estimated state duty"), feeNote: t("Notariusning texnik xizmat haqi alohida bo‘lishi mumkin.", "Плата нотариуса за техработу может взиматься отдельно.", "The notary may charge separately for technical work."), title: t("Sizning hujjatlar ro‘yxatingiz", "Ваш список документов", "Your document list") }).replace(/</g, "\\u003c");
+  return `<section class="acard gw" id="wiz" aria-labelledby="wT"><h2 id="wT" style="margin:0 0 4px;font-size:22px">✅ ${esc(t("Mening hujjatlar ro‘yxatim", "Мой список документов", "My document list"))}</h2>
+<p class="hint">${esc(t("Savollarga javob bering — faqat sizga kerakli hujjatlar ro‘yxatini tuzamiz. Ro‘yxatni chop etib yoki telefonda belgilab, notariusga olib boring.", "Ответьте на вопросы — составим список только нужных вам документов. Распечатайте или отмечайте в телефоне.", "Answer the questions and get only the documents you need."))}</p>
+<form id="wF">${qs}<button class="abtn" type="submit">${esc(t("Ro‘yxatni tuzish", "Составить список", "Build my list"))}</button></form><div id="wOut" aria-live="polite"></div>
+<script>(function(){var D=${data};var f=document.getElementById("wF"),out=document.getElementById("wOut");
+function val(k){var e=f.querySelectorAll('[name="w-'+k+'"]:checked'),a=[];for(var j=0;j<e.length;j++)a.push(e[j].value);return a}
+function fmt(n){return String(Math.round(n)).replace(/\\B(?=(\\d{3})+(?!\\d))/g," ")}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+f.onsubmit=function(ev){ev.preventDefault();var A={};["rel","will","prop","extra","role","place","flags","kind"].forEach(function(k){A[k]=val(k)});
+ var list=D.docs.filter(function(d){var w=d[2];if(!w)return true;return Object.keys(w).every(function(k){return (A[k]||[]).some(function(v){return w[k].indexOf(v)>=0})})});
+ out.innerHTML="";var h=el("h3",null,D.title);h.tabIndex=-1;out.appendChild(h);out.appendChild(el("p",null,D.where));var ul=el("ul","gl");
+ list.forEach(function(d,n){var li=el("li"),cb=el("input");cb.type="checkbox";cb.id="wd"+n;var lab=el("label");lab.htmlFor=cb.id;lab.appendChild(el("span",null,d[0][D.i]));lab.appendChild(el("small",null,d[1][D.i]));li.appendChild(cb);li.appendChild(lab);ul.appendChild(li)});out.appendChild(ul);
+ var fee=0,B=D.bhm,has=function(k,v){return (A[k]||[]).indexOf(v)>=0};
+ if(D.id==="merosg")(A.prop||[]).forEach(function(p){fee+=(D.fee[p]||0)});
+ else if(D.id==="uy")fee=B*(has("place","small")?.5:1)*(has("flags","rel")?.5:1);
+ else if(D.id==="avto")fee=has("kind","moto")?B*.25:B*3*(has("flags","rel")?.05:has("flags","credit")?.1:1);
+ var box=el("div","ares");box.appendChild(el("p","tot",D.feeL+": "+fmt(fee)+" "+D.sum));box.appendChild(el("p",null,D.feeNote));out.appendChild(box);
+ var pr=el("button","asec","🖨 "+(D.i?"Распечатать":"Chop etish"));pr.type="button";pr.id="wPrint";pr.onclick=function(){window.print()};out.appendChild(pr);h.focus()};
+})();</script></section>`;
+}
+
 // One action in depth: steps, where each document comes from, and FAQ with the law behind each answer.
 function guidePage(id, lang) {
   if (!LANGS.includes(lang)) lang = "uz";
   const { G } = require("./notarius-guides");
+  const { SHORT, EXAMPLE, WIZ } = require("./notarius-extras");
   const all = GROUPS.flatMap(g => g.items.map(i => ({ ...i, group: g })));
   const it = all.find(i => i.id === id), g = G[id];
   if (!it || !g || !g.steps.length) return null;
+  const ru = lang !== "uz" && require("./notarius-guides-ru").R[id];
+  const src = ru ? { steps: ru.steps, docs: ru.docs, faq: ru.faq.map((f, k) => [f[0], f[1], g.faq[k][2]]) } : g;
+  const tl = lang === "uz" ? "uz" : "ru";
   const t = (uz, ru, en) => T(lang, uz, ru, en);
   const x = a => (lang === "uz" ? a[0] : a[1]);
   const q = "?lang=" + lang, name = lang === "uz" ? it.uz : it.ru;
   const ref = ([l, n]) => `<a href="/qonunlar/${l}/${n}${q}">${esc(lang === "uz" ? LAW_NAME[l][0] + ", " + n.replace("-", "¹") + "-modda" : LAW_NAME[l][1] + ", ст. " + n.replace("-", "¹"))}</a>`;
-  const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "uz", mainEntity: g.faq.map(f => ({ "@type": "Question", name: f[0], acceptedAnswer: { "@type": "Answer", text: f[1] } })) }).replace(/</g, "\\u003c");
+  const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: tl, mainEntity: src.faq.map(f => ({ "@type": "Question", name: f[0], acceptedAnswer: { "@type": "Answer", text: f[1] } })) }).replace(/</g, "\\u003c");
   const link = it.link ? `<p><a class="alink" href="${it.link[0]}${q}">→ ${esc(lang === "uz" ? it.link[1] : it.link[2])}</a></p>` : "";
   return `<!doctype html><html lang="${lang}" data-design="v2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} — ${esc(t("notarius bo‘yicha qo‘llanma", "гид по нотариусу", "notary guide"))} — VERIUS</title>
-<meta name="description" content="${esc(it.uz + ": qadamma-qadam tartib, qanday hujjatlar kerak va ular qayerdan olinadi, davlat boji, ko‘p beriladigan savollarga qonun asosida javoblar.")}">
+<meta name="description" content="${esc(tl === "uz" ? it.uz + ": qadamma-qadam tartib, qanday hujjatlar kerak va ular qayerdan olinadi, davlat boji, ko‘p beriladigan savollarga qonun asosida javoblar." : it.ru + ": пошаговый порядок, какие документы нужны и где их взять, госпошлина, ответы на частые вопросы со ссылками на закон.")}">
 <link rel="canonical" href="https://verius.uz/notarius/${id}${q}">
 <script type="application/ld+json">${ld}</script>
 ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}${HELPER_CSS}
@@ -161,17 +191,25 @@ ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}${HELPER_CSS}
 .gs b{display:block}.gd{display:grid;gap:8px;margin:0;padding:0;list-style:none}.gd li{background:#f6f8ff;border-radius:12px;padding:10px 12px}.gd small{display:block;color:#3b4660;font-size:15px;margin-top:2px}
 .gf details{background:#fff;border:1px solid var(--v-line);border-radius:14px;margin:0 0 8px}.gf summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:48px;box-sizing:border-box}.gf summary:focus-visible{outline:3px solid #0d1f4d;outline-offset:2px}
 .gf .ga{padding:0 14px 12px}.gm{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;background:#fff;border:1px solid var(--v-line);border-radius:14px;padding:12px 14px;margin:0 0 18px}.gm dt{font-weight:700;color:#3b4660}.gm dd{margin:0}
+.gq{background:#0d1f4d;color:#fff;border-radius:18px;padding:14px 16px;margin:0 0 16px}.gq h2{margin:0 0 8px;font-size:20px;color:#fff}.gq p{margin:0 0 6px}
+.gx{background:#eef9f1;border:1px solid #bfe3c9;border-radius:16px;padding:12px 16px;margin:0 0 16px}.gx h2{margin:0 0 6px;font-size:19px}.gx p{margin:0}
+.gw fieldset{border:0;padding:0;margin:0 0 14px}.gw legend{font-weight:700;margin:0 0 8px;font-size:18px}.gw label.o{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 12px;border:1.5px solid var(--v-line);border-radius:12px;margin:0 0 8px;cursor:pointer;background:#fff}.gw label.o input{width:22px;height:22px;flex:0 0 22px}
+.gw label.o:focus-within{outline:3px solid #2f55d4;outline-offset:1px}.gl{list-style:none;padding:0;margin:10px 0 0}.gl li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--v-line)}.gl input{width:24px;height:24px;flex:0 0 24px;margin-top:2px}.gl small{display:block;color:#3b4660;font-size:15px}
+@media print{.bar,.atop,.gw fieldset,.gw .abtn,.gf,.gx,.gq,.anote,#wPrint,.alink{display:none!important}.gw{border:0}body{background:#fff}}
 .gnote{background:#fff4e5;border:1px solid #f3c98b;border-radius:12px;padding:8px 12px;margin:0 0 14px}
 </style></head><body><header class="bar"><nav class="barin" aria-label="${esc(t("Bo‘limlar", "Разделы", "Sections"))}"><a class="brand" href="/fuqarolar${q}"><span class="mark">§</span>VERIUS</a><div class="lang" aria-label="Language">${LANGS.map(l => `<a href="/notarius/${id}?lang=${l}" lang="${l}"${l === lang ? ' aria-current="page"' : ""}>${l.toUpperCase()}</a>`).join("")}</div></nav></header>
 <main class="aw" id="main">
 <p class="atop"><a href="/notarius${q}#${id}">← ${esc(t("Notarius: barcha mavzular", "Нотариус: все темы", "Notary: all topics"))}</a></p>
 <h1>${it.icon} ${esc(name)}</h1>
-${lang === "uz" ? "" : `<p class="gnote" lang="ru">${esc(t("", "Подробный гид пока на узбекском языке; краткая справка — на странице «Нотариус».", "The detailed guide is in Uzbek for now; a short summary is on the Notary page."))}</p>`}
+${lang === "en" ? `<p class="gnote">${esc("This guide is shown in Russian; an English version is not available yet.")}</p>` : ""}
+${SHORT[id] ? `<section class="gq" aria-label="${esc(t("Qisqasi", "Коротко", "In short"))}"><h2>⚡ ${esc(t("Qisqasi", "Коротко", "In short"))}</h2><p>📍 ${esc(x(SHORT[id][0]))}</p><p>📋 ${esc(x(SHORT[id][1]))}</p><p>💰 ${esc(x(SHORT[id][2]))}</p></section>` : ""}
 <p class="alead">${esc(x(it.what))}</p>
+${WIZ[id] ? wizBox(id, lang) : ""}
+${EXAMPLE[id] ? `<section class="gx"><h2>👤 ${esc(t("Hayotiy misol", "Пример из жизни", "Real-life example"))}</h2><p>${esc(x(EXAMPLE[id]))}</p></section>` : ""}
 <dl class="gm"><dt>${esc(t("Majburiymi?", "Обязательно?", "Compulsory?"))}</dt><dd>${esc(x(it.must))}</dd><dt>${esc(t("Davlat boji", "Госпошлина", "State duty"))}</dt><dd>${esc(x(it.fee))}</dd></dl>
-<section class="acard" lang="uz"><h2 style="margin:0 0 12px;font-size:22px">🪜 Qadamma-qadam</h2><ol class="gs">${g.steps.map(s => `<li><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join("")}</ol></section>
-<section class="acard" lang="uz"><h2 style="margin:0 0 12px;font-size:22px">📋 Qanday hujjatlar kerak va qayerdan olinadi</h2><ul class="gd">${g.docs.map(d => `<li>${esc(d[0])}<small>${esc(d[1])}</small></li>`).join("")}</ul>${link}</section>
-<section class="gf" lang="uz" aria-labelledby="faqT"><h2 id="faqT" style="font-size:22px">❓ Ko‘p beriladigan savollar</h2>${g.faq.map(f => `<details><summary>${esc(f[0])}</summary><div class="ga"><p>${esc(f[1])}</p>${f[2].length ? `<p class="alaw">§ ${f[2].map(ref).join(" · ")}</p>` : ""}</div></details>`).join("")}</section>
+<section class="acard" lang="${tl}"><h2 style="margin:0 0 12px;font-size:22px">🪜 ${tl === "uz" ? "Qadamma-qadam" : "Пошагово"}</h2><ol class="gs">${src.steps.map(s => `<li><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join("")}</ol></section>
+<section class="acard" lang="${tl}"><h2 style="margin:0 0 12px;font-size:22px">📋 ${tl === "uz" ? "Qanday hujjatlar kerak va qayerdan olinadi" : "Какие документы нужны и где их взять"}</h2><ul class="gd">${src.docs.map(d => `<li>${esc(d[0])}<small>${esc(d[1])}</small></li>`).join("")}</ul>${link}</section>
+<section class="gf" lang="${tl}" aria-labelledby="faqT"><h2 id="faqT" style="font-size:22px">❓ ${tl === "uz" ? "Ko‘p beriladigan savollar" : "Частые вопросы"}</h2>${src.faq.map(f => `<details><summary>${esc(f[0])}</summary><div class="ga"><p>${esc(f[1])}</p>${f[2].length ? `<p class="alaw">§ ${f[2].map(ref).join(" · ")}</p>` : ""}</div></details>`).join("")}</section>
 <p><a class="alink" href="/ai${q}">✦ ${esc(t("Savolingiz boshqa bo‘lsa — AI yordamchidan so‘rang", "Другой вопрос — спросите AI-помощника", "Other question — ask the AI"))}</a></p>
 <p class="alaw">§ ${it.law.map(ref).join(" · ")}</p>
 <p class="anote">${esc(t("Umumiy huquqiy ma’lumot. Aniq hujjatlar ro‘yxatini notariusdan oldindan so‘rang; murakkab holatda advokat bilan maslahatlashing.", "Общая правовая информация. Точный перечень документов уточните у нотариуса; в сложном случае обратитесь к адвокату.", "General legal information; confirm the exact list with the notary."))}</p>
