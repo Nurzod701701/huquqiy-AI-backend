@@ -42,3 +42,17 @@ test("inheritance documents: certificate application and irrevocable renunciatio
   assert.match(r, /в пользу онам C|в пользу onam C/);
   assert.match(r, /не может быть впоследствии отменён/);
 });
+
+test("detailed notary guides: steps, sources of documents and FAQ with real articles", () => {
+  const p = require("../notarius-page"), { G } = require("../notarius-guides");
+  const ids = p.guideIds();
+  assert.ok(ids.length >= 20 && ids.includes("merosg"));
+  assert.ok(G.merosg.faq.length >= 10 && G.merosg.docs.length >= 8);
+  for (const id of ids) for (const f of G[id].faq) for (const [law, art] of f[2]) assert.ok(lb.article(law, art), `${id}: ${law} ${art}`);
+  const h = p.guidePage("merosg", "uz");
+  assert.ok(h.includes('"@type":"FAQPage"') && !/undefined/.test(h));
+  assert.match(h, /Qadamma-qadam/);
+  assert.equal(p.guidePage("nope", "uz"), null);
+  assert.equal(p.guidePage("ijro", "uz"), null, "the writ topic has its own helper");
+  assert.ok(!/undefined/.test(p.guidePage("uy", "ru")));
+});

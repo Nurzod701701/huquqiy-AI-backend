@@ -14456,6 +14456,7 @@ const server =
         if(pathname==="/mib"&&req.method==="GET"){ sendHtml(res, require("./mib-helper").page(lang)); return; }
         if(pathname==="/qarz"&&req.method==="GET"){ sendHtml(res, require("./qarz-helper").page(lang)); return; }
         if(pathname==="/notarius"&&req.method==="GET"){ sendHtml(res, require("./notarius-page").page(lang)); return; }
+        if(pathname.startsWith("/notarius/")&&req.method==="GET"){ const html = require("./notarius-page").guidePage(pathname.slice(10), lang); if (html) { sendHtml(res, html); return; } }
         if(pathname==="/ijro-xati"&&req.method==="GET"){ sendHtml(res, require("./ijro-xati-helper").page(lang)); return; }
         if(pathname==="/advokat-pro/sud-zali"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./courtroom").page(lang))); return; }
         if(pathname==="/advokat-pro/sud-yoli"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./court-path").page(lang))); return; }
@@ -15235,7 +15236,7 @@ function trackPageView(req,pathname){
   try{
     const ua=String(req.headers["user-agent"]||"");
     if(!ua||PV_BOT_UA.test(ua))return;
-    const section=PV_SECTIONS[pathname]||(pathname.startsWith("/hujjatlar/")?"everyday_docs":pathname.startsWith("/qonunlar/")?"law_base":pathname.startsWith("/advokat-pro/")?"advokat":pathname.startsWith("/account/")?"account":null);
+    const section=PV_SECTIONS[pathname]||(pathname.startsWith("/hujjatlar/")?"everyday_docs":pathname.startsWith("/notarius/")?"notary_guide":pathname.startsWith("/qonunlar/")?"law_base":pathname.startsWith("/advokat-pro/")?"advokat":pathname.startsWith("/account/")?"account":null);
     if(!section)return;
     const m=require("./admin-metrics");
     m.bump("pv:"+section); m.bump("pv:all");
