@@ -26,7 +26,7 @@ const WINDOW_MS = 10 * 60 * 1000, PER_CHAT = 8, GLOBAL = 300;
 
 const T = {
   uz: {
-    welcome: "Assalomu alaykum! Men <b>VERIUS</b> huquqiy yordamchisiman.\n\nNimalar qila olaman:\n⚖️ Huquqiy savolingizga O‘zbekiston qonunlari bo‘yicha javob beraman — LexUZ’dagi aniq moddalar bilan\n⏱ Shikoyat, apellyatsiya, sudga murojaat muddatini hisoblayman\n💰 Aliment va 🧾 davlat bojini hisoblayman\n📄 Da’vo arizasi, 🏛 sudlar, 🚨 jinoyat ishi va 📚 qo‘llanmalarga yo‘l ko‘rsataman\n\nPastdagi menyudan tanlang yoki savolingizni yozing.",
+    welcome: "Assalomu alaykum! Men <b>VERIUS</b> huquqiy yordamchisiman.\n\nNimalar qila olaman:\n⚖️ Huquqiy savolingizga O‘zbekiston qonunlari bo‘yicha javob beraman — LexUZ’dagi aniq moddalar bilan\n⏱ Shikoyat, apellyatsiya, sudga murojaat muddatini hisoblayman\n💰 Aliment va 🧾 davlat bojini hisoblayman\n🧭 Aliment, MIB, qarz va notarius ijro xati bo‘yicha reja va tayyor ariza beraman\n📜 Notariusga borishdan oldin: meros, uy, mashina, ishonchnoma — qanday hujjat kerak va qancha turadi\n📄 Da’vo arizasi, 🏛 sudlar, 🚨 jinoyat ishi va 📚 qo‘llanmalarga yo‘l ko‘rsataman\n\nPastdagi menyudan tanlang yoki savolingizni yozing.",
     consent: "Davom etishdan oldin:\n\n• Savollaringiz javob tayyorlash uchun Google Gemini AI’ga yuboriladi.\n• Pasport, telefon, karta raqami kabi ma’lumotlar avtomatik yashiriladi — baribir ularni yozmang.\n• Javob dastlabki huquqiy yo‘naltirish; muhim qarordan oldin advokat bilan maslahatlashing.\n• Vaqti-vaqti bilan VERIUS yangiliklari yuborilishi mumkin — /stop bilan o‘chirasiz.\n\nRozimisiz?",
     stopped: "Yangiliklar endi yuborilmaydi. Qayta yoqish: /obuna. Savol berishda davom etishingiz mumkin.", resubscribed: "Yangiliklar yoqildi ✅",
     agree: "✅ Roziman", agreed: "Rahmat! Savolingizni yozing.", needConsent: "Avval shartlarga rozilik bering 👇",
@@ -64,8 +64,8 @@ const T = {
       del: "🗑 Ma’lumotlarimni o‘chirish", delAsk: "Rostdan ma’lumotlaringiz o‘chirilsinmi? Botdan foydalanish uchun qayta ro‘yxatdan o‘tishingiz kerak bo‘ladi.", delYes: "Ha, o‘chirilsin", delNo: "Yo‘q",
       deleted: "Ma’lumotlaringiz o‘chirildi. Qayta foydalanish uchun /start bosing.", none: "Siz hali ro‘yxatdan o‘tmagansiz. /start bosing.", noUsername: "yo‘q"
     },
-    commands: [["start", "Bosh menyu"], ["app", "📱 VERIUS ilovasi (Telegram ichida)"], ["sos", "🆘 Yaqinim ushlandi — muddatlar va arizalar"], ["sud", "🧑‍⚖️ Sudga o‘zim boraman — bosqichlar, tahlil, hujjatlar"], ["keldi", "📩 Menga hujjat keldi — tushuntirish va javob"], ["modda", "📖 Qonun moddasini topish (FK 386, aliment...)"], ["fikr", "💬 Fikr bildirish / xato haqida yozish"], ["hujjatlar", "🧾 Tilxat, ijara, ishonchnoma va boshqa hujjatlar"], ["qaror", "⚖️ Sud qarori keldi — tushuntirish va muddat"], ["shartnoma", "📝 Shartnomani imzolashdan oldin tekshirish"], ["eslatmalar", "🔔 Muddat eslatmalarim"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
-    menu: { sos: "🆘 Yaqinim ushlandi", courtpath: "🧑‍⚖️ Sudga o‘zim boraman", incoming: "📩 Menga hujjat keldi", ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", docs: "🧾 Hujjatlar", decision: "⚖️ Sud qarori keldi", contract: "📝 Shartnoma tekshirish", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", laws: "📖 Qonunlar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" , calc: "🧮 Hisob-kitob", more: "📂 Yana xizmatlar", back: "⬅️ Asosiy menyu" },
+    commands: [["start", "Bosh menyu"], ["app", "📱 VERIUS ilovasi (Telegram ichida)"], ["sos", "🆘 Yaqinim ushlandi — muddatlar va arizalar"], ["sud", "🧑‍⚖️ Sudga o‘zim boraman — bosqichlar, tahlil, hujjatlar"], ["keldi", "📩 Menga hujjat keldi — tushuntirish va javob"], ["modda", "📖 Qonun moddasini topish (FK 386, aliment...)"], ["fikr", "💬 Fikr bildirish / xato haqida yozish"], ["hujjatlar", "🧾 Tilxat, ijara, ishonchnoma va boshqa hujjatlar"], ["notarius", "📜 Notarius: meros, uy, mashina, ishonchnoma"], ["yordamchi", "🧭 Aliment, MIB, qarz, ijro xati — reja va ariza"], ["test", "🎯 Huquqingni bil: test"], ["xizmatlar", "🌐 Saytdagi barcha xizmatlar"], ["qaror", "⚖️ Sud qarori keldi — tushuntirish va muddat"], ["shartnoma", "📝 Shartnomani imzolashdan oldin tekshirish"], ["eslatmalar", "🔔 Muddat eslatmalarim"], ["savol", "Huquqiy savol berish"], ["muddat", "Muddatni hisoblash"], ["aliment", "Aliment hisoblash"], ["boj", "Davlat bojini hisoblash"], ["arizalar", "Da’vo arizalari"], ["sudlar", "Sudlar va manzillar"], ["ulashish", "Do‘stlarga ulashish"], ["profil", "Mening ma’lumotlarim"], ["yangi", "Yangi suhbat"], ["til", "Tilni almashtirish"], ["stop", "Yangiliklarni o‘chirish"]],
+    menu: { sos: "🆘 Yaqinim ushlandi", courtpath: "🧑‍⚖️ Sudga o‘zim boraman", incoming: "📩 Menga hujjat keldi", ask: "⚖️ Huquqiy savol", deadline: "⏱ Muddat", aliment: "💰 Aliment", fee: "🧾 Davlat boji", claims: "📄 Da’vo arizalari", docs: "🧾 Hujjatlar", decision: "⚖️ Sud qarori keldi", contract: "📝 Shartnoma tekshirish", courts: "🏛 Sudlar", criminal: "🚨 Jinoyat ishi", guides: "📚 Qo‘llanmalar", laws: "📖 Qonunlar", share: "📲 Do‘stlarga ulashish", lang: "🌐 Til" , calc: "🧮 Hisob-kitob", more: "📂 Yana xizmatlar", back: "⬅️ Asosiy menyu", notary: "📜 Notarius", helpers: "🧭 Yordamchilar", site: "🌐 Saytdagi xizmatlar", quiz: "🎯 Huquq testi" },
     share: "📲 VERIUS’ni do‘stlaringizga yuboring — huquqiy savol tug‘ilganda ularga ham yordam beradi:", shareBtn: "📤 Ulashish", shareText: "VERIUS — bepul huquqiy yordamchi: O‘zbekiston qonunlari bo‘yicha javob, muddat, aliment va davlat boji hisob-kitobi.",
     askPrompt: "Vaziyatingizni oddiy tilda yozing. Masalan: «Ish haqimni 3 oydan beri berishmayapti, nima qilay?»",
     menuHint: "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",
@@ -87,7 +87,7 @@ const T = {
     site: "🌐 verius.uz"
   },
   ru: {
-    welcome: "Здравствуйте! Я юридический помощник <b>VERIUS</b>.\n\nЧто я умею:\n⚖️ Отвечаю на юридические вопросы по законам Узбекистана — со статьями LexUZ\n⏱ Считаю сроки жалобы, апелляции, иска\n💰 Считаю алименты и 🧾 госпошлину\n📄 Подскажу иски, 🏛 суды, 🚨 уголовное дело и 📚 руководства\n\nВыберите в меню ниже или напишите вопрос.",
+    welcome: "Здравствуйте! Я юридический помощник <b>VERIUS</b>.\n\nЧто я умею:\n⚖️ Отвечаю на юридические вопросы по законам Узбекистана — со статьями LexUZ\n⏱ Считаю сроки жалобы, апелляции, иска\n💰 Считаю алименты и 🧾 госпошлину\n🧭 Даю план и готовые заявления: алименты, БПИ, долги, надпись нотариуса\n📜 Перед нотариусом: наследство, жильё, авто, доверенность — какие документы и сколько стоит\n📄 Подскажу иски, 🏛 суды, 🚨 уголовное дело и 📚 руководства\n\nВыберите в меню ниже или напишите вопрос.",
     consent: "Перед началом:\n\n• Вопросы отправляются в Google Gemini AI для подготовки ответа.\n• Паспорт, телефон, номер карты скрываются автоматически — но лучше их не писать.\n• Ответ — первичная правовая ориентация; перед важным решением посоветуйтесь с адвокатом.\n• Иногда могут приходить новости VERIUS — отключить: /stop.\n\nСогласны?",
     stopped: "Новости больше не будут приходить. Включить снова: /obuna. Задавать вопросы можно как прежде.", resubscribed: "Новости включены ✅",
     agree: "✅ Согласен", agreed: "Спасибо! Напишите вопрос.", needConsent: "Сначала подтвердите согласие 👇",
@@ -121,8 +121,8 @@ const T = {
       del: "🗑 Удалить мои данные", delAsk: "Удалить ваши данные? Для работы с ботом нужно будет зарегистрироваться снова.", delYes: "Да, удалить", delNo: "Нет",
       deleted: "Ваши данные удалены. Чтобы снова пользоваться ботом, нажмите /start.", none: "Вы ещё не зарегистрированы. Нажмите /start.", noUsername: "нет"
     },
-    commands: [["start", "Главное меню"], ["app", "📱 Приложение VERIUS"], ["sos", "🆘 Задержали близкого"], ["sud", "🧑‍⚖️ Иду в суд сам — этапы, анализ, документы"], ["keldi", "📩 Мне пришёл документ"], ["modda", "📖 Найти статью закона"], ["fikr", "💬 Оставить отзыв"], ["hujjatlar", "🧾 Расписка, аренда, доверенность"], ["qaror", "⚖️ Пришло решение суда"], ["shartnoma", "📝 Проверка договора"], ["eslatmalar", "🔔 Мои напоминания"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
-    menu: { sos: "🆘 Задержали близкого", courtpath: "🧑‍⚖️ Иду в суд сам", incoming: "📩 Мне пришёл документ", ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", docs: "🧾 Документы", decision: "⚖️ Пришло решение суда", contract: "📝 Проверка договора", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", laws: "📖 Законы", share: "📲 Поделиться", lang: "🌐 Язык" , calc: "🧮 Расчёты", more: "📂 Другие услуги", back: "⬅️ Главное меню" },
+    commands: [["start", "Главное меню"], ["app", "📱 Приложение VERIUS"], ["sos", "🆘 Задержали близкого"], ["sud", "🧑‍⚖️ Иду в суд сам — этапы, анализ, документы"], ["keldi", "📩 Мне пришёл документ"], ["modda", "📖 Найти статью закона"], ["fikr", "💬 Оставить отзыв"], ["hujjatlar", "🧾 Расписка, аренда, доверенность"], ["notarius", "📜 Нотариус: наследство, жильё, авто"], ["yordamchi", "🧭 Алименты, БПИ, долг, надпись нотариуса"], ["test", "🎯 Тест на знание прав"], ["xizmatlar", "🌐 Все услуги сайта"], ["qaror", "⚖️ Пришло решение суда"], ["shartnoma", "📝 Проверка договора"], ["eslatmalar", "🔔 Мои напоминания"], ["savol", "Задать вопрос"], ["muddat", "Рассчитать срок"], ["aliment", "Расчёт алиментов"], ["boj", "Госпошлина"], ["arizalar", "Исковые заявления"], ["sudlar", "Суды и адреса"], ["yangi", "Новый диалог"], ["til", "Сменить язык"]],
+    menu: { sos: "🆘 Задержали близкого", courtpath: "🧑‍⚖️ Иду в суд сам", incoming: "📩 Мне пришёл документ", ask: "⚖️ Юридический вопрос", deadline: "⏱ Срок", aliment: "💰 Алименты", fee: "🧾 Госпошлина", claims: "📄 Иски", docs: "🧾 Документы", decision: "⚖️ Пришло решение суда", contract: "📝 Проверка договора", courts: "🏛 Суды", criminal: "🚨 Уголовное дело", guides: "📚 Руководства", laws: "📖 Законы", share: "📲 Поделиться", lang: "🌐 Язык" , calc: "🧮 Расчёты", more: "📂 Другие услуги", back: "⬅️ Главное меню", notary: "📜 Нотариус", helpers: "🧭 Помощники", site: "🌐 Услуги сайта", quiz: "🎯 Тест на права" },
     share: "📲 Отправьте VERIUS друзьям — пригодится, когда возникнет юридический вопрос:", shareBtn: "📤 Поделиться", shareText: "VERIUS — бесплатный юридический помощник: ответы по законам Узбекистана, сроки, алименты и госпошлина.",
     askPrompt: "Опишите ситуацию простыми словами. Например: «Мне 3 месяца не платят зарплату, что делать?»",
     menuHint: "Выберите в меню ниже или напишите вопрос 👇",
@@ -142,7 +142,7 @@ const T = {
     site: "🌐 verius.uz"
   },
   en: {
-    welcome: "Hello! I am the <b>VERIUS</b> legal assistant.\n\nWhat I can do:\n⚖️ Answer legal questions under the laws of Uzbekistan — with LexUZ articles\n⏱ Work out complaint, appeal and claim deadlines\n💰 Calculate alimony and 🧾 court fees\n📄 Point you to claim forms, 🏛 courts, 🚨 criminal case help and 📚 guides\n\nChoose from the menu below or write your question.",
+    welcome: "Hello! I am the <b>VERIUS</b> legal assistant.\n\nWhat I can do:\n⚖️ Answer legal questions under the laws of Uzbekistan — with LexUZ articles\n⏱ Work out complaint, appeal and claim deadlines\n💰 Calculate alimony and 🧾 court fees\n🧭 Plans and ready documents: alimony, enforcement, loans, notary writs\n📜 Before the notary: inheritance, home, car, POA — documents and costs\n📄 Point you to claim forms, 🏛 courts, 🚨 criminal case help and 📚 guides\n\nChoose from the menu below or write your question.",
     consent: "Before we start:\n\n• Your questions are sent to Google Gemini AI to prepare an answer.\n• Passport, phone and card numbers are hidden automatically — still, please do not write them.\n• Answers are initial legal orientation; consult a lawyer before an important decision.\n• VERIUS news may be sent occasionally — turn off with /stop.\n\nDo you agree?",
     stopped: "You will no longer receive news. Turn back on: /obuna. You can keep asking questions.", resubscribed: "News turned on ✅",
     agree: "✅ I agree", agreed: "Thank you! Write your question.", needConsent: "Please agree to the terms first 👇",
@@ -176,8 +176,8 @@ const T = {
       del: "🗑 Delete my data", delAsk: "Delete your data? You will need to register again to use the bot.", delYes: "Yes, delete", delNo: "No",
       deleted: "Your data has been deleted. Tap /start to use the bot again.", none: "You are not registered yet. Tap /start.", noUsername: "none"
     },
-    commands: [["start", "Main menu"], ["app", "📱 VERIUS app (inside Telegram)"], ["sos", "🆘 Someone was detained"], ["sud", "🧑‍⚖️ Going to court myself — stages, assessment, documents"], ["keldi", "📩 I received a document"], ["modda", "📖 Find a law article"], ["fikr", "💬 Send feedback"], ["hujjatlar", "🧾 Everyday documents"], ["qaror", "⚖️ Got a court decision"], ["shartnoma", "📝 Contract check"], ["eslatmalar", "🔔 My reminders"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
-    menu: { sos: "🆘 Someone was detained", courtpath: "🧑‍⚖️ Going to court myself", incoming: "📩 I received a document", ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", docs: "🧾 Documents", decision: "⚖️ Got a court decision", contract: "📝 Contract check", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", laws: "📖 Laws", share: "📲 Share", lang: "🌐 Language" , calc: "🧮 Calculators", more: "📂 More services", back: "⬅️ Main menu" },
+    commands: [["start", "Main menu"], ["app", "📱 VERIUS app (inside Telegram)"], ["sos", "🆘 Someone was detained"], ["sud", "🧑‍⚖️ Going to court myself — stages, assessment, documents"], ["keldi", "📩 I received a document"], ["modda", "📖 Find a law article"], ["fikr", "💬 Send feedback"], ["hujjatlar", "🧾 Everyday documents"], ["notarius", "📜 Notary guide"], ["yordamchi", "🧭 Helpers: alimony, enforcement, loans, notary writs"], ["test", "🎯 Rights quiz"], ["xizmatlar", "🌐 All site services"], ["qaror", "⚖️ Got a court decision"], ["shartnoma", "📝 Contract check"], ["eslatmalar", "🔔 My reminders"], ["savol", "Ask a legal question"], ["muddat", "Deadline calculator"], ["aliment", "Alimony calculator"], ["boj", "Court fee"], ["arizalar", "Claim forms"], ["sudlar", "Courts and addresses"], ["yangi", "New conversation"], ["til", "Change language"]],
+    menu: { sos: "🆘 Someone was detained", courtpath: "🧑‍⚖️ Going to court myself", incoming: "📩 I received a document", ask: "⚖️ Legal question", deadline: "⏱ Deadline", aliment: "💰 Alimony", fee: "🧾 Court fee", claims: "📄 Claim forms", docs: "🧾 Documents", decision: "⚖️ Got a court decision", contract: "📝 Contract check", courts: "🏛 Courts", criminal: "🚨 Criminal case", guides: "📚 Guides", laws: "📖 Laws", share: "📲 Share", lang: "🌐 Language" , calc: "🧮 Calculators", more: "📂 More services", back: "⬅️ Main menu", notary: "📜 Notary", helpers: "🧭 Helpers", site: "🌐 Site services", quiz: "🎯 Rights quiz" },
     share: "📲 Send VERIUS to your friends — it helps when a legal question comes up:", shareBtn: "📤 Share", shareText: "VERIUS — a free legal assistant: answers under Uzbek law, deadlines, alimony and court fees.",
     askPrompt: "Describe your situation in plain words. For example: “My salary has not been paid for 3 months, what can I do?”",
     menuHint: "Choose from the menu below or write your question 👇",
@@ -356,6 +356,13 @@ function toolsMode(deps) {
   return toolsWizard;
 }
 
+// 🧭 helpers, 📜 notary, 🎯 quiz and 🌐 site services (telegram-helpers.js).
+let helpersMod = null;
+function helpersMode() {
+  if (!helpersMod) helpersMod = require("./telegram-helpers").create({ send, esc: escHtml, siteBase: PUBLIC_URL, editMarkup: (chatId, messageId, markup) => tg("editMessageReplyMarkup", { chat_id: chatId, message_id: messageId, reply_markup: cyrlChats.has(Number(chatId)) ? cyrlMarkup(markup) : markup }) });
+  return helpersMod;
+}
+
 // 🆘 detention emergency mode (no registration, no AI).
 let sosWizard = null;
 function sosMode(deps) {
@@ -373,11 +380,11 @@ const siteUrl = (path, lang) => `${PUBLIC_URL()}${path}${path.includes("?") ? "&
 function mainKeyboard(lang) {
   const m = T[lang].menu;
   // The things people open most; everything else sits under "📂 Yana xizmatlar" and "🧮 Hisob-kitob".
-  return { keyboard: [[{ text: m.sos }], [{ text: m.ask }, { text: m.courtpath }], [{ text: m.incoming }, { text: m.claims }], [{ text: m.calc }, { text: m.more }], [{ text: m.lang }]], resize_keyboard: true, is_persistent: true };
+  return { keyboard: [[{ text: m.sos }], [{ text: m.ask }, { text: m.courtpath }], [{ text: m.helpers }, { text: m.notary }], [{ text: m.incoming }, { text: m.claims }], [{ text: m.calc }, { text: m.more }], [{ text: m.lang }]], resize_keyboard: true, is_persistent: true };
 }
 function moreKeyboard(lang) {
   const m = T[lang].menu;
-  return { keyboard: [[{ text: m.decision }, { text: m.contract }], [{ text: m.docs }, { text: m.criminal }], [{ text: m.courts }, { text: m.laws }], [{ text: m.guides }, { text: m.share }], [{ text: m.back }]], resize_keyboard: true, is_persistent: true };
+  return { keyboard: [[{ text: m.decision }, { text: m.contract }], [{ text: m.docs }, { text: m.criminal }], [{ text: m.helpers }, { text: m.notary }], [{ text: m.courts }, { text: m.laws }], [{ text: m.quiz }, { text: m.site }], [{ text: m.guides }, { text: m.share }], [{ text: m.back }]], resize_keyboard: true, is_persistent: true };
 }
 function calcKeyboard(lang) {
   const m = T[lang].menu;
@@ -394,7 +401,7 @@ function menuKey(text) {
   return k ? MENU_INDEX.get(k) || null : null;
 }
 let botUsername = ""; // filled by setup() from getMe
-const COMMAND_KEY = { sud: "courtpath", court: "courtpath", qonunlar: "laws", modda: "laws", zakon: "laws", laws: "laws", keldi: "incoming", hujjatlar: "docs", hujjat: "docs", documents: "docs", qaror: "decision", decision: "decision", shartnoma: "contract", contract: "contract", ulashish: "share", share: "share", savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides" };
+const COMMAND_KEY = { sud: "courtpath", court: "courtpath", qonunlar: "laws", modda: "laws", zakon: "laws", laws: "laws", keldi: "incoming", hujjatlar: "docs", hujjat: "docs", documents: "docs", qaror: "decision", decision: "decision", shartnoma: "contract", contract: "contract", ulashish: "share", share: "share", savol: "ask", ask: "ask", muddat: "deadline", deadline: "deadline", srok: "deadline", aliment: "aliment", boj: "fee", fee: "fee", arizalar: "claims", claims: "claims", sudlar: "courts", courts: "courts", jinoyat: "criminal", qollanma: "guides", guides: "guides", notarius: "notary", notary: "notary", yordamchi: "helpers", helpers: "helpers", test: "quiz", quiz: "quiz", xizmatlar: "site", services: "site", qarz: "hqz", mib: "hmb", ijroxati: "hix", meros: "notary" };
 function fmtMoney(lang) {
   const unit = lang === "ru" ? " сум" : lang === "en" ? " UZS" : " so‘m";
   return n => Math.round(n).toLocaleString("ru-RU").replace(/\u00a0|\u202f/g, " ") + unit;
@@ -417,6 +424,11 @@ async function openSection(key, chatId, s, deps) {
   if (key === "calc") return send(chatId, L3(L, "🧮 Nimani hisoblaymiz?", "🧮 Что посчитаем?", "🧮 What shall we calculate?"), { reply_markup: calcKeyboard(L) });
   if (key === "back") return send(chatId, L3(L, "Asosiy menyu 👇", "Главное меню 👇", "Main menu 👇"), { reply_markup: mainKeyboard(L) });
   if (key === "laws") return require("./telegram-laws").start(chatId, s, send);
+  if (key === "helpers") return helpersMode().menu(chatId, s);
+  if (key === "notary") return helpersMode().notaryMenu(chatId, s);
+  if (key === "quiz") return helpersMode().quizStart(chatId, s);
+  if (key === "site") return helpersMode().services(chatId, s);
+  if (key === "hqz" || key === "hmb" || key === "hix") return helpersMode().callback(chatId, s, "hx:" + key.slice(1));
   if (key === "courtpath") return courtMode(deps).start(chatId, s);
   if (key === "docs") return toolsMode(deps).docsMenu(chatId, s);
   if (key === "decision" || key === "contract" || key === "incoming") return toolsMode(deps).aiStart(chatId, s, key);
@@ -651,6 +663,7 @@ async function handleUpdate(update, deps) {
   if (s.claim && s.claim.values && (s.claim.values.court || s.claim.awaitCourt) && !s.claim.running && claims(deps)) return claims(deps).answer(chatId, s, text);
   if (!cmd && s.wizard && s.wizard.kind === "feedback") return require("./telegram-feedback").text(chatId, s, text, send, () => metrics.tgAdmins());
   if (!cmd && s.wizard && s.wizard.kind === "law") return require("./telegram-laws").text(chatId, s, text, send);
+  if (!cmd && helpersMode().wants(s)) return helpersMode().text(chatId, s, text);
   if (!cmd && courtMode(deps).wants(s)) return courtMode(deps).text(chatId, s, text);
   if (s.wizard && s.wizard.kind === "aliment" && s.wizard.children) {
     const income = parseMoney(text);
@@ -758,6 +771,7 @@ async function handleCallback(cq, deps) {
     if (r && r.ask) return handleUpdate({ message: { chat: { id: chatId, type: "private" }, from: cq.from, text: r.ask } }, deps);
     return;
   }
+  if (helpersMode().isCallback(data)) return helpersMode().callback(chatId, s, data, cq.message && cq.message.message_id);
   if (courtMode(deps).isCallback(data)) return courtMode(deps).callback(chatId, s, data);
   if (toolsMode(deps).isCallback(data)) return toolsMode(deps).callback(chatId, s, data);
   if (claims(deps) && claims(deps).isCallback(data)) return claims(deps).callback(chatId, s, data, cq.message && cq.message.message_id);
