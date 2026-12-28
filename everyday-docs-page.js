@@ -18,7 +18,7 @@ const UI = {
     law: "Legal basis", tips: "Good to know", form: "Enter the details", preview: "Preview", word: "Download Word", pdf: "Download PDF", req: "required", opt: "optional",
     privacy: "Your data is used only to build the file and is not stored.", fix: "Please fix:", edit: "← Edit", ready: "The document is ready. Check it, download and sign.", choose: "Choose", disclaimer: "Template document. For complex cases or large sums, consult a lawyer or notary.", claim: "Loan not repaid? Prepare a claim →" }
 };
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-sud-ariza": "👨‍👧", "aliment-mib-ariza": "👶", "mib-shikoyat": "🏛", "mib-sud-ariza": "⚖️", "mib-chiqish-cheklash": "🛂", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "qarz-sud-buyrugi": "⚖️", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-sud-ariza": "👨‍👧", "aliment-mib-ariza": "👶", "mib-shikoyat": "🏛", "mib-sud-ariza": "⚖️", "mib-chiqish-cheklash": "🛂", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
 const LANGS = ["uz", "ru", "en"];
 
 const css = `*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#14263a;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:#1763aa}
@@ -46,7 +46,7 @@ function shell(lang, title, desc, body, path) {
 
 const GROUPS = [
   [["Sizga hujjat keldimi? Javob yozing", "Пришёл документ? Ответьте", "Got a document? Reply"], ["sud-buyrugiga-etiroz", "jarimaga-shikoyat", "davoga-etiroz", "sud-iltimosnoma", "mamuriy-tushuntirish"]],
-  [["Talab va arizalar", "Требования и заявления", "Demands and applications"], ["qarz-talabnomasi", "ish-haqi-talabnomasi", "istemolchi-talabnomasi", "aliment-sud-ariza", "aliment-mib-ariza", "mib-shikoyat", "mib-sud-ariza", "mib-chiqish-cheklash", "firibgarlik-ariza", "ishdan-boshash-arizasi"]],
+  [["Talab va arizalar", "Требования и заявления", "Demands and applications"], ["qarz-talabnomasi", "qarz-sud-buyrugi", "ish-haqi-talabnomasi", "istemolchi-talabnomasi", "aliment-sud-ariza", "aliment-mib-ariza", "mib-shikoyat", "mib-sud-ariza", "mib-chiqish-cheklash", "firibgarlik-ariza", "ishdan-boshash-arizasi"]],
   [["Shartnoma, tilxat va ishonchnoma", "Договоры, расписки, доверенности", "Contracts, receipts, powers of attorney"], ["qarz-tilxati", "uy-ijarasi-shartnomasi", "ishonchnoma"]]
 ];
 const short = (txt, n = 120) => { const x = String(txt).split(/(?<=\.)\s/)[0]; return x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + "…" : x; };
