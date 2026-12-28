@@ -35,7 +35,7 @@ for(const lang of ["uz","ru","en"]){
    const c=citizen(lang),a=advocate(lang);
    assert.ok(c.includes('href="/criminal?lang='+lang+'"'));
    assert.ok(a.includes('href="/advokat-pro/criminal/workbench?lang='+lang+'"'));
-   assert.equal((c.match(/<article class="card[ "]/g)||[]).length,24,"all 24 citizen services retained (with the court path, the rights quiz and the child support helper) (incl. SOS, advocate request, incoming documents, law base, documents, decision help, contract check, deadlines and Telegram bot)");
+   assert.equal((c.match(/<article class="card[ "]/g)||[]).length,25,"all 25 citizen services retained (with the court path, the rights quiz, the child support and enforcement helpers) (incl. SOS, advocate request, incoming documents, law base, documents, decision help, contract check, deadlines and Telegram bot)");
    for(const old of ["/ai","/calculators","/deadlines","/pension","/documents","/account"]){
      assert.ok(c.includes('href="'+old+'?lang='+lang+'"'));
    }

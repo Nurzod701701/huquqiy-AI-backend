@@ -16,7 +16,7 @@ const metrics = require("./admin-metrics");
 const L = (lang, uz, ru, en) => lang === "ru" ? ru : lang === "en" ? en : uz;
 const tr = (v, lang) => (v && (v[lang] || v.uz)) || "";
 const SLUGS = Object.keys(docs.DOCS);
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-sud-ariza": "👨‍👧", "aliment-mib-ariza": "👶", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-sud-ariza": "👨‍👧", "aliment-mib-ariza": "👶", "mib-shikoyat": "🏛", "mib-sud-ariza": "⚖️", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
 const AI_PER_HOUR = 5;
 const MAX_FILE = 8 * 1024 * 1024;
 const pad = n => String(n).padStart(2, "0");
