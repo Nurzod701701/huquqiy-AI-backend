@@ -601,7 +601,8 @@ const STEPS = {
   sos: { href: "/sos", uz: "Yaqinim ushlandi: SOS", ru: "Задержали близкого: SOS", en: "A relative was detained: SOS", test: /ushla(ndi|b turil)|qamoq|hibs|tergov|so.roq|задерж|арест|допрос|detain|arrest/i },
   doc: { href: "/hujjat-keldi", uz: "Kelgan hujjatni tushuntirish", ru: "Разобрать пришедший документ", en: "Explain a document I got", test: /chaqiruv|chaqiriq|xat keldi|hujjat keldi|qaror keldi|повестк|пришл[оа] письм|получил.{0,12}(письм|повестк)|summons|got a letter/i },
   claim: { href: "/documents", uz: "Da’vo arizasini tayyorlash", ru: "Подготовить исковое заявление", en: "Prepare a statement of claim", test: /da.vo|sudga murojaat|sudga ber|исков|иск\b|подать в суд|lawsuit|statement of claim|sue\b/i },
-  alimony: { href: "/calculators", uz: "Alimentni hisoblash", ru: "Рассчитать алименты", en: "Calculate child support", test: /aliment|алимент|child support/i },
+  mib: { href: "/mib", uz: "🏛 MIB bilan muammo: shikoyat va 10 kunlik muddat", ru: "🏛 Проблема с БПИ: жалоба и 10-дневный срок", en: "🏛 Enforcement bureau problem: complaint and 10-day deadline", test: /majburiy ijro|\bMIB\b|davlat ijrochi|ijro ishi|xatla(n|b|sh|v)|ijro varaqa|БПИ|исполнител|исполнительн(ое|ого) производ|арест имуществ|удержани|enforcement (bureau|officer)|bailiff/i },
+  alimony: { href: "/aliment", uz: "👶 Aliment yordamchisi: 3 savolda reja", ru: "👶 Помощник по алиментам: план за 3 вопроса", en: "👶 Child support helper: a plan in 3 questions", test: /aliment|алимент|child support/i },
   deadline: { href: "/deadlines", uz: "Muddatni hisoblash", ru: "Рассчитать срок", en: "Calculate the deadline", test: /muddat|kun ichida|oy ichida|срок|в течение|deadline|within \d+ days/i },
   appeal: { href: "/qaror", uz: "Qaror ustidan shikoyat muddatini hisoblash", ru: "Посчитать срок обжалования решения", en: "Work out the appeal deadline", test: /hal qiluv qaror|qaror ustidan|apellyatsiya|kassatsiya|апелляц|кассац|обжалова|решение суда|appeal|court decision/i },
   contract: { href: "/shartnoma-tekshirish", uz: "Shartnomani tekshirish", ru: "Проверить договор", en: "Check a contract", test: /shartnoma|договор|contract/i },
@@ -620,7 +621,7 @@ function nextSteps(question, answer, lang) {
   const all = String(question || "") + "\n" + String(answer || "");
   if (!looksLegal(all)) return [];
   const l = ["uz", "ru", "en"].includes(lang) ? lang : "uz";
-  const picked = ["sos", "appeal", "doc", "claim", "alimony", "deadline", "contract", "letter"].filter(k => STEPS[k].test.test(all)).slice(0, 2);
+  const picked = ["sos", "mib", "alimony", "appeal", "doc", "claim", "deadline", "contract", "letter"].filter(k => STEPS[k].test.test(all)).slice(0, 2);
   if (STEPS.court.test.test(all)) {
     // Someone who was sued needs a defence, not a new claim.
     if (courtRole(all) === "&role=defendant") { const i = picked.indexOf("claim"); if (i >= 0) picked.splice(i, 1); }

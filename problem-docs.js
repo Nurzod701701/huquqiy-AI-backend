@@ -391,6 +391,44 @@ module.exports = function problemDocs(h) {
       }
     },
 
+    "mib-chiqish-cheklash": {
+      title: T("Qarzdorning chet elga chiqishini cheklash to‘g‘risida ariza", "Заявление об ограничении выезда должника за границу", "Application to restrict the debtor's travel abroad"),
+      seo: T("Qarzdor chet elga ketib qolmasin — davlat ijrochisiga chiqishni cheklash to‘g‘risida ariza namunasi (42¹-modda)", "Заявление исполнителю об ограничении выезда должника за границу — образец (ст. 42¹)", "Application to restrict a debtor's departure from Uzbekistan (art. 42¹)"),
+      intro: T("Sud hujjati bo‘yicha qarz belgilangan muddatda uzrsiz to‘lanmasa, davlat ijrochisi undiruvchining arizasiga ko‘ra qarzdorning O‘zbekistondan chiqishini vaqtincha cheklashi mumkin. Qaror katta davlat ijrochisi tomonidan tasdiqlanadi va chegara xizmatiga yuboriladi (Ijro etish to‘g‘risidagi Qonun, 42¹-modda).",
+        "Если долг по судебному акту не погашен в срок без уважительных причин, государственный исполнитель по заявлению взыскателя может временно ограничить выезд должника из Узбекистана. Постановление утверждает старший исполнитель и направляет в пограничную службу (ст. 42¹ Закона об исполнении).",
+        "If a court debt is not paid on time without good reason, the officer may, on the claimant's application, temporarily bar the debtor from leaving Uzbekistan (Enforcement Law, art. 42¹)."),
+      tips: [T("Agar ijro hujjati sud hujjati bo‘lmasa yoki sud hujjati asosida berilmagan bo‘lsa (masalan, notarial ijro xati), chiqishni cheklash uchun sudga ariza beriladi (42¹-modda, uchinchi qism).", "Если исполнительный документ не является судебным актом и выдан не на его основании (например, исполнительная надпись нотариуса), с заявлением об ограничении выезда обращаются в суд (ст. 42¹, ч. 3)."),
+        T("Cheklov qarz to‘langanda yoki ijro ishi tugatilganda olib tashlanadi. Aliment bo‘yicha — aliment oldindan to‘langanda yoki qonunda belgilangan garov qo‘yilganda ham.", "Ограничение снимается при погашении долга или окончании производства; по алиментам — также при уплате вперёд или предоставлении залога, установленного законом."),
+        T("Ijrochi arizani ko‘rmasa — bu harakatsizlik: «Davlat ijrochisi ustidan shikoyat» hujjati bilan 10 kun ichida shikoyat qiling.", "Если исполнитель не рассматривает заявление — это бездействие: обжалуйте его в течение 10 дней (документ «Жалоба на государственного исполнителя»).")],
+      law: [["ijro", "42-1"], ["ijro", "86-1"]],
+      fields: [
+        { name: "office", kind: "input", required: true, label: T("MIB bo‘limi (kimga)", "Отдел БПИ (кому)", "Bureau office"), hint: T("Masalan: Majburiy ijro byurosi Yunusobod tuman bo‘limi", "Например: Юнусабадский районный отдел БПИ") },
+        { name: "officer", kind: "input", required: false, label: T("Davlat ijrochisining F.I.Sh. (ma’lum bo‘lsa)", "Ф.И.О. исполнителя (если известно)", "Officer's name") },
+        ...person("claimant", T("Siz (undiruvchi)", "Вы (взыскатель)", "You (claimant)")),
+        { name: "claimant_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "debtor_name", kind: "input", required: true, label: T("Qarzdor — F.I.Sh.", "Должник — Ф.И.О.", "Debtor's full name") },
+        { name: "case_no", kind: "input", required: false, label: T("Ijro ishi raqami va sanasi (bo‘lsa)", "Номер и дата производства (если есть)", "Enforcement case number") },
+        { name: "basis", kind: "input", required: true, label: T("Ijro hujjati (sud, sana, raqam)", "Исполнительный документ (суд, дата, номер)", "Writ (court, date, number)"), hint: T("Masalan: Chilonzor tumanlararo fuqarolik ishlari bo‘yicha sudining 01.02.2026 yildagi 2-123/26-son sud buyrug‘i", "Например: судебный приказ Чиланзарского межрайонного суда от 01.02.2026 № 2-123/26") },
+        { name: "debt", kind: "input", required: true, label: T("Nima to‘lanmagan (summa yoki davr)", "Что не уплачено (сумма или период)", "What is unpaid"), hint: T("Masalan: 12 000 000 so‘m yoki 2026-yil martdan beri aliment", "Например: 12 000 000 сум или алименты с марта 2026 г.") },
+        { name: "reason", kind: "area", required: false, label: T("Nega chet elga ketib qolishidan xavotirdasiz? (bo‘lsa)", "Почему вы опасаетесь выезда? (если есть)", "Why you fear departure (optional)"), hint: T("Masalan: chet elda ishlashini aytgan, chipta olgan", "Например: говорил, что уедет на заработки, купил билет") },
+        PLACE, DATE],
+      build(x, lang) {
+        const off = String(x.officer || "").trim();
+        if (lang === "ru") return [`В ${v(x.office)}`, off ? `государственному исполнителю ${off}` : "", "", `от взыскателя ${v(x.claimant_name)}`, `адрес: ${v(x.claimant_address)}${x.claimant_phone ? ", тел.: " + x.claimant_phone : ""}`, "", "ЗАЯВЛЕНИЕ", "о временном ограничении выезда должника из Республики Узбекистан", "",
+          `На исполнении${x.case_no ? " (исполнительное производство " + x.case_no + ")" : ""} находится ${v(x.basis)} о взыскании с ${v(x.debtor_name)} в мою пользу. Требования исполнительного документа в установленный срок без уважительных причин не исполнены: ${v(x.debt)}.`,
+          ...(x.reason ? [end(x.reason)] : []),
+          "Согласно статье 42¹ Закона Республики Узбекистан «Об исполнении судебных актов и актов иных органов» при неисполнении должником-физическим лицом без уважительных причин требований исполнительного документа, выданного на основании судебного акта, государственный исполнитель по заявлению взыскателя вправе вынести постановление о временном ограничении его выезда из Республики Узбекистан.", "",
+          "ПРОШУ:", `1. Вынести постановление о временном ограничении выезда ${v(x.debtor_name)} из Республики Узбекистан и направить его копии в установленном порядке.`, "2. Сообщить мне о принятом решении в письменной форме.", "",
+          "Приложение:", "1. Копия исполнительного документа.", "2. Копия паспорта (ID-карты).", "", sign(x, x.claimant_name, "ru")].filter((l, i, a) => !(l === "" && a[i - 1] === ""));
+        return [off ? `${v(x.office)}` : `${v(x.office)}ga`, off ? `davlat ijrochisi ${off}ga` : "", "", `undiruvchi ${v(x.claimant_name)}dan`, `manzil: ${v(x.claimant_address)}${x.claimant_phone ? ", tel.: " + x.claimant_phone : ""}`, "", "ARIZA", "qarzdorning O‘zbekiston Respublikasidan chiqishini vaqtincha cheklash to‘g‘risida", "",
+          `Ijroda${x.case_no ? " (ijro ishi " + x.case_no + ")" : ""} ${v(x.basis)} bo‘yicha ${v(x.debtor_name)}dan mening foydamga undiruv mavjud. Ijro hujjati talablari belgilangan muddatda uzrsiz sabablarga ko‘ra bajarilmagan: ${v(x.debt)}.`,
+          ...(x.reason ? [end(x.reason)] : []),
+          "O‘zbekiston Respublikasining «Sud hujjatlari va boshqa organlar hujjatlarini ijro etish to‘g‘risida»gi Qonuni 42¹-moddasiga ko‘ra sud hujjati asosida berilgan ijro hujjatidagi talablar qarzdor jismoniy shaxs tomonidan uzrsiz sabablarga ko‘ra ijro etilmaganda, davlat ijrochisi undiruvchining arizasi bo‘yicha qarzdorning O‘zbekiston Respublikasidan chiqishini vaqtincha cheklash to‘g‘risida qaror chiqarishga haqli.", "",
+          "SO‘RAYMAN:", `1. ${v(x.debtor_name)}ning O‘zbekiston Respublikasidan chiqishini vaqtincha cheklash to‘g‘risida qaror chiqarib, uning nusxalarini belgilangan tartibda yuborishingizni.`, "2. Qabul qilingan qaror haqida menga yozma ravishda ma’lum qilishingizni.", "",
+          "Ilova:", "1. Ijro hujjati nusxasi.", "2. Pasport (ID-karta) nusxasi.", "", sign(x, x.claimant_name, "uz")].filter((l, i, a) => !(l === "" && a[i - 1] === ""));
+      }
+    },
+
     "istemolchi-talabnomasi": {
       title: T("Iste’molchi talabnomasi (sifatsiz tovar yoki xizmat)", "Претензия потребителя (некачественный товар или услуга)", "Consumer claim (defective goods or service)"),
       seo: T("Sifatsiz tovar qaytarish — iste’molchi talabnomasi namunasi (pulni qaytarish, almashtirish)", "Претензия продавцу — возврат некачественного товара, образец (Узбекистан)", "Consumer claim letter — refund or replacement (Uzbekistan)"),
