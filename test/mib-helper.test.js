@@ -55,3 +55,25 @@ test("document forms read helper answers from session storage, not from the URL"
   assert.match(html, /verius-prefill:mib-shikoyat/);
   assert.match(mib.page("uz"), /id="ded"/);
 });
+
+test("loan helper: plans follow the law and the page script survives the template", () => {
+  const q = require("../qarz-helper");
+  assert.deepEqual(q.planKeys("written", "admits", "passed"), ["demand", "order", "claim", "settle", "limit", "mib"]);
+  assert.ok(!q.planKeys("written", "denies", "passed").includes("order"), "no court order when the debt is disputed (FPK 171, 175)");
+  assert.deepEqual(q.planKeys("notary", "silent", "none").slice(0, 3), ["demand", "notary", "order"]);
+  assert.ok(q.planKeys("none", "fraud", "passed").includes("fraud") && q.planKeys("none", "fraud", "passed")[0] === "evidence");
+  assert.deepEqual(q.planKeys("transfer", "silent", "notyet"), ["notyet", "keep", "settle"]);
+  const h = q.page("uz");
+  assert.ok(h.includes(String.raw`/\B(?=(\d{3})+(?!\d))/g`) && h.includes(String.raw`/\/hujjatlar\/(qarz-[a-z-]+)/`));
+  assert.ok(!/undefined/.test(h) && h.includes('id="calc"') && h.includes("4 400 000"));
+});
+
+test("loan court order application names the right ground and the debt left", () => {
+  const t = docs.documentText("qarz-sud-buyrugi", { court: "Yunusobod tumanlararo fuqarolik ishlari bo‘yicha sudi", creditor_name: "A", debtor_name: "B", basis: "written", basis_doc: "2025-yil 3-martdagi tilxat", admitted: "talabnomamga javobida", loan_date: "2025-03-03", amount: "20000000", repaid: "5000000", due_mode: "passed", due: "2025-09-03", interest: "1100000" });
+  assert.match(t, /^Yunusobod tumanlararo fuqarolik ishlari bo‘yicha sudiga$/m);
+  assert.match(t, /qarzdorlik 15 000 000 so‘mni/);
+  assert.match(t, /yozma bitimga asoslangan va qarzdor tomonidan tan olingan, shu sababli sud buyrug‘i tartibida/);
+  assert.match(t, /1 100 000 so‘m kechiktirilgan muddat uchun foizni/);
+  assert.doesNotMatch(t, /\n\n\n/);
+  assert.match(docs.documentText("qarz-sud-buyrugi", { basis: "notary", due_mode: "none" }, "ru"), /нотариально удостоверенной сделке/);
+});
