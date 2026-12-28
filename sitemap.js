@@ -8,7 +8,7 @@ const PAGES = [
   "/calculators", "/deadlines", "/pension", "/court", "/sources", "/criminal", "/advokat-pro", "/advokat-pro/check",
   "/advokat-pro/court-practice", "/privacy", "/terms", "/sos", "/hujjat-keldi", "/qaror", "/shartnoma-tekshirish",
   "/hujjatlar", ...Object.keys(require("./everyday-docs").DOCS).map(slug => "/hujjatlar/" + slug),
-  "/qonunlar", "/kelishuv", "/advokat-pro/sud-yoli", "/advokat-pro/sud-zali", "/huquq-testi"
+  "/qonunlar", "/kelishuv", "/advokat-pro/sud-yoli", "/advokat-pro/sud-zali", "/huquq-testi", "/aliment"
 ];
 const LANGS = ["uz", "ru", "en"];
 
