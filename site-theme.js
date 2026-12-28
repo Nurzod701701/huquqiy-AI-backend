@@ -12,7 +12,7 @@ a{color:var(--v-cobalt)}
 .top{background:#fff;border-bottom:1px solid var(--v-line);position:sticky;top:0;z-index:20}
 .top.sos{background:var(--v-muhr);border-bottom:0}
 .topin{max-width:1010px;min-height:64px}
-.brand{display:inline-flex;align-items:center;gap:10px;color:var(--v-ink)!important;font-weight:750;font-size:19px;letter-spacing:-.01em}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--v-ink)!important;font-weight:750;font-size:19px;letter-spacing:-.01em}
 .brand small{font-weight:500;font-size:14px;color:var(--v-ink2);padding-left:10px;border-left:1px solid var(--v-line)}
 .top.sos .brand,.top.sos .brand small{color:#fff!important;border-color:rgba(255,255,255,.35)}
 .brand .mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-size:18px}
@@ -48,7 +48,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--v-cobalt);outline-o
 .drop .fname{font-weight:650;color:var(--v-feruza)}
 .vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden}
 .cal{margin-top:12px}.calpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:650;margin:0 0 4px}.calpick input{width:auto;min-height:42px;color:var(--v-ink)}.due .calhint{color:#c9d5f5}
-.foot{margin-top:28px;padding:22px;text-align:center;background:#fff;border-top:1px solid var(--v-line);color:var(--v-ink2);font-size:14px}.foot a{color:var(--v-ink);text-decoration:underline;text-underline-offset:3px}
+.foot{margin-top:28px;padding:22px;text-align:center;background:#fff;border-top:1px solid var(--v-line);color:var(--v-ink2);font-size:14px}.foot a{color:var(--v-ink);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 4px}
 @media(max-width:640px){.topin{padding:10px 14px;flex-wrap:wrap;row-gap:4px}.links{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.links::-webkit-scrollbar{display:none}.links a{white-space:nowrap;flex:0 0 auto}.brand{font-size:17px}.brand small{display:none}h1{font-size:28px}.card{padding:18px}.due{padding:20px}.due b.big{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;

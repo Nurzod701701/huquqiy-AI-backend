@@ -114,7 +114,7 @@ function installCard(lang) {
   return `<section id="verius-install" hidden style="max-width:1100px;margin:16px auto;padding:16px 18px;border-radius:14px;background:#0f2a44;color:#f6f0e2;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
 <img src="/icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px"><div style="flex:1;min-width:200px"><b>${t[0]}</b><div style="color:#cfe0f2;font-size:14px">${t[1]}</div><div id="verius-ios" hidden style="color:#cfe0f2;font-size:14px;margin-top:6px">${t[3]}</div></div>
 <button id="verius-install-btn" type="button" hidden style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;background:#d4af5f;color:#0f2a44">${t[2]}</button>
-<button id="verius-install-x" type="button" aria-label="×" style="font:inherit;border:0;background:none;color:#cfe0f2;font-size:22px">×</button></section>
+<button id="verius-install-x" type="button" aria-label="Yopish / Закрыть / Close" style="font:inherit;border:0;background:none;color:#cfe0f2;font-size:22px;min-width:44px;min-height:44px;cursor:pointer">×</button></section>
 <script>(()=>{const box=document.getElementById("verius-install");if(!box)return;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let off=false;try{off=localStorage.getItem("verius-install-off")==="1";}catch(e){}
 if(standalone||off)return;let ev=null;

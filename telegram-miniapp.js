@@ -52,13 +52,14 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:0 6px 8px;letter-spaci
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
 .tl{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:14px;padding:14px;min-height:128px;border:1px solid var(--line)}.tl:active{transform:scale(.98)}
 .tl i,.tr i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--tint);color:var(--acc)}.tl i svg,.tr i svg{width:21px;height:21px}
-.tl b{font-size:15.5px;line-height:1.25}.tl span{font-size:13px;color:var(--mut);line-height:1.35}
-.sos{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--sosb);border-left:4px solid var(--sost);border-radius:14px;padding:12px 14px;margin:0 0 18px}.sos b{color:var(--sost);display:block}.sos span{font-size:13.5px;color:var(--mut)}
+.tl b{font-size:15.5px;line-height:1.25}.tl span{font-size:14px;color:var(--mut);line-height:1.35}
+.sos{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--sosb);border-left:4px solid var(--sost);border-radius:14px;padding:12px 14px;margin:0 0 18px}.sos b{color:var(--sost);display:block}.sos span{font-size:14px;color:var(--mut)}
 .list{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:0 0 16px}
 .tr{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px}.tr+.tr{border-top:1px solid var(--line)}.tr b{flex:1;font-weight:600;font-size:15.5px}.tr em{font-style:normal;color:var(--mut);font-size:22px}
-.foot{font-size:12.5px;color:var(--mut);text-align:center;margin:8px 10px 0}.foot a{color:var(--acc)}
+.foot{font-size:14px;color:var(--mut);text-align:center;margin:8px 10px 0}.foot a{color:var(--acc)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style></head><body>
+<main>
 <div class="hd"><i>§</i><b>VERIUS</b></div>
 <h1 id="hi">${esc(t.hi)}!</h1><p class="lead">${esc(t.lead)}</p>
 <form class="ask" action="/ai" method="get"><input type="hidden" name="lang" value="${lang}"><input type="hidden" name="go" value="1"><input name="q" required maxlength="1500" placeholder="${esc(t.ask)}" aria-label="${esc(t.ask)}" autocomplete="off"><button>${esc(t.send)}</button></form>
@@ -66,6 +67,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <h2>${esc(t.main)}</h2><div class="grid">${tiles}</div>
 <h2>${esc(t.more)}</h2><div class="list">${tools}</div>
 <p class="foot">${esc(t.note)}<br><a href="https://verius.uz/${q}" id="site">${esc(t.site)}</a></p>
+</main>
 <script>(function(){var W=window.Telegram&&Telegram.WebApp;try{sessionStorage.setItem("verius-tgapp","1")}catch(e){}
 if(!W)return;W.ready();W.expand();var dark=W.colorScheme==="dark";document.documentElement.classList.toggle("dark",dark);try{var bg=dark?"#0f1115":"#f2f4f7";W.setHeaderColor(bg);W.setBackgroundColor(bg)}catch(e){}W.onEvent&&W.onEvent("themeChanged",function(){document.documentElement.classList.toggle("dark",W.colorScheme==="dark")});
 var u=W.initDataUnsafe&&W.initDataUnsafe.user;
