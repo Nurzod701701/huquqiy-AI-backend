@@ -77,3 +77,10 @@ test("loan court order application names the right ground and the debt left", ()
   assert.doesNotMatch(t, /\n\n\n/);
   assert.match(docs.documentText("qarz-sud-buyrugi", { basis: "notary", due_mode: "none" }, "ru"), /нотариально удостоверенной сделке/);
 });
+
+test("loan helper follows the 14.12.2026 court-order threshold for notarised deals (O‘RQ-1206)", () => {
+  const q = require("../qarz-helper"), B = q.data("uz").B;
+  assert.match(B.notary[0], /440 000 000 so‘mgacha \(1000 BHM\)/);
+  assert.match(B.order[0], /notarial shartnoma bo‘yicha esa faqat qarz 440 000 000 so‘mdan oshsa/);
+  assert.match(docs.documentText("qarz-sud-buyrugi", { basis: "notary", due_mode: "passed" }), /bir ming baravaridan ko‘p/);
+});
