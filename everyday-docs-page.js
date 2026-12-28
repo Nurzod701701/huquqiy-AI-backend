@@ -18,7 +18,7 @@ const UI = {
     law: "Legal basis", tips: "Good to know", form: "Enter the details", preview: "Preview", word: "Download Word", pdf: "Download PDF", req: "required", opt: "optional",
     privacy: "Your data is used only to build the file and is not stored.", fix: "Please fix:", edit: "← Edit", ready: "The document is ready. Check it, download and sign.", choose: "Choose", disclaimer: "Template document. For complex cases or large sums, consult a lawyer or notary.", claim: "Loan not repaid? Prepare a claim →" }
 };
-const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-sud-ariza": "👨‍👧", "aliment-mib-ariza": "👶", "mib-shikoyat": "🏛", "mib-sud-ariza": "⚖️", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
+const ICON = { "qarz-tilxati": "🧾", "uy-ijarasi-shartnomasi": "🏠", "ishonchnoma": "✍️", "ishdan-boshash-arizasi": "💼", "qarz-talabnomasi": "📮", "sud-buyrugiga-etiroz": "⚖️", "jarimaga-shikoyat": "🚗", "ish-haqi-talabnomasi": "💰", "aliment-sud-ariza": "👨‍👧", "aliment-mib-ariza": "👶", "mib-shikoyat": "🏛", "mib-sud-ariza": "⚖️", "mib-chiqish-cheklash": "🛂", "istemolchi-talabnomasi": "🛒", "firibgarlik-ariza": "💳", "davoga-etiroz": "🛡", "sud-iltimosnoma": "📅", "mamuriy-tushuntirish": "📝" };
 const LANGS = ["uz", "ru", "en"];
 
 const css = `*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#14263a;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55}a{color:#1763aa}
@@ -46,7 +46,7 @@ function shell(lang, title, desc, body, path) {
 
 const GROUPS = [
   [["Sizga hujjat keldimi? Javob yozing", "Пришёл документ? Ответьте", "Got a document? Reply"], ["sud-buyrugiga-etiroz", "jarimaga-shikoyat", "davoga-etiroz", "sud-iltimosnoma", "mamuriy-tushuntirish"]],
-  [["Talab va arizalar", "Требования и заявления", "Demands and applications"], ["qarz-talabnomasi", "ish-haqi-talabnomasi", "istemolchi-talabnomasi", "aliment-sud-ariza", "aliment-mib-ariza", "mib-shikoyat", "mib-sud-ariza", "firibgarlik-ariza", "ishdan-boshash-arizasi"]],
+  [["Talab va arizalar", "Требования и заявления", "Demands and applications"], ["qarz-talabnomasi", "ish-haqi-talabnomasi", "istemolchi-talabnomasi", "aliment-sud-ariza", "aliment-mib-ariza", "mib-shikoyat", "mib-sud-ariza", "mib-chiqish-cheklash", "firibgarlik-ariza", "ishdan-boshash-arizasi"]],
   [["Shartnoma, tilxat va ishonchnoma", "Договоры, расписки, доверенности", "Contracts, receipts, powers of attorney"], ["qarz-tilxati", "uy-ijarasi-shartnomasi", "ishonchnoma"]]
 ];
 const short = (txt, n = 120) => { const x = String(txt).split(/(?<=\.)\s/)[0]; return x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + "…" : x; };
@@ -88,6 +88,8 @@ function docPage(slug, lang, values = {}, errors = []) {
     '<div class="actions"><button class="primary" name="action" value="preview">' + esc(t.preview) + '</button><button class="ghost" name="action" value="docx">⬇ ' + esc(t.word) + '</button><button class="ghost" name="action" value="pdf">⬇ ' + esc(t.pdf) + '</button></div><p class="muted">' + esc(t.privacy) + "</p></form>" +
     `<script>(()=>{const f=document.getElementById("docform");const p=n=>String(n).padStart(2,"0");const d=new Date(Date.now()+5*3600000);const today=d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate());
 f.querySelectorAll("[data-today]").forEach(i=>{if(!i.value)i.value=today;});
+// answers from a VERIUS helper (/mib, /aliment) wait in this browser's session storage — never in the URL
+try{const k="verius-prefill:${slug}",raw=sessionStorage.getItem(k);if(raw){sessionStorage.removeItem(k);const v=JSON.parse(raw);Object.keys(v).forEach(n=>{const e=f.elements[n];if(e&&!e.value&&typeof v[n]==="string")e.value=v[n].slice(0,600);});}}catch(e){}
 const sync=()=>f.querySelectorAll("[data-show]").forEach(b=>{const s=f.elements[b.dataset.show];const on=s&&s.value===b.dataset.val;b.hidden=!on;b.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=!on);});
 f.addEventListener("change",sync);sync();})();</script>`;
   return shell(lang, docs.tr(d.seo, lang), docs.tr(d.intro, lang).slice(0, 160), body, "/hujjatlar/" + slug);

@@ -34,3 +34,24 @@ test("complaint and court application cite the right rules for each problem", ()
     assert.match(r, /^1\. Признать незаконн/m); assert.doesNotMatch(r, /незаконным действия/);
   }
 });
+
+test("travel restriction application cites art. 42¹ and asks for a decision", () => {
+  const t = docs.documentText("mib-chiqish-cheklash", { office: "Yunusobod tuman bo‘limi", claimant_name: "A", claimant_address: "Toshkent", debtor_name: "B", basis: "sud buyrug‘i", debt: "aliment", date: "2026-12-28" });
+  assert.match(t, /^Yunusobod tuman bo‘limiga$/m);
+  assert.match(t, /42¹-moddasiga/);
+  assert.match(t, /chiqishini vaqtincha cheklash to‘g‘risida qaror chiqarib/);
+  assert.match(docs.documentText("mib-chiqish-cheklash", { debtor_name: "B" }, "ru"), /ограничении выезда/);
+});
+
+test("AI answers about enforcement and alimony point to the helpers", () => {
+  const { nextSteps } = require("../ai-chat");
+  assert.equal(nextSteps("MIB ijrochisi ish haqimdan ko‘p ushlayapti", "Ijro etish to‘g‘risidagi qonun bo‘yicha shikoyat qiling", "uz")[0].href, "/mib?lang=uz");
+  assert.equal(nextSteps("Не платят алименты", "Подайте заявление в суд", "ru")[0].href, "/aliment?lang=ru");
+});
+
+test("document forms read helper answers from session storage, not from the URL", () => {
+  const html = require("../everyday-docs-page").docPage("mib-shikoyat", "uz");
+  assert.match(html, /sessionStorage\.getItem\(k\)/);
+  assert.match(html, /verius-prefill:mib-shikoyat/);
+  assert.match(mib.page("uz"), /id="ded"/);
+});

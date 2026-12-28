@@ -33,9 +33,11 @@ function data(lang) {
       docBoss, docCourt] },
     travelask: { h: t("Qarzdorning chet elga chiqishini cheklashni so‘rash", "Попросить ограничить выезд должника за границу", "Ask to restrict the debtor's travel abroad"), steps: [
       [t("Sud hujjati bo‘yicha qarz uzrsiz to‘lanmasa, davlat ijrochisi undiruvchining arizasi bilan qarzdorning chet elga chiqishini vaqtincha cheklashi mumkin. Arizani ijrochiga yozma bering.", "Если долг по судебному акту не погашается без уважительных причин, исполнитель по заявлению взыскателя может временно ограничить выезд должника. Подайте исполнителю письменное заявление.", "If a court debt goes unpaid without good reason, the officer may restrict the debtor's travel on your request. Apply to the officer in writing."), null, null, art("42-1")],
+      [t("Tayyor arizani to‘ldirib, ijrochiga topshiring.", "Заполните готовое заявление и подайте исполнителю.", "Fill in the ready application and file it with the officer."), L("/hujjatlar/mib-chiqish-cheklash"), t("Chiqishni cheklash to‘g‘risida ariza", "Заявление об ограничении выезда", "Travel restriction application")],
       [t("Ijrochi arizangizni ko‘rmasa — bu harakatsizlik, shikoyat qiling.", "Если исполнитель не рассматривает заявление — это бездействие, обжалуйте.", "If the officer ignores it, that is inaction — complain."), L("/hujjatlar/mib-shikoyat"), t("MIB rahbariga shikoyat", "Жалоба руководству БПИ", "Complaint to the bureau head")]] },
     deduction: { h: t("Ish haqidan me’yordan ko‘p ushlanyapti", "Из зарплаты удерживают больше нормы", "Too much is deducted from pay"), steps: [
       [t("Odatda ish haqining ko‘pi bilan 50 foizi ushlanadi; bir necha ijro hujjati bo‘lsa ham 50 foizi sizda qolishi kerak. Aliment qarzi bo‘yicha — hisoblangan ish haqining 70 foizigacha.", "Обычно удерживается не более 50% зарплаты; даже по нескольким документам 50% остаётся вам. По долгу по алиментам — до 70% начисленной зарплаты.", "Usually at most 50% of pay is deducted, and 50% must stay with you even with several writs. For alimony debt — up to 70% of accrued pay."), null, null, art("66")],
+      [t("Quyidagi kalkulyatorda qancha ortiqcha ushlanayotganini hisoblang — natija shikoyatga o‘zi yoziladi.", "Посчитайте излишние удержания в калькуляторе ниже — результат сам попадёт в жалобу.", "Work out the excess with the calculator below — the result goes into the complaint."), "#ded", t("Ushlab qolish kalkulyatori", "Калькулятор удержаний", "Deduction calculator")],
       [t("Ish joyidan ish haqi va ushlab qolishlar haqida hisob varaqasini oling — bu asosiy dalil.", "Возьмите на работе расчётный лист с удержаниями — это главное доказательство.", "Get a payslip showing deductions from your employer — your key evidence.")],
       docBoss, docCourt] },
     seizure: { h: t("Yagona uyim yoki zarur buyumlarim xatlandi", "Арестовали единственное жильё или необходимые вещи", "My only home or essential items were seized"), steps: [
@@ -72,6 +74,17 @@ function data(lang) {
     dlNote: t("Hujjatni oxirgi kunga qoldirmang: muddat dam olish kuniga to‘g‘ri kelsa ham, oldinroq topshirgan ma’qul.", "Не откладывайте на последний день: лучше подать раньше, даже если срок выпадает на выходной.", "Don't wait for the last day; file earlier, even if it falls on a weekend."),
     back: t("Orqaga", "Назад", "Back"), restart: t("Boshidan boshlash", "Начать сначала", "Start over"), yourPlan: t("Sizning rejangiz", "Ваш план", "Your plan"),
     step: t("Savol {n} / 2", "Вопрос {n} из 2", "Question {n} of 2"), askAi: t("O‘z vaziyatim haqida AI'dan so‘rash", "Спросить AI о своей ситуации", "Ask the AI about my situation"),
+    dedTitle: t("Ushlab qolish kalkulyatori", "Калькулятор удержаний", "Deduction calculator"),
+    dedLead: t("Qonun bo‘yicha eng ko‘pi bilan qancha ushlanishi mumkinligini va ortiqcha summani hisoblang.", "Посчитайте законный предел удержаний и излишек.", "Work out the legal limit and the excess."),
+    dedKind: t("Nima bo‘yicha ushlanyapti?", "По чему удерживают?", "What is being collected?"), dedKinds: [t("Boshqa qarz (kredit, jarima, qarz va h.k.)", "Иной долг (кредит, штраф, долг и т.п.)", "Other debt (loan, fine, etc.)"), t("Aliment qarzi", "Долг по алиментам", "Alimony debt")],
+    dedGross: t("Hisoblangan ish haqi, soliqlardan oldin (so‘m)", "Начисленная зарплата до налогов (сум)", "Accrued pay before tax (UZS)"),
+    dedNet: t("Soliqlardan keyingi ish haqi (so‘m)", "Зарплата после налогов (сум)", "Pay after tax (UZS)"),
+    dedTaken: t("Har oy qancha ushlab qolinyapti (so‘m)", "Сколько удерживают в месяц (сум)", "Deducted each month (UZS)"),
+    dedGo: t("Hisoblash", "Рассчитать", "Calculate"), dedMax: t("Qonun bo‘yicha eng ko‘pi", "Законный максимум", "Legal maximum"), dedOver: t("Ortiqcha ushlanyapti (oyiga)", "Излишне удерживается (в месяц)", "Excess per month"),
+    dedOk: t("Ushlab qolish qonuniy chegarada. Agar baribir noto‘g‘ri deb hisoblasangiz, ish joyidan hisob varaqasini so‘rang.", "Удержания в пределах закона. Если сомневаетесь — запросите расчётный лист.", "Deductions are within the legal limit. If in doubt, ask for a payslip."),
+    dedUse: t("Shikoyatga qo‘shish →", "Добавить в жалобу →", "Use in a complaint →"),
+    dedNote: t("Umumiy chegara — soliqlardan keyingi ish haqining 50 foizi; aliment qarzi bo‘yicha — hisoblangan ish haqining 70 foizi (66-modda). Bu taxminiy hisob.", "Общий предел — 50% зарплаты после налогов; по алиментам — 70% начисленной зарплаты (ст. 66). Расчёт примерный.", "General limit — 50% of pay after tax; for alimony — 70% of accrued pay (art. 66). Estimate only."),
+    sum: t("so‘m", "сум", "UZS"),
     note: t("Sahifa umumiy huquqiy ma’lumot beradi va LexUZ'dagi amaldagi qonun matniga asoslangan. Ma’muriy sud ishlarini yuritish bo‘yicha yangi kodeks qabul qilinmoqda — sudga borishdan oldin joriy tartibni aniqlang.", "Страница даёт общую правовую информацию на основе действующих законов на LexUZ. Принимается новый кодекс об административном судопроизводстве — перед подачей в суд уточните порядок.", "General legal information based on the laws on LexUZ. A new administrative procedure code is being adopted — check the current procedure before going to court.")
   };
   return { S, C };
@@ -104,6 +117,13 @@ ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}\n.bar{background:#fff
  <label for="dKnown">${esc(S.dlLabel)}</label><input id="dKnown" type="date">
  <button class="abtn" type="button" id="dGo">${esc(S.dlGo)}</button><div id="dOut" aria-live="polite"></div><p class="hint">${esc(S.dlNote)}</p>
 </section>
+<section class="acard calc" id="ded" aria-labelledby="eT" hidden><h2 id="eT" style="margin:0 0 4px;font-size:24px">🧮 ${esc(S.dedTitle)}</h2><p style="margin:0;color:#3b4660">${esc(S.dedLead)}</p>
+ <label for="eKind">${esc(S.dedKind)}</label><select id="eKind"><option value="0">${esc(S.dedKinds[0])}</option><option value="1">${esc(S.dedKinds[1])}</option></select>
+ <label for="eGross">${esc(S.dedGross)}</label><input id="eGross" type="number" inputmode="numeric" min="0" step="1000">
+ <label for="eNet">${esc(S.dedNet)}</label><input id="eNet" type="number" inputmode="numeric" min="0" step="1000">
+ <label for="eTaken">${esc(S.dedTaken)}</label><input id="eTaken" type="number" inputmode="numeric" min="0" step="1000">
+ <button class="abtn" type="button" id="eGo">${esc(S.dedGo)}</button><div id="eOut" aria-live="polite"></div><p class="hint">${esc(S.dedNote)}</p>
+</section>
 <p class="anote">${esc(S.note)}</p>
 </main>
 <script>(function(){var C=${json},S=C.S,P=C.C,hist=[],role=null;
@@ -114,12 +134,23 @@ function show(name,quiet){steps.forEach(function(s){s.hidden=s.dataset.step!==na
  var h=document.querySelector('[data-step="'+name+'"] h2');if(h&&!quiet){h.tabIndex=-1;h.focus()}}
 function stepRow(s){var li=el("li");li.appendChild(el("p",null,s[0]));if(s[1]){var a=el("a","alink","→ "+s[2]);a.href=s[1];li.appendChild(a)}
  if(s[3]){var p=el("p","alaw","§ "),l=el("a",null,s[3].label+" ↗");l.href=s[3].u;p.appendChild(l);li.appendChild(p)}return li}
-function plan(k){var d=P[k],box=document.querySelector('[data-step="plan"]');box.innerHTML="";box.appendChild(el("h2",null,d.h));var ol=el("ol","asteps");d.steps.forEach(function(s){ol.appendChild(stepRow(s))});box.appendChild(ol);
+var cur=null;
+var PROB={inaction:"inaction",notstarted:"inaction",deduction:"deduction",seizure:"seizure",travel:"travel",decision:"decision",other:"seizure"};
+function save(slug,extra){try{var v={role:role==="0"?"claimant":role==="1"?"debtor":"other"};if(PROB[cur])v.problem=PROB[cur];var kd=$("dKnown").value;if(kd)v.known=kd;for(var x in extra)v[x]=extra[x];sessionStorage.setItem("verius-prefill:"+slug,JSON.stringify(v))}catch(e){}}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href*='/hujjatlar/mib-']");if(!a)return;var m=/\\/hujjatlar\\/(mib-[a-z-]+)/.exec(a.getAttribute("href"));if(m&&!sessionStorage.getItem("verius-prefill:"+m[1]))save(m[1],{})});
+function plan(k){cur=k;$("ded").hidden=k!=="deduction";var d=P[k],box=document.querySelector('[data-step="plan"]');box.innerHTML="";box.appendChild(el("h2",null,d.h));var ol=el("ol","asteps");d.steps.forEach(function(s){ol.appendChild(stepRow(s))});box.appendChild(ol);
  var ai=el("a","alink","✦ "+S.askAi);ai.href="/ai?lang="+document.documentElement.lang;box.appendChild(ai);show("plan")}
 document.querySelectorAll(".aopt").forEach(function(b){b.onclick=function(){var q=b.dataset.q,v=b.dataset.v;hist.push(q==="q1"?"q1":(role==="0"?"q2claimant":"q2debtor"));
  if(q==="q1"){role=v;if(v==="2")return plan("other");return show(v==="0"?"q2claimant":"q2debtor")}plan(v)}});
-$("aBack").onclick=function(){show(hist.pop()||"q1")};$("aRestart").onclick=function(){hist=[];role=null;show("q1")};
+$("aBack").onclick=function(){show(hist.pop()||"q1")};$("aRestart").onclick=function(){hist=[];role=null;cur=null;$("ded").hidden=true;show("q1")};
 show("q1",true);
+$("eGo").onclick=function(){var out=$("eOut"),al=$("eKind").value==="1",g=+$("eGross").value||0,n=+$("eNet").value||0,tk=+$("eTaken").value||0;out.innerHTML="";
+ var base=al?(g||n):(n||g);if(!(base>0)||!(tk>0))return;var max=Math.round(base*(al?.7:.5)),over=Math.max(0,tk-max),f=function(x){return String(Math.round(x)).replace(/\\B(?=(\\d{3})+(?!\\d))/g," ")+" "+S.sum};
+ var box=el("div","ares"),dl=el("dl");dl.append(el("dt",null,S.dedMax),el("dd",null,f(max)+" ("+(al?70:50)+"%)"),el("dt",null,S.dedOver),el("dd","tot",f(over)));box.appendChild(dl);
+ if(over>0){var a=el("a","alink",S.dedUse);a.href="/hujjatlar/mib-shikoyat?lang="+document.documentElement.lang;a.onclick=function(){var pct=Math.round(tk/base*100),uz=document.documentElement.lang!=="ru";
+  var facts=uz?((al?"Aliment qarzi bo‘yicha ":"")+"Mening "+(al?"hisoblangan":"soliqlardan keyingi")+" ish haqim "+f(base)+". Har oy "+f(tk)+" ("+pct+" foiz) ushlab qolinmoqda, qonun bo‘yicha eng ko‘pi "+f(max)+". Ortiqcha ushlab qolinayotgan summa — oyiga "+f(over))
+   :((al?"По долгу по алиментам ":"")+"Моя "+(al?"начисленная":"чистая")+" зарплата "+f(base)+". Ежемесячно удерживается "+f(tk)+" ("+pct+"%), законный максимум "+f(max)+". Излишне удерживается "+f(over)+" в месяц");
+  sessionStorage.removeItem("verius-prefill:mib-shikoyat");save("mib-shikoyat",{problem:"deduction",role:"debtor",facts:facts})};box.appendChild(a)}else box.appendChild(el("p",null,S.dedOk));out.appendChild(box)};
 $("dGo").onclick=function(){var out=$("dOut"),m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec($("dKnown").value||"");out.innerHTML="";if(!m)return;
  var start=Date.UTC(+m[1],+m[2]-1,+m[3]),end=new Date(start+10*864e5),n=new Date(),today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),left=Math.round((end-today)/864e5);
  var dd=("0"+end.getUTCDate()).slice(-2)+"."+("0"+(end.getUTCMonth()+1)).slice(-2)+"."+end.getUTCFullYear(),box=el("div","ares");
