@@ -15,6 +15,7 @@ const TAGS = [
   ["/advokat-pro", L("Advokat PRO", "Advokat PRO", "Advokat PRO")],
   ["/huquq-testi", L("Bepul test", "Бесплатный тест", "Free quiz")],
   ["/aliment", L("Aliment bo‘yicha yordam", "Помощь по алиментам", "Child support help")],
+  ["/mib", L("Majburiy ijro bo‘yicha yordam", "Помощь по исполнению", "Enforcement help")],
   ["/kelishuv", L("Sudsiz kelishish", "Договориться без суда", "Settle without court")],
   ["/hujjat-keldi", L("Hujjatlar bilan yordam", "Помощь с документами", "Help with documents")],
   ["/qaror", L("Hujjatlar bilan yordam", "Помощь с документами", "Help with documents")],

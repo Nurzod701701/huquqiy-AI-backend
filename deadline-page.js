@@ -6,9 +6,9 @@ const { RULES, GROUPS, computeDeadline, addCalendar, isNonWorking, FIXED_HOLIDAY
 const lex = require("./lexuz-anchors");
 
 const LAW_LABEL = {
-  uz: { jpk: "JPK", jinoyat: "JK", fpk: "FPK", iqtisodiy: "IPK", mehnat: "Mehnat kodeksi", mjtk: "MJtK", fuqarolik: "Fuqarolik kodeksi", oila: "Oila kodeksi", istemolchi: "Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun" },
-  ru: { jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс", istemolchi: "Закона о защите прав потребителей" },
-  en: { jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code", istemolchi: "Consumer Protection Law" }
+  uz: { jpk: "JPK", jinoyat: "JK", fpk: "FPK", iqtisodiy: "IPK", mehnat: "Mehnat kodeksi", mjtk: "MJtK", fuqarolik: "Fuqarolik kodeksi", oila: "Oila kodeksi", istemolchi: "Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun", ijro: "Ijro etish to‘g‘risidagi Qonun" },
+  ru: { jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс", istemolchi: "Закона о защите прав потребителей", ijro: "Закона об исполнении судебных актов" },
+  en: { jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code", istemolchi: "Consumer Protection Law", ijro: "Enforcement Law" }
 };
 // Default: our article page (full text, LexUZ link, AI button). official: the LexUZ article itself.
 function refLink(law, n, lang, opts = {}) {
