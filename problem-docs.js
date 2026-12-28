@@ -122,6 +122,74 @@ module.exports = function problemDocs(h) {
   };
 
   return {
+    "meros-guvohnoma-ariza": {
+      title: T("Merosga bo‘lgan huquq to‘g‘risida guvohnoma berish haqida ariza", "Заявление о выдаче свидетельства о праве на наследство", "Application for an inheritance certificate"),
+      seo: T("Merosga guvohnoma olish uchun notariusga ariza namunasi — qonun yoki vasiyat bo‘yicha", "Заявление нотариусу о выдаче свидетельства о праве на наследство — образец", "Inheritance certificate application to a notary (Uzbekistan)"),
+      intro: T("Meros marhumning oxirgi yashash joyidagi notariusda rasmiylashtiriladi. Guvohnoma odatda meros ochilganidan 6 oy o‘tgach beriladi (FK 1146-modda), lekin arizani ertaroq — imkon qadar 6 oy ichida bergan ma’qul.",
+        "Наследство оформляется у нотариуса по последнему месту жительства умершего. Свидетельство обычно выдаётся через 6 месяцев после открытия наследства (ст. 1146 ГК), но заявление лучше подать раньше — по возможности в течение 6 месяцев.",
+        "Inheritance is handled by the notary where the deceased last lived. The certificate is usually issued 6 months after death (Civil Code art. 1146); apply early, ideally within those 6 months."),
+      tips: [T("Ilova: vafot etganlik guvohnomasi, qarindoshlikni tasdiqlovchi hujjatlar (tug‘ilganlik, nikoh guvohnomalari), marhumning oxirgi yashash joyi haqida ma’lumot, mol-mulk hujjatlari, vasiyatnoma (bo‘lsa).", "Приложите: свидетельство о смерти, документы о родстве, справку о последнем месте жительства, документы на имущество, завещание (если есть)."),
+        T("Boshqa merosxo‘rlarni ham yozing — notarius ularni xabardor qiladi. Ularni yashirish keyin guvohnomani bekor qilishga olib keladi.", "Укажите всех известных наследников — нотариус их известит. Сокрытие наследников ведёт к отмене свидетельства.")],
+      law: [["fuqarolik", "1146"], ["fuqarolik", "1135"], ["notariat", "60"]],
+      fields: [
+        { name: "notary", kind: "input", required: true, label: T("Notarius (meros ochilgan joydagi)", "Нотариус (по месту открытия наследства)", "Notary (where the estate opened)"), hint: T("Masalan: Mirzo Ulug‘bek tumani davlat notarial idorasi notariusi", "Например: нотариус госнотариальной конторы Мирзо-Улугбекского района") },
+        ...person("heir", T("Siz (merosxo‘r)", "Вы (наследник)", "You (heir)")),
+        { name: "heir_phone", kind: "input", required: false, label: T("Telefoningiz", "Ваш телефон", "Your phone") },
+        { name: "deceased", kind: "input", required: true, label: T("Vafot etgan shaxs (F.I.Sh.)", "Умерший (Ф.И.О.)", "Deceased (full name)") },
+        { name: "death_date", kind: "date", required: true, label: T("Vafot etgan sana", "Дата смерти", "Date of death") },
+        { name: "last_address", kind: "input", required: true, label: T("Marhumning oxirgi doimiy yashash joyi", "Последнее место жительства умершего", "Last permanent address") },
+        { name: "relation", kind: "select", required: true, label: T("Marhum sizga kim?", "Кем вам приходится умерший?", "Your relation"), options: [["parent", T("Ota yoki onam", "Мой отец или мать")], ["spouse", T("Erim yoki xotinim", "Мой супруг(а)")], ["child", T("Farzandim", "Мой ребёнок")], ["sibling", T("Aka-ukam yoki opa-singlim", "Мой брат или сестра")], ["grandparent", T("Bobom yoki buvim", "Мой дедушка или бабушка")], ["will", T("Vasiyatnoma bo‘yicha merosxo‘rman", "Я наследник по завещанию")]] },
+        { name: "others", kind: "area", required: false, label: T("Boshqa merosxo‘rlar (F.I.Sh., qarindoshligi, manzili)", "Другие наследники (Ф.И.О., родство, адрес)", "Other heirs") },
+        { name: "property", kind: "area", required: true, label: T("Meros mol-mulk", "Наследственное имущество", "Estate property"), hint: T("Masalan: Toshkent sh., Chilonzor t., 9-kvartal, 12-uy, 45-xonadon; Chevrolet Cobalt, 2021, davlat raqami 01A123BC; bankdagi omonat", "Например: квартира по адресу…; автомобиль Chevrolet Cobalt 2021, госномер…; вклад в банке") },
+        PLACE, DATE],
+      build(x, lang) {
+        const ru = lang === "ru";
+        const rel = { parent: ["otam (onam)", "моим отцом (матерью)"], spouse: ["turmush o‘rtog‘im", "моим супругом (супругой)"], child: ["farzandim", "моим ребёнком"], sibling: ["aka-ukam (opa-singlim)", "моим братом (сестрой)"], grandparent: ["bobom (buvim)", "моим дедушкой (бабушкой)"], will: null }[x.relation];
+        const basisUz = rel ? `Marhum mening ${rel[0]} hisoblanadi; men qonun bo‘yicha merosxo‘rman (O‘zbekiston Respublikasi Fuqarolik kodeksining 1135–1136-moddalari).` : "Men marhumning vasiyatnomasi bo‘yicha merosxo‘rman.";
+        const basisRu = rel ? `Умерший(ая) является ${rel[1]}; я наследник по закону (ст. 1135–1136 Гражданского кодекса Республики Узбекистан).` : "Я являюсь наследником умершего по завещанию.";
+        if (ru) return [`${v(x.notary)}`, "", `от ${v(x.heir_name)}`, `адрес: ${v(x.heir_address)}${x.heir_phone ? ", тел.: " + x.heir_phone : ""}`, "", "ЗАЯВЛЕНИЕ", "о принятии наследства и выдаче свидетельства о праве на наследство", "",
+          `${ymd(x.death_date) || BLANK} умер(ла) ${v(x.deceased)}, последнее постоянное место жительства: ${v(x.last_address)}.`, basisRu,
+          `Наследственное имущество: ${end(x.property)}`,
+          x.others ? `Другие известные мне наследники: ${end(x.others)}` : "Других наследников, кроме меня, мне не известно.",
+          "Настоящим заявлением наследство принимаю. Согласно статье 1146 Гражданского кодекса нотариус по месту открытия наследства выдаёт наследнику свидетельство о праве на наследство.", "",
+          "ПРОШУ:", "Выдать мне свидетельство о праве на наследство на указанное имущество.", "",
+          "Приложение:", ...["Копия свидетельства о смерти.", "Документы, подтверждающие родство (или завещание).", "Справка о последнем месте жительства умершего.", "Документы на наследственное имущество.", "Копия паспорта (ID-карты)."].map((t, i) => `${i + 1}. ${t}`), "", sign(x, x.heir_name, "ru")];
+        return [`${v(x.notary)}ga`, "", `${v(x.heir_name)}dan`, `manzil: ${v(x.heir_address)}${x.heir_phone ? ", tel.: " + x.heir_phone : ""}`, "", "ARIZA", "merosni qabul qilish va merosga bo‘lgan huquq to‘g‘risida guvohnoma berish haqida", "",
+          `${ymd(x.death_date) || BLANK} da ${v(x.deceased)} vafot etdi; uning oxirgi doimiy yashash joyi: ${v(x.last_address)}.`, basisUz,
+          `Meros mol-mulk: ${end(x.property)}`,
+          x.others ? `Menga ma’lum boshqa merosxo‘rlar: ${end(x.others)}` : "Mendan boshqa merosxo‘rlar menga ma’lum emas.",
+          "Ushbu ariza bilan merosni qabul qilaman. Fuqarolik kodeksining 1146-moddasiga ko‘ra meros ochilgan joydagi notarius merosxo‘rning iltimosiga ko‘ra unga merosga bo‘lgan huquq to‘g‘risida guvohnoma berishi shart.", "",
+          "SO‘RAYMAN:", "Ko‘rsatilgan mol-mulkka merosga bo‘lgan huquq to‘g‘risida menga guvohnoma berishingizni.", "",
+          "Ilova:", ...["Vafot etganlik haqidagi guvohnoma nusxasi.", "Qarindoshlikni tasdiqlovchi hujjatlar (yoki vasiyatnoma).", "Marhumning oxirgi yashash joyi haqida ma’lumotnoma.", "Meros mol-mulkka oid hujjatlar.", "Pasportim (ID-karta) nusxasi."].map((t, i) => `${i + 1}. ${t}`), "", sign(x, x.heir_name, "uz")];
+      }
+    },
+    "merosdan-voz-kechish": {
+      title: T("Merosdan voz kechish to‘g‘risida ariza", "Заявление об отказе от наследства", "Renunciation of inheritance"),
+      seo: T("Merosdan voz kechish arizasi namunasi — boshqa merosxo‘r foydasiga (FK 1147-1148)", "Заявление об отказе от наследства — образец, в пользу другого наследника", "Renunciation of inheritance template (Uzbekistan)"),
+      intro: T("Merosdan voz kechish meros ochilgan joydagi notariusga ariza berish orqali amalga oshiriladi. Voz kechishni keyin qaytarib olib bo‘lmaydi; qisman yoki shart bilan voz kechish mumkin emas (FK 1147, 1148-moddalar). Arizani notarius oldida imzolaysiz.",
+        "Отказ от наследства оформляется заявлением нотариусу по месту открытия наследства. Отозвать его нельзя; частичный или условный отказ не допускается (ст. 1147, 1148 ГК). Заявление подписывается при нотариусе.",
+        "Renounce by an application to the notary where the estate opened; it cannot be withdrawn and cannot be partial or conditional (Civil Code art. 1147–1148)."),
+      tips: [T("Boshqa merosxo‘r foydasiga voz kechsangiz, ulushingiz unga o‘tadi; aks holda boshqa merosxo‘rlar o‘rtasida teng bo‘linadi.", "При отказе в пользу другого наследника ваша доля переходит ему; иначе делится между остальными."),
+        T("Voz kechishdan oldin o‘ylab ko‘ring: meros bilan birga marhumning qarzlari ham o‘tadi — lekin faqat meros qiymati doirasida.", "Подумайте заранее: вместе с наследством переходят и долги умершего — но только в пределах стоимости наследства.")],
+      law: [["fuqarolik", "1147"], ["fuqarolik", "1148"]],
+      fields: [
+        { name: "notary", kind: "input", required: true, label: T("Notarius (meros ochilgan joydagi)", "Нотариус (по месту открытия наследства)", "Notary") },
+        ...person("heir", T("Siz (merosxo‘r)", "Вы (наследник)", "You (heir)")),
+        { name: "deceased", kind: "input", required: true, label: T("Vafot etgan shaxs (F.I.Sh.)", "Умерший (Ф.И.О.)", "Deceased") },
+        { name: "death_date", kind: "date", required: true, label: T("Vafot etgan sana", "Дата смерти", "Date of death") },
+        { name: "in_favor", kind: "input", required: false, label: T("Kim foydasiga voz kechasiz (ixtiyoriy)", "В чью пользу (необязательно)", "In favour of (optional)"), hint: T("Merosxo‘rning F.I.Sh. va qarindoshligi, masalan: onam Karimova Malika", "Ф.И.О. и родство наследника, например: мать Каримова Малика") },
+        PLACE, DATE],
+      build(x, lang) {
+        if (lang === "ru") return [`${v(x.notary)}`, "", `от ${v(x.heir_name)}`, `адрес: ${v(x.heir_address)}`, "", "ЗАЯВЛЕНИЕ", "об отказе от наследства", "",
+          `${ymd(x.death_date) || BLANK} умер(ла) ${v(x.deceased)}. Я являюсь наследником к его (её) имуществу.`,
+          x.in_favor ? `Настоящим отказываюсь от причитающейся мне доли наследства в пользу ${end(x.in_favor)}` : "Настоящим отказываюсь от причитающейся мне доли наследства.",
+          "Мне разъяснено, что согласно статьям 1147 и 1148 Гражданского кодекса Республики Узбекистан отказ от наследства не может быть впоследствии отменён или взят обратно, а частичный или условный отказ не допускается.", "", sign(x, x.heir_name, "ru")];
+        return [`${v(x.notary)}ga`, "", `${v(x.heir_name)}dan`, `manzil: ${v(x.heir_address)}`, "", "ARIZA", "merosdan voz kechish to‘g‘risida", "",
+          `${ymd(x.death_date) || BLANK} da ${v(x.deceased)} vafot etdi. Men uning mol-mulkiga merosxo‘rman.`,
+          x.in_favor ? `Ushbu ariza bilan menga tegishli meros ulushidan ${v(x.in_favor)} foydasiga voz kechaman.` : "Ushbu ariza bilan menga tegishli meros ulushidan voz kechaman.",
+          "O‘zbekiston Respublikasi Fuqarolik kodeksining 1147 va 1148-moddalariga ko‘ra merosdan voz kechish keyinchalik bekor qilinishi yoki qaytarib olinishi mumkin emasligi, qisman yoki shart bilan voz kechishga yo‘l qo‘yilmasligi menga tushuntirildi.", "", sign(x, x.heir_name, "uz")];
+      }
+    },
     "ijro-xatiga-etiroz": {
       title: T("Notarius ijro xatiga e’tiroz (bekor qilish to‘g‘risida ariza)", "Возражение на исполнительную надпись нотариуса (заявление об отмене)", "Objection to a notary’s enforcement writ"),
       seo: T("Notarius ijro xatiga e’tiroz namunasi — kommunal, ijara, uy badali qarzi, 10 kun ichida bekor qilish", "Возражение на исполнительную надпись нотариуса — образец, отмена в течение 10 дней", "Objection to a notary enforcement writ — template (Uzbekistan)"),
