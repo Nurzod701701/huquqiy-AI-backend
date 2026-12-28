@@ -77,8 +77,22 @@ async function transcribeAudio(buffer, mime) {
   const type = String(mime || "").split(";")[0].trim().toLowerCase();
   if (!AUDIO_TYPES.includes(type)) throw new Error("UNSUPPORTED_FORMAT");
   const prompt = "Transcribe this voice message word for word. A person in Uzbekistan is describing a legal problem; they may speak Uzbek (possibly a regional dialect), Russian or English, or mix them. Write exactly what was said IN THE LANGUAGE IT WAS SPOKEN. NEVER translate: Russian speech stays Russian in Cyrillic; English stays English; Uzbek is written in the Latin alphabet with correct spelling (o‘, g‘, sh, ch). Write numbers and sums as digits (15 000 000). Do not add, explain, answer or summarise anything. Output only the transcript. If no speech is audible, output nothing.";
-  const text = await geminiInline(prompt, buffer, type === "audio/x-m4a" ? "audio/mp4" : type, { maxTokens: 2000, totalMs: 45000, mainFirst: true, temperature: 0 });
-  return text.slice(0, 4000);
+  const text = await geminiInline(prompt + " Put the transcript, and nothing else, between <transcript> and </transcript>.", buffer, type === "audio/x-m4a" ? "audio/mp4" : type, { maxTokens: 2000, totalMs: 45000, mainFirst: true, temperature: 0 });
+  return extractTranscript(text).slice(0, 4000);
+}
+// The model sometimes writes its own checking notes ("The user wants…",
+// "Let's double-check…") into the answer. Keep only the transcript.
+const META = /\b(the user|user's|transcript|transcribe|guidelines?|double-check|let's|output only|word-for-word|spelling|digits)\b/i;
+function extractTranscript(text) {
+  const s = String(text || "");
+  const tagged = [...s.matchAll(/<transcript>([\s\S]*?)<\/transcript>/gi)].map(m => m[1].trim()).filter(Boolean);
+  if (tagged.length) return tagged[tagged.length - 1];
+  const bare = s.replace(/<\/?transcript>/gi, "").trim();
+  if (!META.test(bare)) return bare;
+  // Notes and transcript mixed: the transcript is the last block without notes.
+  const blocks = bare.split(/\n+|(?<=[.!?…])\s+(?=[A-Z][a-z]+ [a-z]+ [a-z]+.*?:)/).map(x => x.trim()).filter(Boolean);
+  const clean = blocks.filter(b => !META.test(b) && !/:\s*$/.test(b));
+  return clean.length ? clean[clean.length - 1] : "";
 }
 
 // One Gemini generateContent call with a file inline. The light model goes first
@@ -283,4 +297,4 @@ async function analyzeContract(text, lang) {
   return c;
 }
 
-module.exports = { gemini, parseJson, ocrImage, ocrPdf, transcribeAudio, AUDIO_TYPES, readUpload, extract, analyzeDecision, analyzeContract, appealDraft, ruleFor, cleanDecision, cleanContract, stash, unstash, magicOk, KINDS, DOC_TYPES };
+module.exports = { gemini, parseJson, ocrImage, ocrPdf, transcribeAudio, extractTranscript, AUDIO_TYPES, readUpload, extract, analyzeDecision, analyzeContract, appealDraft, ruleFor, cleanDecision, cleanContract, stash, unstash, magicOk, KINDS, DOC_TYPES };
