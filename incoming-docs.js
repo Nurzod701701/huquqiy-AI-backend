@@ -26,13 +26,14 @@ const ins = require("./doc-insight");
 const privacy = require("./ai-privacy");
 const docs = require("./everyday-docs");
 
-const TYPES = ["claim", "summons", "court_order", "adm_protocol", "adm_decision", "court_decision", "demand", "other"];
+const TYPES = ["claim", "summons", "court_order", "notary_writ", "adm_protocol", "adm_decision", "court_decision", "demand", "other"];
 const L = (lang, uz, ru, en) => (lang === "ru" ? ru : lang === "en" ? en : uz);
 
 const TITLE = {
   claim: ["Sizga qarshi da’vo arizasi", "Исковое заявление против вас", "A claim filed against you"],
   summons: ["Sudga chaqiruv", "Судебная повестка", "Court summons"],
   court_order: ["Sud buyrug‘i", "Судебный приказ", "Court order"],
+  notary_writ: ["Notariusning ijro xati", "Исполнительная надпись нотариуса", "Notary enforcement writ"],
   adm_protocol: ["Ma’muriy huquqbuzarlik bayonnomasi", "Протокол об административном правонарушении", "Administrative offence report"],
   adm_decision: ["Jarima (ma’muriy jazo) haqida qaror", "Постановление о штрафе", "Fine decision"],
   court_decision: ["Sud qarori", "Решение суда", "Court decision"],
@@ -45,7 +46,7 @@ function prompt(lang) {
   const out = lang === "ru" ? "русском" : lang === "en" ? "English" : "o‘zbek (lotin)";
   return `Siz O‘zbekiston fuqarosiga unga kelgan rasmiy hujjatni tushuntiradigan yordamchisiz. Hujjat matnini o‘qing va FAQAT JSON qaytaring.
 Matndagi [TELEFON_1], [MANZIL_1] kabi belgilarni o‘zgartirmang. Matnda yo‘q narsani o‘ylab topmang — bilmasangiz null yoki bo‘sh. Muddat HISOBLAMANG, qonun moddalarini o‘zingizdan qo‘shmang.
-{"type": ${JSON.stringify(TYPES)} dan biri (claim — kimdir sudga da’vo arizasi bergan va hujjat egasi javobgar; summons — sudga chaqiruv qog‘ozi yoki sud majlisi haqida xabarnoma; court_order — sud buyrug‘i; adm_protocol — ma’muriy huquqbuzarlik to‘g‘risidagi bayonnoma (hali qaror emas); adm_decision — jarima yoki boshqa ma’muriy jazo haqida organ yoki sud qarori; court_decision — sudning hal qiluv qarori, hukmi yoki ajrimi; demand — tashkilot yoki shaxsning talabnomasi/pretenziyasi; other — boshqa),
+{"type": ${JSON.stringify(TYPES)} dan biri (claim — kimdir sudga da’vo arizasi bergan va hujjat egasi javobgar; summons — sudga chaqiruv qog‘ozi yoki sud majlisi haqida xabarnoma; court_order — sud buyrug‘i; notary_writ — notarius yozgan ijro xati (kommunal, aloqa, ijara, uy badali yoki notarial bitim bo‘yicha qarzni undirish haqida; "court" maydoniga notarius F.I.Sh. va idorasini yozing); adm_protocol — ma’muriy huquqbuzarlik to‘g‘risidagi bayonnoma (hali qaror emas); adm_decision — jarima yoki boshqa ma’muriy jazo haqida organ yoki sud qarori; court_decision — sudning hal qiluv qarori, hukmi yoki ajrimi; demand — tashkilot yoki shaxsning talabnomasi/pretenziyasi; other — boshqa),
  "court": "sud yoki organ nomi", "case_number": "ish raqami", "number": "qaror yoki bayonnoma raqami",
  "doc_date": "hujjat sanasi YYYY-MM-DD yoki null", "hearing_date": "sud majlisi sanasi YYYY-MM-DD yoki null", "hearing_time": "HH:MM yoki null",
  "from": "kim talab qilyapti yoki hujjatni kim chiqargan (da’vogar, undiruvchi, organ, inspektor)", "person_name": "hujjat kimga qaratilgan — F.I.Sh. (javobgar, qarzdor, huquqbuzar)", "role": "${out} tilida: hujjat egasi kim sifatida (javobgar, guvoh, huquqbuzar...)",
@@ -88,7 +89,7 @@ async function analyzeIncoming(text, lang) {
 }
 
 // What to do with each type — verified rules only.
-const TEMPLATE = { claim: "davoga-etiroz", summons: "sud-iltimosnoma", court_order: "sud-buyrugiga-etiroz", adm_protocol: "mamuriy-tushuntirish", adm_decision: "jarimaga-shikoyat" };
+const TEMPLATE = { claim: "davoga-etiroz", summons: "sud-iltimosnoma", court_order: "sud-buyrugiga-etiroz", notary_writ: "ijro-xatiga-etiroz", adm_protocol: "mamuriy-tushuntirish", adm_decision: "jarimaga-shikoyat" };
 const FACTS = {
   claim: [
     [["fpk", "203"], "Sudya sizdan da’voga qanday e’tirozlaringiz borligini va ular qanday dalillar bilan tasdiqlanishini so‘raydi; yozma tushuntirish berishingiz mumkin.", "Судья выясняет ваши возражения против иска и доказательства; можно дать письменные объяснения.", "The judge asks what objections and evidence you have; you may give written explanations."],
@@ -102,6 +103,10 @@ const FACTS = {
   court_order: [
     [["fpk", "181"], "Rozi bo‘lmasangiz, buyruq nusxasini olgan kundan 10 kun ichida e’tiroz yuboring — sudya buyruqni bekor qiladi.", "Если не согласны — направьте возражение в течение 10 дней с получения копии; судья отменит приказ.", "If you disagree, object within 10 days of receiving the copy and the judge cancels the order."],
     [["fpk", "180"], "E’tiroz bo‘lmasa, buyruq berilgandan 10 kun o‘tib kuchga kiradi va ijroga yuboriladi.", "Без возражения приказ вступает в силу через 10 дней и исполняется.", "Without an objection it takes effect after 10 days."]],
+  notary_writ: [
+    [["notariat", "78"], "Notarius ijro xatini faqat hujjatlar qarzni shubhasiz tasdiqlasa va talab paydo bo‘lganiga 3 yildan oshmagan bo‘lsa yozadi.", "Нотариус совершает надпись, только если документы бесспорно подтверждают долг и прошло не более 3 лет.", "A notary writes the writ only if the papers prove the debt beyond doubt and no more than 3 years have passed."],
+    [["notariat", "39"], "Rozi bo‘lmasangiz, ijro xati nusxasini olgan yoki u haqida bilgan kundan 10 kun ichida o‘sha notariusga e’tiroz bering — u ijro xatini bekor qiladi (Adliya vazirligining 3757-son nizomi, 41-band). Notarius rad etsa, notarial idora joylashgan joydagi sudga shikoyat qilasiz.", "Если не согласны, в течение 10 дней со дня получения копии или когда узнали о надписи подайте возражение этому нотариусу — он её отменит (Положение Минюста № 3757, п. 41). Отказ нотариуса обжалуется в суд по месту конторы.", "If you disagree, object to that notary within 10 days of receiving or learning of the writ and it is cancelled (Justice Ministry regulation 3757, para. 41); a refusal can be challenged in court."]
+  ],
   adm_protocol: [
     [["mjtk", "281"], "Bayonnoma hali jazo emas. Unga o‘z tushuntirish va mulohazalaringizni ilova qilishga, imzolashdan bosh tortsangiz sababini yozishga haqlisiz.", "Протокол — ещё не наказание. Вы вправе приложить объяснения и указать причины отказа от подписи.", "The report is not yet a penalty. You may attach your explanation and state why you refuse to sign."],
     [["mjtk", "294"], "Ish materiallari bilan tanishish, izoh va dalil berish, advokatdan foydalanish va qaror ustidan shikoyat qilish huquqingiz bor.", "Вы вправе знакомиться с делом, давать объяснения, представлять доказательства, пользоваться помощью адвоката и обжаловать.", "You may read the file, explain, give evidence, have a lawyer and appeal."],
@@ -120,6 +125,7 @@ function prefill(a) {
     "davoga-etiroz": { court: a.court, case_no: a.caseNumber, plaintiff: a.from, claim_subject: a.demands.join("; "), defendant_name: a.personName },
     "sud-iltimosnoma": { court: a.court, case_no: a.caseNumber, hearing_date: a.hearingDate, hearing_time: a.hearingTime, applicant_name: a.personName },
     "sud-buyrugiga-etiroz": { court: a.court, case_no: a.caseNumber, order_date: a.docDate, claimant: a.from, amount: a.amount, debtor_name: a.personName },
+    "ijro-xatiga-etiroz": { notary: a.court, writ: [a.number || a.caseNumber, a.docDate ? a.docDate.split("-").reverse().join(".") : ""].filter(Boolean).join(", "), creditor: a.from, amount: a.amount, debtor_name: a.personName },
     "mamuriy-tushuntirish": { protocol_no: a.number, protocol_date: a.docDate, protocol_by: a.from, article: a.article, applicant_name: a.personName },
     "jarimaga-shikoyat": { authority: a.from, decision_no: a.number || a.caseNumber, decision_date: a.docDate, article: a.article, fine: a.amount, applicant_name: a.personName }
   }[slug];
@@ -264,6 +270,7 @@ function action(a, lang, today) {
       hint: L(lang, "Albatta boring. Kela olmasangiz — sababini dalil bilan oldindan sudga xabar qiling, aks holda ish sizsiz ko‘rilishi mumkin.", "Обязательно явитесь. Если не можете — заранее сообщите суду причину с доказательствами, иначе дело рассмотрят без вас.", "Attend. If you cannot, tell the court why in advance, with proof, or it may decide without you.") };
   }
   if (a.type === "claim") return { kind: "todo", ref: ["fpk", "203"], big: "", text: L(lang, "Da’voga yozma e’tiroz va dalillaringizni tayyorlang hamda sud majlisiga boring.", "Подготовьте письменные возражения и доказательства и явитесь в суд.", "Prepare written objections and evidence, and attend the hearing."), hint: "" };
+  if (a.type === "notary_writ") return { kind: "todo", ref: ["notariat", "39"], big: "", text: L(lang, "E’tiroz — ijro xati nusxasini olgan yoki u haqida bilgan kundan 10 kun ichida, ijro xatini yozgan notariusga. Qarz noto‘g‘ri, to‘langan yoki sizniki bo‘lmasa, notarius ijro xatini bekor qiladi.", "Возражение — в течение 10 дней со дня получения копии или когда вы узнали о надписи, нотариусу, который её совершил. Если долг неверный, оплачен или не ваш, нотариус отменит надпись.", "Object within 10 days of receiving or learning of the writ, to the notary who wrote it; if the debt is wrong, paid or not yours, the notary cancels it."), hint: L(lang, "To‘liq reja va muddat kalkulyatori: verius.uz/ijro-xati", "Полный план и калькулятор срока: verius.uz/ijro-xati", "Full plan and deadline calculator: verius.uz/ijro-xati") };
   if (a.type === "adm_protocol") return { kind: "todo", ref: ["mjtk", "305"], big: "", text: L(lang, "Bu hali jazo emas. Ish odatda 15 kun ichida ko‘riladi — tushuntirishingizni hozir tayyorlang.", "Это ещё не наказание. Дело обычно рассматривается в течение 15 дней — подготовьте объяснение сейчас.", "Not yet a penalty. The case is usually decided within 15 days — prepare your explanation now."), hint: "" };
   return null;
 }
