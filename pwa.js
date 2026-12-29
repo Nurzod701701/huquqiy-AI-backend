@@ -99,7 +99,8 @@ function inject(html, url) {
   if (head < 0) return out;
   out = out.slice(0, head) + HEAD + socialTags(out) + seoTags(out, url) + out.slice(head);
   const body = out.toLowerCase().lastIndexOf("</body>");
-  return body >= 0 ? out.slice(0, body) + REGISTER + IN_TELEGRAM + out.slice(body) : out + REGISTER + IN_TELEGRAM;
+  const tail = REGISTER + IN_TELEGRAM + require("./bot-guard").BEACON;
+  return body >= 0 ? out.slice(0, body) + tail + out.slice(body) : out + tail;
 }
 
 // "Install on your phone" card for the citizens home page. Android/Chrome use

@@ -43,6 +43,7 @@ function barChart(title, points, color = "#06111f") {
 const sumKey = (series, key) => Object.values(series).reduce((a, d) => a + (d[key] || 0), 0);
 const sumPrefix = (series, prefix) => { const out = {}; for (const d of Object.values(series)) for (const [k, v] of Object.entries(d)) if (k.startsWith(prefix)) out[k.slice(prefix.length)] = (out[k.slice(prefix.length)] || 0) + v; return out; };
 const pointsFor = (series, key) => Object.entries(series).map(([day, d]) => ({ label: day, value: d[key] || 0 }));
+function num0(n){return String(Number(n)||0)}
 function kpi(label, value, sub) { return `<div class="admKpi"><strong>${num(value)}</strong><span>${esc(label)}</span>${sub ? `<br><em>${esc(sub)}</em>` : ""}</div>`; }
 function rankTable(title, obj, labels = {}) {
   const rows = Object.entries(obj).sort((a, b) => b[1] - a[1]);
@@ -65,9 +66,9 @@ async function statsBody(lang) {
   };
   const errors = sumPrefix(s, "ai:chat_error:");
   return CSS + nav(lang, "/admin/stats") +
-    `<section class="accountHero"><h1>📊 Sayt statistikasi</h1><p>Oxirgi 30 kun (Toshkent vaqti). Faqat sonlar: IP, ism yoki xabar matni saqlanmaydi. Tashrifchilar taxminiy (kunlik noyob).</p></section>` +
-    `<div class="admKpis">${kpi("Bugungi tashrifchilar", t["u:visitors"], diff("u:visitors"))}${kpi("Bugungi sahifa ochilishi", t["pv:all"], diff("pv:all"))}${kpi("AI savollari bugun", (t["ai:chat"] || 0) + (t["tg:ai_answers"] || 0), "sayt + Telegram")}${kpi("Arizalar bugun", t["claims:generated"])}${kpi("30 kunda tashrif", sumKey(s, "pv:all"))}${kpi("30 kunda ro‘yxatdan o‘tgan", sumKey(s, "acct:register"))}</div>` +
-    barChart("Kunlik tashrifchilar", pointsFor(s, "u:visitors")) +
+    `<section class="accountHero"><h1>📊 Sayt statistikasi</h1><p>Oxirgi 30 kun (Toshkent vaqti). Faqat sonlar: IP, ism yoki xabar matni saqlanmaydi. Tashrifchilar taxminiy (kunlik noyob). «Haqiqiy odamlar» — sahifa brauzerda ochilib ko‘rilgan tashrifchilar; ko‘chiruvchi dasturlar bunga kirmaydi.</p></section>` +
+    `<div class="admKpis">${kpi("Haqiqiy odamlar bugun", t["u:humans"], "brauzerda sahifani ko‘rganlar")}${kpi("Cheklangan botlar bugun", t["u:limited_clients"], num0(t["bot:limited"]) + " ta so‘rov to‘xtatildi")}${kpi("Bugungi tashrifchilar", t["u:visitors"], "botlar ham kiradi · " + diff("u:visitors"))}${kpi("Bugungi sahifa ochilishi", t["pv:all"], diff("pv:all"))}${kpi("AI savollari bugun", (t["ai:chat"] || 0) + (t["tg:ai_answers"] || 0), "sayt + Telegram")}${kpi("Arizalar bugun", t["claims:generated"])}${kpi("30 kunda tashrif", sumKey(s, "pv:all"))}${kpi("30 kunda ro‘yxatdan o‘tgan", sumKey(s, "acct:register"))}</div>` +
+    `<div class="admGrid">${barChart("Haqiqiy odamlar (kunlik)", pointsFor(s, "u:humans"), "#2f7d4f")}${barChart("Kunlik tashrifchilar (botlar bilan)", pointsFor(s, "u:visitors"))}</div>` +
     `<div class="admGrid">${barChart("Sahifa ochilishi", pointsFor(s, "pv:all"), "#173349")}${barChart("AI savollari (sayt + Telegram)", aiPoints, "#c9a86a")}</div>` +
     `<div class="admGrid">${rankTable("Eng ko‘p ochilgan bo‘limlar (30 kun)", sumPrefix(s, "pv:"), { ...SECTION_LABELS, all: "Jami" })}${rankTable("Hodisalar (30 kun)", events)}</div>` +
     (Object.keys(errors).length ? rankTable("AI chat xatolari (30 kun)", errors, { rate: "Limit (rate)", overload: "Gemini band", timeout: "Vaqt tugadi", auth: "Kalit xatosi", privacy: "Maxfiy ma’lumot", failed: "Boshqa" }) : "");

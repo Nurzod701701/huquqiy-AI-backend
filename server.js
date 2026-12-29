@@ -14442,6 +14442,9 @@ const server =
 
 
         // Aggregate page views for the admin statistics (no IPs or ids stored).
+        // Bot guard: real-visitor beacon and law-page rate limit (search engines verified and exempt).
+        if(await require("./bot-guard").handleBeacon(req,res,pathname)) return;
+        { const verdict=require("./bot-guard").checkLaw(req,pathname); if(verdict) return require("./bot-guard").refuse(req,res,lang,verdict); }
         if(req.method==="GET") trackPageView(req,pathname);
 
         // Gemini AI panel on tool pages: redacted preview + signed consent (see ai-assist.js).
@@ -14562,7 +14565,7 @@ const server =
         if(require("./pwa").handle(req,res,pathname)) return;
         if(require("./indexnow").handle(req,res,pathname)) return;
         if((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt"){
-          return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, "User-agent: *\nDisallow: /account\nDisallow: /admin\nAllow: /\nSitemap: https://verius.uz/sitemap.xml\n");
+          return sendCompressed(res, 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" }, require("./bot-guard").robotsTxt());
         }
         if((req.method === "GET" || req.method === "HEAD") && /^\/sitemap(-[a-z_-]+)?\.xml$/.test(pathname)){
           const xml = require("./sitemap")(pathname);
