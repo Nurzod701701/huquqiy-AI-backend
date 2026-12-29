@@ -52,7 +52,7 @@ async function statsText() {
   const top = Object.entries(t).filter(([k]) => k.startsWith("pv:") && k !== "pv:all").sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([k, v]) => `${k.slice(3)} ${num(v)}`).join(", ");
   return [`📊 <b>VERIUS — bugun</b> (${days[1]})`, "",
-    line("👥 Tashrifchilar", "u:visitors"), line("📄 Sahifa ochilishi", "pv:all"),
+    line("🧑 Haqiqiy odamlar", "u:humans"), line("👥 Tashrifchilar (botlar bilan)", "u:visitors"), line("🚫 Cheklangan botlar", "u:limited_clients"), line("📄 Sahifa ochilishi", "pv:all"),
     line("⚖️ AI savollari (sayt)", "ai:chat"), line("🤖 AI javoblari (bot)", "tg:ai_answers"),
     line("📝 Arizalar", "claims:generated"), line("🆕 Ro‘yxatdan o‘tganlar", "acct:register"),
     line("💬 Bot foydalanuvchilari", "u:tg_users"), "",
