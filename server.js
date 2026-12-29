@@ -133,7 +133,7 @@ const GLOBAL_LEXUZ_SCRIPT = String.raw`<script id="global-lexuz-links">
 })();
 ${"</" + "script>"}`;
 
-const LANGUAGE_PRESERVE_SCRIPT = '<script id="huquqiy-language-preserve">\n(function(){\n  function update(){\n    document.querySelectorAll(\'.languages a, .appLang a, .accountLanguage a, .lang a\').forEach(function(a){\n      var match = /(?:\\?|&)lang=(uz|ru|en)(?:&|$)/.exec(a.getAttribute(\'href\') || \'\');\n      if(!match) return;\n      var url = new URL(window.location.href);\n      url.searchParams.set(\'lang\', match[1]);\n      url.hash = window.location.hash;\n      a.href = url.pathname + url.search + url.hash;\n    });\n  }\n  if(document.readyState === \'loading\') document.addEventListener(\'DOMContentLoaded\',update,{once:true});\n  else update();\n  document.addEventListener(\'click\',function(e){\n    var a=e.target.closest && e.target.closest(\'.languages a, .appLang a, .accountLanguage a, .lang a\');\n    if(!a) return;\n    var match=/(?:\\?|&)lang=(uz|ru|en)(?:&|$)/.exec(a.getAttribute(\'href\')||\'\');\n    if(!match)return;\n    var url=new URL(window.location.href);url.searchParams.set(\'lang\',match[1]);\n    a.href=url.pathname+url.search+url.hash;\n  },true);\n})();\n</script>';
+const LANGUAGE_PRESERVE_SCRIPT = require("./lang-carry").SCRIPT;
 
 // Insert at the FINAL closing body: documents may contain a literal "</body>"
  // inside printable HTML strings embedded in an inline JavaScript script.

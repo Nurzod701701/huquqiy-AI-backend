@@ -52,5 +52,5 @@ for(const path of Object.keys(pages)){
  if(path==="/advokat-pro")continue;
  assert.ok(server.includes('pathname === "'+path+'"'),"server route "+path);
 }
-assert.ok(server.includes(".lang a"),"Advocate home language must preserve route and hash");
+assert.ok(server.includes('require("./lang-carry").SCRIPT')&&fs.readFileSync("lang-carry.js","utf8").includes(".lang a"),"Advocate home language must preserve route and hash");
 console.log("Advokat PRO regressions passed:",checks,"pages across 3 languages; all scripts compile and language links are same-page");
