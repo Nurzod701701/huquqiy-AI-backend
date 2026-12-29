@@ -253,7 +253,8 @@ body{margin:0;background:var(--v-paper);color:var(--v-ink);font:16px/1.6 Onest,s
 .kev small{display:block;color:#56627a;font-size:12.5px;margin-bottom:3px}.kev.offer{border-width:2px}.kev.offer .kamt{font-size:20px;font-weight:800}.kev.agreed{border-color:#1f7a45;background:#effaf3}
 .ktabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.ktabs button{font:inherit;font-weight:650;padding:8px 14px;border-radius:999px;border:1.5px solid #c9d5f5;background:#fff;cursor:pointer}.ktabs button[aria-pressed=true]{background:#2f55d4;color:#fff;border-color:#2f55d4}
 .kdone{background:#effaf3;border:2px solid #1f7a45;border-radius:16px;padding:16px 18px;margin:0 0 14px}.kpaper{white-space:pre-wrap;background:#fff;border:1px solid var(--v-line);border-radius:12px;padding:14px;margin:10px 0;font-size:15px;max-height:420px;overflow:auto}
-</style></head><body><main class="kw" id="main">${body}</main>${script ? "<script>" + script + "</script>" : ""}</body></html>`;
+.klang{display:flex;justify-content:flex-end;gap:4px;margin:0 0 6px}.klang a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:10px;font-weight:700;font-size:14px;color:#3b4660;text-decoration:none}.klang a[aria-current]{background:#eef2fd;color:#2f55d4}
+</style></head><body><main class="kw" id="main"><nav class="klang" data-lang-switch aria-label="Language">${["uz","ru","en"].map(l => `<a href="?lang=${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ""}>${l.toUpperCase()}</a>`).join("")}</nav>${body}</main>${script ? "<script>" + script + "</script>" : ""}</body></html>`;
 }
 
 function landing(lang) {
