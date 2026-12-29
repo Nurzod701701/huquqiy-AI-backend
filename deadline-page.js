@@ -6,9 +6,9 @@ const { RULES, GROUPS, computeDeadline, addCalendar, isNonWorking, FIXED_HOLIDAY
 const lex = require("./lexuz-anchors");
 
 const LAW_LABEL = {
-  uz: { jpk: "JPK", jinoyat: "JK", fpk: "FPK", iqtisodiy: "IPK", mehnat: "Mehnat kodeksi", mjtk: "MJtK", fuqarolik: "Fuqarolik kodeksi", oila: "Oila kodeksi", istemolchi: "Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun", ijro: "Ijro etish to‘g‘risidagi Qonun", notariat: "Notariat to‘g‘risidagi Qonun" },
-  ru: { jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс", istemolchi: "Закона о защите прав потребителей", ijro: "Закона об исполнении судебных актов", notariat: "Закона о нотариате" },
-  en: { jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code", istemolchi: "Consumer Protection Law", ijro: "Enforcement Law", notariat: "Notary Law" }
+  uz: { shaxsiy_malumot: "Shaxsga doir ma’lumotlar to‘g‘risidagi Qonun", jpk: "JPK", jinoyat: "JK", fpk: "FPK", iqtisodiy: "IPK", mehnat: "Mehnat kodeksi", mjtk: "MJtK", fuqarolik: "Fuqarolik kodeksi", oila: "Oila kodeksi", istemolchi: "Iste’molchilar huquqlarini himoya qilish to‘g‘risidagi Qonun", ijro: "Ijro etish to‘g‘risidagi Qonun", notariat: "Notariat to‘g‘risidagi Qonun" },
+  ru: { shaxsiy_malumot: "Закона о персональных данных", jpk: "УПК", jinoyat: "УК", fpk: "ГПК", iqtisodiy: "ЭПК", mehnat: "Трудовой кодекс", mjtk: "КоАО", fuqarolik: "Гражданский кодекс", oila: "Семейный кодекс", istemolchi: "Закона о защите прав потребителей", ijro: "Закона об исполнении судебных актов", notariat: "Закона о нотариате" },
+  en: { shaxsiy_malumot: "Personal Data Law", jpk: "CPC (criminal)", jinoyat: "Criminal Code", fpk: "CPC (civil)", iqtisodiy: "EPC", mehnat: "Labour Code", mjtk: "Administrative Code", fuqarolik: "Civil Code", oila: "Family Code", istemolchi: "Consumer Protection Law", ijro: "Enforcement Law", notariat: "Notary Law" }
 };
 // Default: our article page (full text, LexUZ link, AI button). official: the LexUZ article itself.
 function refLink(law, n, lang, opts = {}) {
