@@ -52,6 +52,7 @@ const ICONS={
  work:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
  shop:'<path d="M4 9h16v11H4z"/><path d="M3 9l2-5h14l2 5M9 20v-6h6v6"/>',
  book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
  pillars:'<path d="M3 9h18L12 4 3 9zM5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/>',
  person:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M12 14l-1.5 4 1.5 1.5 1.5-1.5z"/>',
  doc2:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'

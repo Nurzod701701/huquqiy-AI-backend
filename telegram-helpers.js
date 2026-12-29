@@ -67,6 +67,7 @@ function create(deps) {
         [{ text: L3(L, "🏛 MIB bilan muammo", "🏛 Проблема с БПИ", "🏛 Enforcement bureau problem"), callback_data: "hx:mb" }],
         [{ text: L3(L, "💸 Qarzimni qaytarishmayapti", "💸 Не возвращают долг", "💸 My loan is not repaid"), callback_data: "hx:qz" }],
         [{ text: L3(L, "🖋 Notariusdan ijro xati keldi", "🖋 Пришла надпись нотариуса", "🖋 Notary enforcement writ"), callback_data: "hx:ix" }],
+        [{ text: L3(L, "🌐 Onlayn: karta, firibgarlik, akkaunt", "🌐 Онлайн: карта, мошенничество, аккаунт", "🌐 Online: card, scam, account"), callback_data: "ol:menu" }],
         [{ text: L3(L, "📜 Notarius: meros, uy, mashina, ishonchnoma", "📜 Нотариус: наследство, жильё, авто, доверенность", "📜 Notary: inheritance, home, car, POA"), callback_data: "nt:menu" }],
         [{ text: L3(L, "🎯 Huquqingni bil: test", "🎯 Тест: знаешь свои права?", "🎯 Know your rights quiz"), callback_data: "rq:again" }]] } });
   }
@@ -181,6 +182,27 @@ function create(deps) {
     if (!g) return;
     return send(chatId, "📂 <b>" + esc(pick(L, [g.uz, g.ru])) + "</b>", { reply_markup: { inline_keyboard: [...g.items.map(i => [{ text: i.icon + " " + pick(L, [i.uz, i.ru]), callback_data: i.id === "ijro" ? "hx:ix" : "nt:t:" + i.id }]), [{ text: L3(L, "⬅️ Mavzular", "⬅️ Темы", "⬅️ Topics"), callback_data: "nt:menu" }]] } });
   }
+  // ---------- 🌐 onlayn muammolar (onlayn-data.js) ----------
+  function onlineMenu(chatId, s) {
+    const L = s.lang, { PROBLEMS } = require("./onlayn-data");
+    s.hx = null;
+    metrics.bump("tg:helper:ol");
+    return send(chatId, L3(L, "🌐 <b>Onlayn muammolar</b>\n⚡ Kartadan pul ketgan bo‘lsa — hoziroq kartani bloklang va <b>102</b> ga qo‘ng‘iroq qiling.\n\nMuammoni tanlang:", "🌐 <b>Онлайн-проблемы</b>\n⚡ Если ушли деньги с карты — сразу заблокируйте карту и звоните <b>102</b>.\n\nВыберите проблему:", "🌐 <b>Online problems</b>\n⚡ Money gone from your card? Block it now and call <b>102</b>.\n\nPick a problem:"),
+      { reply_markup: { inline_keyboard: [...PROBLEMS.map(p => [{ text: p.icon + " " + pick(L, [p.uz, p.ru]), callback_data: "ol:p:" + p.id }]), [{ text: "🌐 " + L3(L, "Saytda ochish (kalkulyatorlar bilan)", "Открыть на сайте (с калькуляторами)", "Open on the site"), url: abs("/onlayn", L) }]] } });
+  }
+  function onlineTopic(chatId, s, id) {
+    const L = s.lang, { PROBLEMS } = require("./onlayn-data"), p = PROBLEMS.find(x => x.id === id);
+    if (!p) return;
+    metrics.bump("tg:online:" + id);
+    const x = a => pick(L, a);
+    let t = `${p.icon} <b>${esc(x([p.uz, p.ru]))}</b>\n<i>${esc(x(p.lead))}</i>\n\n🚨 <b>${L3(L, "Hozir nima qilasiz", "Что делать сейчас", "What to do now")}</b>\n` + p.now.map((n, i) => `${i + 1}. ${esc(x(n))}`).join("\n");
+    t += `\n\n⚖️ <b>${L3(L, "Huquqlaringiz", "Ваши права", "Your rights")}</b>\n` + p.rights.slice(0, 3).map(r => `• ${esc(x(r[0]))}`).join("\n");
+    t += `\n\n⏱ <b>${L3(L, "Muddatlar", "Сроки", "Deadlines")}</b>\n` + p.time.map(([k, v]) => `• ${esc(x(k))}: <b>${esc(x(v))}</b>`).join("\n");
+    const rows = p.docs.filter(d => SLUGS.includes(d)).map(d => [{ text: "🧾 " + docs.tr(docs.DOCS[d].title, L), callback_data: "td:" + SLUGS.indexOf(d) }]);
+    rows.push([{ text: "🌐 " + L3(L, "To‘liq: qonun, savol-javob, kalkulyator", "Полностью: закон, вопросы, калькулятор", "Full guide on the site"), url: abs("/onlayn", L) + "#" + p.id }]);
+    rows.push([{ text: L3(L, "⬅️ Muammolar", "⬅️ Проблемы", "⬅️ Problems"), callback_data: "ol:menu" }]);
+    return send(chatId, t, { disable_web_page_preview: true, reply_markup: { inline_keyboard: rows } });
+  }
   function notaryTopic(chatId, s, id) {
     const L = s.lang, { G, R, X } = N(), it = items().find(i => i.id === id), g = G[id];
     if (!it || !g) return;
@@ -294,9 +316,10 @@ function create(deps) {
   }
 
   // ---------- callbacks ----------
-  const isCallback = d => d.startsWith("hx:") || d.startsWith("nt:") || d.startsWith("rq:");
+  const isCallback = d => d.startsWith("hx:") || d.startsWith("nt:") || d.startsWith("rq:") || d.startsWith("ol:");
   async function callback(chatId, s, data, msgId) {
     const p = data.split(":");
+    if (p[0] === "ol") return p[1] === "p" ? onlineTopic(chatId, s, p[2]) : onlineMenu(chatId, s);
     if (p[0] === "rq") {
       if (p[1] === "again") return quizStart(chatId, s);
       if (p[1] === "end") return quizEnd(chatId, s);
@@ -338,7 +361,7 @@ function create(deps) {
     }
   }
   const wants = s => !!(s.wizard && s.wizard.kind === "hx");
-  return { menu, notaryMenu, quizStart, services, isCallback, callback, wants, text, SITE };
+  return { menu, notaryMenu, onlineMenu, quizStart, services, isCallback, callback, wants, text, SITE };
 }
 
 module.exports = { create, parseDate, parseMoney };

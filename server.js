@@ -14459,6 +14459,7 @@ const server =
         if(pathname==="/mib"&&req.method==="GET"){ sendHtml(res, require("./mib-helper").page(lang)); return; }
         if(pathname==="/qarz"&&req.method==="GET"){ sendHtml(res, require("./qarz-helper").page(lang)); return; }
         if(pathname==="/notarius"&&req.method==="GET"){ sendHtml(res, require("./notarius-page").page(lang)); return; }
+        if(pathname==="/onlayn"&&req.method==="GET"){ sendHtml(res, require("./onlayn-page").page(lang)); return; }
         if(pathname.startsWith("/notarius/")&&req.method==="GET"){ const html = require("./notarius-page").guidePage(pathname.slice(10), lang); if (html) { sendHtml(res, html); return; } }
         if(pathname==="/ijro-xati"&&req.method==="GET"){ sendHtml(res, require("./ijro-xati-helper").page(lang)); return; }
         if(pathname==="/advokat-pro/sud-zali"&&req.method==="GET"){ sendHtml(res, require("./advokat-ui-shell").enhance(lang,pathname,require("./courtroom").page(lang))); return; }
@@ -15233,7 +15234,7 @@ const server =
 
 
 // Admin statistics: which public sections are opened (counts only).
-const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/qonunlar":"law_base","/qaror":"decision_help","/hujjat-keldi":"incoming_doc","/shartnoma-tekshirish":"contract_check","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat","/huquq-testi":"rights_quiz","/aliment":"aliment_helper","/mib":"mib_helper","/qarz":"qarz_helper","/ijro-xati":"notary_writ_helper","/notarius":"notary_guide"};
+const PV_SECTIONS={"/":"home","/fuqarolar":"citizens","/ai":"ai","/claim":"claim","/documents":"documents","/deadlines":"deadlines","/sos":"sos","/hujjatlar":"everyday_docs","/qonunlar":"law_base","/qaror":"decision_help","/hujjat-keldi":"incoming_doc","/shartnoma-tekshirish":"contract_check","/criminal":"criminal","/court":"court","/calculators":"calculators","/family":"family","/employment":"employment","/business":"business","/pension":"pension","/legal-review":"legal_review","/sources":"sources","/login":"login","/register":"register","/account":"account","/advokat-pro":"advokat","/huquq-testi":"rights_quiz","/aliment":"aliment_helper","/mib":"mib_helper","/qarz":"qarz_helper","/ijro-xati":"notary_writ_helper","/notarius":"notary_guide","/onlayn":"online_helper"};
 const PV_BOT_UA=/bot|crawl|spider|slurp|monitor|render|curl|wget|python|go-http|headless|lighthouse|preview|facebookexternalhit|telegram/i;
 function trackPageView(req,pathname){
   try{
