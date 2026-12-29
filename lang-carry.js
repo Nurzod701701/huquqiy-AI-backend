@@ -83,7 +83,8 @@ const SCRIPT = `<script id="huquqiy-language-preserve">
     try{history.scrollRestoration="manual"}catch(e){}
     apply();
     function finish(){apply();scroll();setTimeout(function(){apply();scroll()},350);setTimeout(function(){apply();try{sessionStorage.removeItem(KEY)}catch(e){}},1500)}
-    if(document.readyState==="complete")replay(finish);else window.addEventListener("load",function(){replay(finish)},{once:true});
+    var started=false;function start(){if(started)return;started=true;replay(finish)}
+    if(document.readyState==="complete")start();else{window.addEventListener("load",start,{once:true});setTimeout(start,700)}
   }
   function update(){
     Array.prototype.forEach.call(document.querySelectorAll("a[href*='lang=']"),function(a){var l=langOf(a);if(l)a.setAttribute("href",target(l))});
