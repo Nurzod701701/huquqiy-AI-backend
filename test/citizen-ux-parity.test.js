@@ -12,7 +12,7 @@ test("Citizens hub preserves all 11 services, real account route, mobile navigat
   assert.ok(html.includes('href="/advokat-pro?lang='+lang+'"'));
   assert.ok(html.includes('href="/criminal?lang='+lang+'"'));
   assert.doesNotMatch(html,/href="\/login\?lang=/);
-  assert.match(html,/\.lang a\{min-width:37px;min-height:44px/);
+  assert.match(html,/\.lang a\{min-width:44px;min-height:44px/);
   assert.match(html,/@media\(max-width:390px\)/);
   assert.match(html,/@media\(hover:none\),\(pointer:coarse\)/);
   assert.match(html,/prefers-reduced-motion/);

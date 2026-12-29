@@ -61,7 +61,7 @@ html body .vtag+h1~p:first-of-type,html body .vtag+h1+p{font-size:18px!important
 html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag){background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;color:#16213a!important;padding-left:0!important;padding-right:0!important}
 html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag) :is(p,span:not([class*=btn]),small,li){color:#4a556c!important}
 html body :is(.appHeader,.hero,.ap-hero,.apHero,.surface):has(>.vtag) :is(.kicker,.eyebrow,.brandLine){display:none!important}
-@media(max-width:560px){:where(main,section,div,header,article):has(>.vtag)::after{width:70%;right:-30px;opacity:.16}html body .vtag+h1~p:first-of-type,html body .vtag+h1+p{font-size:16.5px!important}}
+@media(max-width:560px){:where(main,section,div,header,article):has(>.vtag)::after{width:70%;right:0;opacity:.16}html body .vtag+h1~p:first-of-type,html body .vtag+h1+p{font-size:16.5px!important}}
 body:has(.vtag) .eyebrow{color:#1a3796!important}
 html body :is(main,section,div,header,article) p.vtag{color:#0c726c!important;-webkit-text-fill-color:#0c726c!important;margin:0 0 10px!important;padding:0!important;font-size:15px!important;font-weight:650!important;line-height:1.4!important}
 @media print{.vtag{display:none}}

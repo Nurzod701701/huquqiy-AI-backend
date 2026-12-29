@@ -116,8 +116,8 @@ function page(lang) {
 <link rel="canonical" href="https://verius.uz/aliment${q}">
 ${design.PRELOAD}<style>${design.FONT_CSS}${design.TOKENS}
 .bar{background:#fff;border-bottom:1px solid var(--v-line);position:sticky;top:0;z-index:20}.barin{max-width:1240px;margin:auto;padding:10px 24px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box}
-.bar a{color:inherit;text-decoration:none}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.01em}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-size:18px}
-.lang{display:flex;border:1px solid var(--v-line);border-radius:10px;padding:2px}.lang a{min-width:37px;min-height:40px;display:grid;place-items:center;font-size:13px;font-weight:650;border-radius:8px;color:var(--v-ink2)}.lang a[aria-current]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}
+.bar a{color:inherit;text-decoration:none}.brand{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:750;font-size:19px;letter-spacing:-.01em}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--v-ink);color:#fff;font-size:18px}
+.lang{display:flex;border:1px solid var(--v-line);border-radius:10px;padding:2px}.lang a{min-width:44px;min-height:44px;display:grid;place-items:center;font-size:14px;font-weight:650;border-radius:8px;color:var(--v-ink2)}.lang a[aria-current]{background:var(--v-cobalt-tint);color:var(--v-cobalt-ink)}
 .bar a:focus-visible{outline:3px solid var(--v-cobalt);outline-offset:2px;border-radius:8px}
 body{margin:0;background:var(--v-paper);color:var(--v-ink);font:17px/1.6 Onest,system-ui,"Segoe UI",Arial,sans-serif}
 .aw{max-width:720px;margin:0 auto;padding:18px 16px 60px;box-sizing:border-box}
