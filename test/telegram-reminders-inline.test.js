@@ -27,7 +27,8 @@ test("inline answers: alimony, court fee, SOS and default cards", () => {
   assert.match(inline.build("boj 15000000", "uz", ctx)[0].title, /Davlat boji/);
   assert.equal(inline.build("ushlandi", "uz", ctx)[0].id, "sos");
   const def = inline.build("", "ru", ctx).map(r => r.id);
-  assert.deepEqual(def, ["sos", "docs", "decision", "hint"]);
+  assert.deepEqual(def, ["sos", "online", "docs", "decision", "hint"]);
+  assert.deepEqual(inline.build("karta", "uz", ctx).map(r => r.id), ["online"], "card theft card");
   for (const r of def.length ? inline.build("", "uz", ctx) : []) assert.match(r.reply_markup.inline_keyboard[0][0].url, /t\.me\/verius_uz_bot/);
 });
 

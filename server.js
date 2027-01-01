@@ -13532,9 +13532,13 @@ function accountCookies(req){
 // not only when NODE_ENV happens to be "production".
 function accountCookieSecure(res){ const r=res&&res.req; return process.env.NODE_ENV==="production" || !!(r && (r.socket&&r.socket.encrypted || String(r.headers["x-forwarded-proto"]||"").split(",")[0].trim()==="https")); }
 function accountSessionHash(token){ return crypto.createHash("sha256").update(String(token||"")).digest("hex"); }
+let accountDbDownAt=0;
+function accountDbDown(e){ const now=Date.now(); if(now-accountDbDownAt>600000){ accountDbDownAt=now; console.error("ACCOUNT_DB_UNAVAILABLE", e && (e.code||e.message)); try{ require("./ops-alerts").notify("db_down","🗄 <b>VERIUS: ma’lumotlar bazasi javob bermayapti</b> ("+String(e && (e.code||e.message)).slice(0,60)+"). Sayt ochiq, kirish va saqlash vaqtincha ishlamaydi."); }catch(_){} } }
 async function accountSession(req){
   const token=accountCookies(req).hq_session; if(!token || !/^[a-f0-9]{64}$/.test(token)) return null;
-  const db=await accountLoadDb(); const tokenHash=accountSessionHash(token);
+  // If the database is unavailable (e.g. quota exhausted), treat the visitor as signed out
+  // instead of failing the whole page: public pages must keep working.
+  let db; try{ db=await accountLoadDb(); }catch(e){ accountDbDown(e); return null; } const tokenHash=accountSessionHash(token);
   // Only a SHA-256 of the token is stored. Legacy plaintext rows are still
   // accepted once and upgraded in place so existing users stay signed in.
   let s=db.sessions.find(x=>x.tokenHash===tokenHash && new Date(x.expiresAt)>new Date());
