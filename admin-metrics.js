@@ -81,12 +81,18 @@ async function flush() {
     return false;
   }
 }
+const FLUSH_EVERY_MS = 15 * 60 * 1000;
 let timer = null;
 function start() {
   if (timer || !usePostgres()) return;
   getPool();
-  timer = setInterval(() => { flush(); }, 60000);
+  // Every 15 minutes, not every minute: a flush wakes the Neon compute, and a compute that is
+  // woken every minute never suspends — on the free plan that used up the monthly compute
+  // quota on 30.12.2026 and took the database (and pages that read it) down.
+  timer = setInterval(() => { flush(); }, FLUSH_EVERY_MS);
   timer.unref();
+  // Do not lose the last counters on a deploy or restart.
+  for (const sig of ["SIGTERM", "SIGINT"]) process.once(sig, () => { flush().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 4000).unref(); });
 }
 
 // {day: {key: n}} for the last `days` days, stored + not yet flushed.

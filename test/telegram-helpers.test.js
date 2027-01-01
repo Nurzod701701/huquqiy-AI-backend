@@ -34,7 +34,7 @@ test("bot helpers: plans, calculators, notary checklist, quiz and site services"
   try {
     for (let i = 0; i < 80; i++) { try { if ((await fetch(host + "/health")).ok) break; } catch {} await delay(150); }
     await waitFor(x => x.method === "setWebhook");
-    const cmds = await waitFor(x => x.method === "setMyCommands");
+    const cmds = await waitFor(x => x.method === "setMyCommands" && !x.body.scope);
     assert.ok(cmds && JSON.stringify(cmds.body).includes("notarius"), "the /notarius command is registered");
     await msg("/start"); await waitFor(txt(/Assalomu/));
     await cb("ok"); await waitFor(txt(/Ismingiz/));

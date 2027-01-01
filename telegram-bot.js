@@ -534,7 +534,12 @@ async function handleUpdate(update, deps) {
   if (update.callback_query) return handleCallback(update.callback_query, deps);
   if (update.inline_query) return require("./telegram-inline").answer(update.inline_query, { T, fmtMoney, tg, site: PUBLIC_URL(), bot: botUsername || "verius_uz_bot" });
   const msg = update.message;
-  if (!msg || !msg.chat || msg.chat.type !== "private") return; // groups and channels: ignored
+  if (!msg || !msg.chat) return;
+  // 👥 Groups: the bot answers only when it is called (telegram-group.js). Channels: ignored.
+  if (msg.chat.type === "group" || msg.chat.type === "supergroup") {
+    return require("./telegram-group").handle(msg, { tg, send, bot: botUsername || "verius_uz_bot", deps, toTelegramHtml, escHtml }).catch(e => console.error("TELEGRAM GROUP ERROR", e && e.message));
+  }
+  if (msg.chat.type !== "private") return;
   const chatId = msg.chat.id;
   const s = state(chatId, msg.from && msg.from.language_code);
   metrics.bump("tg:messages");
@@ -626,6 +631,7 @@ async function handleUpdate(update, deps) {
     if (c === "stop" || c === "unsubscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", true); metrics.bump("tg:unsubscribed"); return send(chatId, t.stopped); }
     if (c === "obuna" || c === "subscribe") { await metrics.tgSetFlag(chatId, "unsubscribed", false); return send(chatId, t.resubscribed); }
     if (c === "start") metrics.bump("tg:start");
+    if (c === "start" && startArg === "grp") metrics.bump("tg:from_group");
     if (c === "profil" || c === "profile") {
       const r = T[s.lang].reg, p = await metrics.tgProfile(chatId);
       if (!p) return send(chatId, r.none);
@@ -880,6 +886,8 @@ async function setup() {
   const r = await tg("setWebhook", { url: `${PUBLIC_URL()}/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query", "inline_query"], drop_pending_updates: false, max_connections: 20 });
   // One Uzbek menu for everyone (Telegram app language does not switch it).
   await tg("setMyCommands", { commands: T.uz.commands.map(([command, description]) => ({ command, description })) });
+  // 👥 In groups only the question commands are shown (telegram-group.js).
+  await tg("setMyCommands", { scope: { type: "all_group_chats" }, commands: [{ command: "savol", description: "⚖️ Huquqiy savol bering: /savol matn" }, { command: "yordam", description: "ℹ️ Bot guruhda qanday ishlaydi" }] });
   // 📱 The menu button next to the message box opens the VERIUS Mini App.
   await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "VERIUS", web_app: { url: PUBLIC_URL() + "/tg" } } });
   for (const language_code of ["ru", "en"]) await tg("deleteMyCommands", { language_code });
