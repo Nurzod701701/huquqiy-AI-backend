@@ -11,10 +11,11 @@ const ANSWER = "Faqat oâ€˜zbek tilida javob beraman.\nIsh beruvchi sababsiz boâ€
 
 test("next steps fit the topic and always end with an advocate", () => {
   const s = chat.nextSteps("Ishdan bo'shatishdi", "Mehnat kodeksi bo'yicha sudga da'vo arizasi bering, muddat 1 oy.", "uz");
-  assert.deepEqual(s.map(x => x.kind), ["claim", "deadline", "court", "lawyer"]);
+  assert.deepEqual(s.map(x => x.kind), ["folder", "claim", "court", "lawyer"]);
+  assert.equal(s[0].href, "/ish?lang=uz#new-ish");
   assert.match(s[2].href, /^\/advokat-pro\/sud-yoli\?lang=uz&role=plaintiff$/);
   assert.match(chat.nextSteps("Menga qarshi sudga da'vo berishdi", "Javobgar sifatida e'tiroz bering.", "uz").map(x => x.href).join(" "), /role=defendant/);
-  assert.match(s[0].href, /^\/documents\?lang=uz$/);
+  assert.match(s[1].href, /^\/documents\?lang=uz$/);
   assert.equal(chat.nextSteps("Ushlab turildi", "Qonun bo'yicha advokat talab qiling", "ru")[0].kind, "sos");
   assert.deepEqual(chat.nextSteps("Pishiriq retsepti", "Un, tuxum va shakar oling.", "uz"), [], "non-legal chats get no buttons");
 });
