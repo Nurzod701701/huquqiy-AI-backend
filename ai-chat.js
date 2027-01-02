@@ -602,6 +602,7 @@ const STEPS = {
   doc: { href: "/hujjat-keldi", uz: "Kelgan hujjatni tushuntirish", ru: "Разобрать пришедший документ", en: "Explain a document I got", test: /chaqiruv|chaqiriq|xat keldi|hujjat keldi|qaror keldi|повестк|пришл[оа] письм|получил.{0,12}(письм|повестк)|summons|got a letter/i },
   claim: { href: "/documents", uz: "Da’vo arizasini tayyorlash", ru: "Подготовить исковое заявление", en: "Prepare a statement of claim", test: /da.vo|sudga murojaat|sudga ber|исков|иск\b|подать в суд|lawsuit|statement of claim|sue\b/i },
   mib: { href: "/mib", uz: "🏛 MIB bilan muammo: shikoyat va 10 kunlik muddat", ru: "🏛 Проблема с БПИ: жалоба и 10-дневный срок", en: "🏛 Enforcement bureau problem: complaint and 10-day deadline", test: /majburiy ijro|\bMIB\b|davlat ijrochi|ijro ishi|xatla(n|b|sh|v)|ijro varaqa|БПИ|исполнител|исполнительн(ое|ого) производ|арест имуществ|удержани|enforcement (bureau|officer)|bailiff/i },
+  folder: { href: "/ish", hash: "#new-ish", uz: "📁 Ish papkasi: maosh yoki ishdan bo‘shatish — oxirigacha", ru: "📁 Папка дела: зарплата или увольнение — до конца", en: "📁 Case folder: wages or dismissal — to the end", test: /maosh|ish ?haqi|oylik (ber|to.la)|ishdan (bo.shat|haydal|chiqar)|зарплат|уволи|увольн|wages|salary|dismiss|fired/i },
   online: { href: "/onlayn", uz: "🌐 Onlayn muammo: karta, firibgarlik, akkaunt", ru: "🌐 Онлайн-проблема: карта, мошенничество, аккаунт", en: "🌐 Online problem: card, scam, account", test: /kartadan pul|kartamdan|pul yechil|pul o.g.irla|firibgar|aldab pul|akkaunt\S* buzil|telegram\S* buzil|nomimga kredit|onlayn xarid|списал[иа]? (деньги|с карты)|мошенни|взлом\S* (аккаунт|телеграм)|кредит на (меня|моё имя)|онлайн-?покуп|scam|fraud|hacked|stolen from my card/i },
   notary: { href: "/notarius", uz: "🏛 Notarius: hujjatlar, narx va meros", ru: "🏛 Нотариус: документы, стоимость, наследство", en: "🏛 Notary: documents, costs, inheritance", test: /notarius|notarial|meros|vasiyat|ishonchnoma|нотариус|нотариальн|наследств|завещани|доверенност|notary|inherit|power of attorney/i },
   notarywrit: { href: "/ijro-xati", uz: "🖋 Notarius ijro xati: 10 kunda e’tiroz", ru: "🖋 Надпись нотариуса: возражение за 10 дней", en: "🖋 Notary writ: object within 10 days", test: /ijro xat|исполнительн\S* надпис|нотариальн\S* надпис|notary('s)? (enforcement )?writ|enforcement inscription/i },
@@ -625,14 +626,14 @@ function nextSteps(question, answer, lang) {
   const all = String(question || "") + "\n" + String(answer || "");
   if (!looksLegal(all)) return [];
   const l = ["uz", "ru", "en"].includes(lang) ? lang : "uz";
-  const picked = ["sos", "online", "notarywrit", "mib", "alimony", "debt", "notary", "appeal", "doc", "claim", "deadline", "contract", "letter"].filter(k => STEPS[k].test.test(all)).slice(0, 2);
+  const picked = ["sos", "online", "notarywrit", "mib", "folder", "alimony", "debt", "notary", "appeal", "doc", "claim", "deadline", "contract", "letter"].filter(k => STEPS[k].test.test(all)).slice(0, 2);
   if (STEPS.court.test.test(all)) {
     // Someone who was sued needs a defence, not a new claim.
     if (courtRole(all) === "&role=defendant") { const i = picked.indexOf("claim"); if (i >= 0) picked.splice(i, 1); }
     picked.push("court");
   }
   picked.push("lawyer");
-  return picked.map(k => ({ href: STEPS[k].href + "?lang=" + l + (k === "court" ? courtRole(all) : ""), label: STEPS[k][l], kind: k }));
+  return picked.map(k => ({ href: STEPS[k].href + "?lang=" + l + (k === "court" ? courtRole(all) : "") + (STEPS[k].hash || ""), label: STEPS[k][l], kind: k }));
 }
 
 function finalPayload(raw, message, lang, deps) {

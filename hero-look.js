@@ -17,6 +17,7 @@ const TAGS = [
   ["/aliment", L("Aliment bo‘yicha yordam", "Помощь по алиментам", "Child support help")],
   ["/mib", L("Majburiy ijro bo‘yicha yordam", "Помощь по исполнению", "Enforcement help")],
   ["/notarius", L("Notarius bo‘yicha to‘liq qo‘llanma", "Полный гид по нотариусу", "Notary guide")],
+  ["/ish", L("Ish papkasi: ishingizni oxirigacha olib boramiz", "Папка дела: ведём дело до конца", "Case folder: we walk your case to the end")],
   ["/onlayn", L("Karta, firibgarlik va akkaunt: onlayn muammolar", "Карта, мошенничество, аккаунт: онлайн-проблемы", "Cards, fraud, accounts: online problems")],
   ["/ijro-xati", L("Notarius ijro xatiga e’tiroz", "Возражение на надпись нотариуса", "Notary writ objection")],
   ["/qarz", L("Qarzni undirish yordamchisi", "Помощник по возврату долга", "Loan recovery helper")],

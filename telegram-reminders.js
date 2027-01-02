@@ -15,6 +15,7 @@ const fmt = ms => { const d = new Date(ms + TZ); return pad(d.getUTCDate()) + ".
 const fmtTime = ms => { const d = new Date(ms + TZ); return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); };
 
 // Deadline moment: the date (Tashkent) at 23:59, or an exact hour.
+const ish = () => require("./telegram-ish");
 function dueMs(y, m, d, hh = 23, mm = 59) { return Date.UTC(y, m - 1, d, hh, mm) - TZ; }
 // When to write: [{id, at}] (UTC ms).
 // ⚖️ A court hearing (rule_id "hearing"): 3 days and 1 day before at 09:00, and 3 hours before.
@@ -124,7 +125,7 @@ async function saveFromSite(chatId, lang, arg, send, now = Date.now()) {
 async function showList(chatId, lang, send) {
   const list = await store.list(chatId);
   if (!list.length) return send(chatId, L(lang, "🔔 Eslatmalar yo‘q. Muddatni hisoblagach («⏱ Muddat» yoki «⚖️ Sud qarori keldi») «🔔 Eslatib tur» tugmasini bosing.", "🔔 Напоминаний нет. После расчёта срока нажмите «🔔 Напомнить».", "🔔 No reminders. After computing a deadline, tap “🔔 Remind me”."));
-  const title = r => { if (r.ruleId === HEARING) return L(lang, "⚖️ Sud majlisi", "⚖️ Судебное заседание", "⚖️ Court hearing"); const x = RULES.find(q => q.id === r.ruleId); return x ? (x.title[lang] || x.title.uz) : r.ruleId; };
+  const title = r => { if (ish().isRule(r.ruleId)) return ish().reminderTitle(r); if (r.ruleId === HEARING) return L(lang, "⚖️ Sud majlisi", "⚖️ Судебное заседание", "⚖️ Court hearing"); const x = RULES.find(q => q.id === r.ruleId); return x ? (x.title[lang] || x.title.uz) : r.ruleId; };
   return send(chatId, L(lang, "🔔 <b>Eslatmalaringiz</b>", "🔔 <b>Ваши напоминания</b>", "🔔 <b>Your reminders</b>") + "\n\n" + list.map((r, i) => (i + 1) + ". " + title(r) + " — <b>" + fmt(r.due) + (r.hourly ? " " + fmtTime(r.due) : "") + "</b>").join("\n"),
     { reply_markup: { inline_keyboard: list.map((r, i) => [{ text: "🗑 " + (i + 1) + ". " + fmt(r.due), callback_data: "rmd:" + r.id }]) } });
 }
@@ -166,6 +167,7 @@ async function saveHearing(chatId, lang, x, send, now = Date.now()) {
 
 function reminderText(r, pointId, now) {
   if (r.ruleId === HEARING) return hearingText(r, pointId);
+  if (ish().isRule(r.ruleId)) return ish().reminderText(r, pointId);
   const rule = RULES.find(q => q.id === r.ruleId), lang = r.lang;
   const title = rule ? (rule.title[lang] || rule.title.uz) : r.ruleId;
   const left = pointId === "d3" ? L(lang, "3 kun qoldi", "осталось 3 дня", "3 days left") : pointId === "d1" ? L(lang, "ertaga oxirgi kun", "завтра последний день", "tomorrow is the last day") : pointId === "d0" ? L(lang, "BUGUN oxirgi kun", "СЕГОДНЯ последний день", "TODAY is the last day") : pointId === "h24" ? L(lang, "24 soat qoldi", "осталось 24 часа", "24 hours left") : L(lang, "3 soat qoldi", "осталось 3 часа", "3 hours left");
@@ -182,7 +184,8 @@ async function tick(send, now = Date.now()) {
       if (r.sent.has(p.id) || now < p.at) continue;
       await store.markSent(r, p.id).catch(() => {});
       if (now - p.at > 6 * H || now > r.due) continue; // stale (server was down) or already over
-      await send(r.chatId, reminderText(r, p.id, now), { reply_markup: { inline_keyboard: [[{ text: L(r.lang, "🔔 Barcha eslatmalar", "🔔 Все напоминания", "🔔 All reminders"), callback_data: "rml" }]] } });
+      const all = [{ text: L(r.lang, "🔔 Barcha eslatmalar", "🔔 Все напоминания", "🔔 All reminders"), callback_data: "rml" }];
+      await send(r.chatId, reminderText(r, p.id, now), { reply_markup: { inline_keyboard: ish().isRule(r.ruleId) ? [ish().reminderButton(r), all] : [all] } });
       metrics.bump("tg:reminder_sent"); n++;
     }
   }
